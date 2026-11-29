@@ -139,8 +139,18 @@
     .resource-group { display: none; }
     .resource-group.visible { display: block; }
 
+    /* TOAST */
+    .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
+    .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
+    .toast.hide { opacity: 0; transform: translateX(30px); }
+    .toast.success { border-left-color: var(--green); }
+    .toast.error   { border-left-color: var(--accent); }
+    .toast.info    { border-left-color: var(--gold); }
+    .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
     @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } nav { justify-content: flex-start; } }
-    @media (max-width: 600px) { .contracts-grid { grid-template-columns: 1fr; } .contract-item { flex-direction: column; align-items: flex-start; gap: 0.4rem; } .contract-payment { align-self: flex-end; } .accordion-header { font-size: 1rem; padding: 0.4rem 0.85rem; } .modal-content { padding: 1.5rem; } }
+    @media (max-width: 600px) { .contracts-grid { grid-template-columns: 1fr; } .contract-item { flex-direction: column; align-items: flex-start; gap: 0.4rem; } .contract-payment { align-self: flex-end; } .accordion-header { font-size: 1rem; padding: 0.4rem 0.85rem; } .modal-content { padding: 1.5rem; } .toast-container { top: auto; bottom: 1rem; right: 1rem; left: 1rem; } .toast { min-width: 0; max-width: none; } }
   </style>
 </head>
 <body>
@@ -430,15 +440,14 @@
     </div>
   </div>
 
+  <div class="toast-container" id="toastContainer"></div>
+
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // УВЕДОМЛЕНИЯ ОТКЛЮЧЕНЫ
-    const DISCORD_WEBHOOK_URL = '';
 
     const toggleBtn = document.getElementById('themeToggle');
     if (toggleBtn) {
@@ -447,6 +456,19 @@
         localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       });
     }
+
+    window.toast = function(message, type = 'success', duration = 3500) {
+      const container = document.getElementById('toastContainer');
+      if (!container) { console.log(`[toast] ${message}`); return; }
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span class="toast-icon">${icons[type] || ''}</span><span>${message}</span>`;
+      container.appendChild(el);
+      const remove = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); };
+      setTimeout(remove, duration);
+      el.addEventListener('click', remove);
+    };
 
     window.toggleAccordion = function(header) {
       header.classList.toggle('active');
@@ -600,10 +622,36 @@
       const displayResource = isQtyVisible ? `${resource} (${qty} шт.)` : resource;
 
       try {
-        // Сохраняем заявку только в Supabase (без Discord)
+        // Получаем текущую сессию, чтобы привязать заявку к user_id
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          statusMsg.textContent = '❌ Вы не авторизованы. Войдите в аккаунт.';
+          statusMsg.className = 'status-msg error';
+          btn.disabled = false;
+          btn.textContent = 'Отправить заявку';
+          return;
+        }
+
+        // Проверяем, что игрок не подписывается чужим ником
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('nickname')
+          .eq('id', session.user.id)
+          .single();
+
+        if (profile && profile.nickname.trim().toLowerCase() !== nickname.trim().toLowerCase()) {
+          statusMsg.textContent = '❌ Ник не совпадает с вашим профилем. Введите ваш игровой ник.';
+          statusMsg.className = 'status-msg error';
+          btn.disabled = false;
+          btn.textContent = 'Отправить заявку';
+          return;
+        }
+
+        // Сохраняем заявку в Supabase
         const { error } = await supabase
           .from('payout_requests')
           .insert([{
+            user_id: session.user.id,   // ← добавлено
             nickname: nickname,
             category: category, 
             details: displayResource,  
@@ -617,6 +665,7 @@
         if (error) throw error;
 
         closeForm();
+        toast('Заявка отправлена! Ожидайте решения админа', 'success');
         
         document.getElementById('payoutForm').reset();
         document.getElementById('resourceGroup').classList.remove('visible');
@@ -628,6 +677,7 @@
         console.error(error);
         statusMsg.textContent = '❌ Ошибка отправки. Попробуйте позже.';
         statusMsg.className = 'status-msg error';
+        toast('Ошибка отправки. Попробуйте позже', 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Отправить заявку';
