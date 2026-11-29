@@ -321,8 +321,8 @@
     };
 
     let currentUser = null;
-    let targetUserId = null; // ID профиля, который мы сейчас смотрим
-    let isViewingOther = false; // Флаг: смотрим ли мы чужой профиль
+    let targetUserId = null; 
+    let isViewingOther = false; 
     let currentUserRole = ''; 
 
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
@@ -381,23 +381,19 @@
 
       currentUser = session.user;
 
-      // 1. Проверяем, есть ли параметр ?view_id= в URL
       const urlParams = new URLSearchParams(window.location.search);
       const viewId = urlParams.get('view_id');
 
-      targetUserId = currentUser.id; // По умолчанию смотрим свой профиль
+      targetUserId = currentUser.id;
 
-      // Сначала узнаем свою роль
       const { data: myProfile } = await supabase.from('profiles').select('role').eq('id', currentUser.id).single();
       const myRole = myProfile ? myProfile.role : 'Стажер';
 
-      // Если есть view_id, и это не наш ID, и мы имеем права смотреть чужие профили
       if (viewId && viewId !== currentUser.id && ['Глава', 'Администратор', 'Заместитель'].includes(myRole)) {
         targetUserId = viewId;
         isViewingOther = true;
       }
 
-      // Загружаем данные нужного профиля
       const { data, error } = await supabase.from('profiles').select('*').eq('id', targetUserId).maybeSingle();
 
       document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
@@ -416,7 +412,6 @@
       document.getElementById('statMoney').textContent = (data.balance || 0) + ' $';
       document.getElementById('statContracts').textContent = data.contracts || 0;
 
-      // ПОКАЗЫВАЕМ ВКЛАДКУ УЧАСТНИКИ И КНОПКУ АДМИНКИ (только если смотрим свой профиль)
       if (!isViewingOther && ['Глава', 'Администратор', 'Заместитель'].includes(data.role)) {
         document.getElementById('adminPanelBtn').style.display = 'block';
         document.getElementById('tabMembersBtn').style.display = 'block';
@@ -436,35 +431,31 @@
         avatarLetter.style.display = 'block';
       }
 
-      // 2. Настройка интерфейса для чужого профиля
       if (isViewingOther) {
         const profileCard = document.getElementById('mainProfileCard');
-        profileCard.style.borderTopColor = 'var(--gold)'; // Желтая полоса
+        profileCard.style.borderTopColor = 'var(--gold)'; 
         
-        // Прячем кнопку "Выйти" и кнопку "Панель управления"
         document.getElementById('logoutProfileBtn').style.display = 'none';
         document.getElementById('adminPanelBtn').style.display = 'none';
         
-        // В админ-кнопку вставляем возврат
+        // НАСТРОЙКА КНОПКИ ВОЗВРАТА
         const adminBtn = document.getElementById('adminPanelBtn');
-        adminBtn.textContent = '← Вернуться в админ-панель';
+        adminBtn.textContent = '← Вернуться в личный кабинет';
+        adminBtn.href = 'profile.html'; // Возврат на СВОЙ профиль
         adminBtn.style.display = 'block';
 
-        // Блокируем смену аватара
         const avatarBox = document.getElementById('avatarBox');
         avatarBox.onclick = null;
         avatarBox.title = "Просмотр профиля";
         avatarBox.querySelector('.avatar-overlay').style.display = 'none';
         avatarBox.style.cursor = 'default';
 
-        // Скрываем вкладку "Настройки" и смену аватара
         document.getElementById('tabSettingsBtn').style.display = 'none';
         document.getElementById('avatarUrlGroup').style.display = 'none';
         
-        // Меняем заголовки
         document.getElementById('infoTitle').textContent = 'ℹ️ Информация об игроке';
         document.getElementById('historyTitle').textContent = '🧾 История заявок игрока';
-        document.getElementById('historyToContractsBtn').style.display = 'none'; // Игроку не нужно переходить в контракты из чужого профиля
+        document.getElementById('historyToContractsBtn').style.display = 'none';
       }
     }
 
@@ -481,7 +472,6 @@
       empty.style.display = 'none';
 
       try {
-        // Фильтруем по targetUserId (свой или чужой)
         const { data, error } = await supabase
           .from('payout_requests')
           .select('*')
@@ -563,7 +553,6 @@
           avatarHtml = `<div class="member-avatar">${displayName.charAt(0).toUpperCase()}</div>`;
         }
 
-        // Делаем карточку кликабельной для перехода в чужой профиль
         card.style.cursor = 'pointer';
         card.onclick = () => { window.location.href = `profile.html?view_id=${user.id}`; };
 
