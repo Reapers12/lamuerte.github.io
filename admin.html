@@ -57,6 +57,9 @@
     .balance-box { display: flex; align-items: center; gap: 0.5rem; background: rgba(76, 175, 80, 0.1); padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid rgba(76, 175, 80, 0.3); }
     .balance-text { color: var(--green); font-weight: 700; font-size: 1rem; }
     
+    .btn-history-link { text-decoration: none; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: 0.2s; margin-left: 0.5rem; }
+    .btn-history-link:hover { color: var(--accent); }
+
     .btn-payouts { position: relative; background: var(--gold); color: #000; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
     .btn-payouts:hover { filter: brightness(1.1); }
     .badge { background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 800; padding: 0.1rem 0.4rem; border-radius: 10px; animation: pulse 2s infinite; }
@@ -449,7 +452,6 @@
         let displayName = user.nickname;
         if (displayName && displayName.includes('@')) displayName = displayName.split('@')[0];
 
-        // Фильтруем заявки по user_id
         const userPayouts = allPayouts.filter(p => p.user_id === user.id);
         
         const pendingCount = userPayouts.filter(p => p.status === 'pending').length;
@@ -482,7 +484,8 @@
               
               <div class="balance-box">
                 <span class="balance-text">${user.balance || 0} $</span>
-                <button class="btn-history" onclick="openHistory('${user.id}', '${displayName}')" style="background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:0.8rem;">История</button>
+                <!-- Кнопка ведет на полноценную страницу профиля -->
+                <a href="profile.html?view_id=${user.id}" class="btn-history-link">История →</a>
               </div>
 
               <button class="btn-payouts" onclick="togglePayouts('${user.id}', '${displayName}')">
@@ -667,7 +670,6 @@
       const discordId = reqData ? reqData.discord : null;
 
       if (newStatus === 'approved') {
-        // Ищем пользователя по user_id
         const targetUserId = reqData?.user_id;
 
         if (!targetUserId) {
@@ -742,7 +744,7 @@
       } else {
         await logAction(
           newStatus === 'approved' ? 'payout_approve' : 'payout_reject',
-          reqData?.user_id || null,   // передаем user_id
+          reqData?.user_id || null,
           nickname,
           { request_id: reqId, amount }
         );
@@ -753,8 +755,6 @@
         const payoutsBlock = userCard.querySelector('.payouts-block');
         const content = payoutsBlock.querySelector('[id^="payouts-content-"]');
         
-        const name = userCard.querySelector('.name-input').value.trim().toLowerCase();
-        // Перерисовываем по user_id
         const userId = userCard.querySelector('.name-input').id.replace('nick-', '');
         const userPayouts = allPayouts.filter(p => p.user_id === userId);
         
@@ -817,6 +817,7 @@
       }
     };
 
+    // Старая функция openHistory оставлена (на случай вызова), но кнопка теперь ссылается на profile.html
     window.openHistory = async function(userId, nickname) {
       document.getElementById('historyTitle').textContent = `История: ${nickname}`;
       const list = document.getElementById('historyList');
