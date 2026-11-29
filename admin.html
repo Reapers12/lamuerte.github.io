@@ -70,8 +70,10 @@
     .btn-money { padding: 0.4rem 0.8rem; border: none; border-radius: 4px; cursor: pointer; font-weight: 700; font-family: inherit; transition: 0.2s; }
     .btn-add { background: var(--green); color: #fff; }
     .btn-add:hover { background: #3d8b40; }
+    .btn-add:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-reset { background: var(--accent); color: #fff; }
     .btn-reset:hover { background: #a93226; }
+    .btn-reset:disabled { opacity: 0.5; cursor: not-allowed; }
     
     .payouts-block { margin-top: 0.5rem; border-top: 1px dashed var(--border); padding-top: 1rem; display: none; width: 100%; }
     .payouts-block.active { display: block; }
@@ -152,6 +154,97 @@
 
     .main-container { max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; display: flex; flex-direction: column; }
 
+    /* === TOAST + CONFIRM === */
+    .toast-container {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.85rem 1.1rem;
+      min-width: 260px;
+      max-width: 380px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      pointer-events: auto;
+      animation: toastIn 0.3s ease;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .toast.hide { opacity: 0; transform: translateX(30px); }
+    .toast.success { border-left-color: var(--green); }
+    .toast.error   { border-left-color: var(--accent); }
+    .toast.info    { border-left-color: var(--gold); }
+    .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+    .confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .confirm-overlay.active { display: flex; }
+    .confirm-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.75rem;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      animation: confirmIn 0.2s ease;
+    }
+    @keyframes confirmIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .confirm-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.6rem;
+    }
+    .confirm-text {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .confirm-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
+    .confirm-btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .confirm-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .confirm-btn.cancel:hover { border-color: var(--muted); }
+    .confirm-btn.ok { background: var(--accent); color: #fff; }
+    .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
+    .confirm-btn.ok.safe { background: var(--green); }
+    .confirm-btn.ok.safe:hover { background: #3d8b40; }
+
     @media (max-width: 768px) {
       body { padding: 1rem; }
       .user-main { flex-direction: column; align-items: stretch; }
@@ -160,6 +253,8 @@
       .money-input { width: 100%; }
       .payouts-table { font-size: 0.75rem; }
       .top-bar { flex-direction: column; align-items: stretch; }
+      .toast-container { top: auto; bottom: 1rem; right: 1rem; left: 1rem; }
+      .toast { min-width: 0; max-width: none; }
     }
   </style>
 </head>
@@ -208,6 +303,19 @@
     </div>
   </div>
 
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <div class="confirm-title" id="confirmTitle">Подтверждение</div>
+      <div class="confirm-text" id="confirmText"></div>
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" id="confirmCancel">Отмена</button>
+        <button class="confirm-btn ok" id="confirmOk">OK</button>
+      </div>
+    </div>
+  </div>
+
   <button class="theme-btn" id="themeToggle" title="Переключить тему">
     <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
     <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -220,7 +328,6 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ВАШИ ВЕБХУКИ
     const WEBHOOK_APPROVED = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
     const WEBHOOK_REJECTED = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
 
@@ -240,6 +347,61 @@
     let currentRole = '';
     let isSuperAdmin = false;
     let allPayouts = []; 
+
+    // === TOAST ===
+    window.toast = function(message, type = 'success', duration = 3500) {
+      const container = document.getElementById('toastContainer');
+      if (!container) { console.log(`[toast] ${message}`); return; }
+
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span class="toast-icon">${icons[type] || ''}</span><span>${message}</span>`;
+      container.appendChild(el);
+
+      const remove = () => {
+        el.classList.add('hide');
+        setTimeout(() => el.remove(), 300);
+      };
+      setTimeout(remove, duration);
+      el.addEventListener('click', remove);
+    };
+
+    // === CONFIRM (Promise-based) ===
+    window.confirmModal = function({ title = 'Подтверждение', text = '', okText = 'OK', cancelText = 'Отмена', safe = false } = {}) {
+      return new Promise((resolve) => {
+        const overlay = document.getElementById('confirmOverlay');
+        const titleEl = document.getElementById('confirmTitle');
+        const textEl  = document.getElementById('confirmText');
+        const okBtn   = document.getElementById('confirmOk');
+        const cancelBtn = document.getElementById('confirmCancel');
+
+        titleEl.textContent = title;
+        textEl.textContent = text;
+        okBtn.textContent = okText;
+        cancelBtn.textContent = cancelText;
+        okBtn.classList.toggle('safe', !!safe);
+
+        overlay.classList.add('active');
+
+        const cleanup = () => {
+          overlay.classList.remove('active');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          overlay.removeEventListener('click', onOverlay);
+          document.removeEventListener('keydown', onKey);
+        };
+        const onOk = () => { cleanup(); resolve(true); };
+        const onCancel = () => { cleanup(); resolve(false); };
+        const onOverlay = (e) => { if (e.target === overlay) onCancel(); };
+        const onKey = (e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Enter') onOk(); };
+
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        overlay.addEventListener('click', onOverlay);
+        document.addEventListener('keydown', onKey);
+      });
+    };
 
     (function () {
       const toggleBtn = document.getElementById('themeToggle');
@@ -274,7 +436,6 @@
       try { await fetch(webhookUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); } catch (e) {}
     }
 
-    // === АУДИТ-ЛОГ: запись через SECURITY DEFINER функцию ===
     async function logAction(action, targetUserId, targetNick, details = {}) {
       const { error } = await supabase.rpc('log_admin_action', {
         p_action: action,
@@ -308,7 +469,13 @@
     }
 
     window.clearRejectedRequests = async function() {
-      if (!confirm('Вы уверены, что хотите безвозвратно удалить ВСЕ отклонённые заявки?')) return;
+      const ok = await confirmModal({
+        title: 'Очистка отклонённых',
+        text: 'Вы уверены, что хотите безвозвратно удалить ВСЕ отклонённые заявки? Это действие нельзя отменить.',
+        okText: 'Удалить',
+        safe: false
+      });
+      if (!ok) return;
 
       const { count } = await supabase
         .from('payout_requests')
@@ -321,11 +488,11 @@
         .eq('status', 'rejected');
 
       if (error) {
-        alert('Ошибка при очистке: ' + error.message);
+        toast('Ошибка при очистке: ' + error.message, 'error');
       } else {
         await logAction('payout_clear_rejected', null, null, { deleted_count: count || 0 });
-        alert('Все отклонённые заявки успешно удалены!');
-        window.location.reload();
+        toast('Все отклонённые заявки удалены', 'success');
+        setTimeout(() => window.location.reload(), 600);
       }
     };
 
@@ -397,8 +564,8 @@
           <div class="money-controls">
             <span class="money-label">Управление балансом:</span>
             <input type="number" id="money-${user.id}" class="money-input" placeholder="Сумма">
-            <button class="btn-money btn-add" onclick="addMoney('${user.id}', '${displayName}')">Начислить (+)</button>
-            <button class="btn-money btn-reset" onclick="resetMoney('${user.id}', '${displayName}')">Обнулить (0)</button>
+            <button class="btn-money btn-add" onclick="addMoney('${user.id}', '${displayName}', this)">Начислить (+)</button>
+            <button class="btn-money btn-reset" onclick="resetMoney('${user.id}', '${displayName}', this)">Обнулить (0)</button>
           </div>
 
           <div class="payouts-block" id="payouts-block-${user.id}">
@@ -415,65 +582,83 @@
 
     window.saveNickname = async function(userId) {
       const newName = document.getElementById(`nick-${userId}`).value.trim();
-      if (!newName) { alert('Никнейм не может быть пустым'); return; }
+      if (!newName) { toast('Никнейм не может быть пустым', 'error'); return; }
 
       const { data: oldData } = await supabase.from('profiles').select('nickname').eq('id', userId).single();
       const oldName = oldData?.nickname;
 
       const { error } = await supabase.from('profiles').update({ nickname: newName }).eq('id', userId);
-      if (error) { alert('Ошибка: ' + error.message); return; }
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
 
       await logAction('nickname_change', userId, newName, { from: oldName, to: newName });
+      toast('Ник сохранён', 'success');
       loadUsers();
     };
 
     window.changeRole = async function(userId, newRole) {
-      if (!['Глава', 'Администратор'].includes(currentRole)) { alert('У вас нет прав на изменение ролей!'); return; }
+      if (!['Глава', 'Администратор'].includes(currentRole)) { toast('У вас нет прав на изменение ролей', 'error'); return; }
 
       const { data: oldData } = await supabase.from('profiles').select('role, nickname').eq('id', userId).single();
       const oldRole = oldData?.role;
       const nick = oldData?.nickname || '—';
 
       const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', userId);
-      if (error) { alert('Ошибка: ' + error.message); return; }
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
 
       await logAction('role_change', userId, nick, { from: oldRole, to: newRole });
-      location.reload();
+      toast('Роль обновлена', 'success');
+      setTimeout(() => location.reload(), 600);
     };
 
-    window.addMoney = async function(userId, nickname) {
+    window.addMoney = async function(userId, nickname, btn) {
       const input = document.getElementById(`money-${userId}`);
       const amount = parseInt(input.value);
 
-      if (isNaN(amount) || amount <= 0) { alert('Введите корректную сумму!'); return; }
+      if (isNaN(amount) || amount <= 0) { toast('Введите корректную сумму', 'error'); return; }
 
       const { data: userData } = await supabase.from('profiles').select('balance').eq('id', userId).single();
       const currentBalance = userData.balance || 0;
       const newBalance = currentBalance + amount;
 
+      btn.disabled = true;
+
       const { error } = await supabase.from('profiles').update({ balance: newBalance }).eq('id', userId);
 
-      if (error) { alert('Ошибка: ' + error.message); } 
-      else {
+      if (error) {
+        toast('Ошибка: ' + error.message, 'error');
+        btn.disabled = false;
+      } else {
         await supabase.from('transactions').insert([{ admin_id: currentAdmin.id, user_id: userId, amount: amount, type: 'add' }]);
         await logAction('balance_add', userId, nickname, { amount, before: currentBalance, after: newBalance });
-        alert(`Успешно начислено ${amount} $ для ${nickname}!`);
+        toast(`Начислено ${amount} $ для ${nickname}`, 'success');
+        btn.disabled = false;
         loadUsers();
       }
     };
 
-    window.resetMoney = async function(userId, nickname) {
-      if (!confirm(`Обнулить баланс ${nickname}?`)) return;
-
+    window.resetMoney = async function(userId, nickname, btn) {
       const { data: userData } = await supabase.from('profiles').select('balance').eq('id', userId).single();
       const before = userData?.balance || 0;
 
+      const ok = await confirmModal({
+        title: 'Обнуление баланса',
+        text: `Обнулить баланс ${nickname}? Текущий баланс: ${before} $. Это действие нельзя отменить.`,
+        okText: 'Обнулить',
+        safe: false
+      });
+      if (!ok) return;
+
+      btn.disabled = true;
+
       const { error } = await supabase.from('profiles').update({ balance: 0 }).eq('id', userId);
-      if (error) { alert('Ошибка: ' + error.message); } 
-      else {
+      if (error) {
+        toast('Ошибка: ' + error.message, 'error');
+        btn.disabled = false;
+      } else {
         await supabase.from('transactions').insert([{ admin_id: currentAdmin.id, user_id: userId, amount: 0, type: 'reset' }]);
         await logAction('balance_reset', userId, nickname, { before, after: 0 });
-        alert(`Баланс ${nickname} обнулен!`);
+        toast(`Баланс ${nickname} обнулён`, 'success');
+        btn.disabled = false;
         loadUsers();
       }
     };
@@ -560,7 +745,12 @@
         if (userError) {
           hasContracts = false;
           const { data: fallbackUsers, error: fallbackError } = await supabase.from('profiles').select('id, nickname, balance');
-          if (fallbackError) { alert('Ошибка базы: ' + fallbackError.message); btn.disabled = false; btn.textContent = '✅'; return; }
+          if (fallbackError) {
+            toast('Ошибка базы: ' + fallbackError.message, 'error');
+            btn.disabled = false;
+            btn.textContent = '✅';
+            return;
+          }
           users = fallbackUsers;
         }
 
@@ -568,7 +758,7 @@
         const userData = users.find(u => u.nickname && u.nickname.trim().toLowerCase() === cleanName);
 
         if (!userData) {
-          alert(`Ошибка: Игрок с ником "${nickname}" не найден в профилях.`);
+          toast(`Игрок "${nickname}" не найден в профилях`, 'error');
           btn.disabled = false;
           btn.textContent = '✅';
           return;
@@ -601,17 +791,18 @@
         .eq('id', reqId);
 
       if (error) {
-        alert('Ошибка смены статуса: ' + error.message);
+        toast('Ошибка смены статуса: ' + error.message, 'error');
         btn.disabled = false;
         btn.textContent = newStatus === 'approved' ? '✅' : '❌';
       } else {
-        // === АУДИТ-ЛОГ ===
         await logAction(
           newStatus === 'approved' ? 'payout_approve' : 'payout_reject',
           null,
           nickname,
           { request_id: reqId, amount }
         );
+
+        toast(newStatus === 'approved' ? 'Заявка одобрена' : 'Заявка отклонена', 'success');
 
         const userCard = btn.closest('.user-card');
         const payoutsBlock = userCard.querySelector('.payouts-block');
@@ -700,7 +891,6 @@
 
     window.closeHistory = function() { document.getElementById('historyModal').classList.remove('active'); };
 
-    // === ЖУРНАЛ ДЕЙСТВИЙ ===
     window.openLogs = async function() {
       document.getElementById('logsModal').classList.add('active');
       const tbody = document.getElementById('logsTableBody');
