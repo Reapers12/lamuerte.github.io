@@ -154,36 +154,9 @@
 
     .main-container { max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; display: flex; flex-direction: column; }
 
-    /* === TOAST + CONFIRM === */
-    .toast-container {
-      position: fixed;
-      top: 1.5rem;
-      right: 1.5rem;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      pointer-events: none;
-    }
-    .toast {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 0.85rem 1.1rem;
-      min-width: 260px;
-      max-width: 380px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      pointer-events: auto;
-      animation: toastIn 0.3s ease;
-      transition: opacity 0.3s ease, transform 0.3s ease;
-    }
+    /* TOAST */
+    .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
+    .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
     .toast.hide { opacity: 0; transform: translateX(30px); }
     .toast.success { border-left-color: var(--green); }
     .toast.error   { border-left-color: var(--accent); }
@@ -191,53 +164,15 @@
     .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
 
-    .confirm-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(4px);
-      z-index: 10000;
-      justify-content: center;
-      align-items: center;
-      padding: 1rem;
-    }
+    /* CONFIRM */
+    .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 10000; justify-content: center; align-items: center; padding: 1rem; }
     .confirm-overlay.active { display: flex; }
-    .confirm-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 1.75rem;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-      animation: confirmIn 0.2s ease;
-    }
+    .confirm-box { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.75rem; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; }
     @keyframes confirmIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    .confirm-title {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 0.6rem;
-    }
-    .confirm-text {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 1.5rem;
-      line-height: 1.5;
-    }
+    .confirm-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.6rem; }
+    .confirm-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5; }
     .confirm-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
-    .confirm-btn {
-      padding: 0.6rem 1.2rem;
-      border: none;
-      border-radius: 6px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
+    .confirm-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
     .confirm-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
@@ -352,22 +287,17 @@
     window.toast = function(message, type = 'success', duration = 3500) {
       const container = document.getElementById('toastContainer');
       if (!container) { console.log(`[toast] ${message}`); return; }
-
       const icons = { success: '✅', error: '❌', info: 'ℹ️' };
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.innerHTML = `<span class="toast-icon">${icons[type] || ''}</span><span>${message}</span>`;
       container.appendChild(el);
-
-      const remove = () => {
-        el.classList.add('hide');
-        setTimeout(() => el.remove(), 300);
-      };
+      const remove = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); };
       setTimeout(remove, duration);
       el.addEventListener('click', remove);
     };
 
-    // === CONFIRM (Promise-based) ===
+    // === CONFIRM ===
     window.confirmModal = function({ title = 'Подтверждение', text = '', okText = 'OK', cancelText = 'Отмена', safe = false } = {}) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('confirmOverlay');
@@ -519,8 +449,8 @@
         let displayName = user.nickname;
         if (displayName && displayName.includes('@')) displayName = displayName.split('@')[0];
 
-        const cleanUserName = displayName.trim().toLowerCase();
-        const userPayouts = allPayouts.filter(p => p.nickname && p.nickname.trim().toLowerCase() === cleanUserName);
+        // Фильтруем заявки по user_id
+        const userPayouts = allPayouts.filter(p => p.user_id === user.id);
         
         const pendingCount = userPayouts.filter(p => p.status === 'pending').length;
         let badgeHtml = pendingCount > 0 ? `<span class="badge">${pendingCount}</span>` : '';
@@ -675,8 +605,7 @@
       document.querySelectorAll('.payouts-block').forEach(el => el.classList.remove('active'));
       block.classList.add('active');
 
-      const cleanName = name.trim().toLowerCase();
-      const userPayouts = allPayouts.filter(p => p.nickname && p.nickname.trim().toLowerCase() === cleanName);
+      const userPayouts = allPayouts.filter(p => p.user_id === userId);
 
       if (userPayouts.length === 0) {
         content.innerHTML = '<p style="color: var(--muted);">Нет заявок.</p>';
@@ -738,27 +667,43 @@
       const discordId = reqData ? reqData.discord : null;
 
       if (newStatus === 'approved') {
-        let { data: users, error: userError } = await supabase.from('profiles').select('id, nickname, balance, contracts');
-        
+        // Ищем пользователя по user_id
+        const targetUserId = reqData?.user_id;
+
+        if (!targetUserId) {
+          toast('У заявки нет user_id — невозможно начислить', 'error');
+          btn.disabled = false;
+          btn.textContent = '✅';
+          return;
+        }
+
+        let { data: userData, error: userError } = await supabase
+          .from('profiles')
+          .select('id, nickname, balance, contracts')
+          .eq('id', targetUserId)
+          .single();
+
         let hasContracts = true;
 
         if (userError) {
           hasContracts = false;
-          const { data: fallbackUsers, error: fallbackError } = await supabase.from('profiles').select('id, nickname, balance');
-          if (fallbackError) {
-            toast('Ошибка базы: ' + fallbackError.message, 'error');
+          const { data: fallbackData, error: fallbackError } = await supabase
+            .from('profiles')
+            .select('id, nickname, balance')
+            .eq('id', targetUserId)
+            .single();
+          
+          if (fallbackError || !fallbackData) {
+            toast('Ошибка базы: профиль не найден', 'error');
             btn.disabled = false;
             btn.textContent = '✅';
             return;
           }
-          users = fallbackUsers;
+          userData = fallbackData;
         }
 
-        const cleanName = nickname.trim().toLowerCase();
-        const userData = users.find(u => u.nickname && u.nickname.trim().toLowerCase() === cleanName);
-
         if (!userData) {
-          toast(`Игрок "${nickname}" не найден в профилях`, 'error');
+          toast('Профиль получателя не найден', 'error');
           btn.disabled = false;
           btn.textContent = '✅';
           return;
@@ -797,7 +742,7 @@
       } else {
         await logAction(
           newStatus === 'approved' ? 'payout_approve' : 'payout_reject',
-          null,
+          reqData?.user_id || null,   // передаем user_id
           nickname,
           { request_id: reqId, amount }
         );
@@ -809,7 +754,9 @@
         const content = payoutsBlock.querySelector('[id^="payouts-content-"]');
         
         const name = userCard.querySelector('.name-input').value.trim().toLowerCase();
-        const userPayouts = allPayouts.filter(p => p.nickname && p.nickname.trim().toLowerCase() === name);
+        // Перерисовываем по user_id
+        const userId = userCard.querySelector('.name-input').id.replace('nick-', '');
+        const userPayouts = allPayouts.filter(p => p.user_id === userId);
         
         const idx = allPayouts.findIndex(p => p.id === reqId);
         if (idx !== -1) allPayouts[idx].status = newStatus;
