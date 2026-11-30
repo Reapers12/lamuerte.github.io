@@ -7,11 +7,9 @@
   <script>
     if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    /* ===== Темы ===== */
     :root {
       --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
       --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
@@ -24,124 +22,80 @@
       --bg-overlay: rgba(0, 0, 0, 0.85);
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
-    body {
-      font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed;
-      background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative;
-    }
-    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
+    body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; }
+    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    /* ===== Шапка ===== */
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 1rem; transition: 0.4s; }
+    /* HEADER (копия с других страниц) */
+    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
     header .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
     header .logo span { color: var(--accent); }
-    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
     nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: 0.2s; }
-    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
-    nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
     .profile-btn { color: var(--gold) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
-    .profile-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .theme-btn svg { width: 18px; height: 18px; }
+    .theme-btn .icon-moon { display: none; }
+    html.dark .theme-btn .icon-sun { display: none; }
+    html.dark .theme-btn .icon-moon { display: block; }
 
-    /* Молнии */
-    nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
-    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
-    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
-    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
-    nav a .spark { position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
-    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
-    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
-    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
-    nav a:hover .spark.s2 { animation-delay: 0.12s; }
-    nav a:hover .spark.s3 { animation-delay: 0.24s; }
-
-    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
-    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
-    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
-
-    /* ===== Твой оригинальный контент ===== */
-    .page-hero { padding: 5rem 2rem 3rem; text-align: center; position: relative; }
-    .page-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(192, 57, 43, 0.3), transparent 60%); pointer-events: none; }
-    .page-hero h1 { font-family: 'Overpass', sans-serif; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: 1px; color: var(--text); margin-bottom: 1rem; position: relative; }
+    .page-hero { padding: 4rem 2rem 2rem; text-align: center; }
+    .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
     .page-hero h1 em { color: var(--accent); font-style: normal; }
-    .page-hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; margin: 0 auto; position: relative; }
+    .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
-    section.block { padding: 3rem 2rem; max-width: 960px; margin: 0 auto; }
-    section.block h2 { font-family: 'Overpass', sans-serif; font-weight: 700; font-size: 1.6rem; color: var(--text); margin-bottom: 1.5rem; text-align: center; letter-spacing: 0.5px; }
-    section.block p { color: var(--muted); margin-bottom: 1rem; text-align: center; max-width: 720px; margin-left: auto; margin-right: auto; }
-    section.block p em { color: var(--accent); font-style: normal; font-weight: 700; }
-
-    .vehicle-table { width: 100%; border-collapse: separate; border-spacing: 0 0.75rem; margin-top: 1rem; }
-    .vehicle-table thead th { font-family: 'Overpass', sans-serif; font-weight: 700; font-size: 0.8rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); text-align: left; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); }
-    .vehicle-table tbody tr { background: var(--panel); backdrop-filter: blur(6px); transition: transform 0.2s, box-shadow 0.2s, background 0.4s; }
-    .vehicle-table tbody tr:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(192, 57, 43, 0.25); }
-    .vehicle-table tbody td { padding: 1rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--text); font-size: 0.95rem; vertical-align: middle; }
-    .vehicle-table tbody td:first-child { border-left: 3px solid var(--accent); border-top-left-radius: 8px; border-bottom-left-radius: 8px; padding: 0.75rem 1rem; }
-    .vehicle-table tbody td:last-child { border-right: 1px solid var(--border); border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
     
-    .vehicle-table .img-cell { width: 130px; text-align: center; }
-    .vehicle-table .img-cell img { width: 110px; height: 70px; object-fit: contain; border-radius: 6px; border: 1px solid var(--border); transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; display: block; margin: 0 auto; background: #0d0d0d; padding: 4px; cursor: zoom-in; }
-    .vehicle-table tbody tr:hover .img-cell img { transform: scale(1.08); border-color: var(--accent); }
-    .vehicle-table .img-cell img:hover { box-shadow: 0 0 12px rgba(192, 57, 43, 0.6); }
-    
-    .vehicle-table .name-cell { font-family: 'Overpass', sans-serif; font-weight: 700; color: var(--text); font-size: 1rem; letter-spacing: 0.3px; }
-    .vehicle-table .rank-cell { color: var(--accent); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.3px; }
-    .vehicle-table .fuel-cell { color: var(--muted); font-size: 0.95rem; }
-    .fuel-icon { display: inline-block; margin-right: 0.35rem; }
+    /* СЕТКА ДЛЯ МАШИН */
+    .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+    .car-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: 0.3s; position: relative; }
+    .car-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(192, 57, 43, 0.2); border-color: var(--accent); }
+    .car-image { width: 100%; height: 200px; object-fit: cover; background: var(--bg); }
+    .car-info { padding: 1.25rem; }
+    .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
+    .car-price { font-size: 1.1rem; font-weight: 700; color: var(--green); }
 
-    /* Модалка */
-    .img-modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(6px); z-index: 200; justify-content: center; align-items: center; padding: 2rem; animation: fadeIn 0.25s ease; }
-    .img-modal.active { display: flex; }
-    .img-modal-content { position: relative; max-width: 900px; width: 100%; animation: zoomIn 0.3s ease; }
-    .img-modal-content img { width: 100%; height: auto; max-height: 80vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9); background: #0d0d0d; display: block; }
-    .img-modal-close { position: absolute; top: -45px; right: 0; background: transparent; border: none; color: var(--muted); font-size: 2.25rem; cursor: pointer; line-height: 1; transition: color 0.2s, transform 0.2s; padding: 0; }
-    .img-modal-close:hover { color: var(--accent); transform: rotate(90deg); }
-    .img-modal-caption { text-align: center; color: #fff; font-family: 'Overpass', sans-serif; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.5px; margin-top: 1rem; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); }
+    /* АДМИН ПАНЕЛЬ ДЛЯ ЗАГРУЗКИ */
+    .admin-upload-panel { display: none; background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 2rem; margin-top: 3rem; }
+    .admin-upload-panel.active { display: block; }
+    .admin-upload-panel h3 { margin-bottom: 1rem; color: var(--accent); text-align: center; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
+    .form-group input { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; }
+    .btn-upload { background: var(--accent); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; }
+    .btn-upload:hover { background: #a93226; }
+    .btn-delete-car { position: absolute; top: 10px; right: 10px; background: rgba(192, 57, 43, 0.9); color: #fff; border: none; border-radius: 4px; padding: 0.4rem 0.6rem; cursor: pointer; font-weight: bold; display: none; }
+    .admin-upload-panel.active ~ .cars-grid .btn-delete-car { display: block; } /* Показываем кнопку удаления, если админ */
 
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes zoomIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    /* TOAST */
+    .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
+    .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; }
+    .toast.success { border-left-color: var(--green); }
+    .toast.error { border-left-color: var(--accent); }
 
-    .rules { list-style: none; max-width: 720px; margin: 0 auto; }
-    .rules li { background: var(--panel); backdrop-filter: blur(6px); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 0.85rem; color: var(--text); transition: transform 0.2s, border-color 0.2s, background 0.4s; }
-    .rules li:hover { transform: translateX(6px); border-color: var(--accent); }
-    .rules li strong { color: var(--text); font-family: 'Overpass', sans-serif; font-weight: 700; margin-right: 0.5rem; }
-
-    .back-block { text-align: center; padding: 2rem 2rem 4rem; }
-    .btn-back { display: inline-block; padding: 0.8rem 1.75rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; letter-spacing: 1px; transition: border-color 0.2s, color 0.2s, transform 0.15s; }
-    .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-
-    footer { background: var(--panel); backdrop-filter: blur(6px); border-top: 1px solid var(--border); color: var(--muted); text-align: center; padding: 1.5rem; font-size: 0.9rem; transition: background 0.4s ease, border-color 0.4s ease; }
-    footer span { color: var(--accent); }
-
-    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; flex-wrap: wrap; } nav { justify-content: flex-start; } }
-    @media (max-width: 700px) {
-      .vehicle-table thead { display: none; }
-      .vehicle-table tbody tr { display: block; margin-bottom: 1rem; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
-      .vehicle-table tbody td { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border: none; border-bottom: 1px solid var(--border); text-align: right; }
-      .vehicle-table tbody td:last-child { border-bottom: none; }
-      .vehicle-table tbody td::before { content: attr(data-label); font-family: 'Overpass', sans-serif; font-weight: 700; color: var(--accent); font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; text-align: left; margin-right: 1rem; }
-      .vehicle-table .img-cell { width: auto; justify-content: center; }
-      .vehicle-table .img-cell img { width: 140px; height: 90px; }
-      .vehicle-table .img-cell::before { display: none; }
-      .img-modal-close { top: -40px; font-size: 2rem; }
+    @media (max-width: 768px) {
+      .upload-grid { grid-template-columns: 1fr; }
+      header { flex-direction: column; align-items: flex-start; }
+      .header-right { width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
   <header>
     <a href="index.html" class="logo">LA <span>MUERTE</span></a>
-    
     <div class="header-right">
       <nav>
-        <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="family.html">О семье <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="transport.html" class="active">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
-        <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="index.html">Главная</a>
+        <a href="family.html">Правила</a>
+        <a href="transport.html" style="color: var(--text); background: rgba(192, 57, 43, 0.14);">О транспорте</a>
+        <a href="contracts.html">Контракты</a>
+        <a href="tables.html">Таблицы</a>
+        <a href="profile.html" class="profile-btn">👤 Личный кабинет</a>
       </nav>
-
-      <button class="theme-btn" id="themeToggle" title="Переключить тему">
+      <button class="theme-btn" id="themeToggle">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
@@ -149,135 +103,187 @@
   </header>
 
   <section class="page-hero">
-    <h1>Автопарк <em>La Muerte</em></h1>
-    <p>Наш транспорт — это не просто машины. Это мощь, стиль и скорость семьи.</p>
+    <h1>Транспорт <em>La Muerte</em></h1>
+    <p>Автопарк нашей семьи. Актуальные цены и модели.</p>
   </section>
 
-  <section class="block">
-    <h2>О нашем автопарке</h2>
-    <p>
-      <em>La Muerte</em> передвигается только на достойном транспорте. Мы не гонимся
-      за количеством — важна надёжность, скорость и внешний вид.
-    </p>
-  </section>
+  <div class="container">
+    <!-- Сюда будут загружаться карточки машин -->
+    <div class="cars-grid" id="carsGrid">
+      <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка...</p>
+    </div>
 
-  <section class="block">
-    <h2>Наш транспорт</h2>
-    <table class="vehicle-table">
-      <thead>
-        <tr>
-          <th>Фото</th>
-          <th>Название авто</th>
-          <th>Ранг</th>
-          <th>Тип топлива</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td class="img-cell" data-label="Фото">
-            <img src="https://files.fletcher-wiki.com/vehicles/bmwg20.png"
-                 alt="BMW 3 G20"
-                 onclick="openImage(this)"
-                 onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/BMW_G20_IMG_2250.jpg/640px-BMW_G20_IMG_2250.jpg';">
-          </td>
-          <td class="name-cell" data-label="Название">BMW 3 G20</td>
-          <td class="rank-cell" data-label="Ранг">2 ранг</td>
-          <td class="fuel-cell" data-label="Топливо"><span class="fuel-icon">⛽</span> Plus</td>
-        </tr>
-        <tr>
-          <td class="img-cell" data-label="Фото">
-            <img src="https://files.fletcher-wiki.com/vehicles/gemera.png"
-                 alt="Koenigsegg Gemera"
-                 onclick="openImage(this)"
-                 onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Koenigsegg_Gemera_Genf_2019_1Y7A5575.jpg/640px-Koenigsegg_Gemera_Genf_2019_1Y7A5575.jpg';">
-          </td>
-          <td class="name-cell" data-label="Название">Koenigsegg Gemera</td>
-          <td class="rank-cell" data-label="Ранг">3 ранг</td>
-          <td class="fuel-cell" data-label="Топливо"><span class="fuel-icon">⛽</span> Премиум</td>
-        </tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="block">
-    <h2>Правила транспорта</h2>
-    <ul class="rules">
-      <li><strong>1.</strong> Взяли семейный транспорт — постарайтесь возвращать с полным баком топлива!</li>
-    </ul>
-  </section>
-
-  <div class="back-block">
-    <a href="index.html" class="btn-back">← Вернуться на главную</a>
-  </div>
-
-  <!-- Модалка -->
-  <div class="img-modal" id="imgModal">
-    <div class="img-modal-content">
-      <button class="img-modal-close" onclick="closeImage()">×</button>
-      <img id="imgModalImg" src="" alt="">
-      <p class="img-modal-caption" id="imgModalCaption"></p>
+    <!-- СКРЫТАЯ ПАНЕЛЬ АДМИНА -->
+    <div class="admin-upload-panel" id="adminPanel">
+      <h3>Загрузить новый автомобиль</h3>
+      <div class="upload-grid">
+        <div class="form-group">
+          <label>Название машины</label>
+          <input type="text" id="carName" placeholder="Например: BMW M5 F90">
+        </div>
+        <div class="form-group">
+          <label>Цена / Характеристики</label>
+          <input type="text" id="carPrice" placeholder="Например: 250.000$ (Фулл тюнинг)">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Фотография машины (с компьютера)</label>
+        <input type="file" id="carImage" accept="image/*">
+      </div>
+      <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
     </div>
   </div>
 
-  <footer>
-    © 2024–2026 <span>La Muerte</span> — Все права защищены.
-  </footer>
+  <div class="toast-container" id="toastContainer"></div>
 
-  <script>
-    /* ===== Модалка для фото ===== */
-    function openImage(imgElement) {
-      const modal = document.getElementById('imgModal');
-      const modalImg = document.getElementById('imgModalImg');
-      const caption = document.getElementById('imgModalCaption');
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-      modalImg.src = imgElement.src;
-      modalImg.alt = imgElement.alt;
-      caption.textContent = imgElement.alt;
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      modal.classList.add('active');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeImage() {
-      document.getElementById('imgModal').classList.remove('active');
-      document.body.style.overflow = '';
-    }
-
-    document.getElementById('imgModal').addEventListener('click', function (e) {
-      if (e.target === this) closeImage();
+    // Тема
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeImage();
-    });
+    // Уведомления
+    window.toast = function(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+    };
 
-    /* ===== Переключатель темы ===== */
-    (function () {
-      const toggleBtn = document.getElementById('themeToggle');
-      if (!toggleBtn) return;
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-      toggleBtn.addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        if (document.documentElement.classList.contains('dark')) {
-          localStorage.setItem('theme', 'dark');
-        } else {
-          localStorage.setItem('theme', 'light');
+    let isAdmin = false;
+    let currentUser = null;
+
+    async function init() {
+      // 1. Проверяем, админ ли зашел
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        const { data: profile } = await supabase.from('profiles').select('role').eq('id', currentUser.id).single();
+        if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
+          isAdmin = true;
+          document.getElementById('adminPanel').classList.add('active');
         }
-      });
-    })();
-
-    /* ===== Переход в ЛК ===== */
-    function goToProfile(e) {
-      if (e) e.preventDefault();
-      if (localStorage.getItem('lm_logged') === 'true') {
-        window.location.href = 'profile.html';
-      } else {
-        window.location.href = 'login.html';
       }
+
+      // 2. Загружаем машины
+      loadCars();
     }
+
+    async function loadCars() {
+      const grid = document.getElementById('carsGrid');
+      const { data: cars, error } = await supabase.from('cars').select('*').order('created_at', { ascending: false });
+
+      if (error) {
+        grid.innerHTML = '<p style="color: var(--accent);">Ошибка загрузки машин.</p>';
+        return;
+      }
+
+      if (cars.length === 0) {
+        grid.innerHTML = '<p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">В гараже пока нет машин.</p>';
+        return;
+      }
+
+      grid.innerHTML = '';
+      cars.forEach(car => {
+        const card = document.createElement('div');
+        card.className = 'car-card';
+        
+        // Кнопка удаления (видна только админам)
+        let deleteBtn = isAdmin ? `<button class="btn-delete-car" onclick="deleteCar('${car.id}', '${car.image_url}')">✖</button>` : '';
+
+        card.innerHTML = `
+          ${deleteBtn}
+          <img src="${car.image_url}" class="car-image" alt="${car.name}">
+          <div class="car-info">
+            <div class="car-name">${car.name}</div>
+            <div class="car-price">${car.price || ''}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    window.uploadCar = async function() {
+      const name = document.getElementById('carName').value.trim();
+      const price = document.getElementById('carPrice').value.trim();
+      const fileInput = document.getElementById('carImage');
+      const file = fileInput.files[0];
+      const btn = document.getElementById('uploadBtn');
+
+      if (!name || !file) {
+        toast('Введите название и выберите фото', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Загрузка...';
+
+      try {
+        // 1. Генерируем уникальное имя файла
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+
+        // 2. Загружаем в бакет 'cars'
+        const { error: uploadError } = await supabase.storage.from('cars').upload(fileName, file);
+        if (uploadError) throw uploadError;
+
+        // 3. Получаем публичную ссылку
+        const { data } = supabase.storage.from('cars').getPublicUrl(fileName);
+
+        // 4. Сохраняем в базу данных
+        const { error: dbError } = await supabase.from('cars').insert([{
+          name: name,
+          price: price,
+          image_url: data.publicUrl
+        }]);
+        if (dbError) throw dbError;
+
+        toast('Машина успешно добавлена!', 'success');
+        
+        // Очищаем форму
+        document.getElementById('carName').value = '';
+        document.getElementById('carPrice').value = '';
+        fileInput.value = '';
+        
+        loadCars();
+
+      } catch (err) {
+        console.error(err);
+        toast('Ошибка: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Загрузить машину';
+      }
+    };
+
+    window.deleteCar = async function(id, imageUrl) {
+      if (!confirm('Удалить эту машину?')) return;
+
+      try {
+        // 1. Удаляем запись из базы
+        await supabase.from('cars').delete().eq('id', id);
+        
+        // 2. Пытаемся удалить сам файл из хранилища (опционально)
+        const fileName = imageUrl.split('/').pop();
+        await supabase.storage.from('cars').remove([fileName]);
+
+        toast('Машина удалена', 'success');
+        loadCars();
+      } catch (err) {
+        toast('Ошибка удаления', 'error');
+      }
+    };
+
+    init();
   </script>
 </body>
 </html>
