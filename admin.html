@@ -271,6 +271,7 @@
 
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4 };
 
+    // ДОБАВИЛИ car_delete В СПИСОК ДЕЙСТВИЙ
     const ACTION_LABELS = {
       role_change: 'Смена роли',
       balance_add: 'Начисление',
@@ -278,7 +279,8 @@
       nickname_change: 'Смена ника',
       payout_approve: 'Одобрение заявки',
       payout_reject: 'Отклонение заявки',
-      payout_clear_rejected: 'Очистка отклонённых'
+      payout_clear_rejected: 'Очистка отклонённых',
+      car_delete: 'Удаление машины' 
     };
 
     let currentAdmin = null;
@@ -484,7 +486,6 @@
               
               <div class="balance-box">
                 <span class="balance-text">${user.balance || 0} $</span>
-                <!-- Кнопка ведет на полноценную страницу профиля -->
                 <a href="profile.html?view_id=${user.id}" class="btn-history-link">История →</a>
               </div>
 
@@ -817,7 +818,6 @@
       }
     };
 
-    // Старая функция openHistory оставлена (на случай вызова), но кнопка теперь ссылается на profile.html
     window.openHistory = async function(userId, nickname) {
       document.getElementById('historyTitle').textContent = `История: ${nickname}`;
       const list = document.getElementById('historyList');
@@ -859,6 +859,7 @@
         const label = ACTION_LABELS[l.action] || l.action;
         let detailsText = '—';
         const d = l.details || {};
+        
         if (l.action === 'role_change')      detailsText = `${d.from || '?'} → ${d.to}`;
         if (l.action === 'nickname_change')  detailsText = `${d.from || '?'} → ${d.to}`;
         if (l.action === 'balance_add')      detailsText = `+${d.amount} $ (было ${d.before}, стало ${d.after})`;
@@ -866,6 +867,11 @@
         if (l.action === 'payout_approve' || l.action === 'payout_reject')
                                              detailsText = `${d.amount} $ (заявка ${String(d.request_id).slice(0,8)}…)`;
         if (l.action === 'payout_clear_rejected') detailsText = `удалено: ${d.deleted_count}`;
+        
+        // Специально для удаления машины
+        if (l.action === 'car_delete') {
+          detailsText = `Машина удалена из гаража`;
+        }
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
