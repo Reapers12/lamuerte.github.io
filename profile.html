@@ -58,12 +58,13 @@
     html.dark .theme-btn .icon-moon { display: block; }
 
     section.block { padding: 2rem 1.5rem; max-width: 1000px; margin: 0 auto; flex: 1; width: 100%; }
-    .profile-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; }
+    .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
     
     /* Карточка слева */
     .profile-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; border-top: 3px solid var(--accent); height: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     
-    .avatar-wrapper { position: relative; width: 100px; height: 100px; margin: 0 auto 1rem; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; color: var(--accent); border: 3px solid var(--border); overflow: hidden; cursor: pointer; transition: 0.2s; }
+    /* УВЕЛИЧИЛИ АВАТАРКУ ДО 125PX */
+    .avatar-wrapper { position: relative; width: 125px; height: 125px; margin: 0 auto 1.2rem; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: 800; color: var(--accent); border: 3px solid var(--border); overflow: hidden; cursor: pointer; transition: 0.2s; }
     .avatar-wrapper:hover { border-color: var(--accent); }
     .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.2s; color: #fff; }
@@ -128,7 +129,8 @@
     .member-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--panel); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--accent); }
     .member-name { font-weight: 700; font-size: 1rem; }
     .member-role { font-size: 0.75rem; color: var(--gold); font-weight: 600; text-transform: uppercase; }
-    .member-stats { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; }
+    .member-stats { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; align-items: center; }
+    .member-lastseen { font-size: 0.8rem; color: var(--blue); font-weight: 600; }
 
     .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; color: transparent !important; }
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
@@ -513,12 +515,23 @@
       users.forEach(user => {
         const card = document.createElement('div');
         card.className = 'member-card';
+        
         let displayName = user.nickname;
         if (displayName && displayName.includes('@')) displayName = displayName.split('@')[0];
         
         let avatarHtml = user.avatar 
           ? `<img src="${user.avatar}" class="member-avatar" alt="${displayName}">`
           : `<div class="member-avatar">${displayName.charAt(0).toUpperCase()}</div>`;
+
+        // ФОРМАТИРОВАНИЕ ДАТЫ ПОСЛЕДНЕГО ВИЗИТА
+        let lastSeenText = 'Неизвестно';
+        if (user.last_seen) {
+          const d = new Date(user.last_seen);
+          lastSeenText = d.toLocaleString('ru-RU', { 
+            day: '2-digit', month: '2-digit', year: 'numeric', 
+            hour: '2-digit', minute: '2-digit' 
+          });
+        }
 
         card.style.cursor = 'pointer';
         card.onclick = () => { window.location.href = `profile.html?view_id=${user.id}`; };
@@ -532,6 +545,7 @@
           <div class="member-stats">
             <span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span>
             <span>📋 ${user.contracts || 0} контрактов</span>
+            <span class="member-lastseen" title="Последний визит">🕒 ${lastSeenText}</span>
           </div>
         `;
         list.appendChild(card);
