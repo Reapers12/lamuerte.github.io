@@ -59,15 +59,13 @@
     .car-image-wrapper { position: relative; width: 100%; height: 200px; overflow: hidden; background: var(--bg); }
     .car-image { width: 100%; height: 100%; object-fit: cover; transition: 0.4s ease; }
     
-    /* При наведении картинка чуть приближается и темнеет */
     .car-card:hover .car-image { transform: scale(1.05); filter: brightness(0.4); }
 
-    /* ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ НАВЕДЕНИИ */
     .car-overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
-      opacity: 0; transition: opacity 0.3s ease; padding: 1rem; text-align: center; z-index: 2;
+      opacity: 0; transition: opacity 0.3s ease; padding: 1rem; text-align: center; z-index: 2; pointer-events: none;
     }
-    .car-card:hover .car-overlay { opacity: 1; }
+    .car-card:hover .car-overlay { opacity: 1; pointer-events: auto; }
 
     .overlay-specs { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 200px; }
     .overlay-row { display: flex; justify-content: space-between; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 0.3rem; }
@@ -76,22 +74,13 @@
     .overlay-value.fuel { color: var(--blue); }
     .overlay-value.rank { color: var(--gold); }
 
-    .btn-delete-hover {
-      margin-top: 1rem; background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.2rem;
-      border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;
-      display: none; /* Скрыто по умолчанию, покажем через JS для админов */
-    }
-    .btn-delete-hover:hover { background: #fff; color: var(--accent); transform: scale(1.05); }
-    body.is-admin .btn-delete-hover { display: block; }
-
-    /* Нижняя часть карточки (Название) */
     .car-info { padding: 1.25rem; display: flex; justify-content: center; align-items: center; }
     .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); text-align: center; }
 
-    /* АДМИН ПАНЕЛЬ ДЛЯ ЗАГРУЗКИ */
-    .admin-upload-panel { display: none; background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 2rem; margin-top: 3rem; }
-    .admin-upload-panel.active { display: block; }
-    .admin-upload-panel h3 { margin-bottom: 1.5rem; color: var(--accent); text-align: center; font-size: 1.3rem; }
+    /* ПАНЕЛИ УПРАВЛЕНИЯ (АДМИН) */
+    .admin-panel { display: none; background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 2rem; margin-top: 3rem; }
+    .admin-panel.active { display: block; }
+    .admin-panel h3 { margin-bottom: 1.5rem; color: var(--accent); text-align: center; font-size: 1.3rem; }
     .upload-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
     
     .form-group { margin-bottom: 1rem; }
@@ -100,9 +89,16 @@
     .form-group select { cursor: pointer; }
     .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
     
-    .btn-upload { background: var(--accent); color: #fff; border: none; padding: 0.9rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; font-size: 1rem; }
-    .btn-upload:hover { background: #a93226; transform: translateY(-2px); }
+    .btn-upload { background: var(--green); color: #fff; border: none; padding: 0.9rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; font-size: 1rem; }
+    .btn-upload:hover { background: #3d8b40; transform: translateY(-2px); }
     .btn-upload:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ПАНЕЛЬ УДАЛЕНИЯ */
+    .delete-panel { border-color: rgba(192, 57, 43, 0.4); background: rgba(192, 57, 43, 0.05); margin-top: 1.5rem; }
+    .delete-grid { display: flex; gap: 1rem; align-items: flex-end; }
+    .delete-grid .form-group { flex: 1; margin-bottom: 0; }
+    .btn-delete { background: var(--accent); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.95rem; height: 43px; white-space: nowrap; }
+    .btn-delete:hover { background: #a93226; transform: translateY(-2px); }
 
     /* TOAST */
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
@@ -110,7 +106,7 @@
     .toast.success { border-left-color: var(--green); }
     .toast.error { border-left-color: var(--accent); }
 
-    @media (max-width: 900px) { .upload-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .upload-grid, .delete-grid { flex-direction: column; grid-template-columns: 1fr; align-items: stretch; } }
     @media (max-width: 768px) {
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; }
@@ -147,8 +143,9 @@
       <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка...</p>
     </div>
 
-    <!-- СКРЫТАЯ ПАНЕЛЬ АДМИНА -->
-    <div class="admin-upload-panel" id="adminPanel">
+    <!-- АДМИН ПАНЕЛИ -->
+    <div class="admin-panel" id="adminPanel">
+      <!-- Форма добавления -->
       <h3>Добавить транспорт в гараж</h3>
       
       <div class="upload-grid">
@@ -186,6 +183,21 @@
       </div>
       
       <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
+
+      <!-- Панель удаления -->
+      <div class="admin-panel delete-panel" style="display: block; margin-top: 2rem;">
+        <h3 style="color: var(--accent);">Удалить транспорт</h3>
+        <div class="delete-grid">
+          <div class="form-group">
+            <label>Выберите машину из списка</label>
+            <select id="deleteCarSelect">
+              <option value="" disabled selected>Сначала загрузите машины...</option>
+            </select>
+          </div>
+          <button class="btn-delete" onclick="deleteSelectedCar()">✖ Удалить</button>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -197,6 +209,8 @@
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const WEBHOOK_AUDIT = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
 
     // Тема
     document.getElementById('themeToggle').addEventListener('click', () => {
@@ -216,18 +230,19 @@
 
     let isAdmin = false;
     let currentUser = null;
+    let currentNickname = '';
 
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (session) {
         currentUser = session.user;
-        const { data: profile } = await supabase.from('profiles').select('role').eq('id', currentUser.id).single();
+        const { data: profile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).single();
+        if (profile) currentNickname = profile.nickname;
         
         // Проверяем права
         if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
           isAdmin = true;
-          document.body.classList.add('is-admin');
           document.getElementById('adminPanel').classList.add('active');
         }
       }
@@ -237,32 +252,34 @@
 
     async function loadCars() {
       const grid = document.getElementById('carsGrid');
+      const select = document.getElementById('deleteCarSelect');
+      
       const { data: cars, error } = await supabase.from('cars').select('*').order('min_rank', { ascending: true });
 
       if (error) {
-        grid.innerHTML = '<p style="color: var(--accent); text-align: center; grid-column: 1 / -1;">Ошибка загрузки. Проверьте подключение.</p>';
+        grid.innerHTML = '<p style="color: var(--accent); text-align: center; grid-column: 1 / -1;">Ошибка загрузки.</p>';
         return;
       }
 
       if (cars.length === 0) {
         grid.innerHTML = '<p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">В гараже пока нет машин.</p>';
+        select.innerHTML = '<option value="" disabled selected>Нет доступных машин для удаления</option>';
         return;
       }
 
       const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Глава семьи' };
 
+      // 1. Рендерим карточки
       grid.innerHTML = '';
       cars.forEach(car => {
         const card = document.createElement('div');
         card.className = 'car-card';
-        
         const rankText = rankTitles[car.min_rank] || car.min_rank;
 
         card.innerHTML = `
           <div class="car-image-wrapper">
             <img src="${car.image_url}" class="car-image" alt="${car.name}">
             
-            <!-- Всплывающая панель характеристик -->
             <div class="car-overlay">
               <div class="overlay-specs">
                 <div class="overlay-row">
@@ -274,11 +291,6 @@
                   <span class="overlay-value rank">${car.min_rank} р. (${rankText})</span>
                 </div>
               </div>
-              
-              <!-- Кнопка удаления (появится только у админов) -->
-              <button class="btn-delete-hover" onclick="deleteCar('${car.id}', '${car.image_url}')">
-                ✖ Удалить
-              </button>
             </div>
           </div>
 
@@ -288,6 +300,14 @@
         `;
         grid.appendChild(card);
       });
+
+      // 2. Заполняем выпадающий список для удаления (если мы админ)
+      if (isAdmin) {
+        select.innerHTML = '<option value="" disabled selected>Выберите машину...</option>';
+        cars.forEach(car => {
+          select.innerHTML += `<option value="${car.id}" data-img="${car.image_url}" data-name="${car.name}">${car.name}</option>`;
+        });
+      }
     }
 
     window.uploadCar = async function() {
@@ -313,7 +333,7 @@
         const { error: uploadError } = await supabase.storage.from('cars').upload(fileName, file);
         if (uploadError) throw uploadError;
 
-        const { data } = await supabase.storage.from('cars').getPublicUrl(fileName);
+        const { data } = supabase.storage.from('cars').getPublicUrl(fileName);
 
         const { error: dbError } = await supabase.from('cars').insert([{
           name: name,
@@ -341,15 +361,53 @@
       }
     };
 
-    window.deleteCar = async function(id, imageUrl) {
-      if (!confirm('Вы уверены, что хотите удалить этот транспорт из гаража?')) return;
+    // ФУНКЦИЯ УДАЛЕНИЯ ИЗ СПИСКА С ЛОГИРОВАНИЕМ
+    window.deleteSelectedCar = async function() {
+      const select = document.getElementById('deleteCarSelect');
+      const carId = select.value;
+      const selectedOption = select.options[select.selectedIndex];
+      
+      if (!carId) {
+        toast('Сначала выберите машину из списка', 'error');
+        return;
+      }
+
+      const carName = selectedOption.getAttribute('data-name');
+      const imageUrl = selectedOption.getAttribute('data-img');
+
+      if (!confirm(`Вы уверены, что хотите удалить ${carName}?`)) return;
 
       try {
-        const { error: dbError } = await supabase.from('cars').delete().eq('id', id);
+        // 1. Удаляем из БД
+        const { error: dbError } = await supabase.from('cars').delete().eq('id', carId);
         if (dbError) throw dbError;
         
-        const fileName = imageUrl.split('/').pop();
-        await supabase.storage.from('cars').remove([fileName]);
+        // 2. Удаляем картинку из хранилища
+        if (imageUrl) {
+          const fileName = imageUrl.split('/').pop();
+          await supabase.storage.from('cars').remove([fileName]);
+        }
+
+        // 3. ЗАПИСЫВАЕМ В АУДИТ-ЛОГ (admin_logs)
+        await supabase.rpc('log_admin_action', {
+          p_action: 'car_delete',
+          p_target_user_id: null,
+          p_target_nick: carName, // Сохраняем название машины в поле target_nick
+          p_details: { car_id: carId, image_url: imageUrl }
+        });
+
+        // 4. УВЕДОМЛЕНИЕ В DISCORD
+        if (WEBHOOK_AUDIT) {
+          await fetch(WEBHOOK_AUDIT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: "La Muerte | Аудит",
+              content: `🚗 **Удаление транспорта**\n**Админ:** ${currentNickname}\n**Удалил машину:** ${carName}`,
+              allowed_mentions: { parse: [] }
+            })
+          }).catch(() => {});
+        }
 
         toast('Транспорт успешно удален', 'success');
         loadCars(); 
