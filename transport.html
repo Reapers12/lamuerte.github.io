@@ -74,11 +74,10 @@
     .overlay-value.fuel { color: var(--blue); }
     .overlay-value.rank { color: var(--gold); }
 
-    /* КНОПКА УДАЛЕНИЯ (В ЦЕНТРЕ) */
     .btn-delete-hover {
       background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.2rem;
       border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;
-      display: none; /* Скрыто по умолчанию, покажем через JS для админов */
+      display: none;
     }
     .btn-delete-hover:hover { background: #fff; color: var(--accent); transform: scale(1.05); }
     body.is-admin .btn-delete-hover { display: block; }
@@ -102,6 +101,16 @@
     .btn-upload:hover { background: #3d8b40; transform: translateY(-2px); }
     .btn-upload:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
+    /* ИСТОРИЯ УДАЛЕНИЙ */
+    .history-panel { border-color: var(--border); border-style: solid; background: rgba(128,128,128,0.02); margin-top: 2rem; }
+    .history-panel h3 { color: var(--text); }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .history-table th, .history-table td { padding: 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .history-table th { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 0.75rem; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table td { color: var(--text); }
+    .history-table .h-name { color: var(--accent); font-weight: 700; }
+
     /* TOAST */
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
     .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; }
@@ -113,6 +122,7 @@
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; }
       .cars-grid { grid-template-columns: 1fr; }
+      .history-table th, .history-table td { padding: 0.5rem; font-size: 0.8rem; }
     }
   </style>
 </head>
@@ -145,45 +155,66 @@
       <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка...</p>
     </div>
 
-    <!-- АДМИН ПАНЕЛЬ (Только добавление) -->
-    <div class="admin-panel" id="adminPanel">
-      <h3>Добавить транспорт в гараж</h3>
+    <!-- БЛОКИ ДЛЯ АДМИНА -->
+    <div id="adminArea" style="display: none;">
       
-      <div class="upload-grid">
-        <div class="form-group">
-          <label>Название машины</label>
-          <input type="text" id="carName" placeholder="Например: BMW M5 F90">
+      <!-- Форма добавления -->
+      <div class="admin-panel active">
+        <h3>Добавить транспорт в гараж</h3>
+        <div class="upload-grid">
+          <div class="form-group">
+            <label>Название машины</label>
+            <input type="text" id="carName" placeholder="Например: BMW M5 F90">
+          </div>
+          <div class="form-group">
+            <label>Топливо</label>
+            <select id="carFuel">
+              <option value="" disabled selected>Выберите топливо...</option>
+              <option value="Regular">Regular</option>
+              <option value="Plus">Plus</option>
+              <option value="Premium">Premium</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electro">Electro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Доступно с ранга</label>
+            <select id="carRank">
+              <option value="" disabled selected>Выберите ранг...</option>
+              <option value="1">1 ранг — Новичок</option>
+              <option value="2">2 ранг — Стажер</option>
+              <option value="3">3 ранг — Кровь семьи</option>
+              <option value="4">4 ранг — Доверенный</option>
+              <option value="5">5 ранг — Глава семьи</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
-          <label>Топливо</label>
-          <select id="carFuel">
-            <option value="" disabled selected>Выберите топливо...</option>
-            <option value="Regular">Regular</option>
-            <option value="Plus">Plus</option>
-            <option value="Premium">Premium</option>
-            <option value="Diesel">Diesel</option>
-            <option value="Electro">Electro</option>
-          </select>
+          <label>Фотография машины (с компьютера)</label>
+          <input type="file" id="carImage" accept="image/*">
         </div>
-        <div class="form-group">
-          <label>Доступно с ранга</label>
-          <select id="carRank">
-            <option value="" disabled selected>Выберите ранг...</option>
-            <option value="1">1 ранг — Новичок</option>
-            <option value="2">2 ранг — Стажер</option>
-            <option value="3">3 ранг — Кровь семьи</option>
-            <option value="4">4 ранг — Доверенный</option>
-            <option value="5">5 ранг — Глава семьи</option>
-          </select>
+        <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
+      </div>
+
+      <!-- История удалений -->
+      <div class="admin-panel history-panel active">
+        <h3>История удалений</h3>
+        <div style="overflow-x: auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Дата</th>
+                <th>Админ</th>
+                <th>Удаленная машина</th>
+              </tr>
+            </thead>
+            <tbody id="deleteHistoryBody">
+              <tr><td colspan="3" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      
-      <div class="form-group">
-        <label>Фотография машины (с компьютера)</label>
-        <input type="file" id="carImage" accept="image/*">
-      </div>
-      
-      <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
+
     </div>
   </div>
 
@@ -226,11 +257,10 @@
         const { data: profile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).single();
         if (profile) currentNickname = profile.nickname;
         
-        // Проверяем права: Админ, Глава, Заместитель
         if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
           isAdmin = true;
-          document.body.classList.add('is-admin'); // Показываем кнопку удаления в CSS
-          document.getElementById('adminPanel').classList.add('active');
+          document.body.classList.add('is-admin');
+          document.getElementById('adminArea').style.display = 'block';
         }
       }
 
@@ -276,7 +306,6 @@
                 </div>
               </div>
               
-              <!-- Кнопка удаления (видна только админам, появляется при наведении) -->
               <button class="btn-delete-hover" onclick="deleteCar('${car.id}', '${car.image_url}', '${car.name}')">
                 ✖ Удалить
               </button>
@@ -288,6 +317,46 @@
           </div>
         `;
         grid.appendChild(card);
+      });
+
+      // Загружаем историю удалений, если мы админ
+      if (isAdmin) loadDeleteHistory();
+    }
+
+    async function loadDeleteHistory() {
+      const tbody = document.getElementById('deleteHistoryBody');
+      
+      const { data: logs, error } = await supabase
+        .from('admin_logs')
+        .select('*')
+        .eq('action', 'car_delete')
+        .order('created_at', { ascending: false })
+        .limit(20); // Показываем последние 20 удалений
+
+      if (error || !logs) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--accent);">Ошибка загрузки истории</td></tr>';
+        return;
+      }
+
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--muted);">История пуста</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      logs.forEach(log => {
+        const date = new Date(log.created_at).toLocaleString('ru-RU', { 
+          day: '2-digit', month: '2-digit', year: '2-digit', 
+          hour: '2-digit', minute: '2-digit' 
+        });
+        
+        tbody.innerHTML += `
+          <tr>
+            <td style="color: var(--muted); font-size: 0.85rem;">${date}</td>
+            <td>${log.admin_nick || 'Неизвестный'}</td>
+            <td class="h-name">${log.target_nick || '—'}</td>
+          </tr>
+        `;
       });
     }
 
@@ -342,22 +411,18 @@
       }
     };
 
-    // ФУНКЦИЯ УДАЛЕНИЯ С КАРТОЧКИ (С ЛОГИРОВАНИЕМ)
     window.deleteCar = async function(id, imageUrl, carName) {
       if (!confirm(`Вы уверены, что хотите удалить ${carName}?`)) return;
 
       try {
-        // 1. Удаляем запись из базы данных
         const { error: dbError } = await supabase.from('cars').delete().eq('id', id);
         if (dbError) throw dbError;
         
-        // 2. Удаляем файл картинки из Storage
         if (imageUrl) {
           const fileName = imageUrl.split('/').pop();
           await supabase.storage.from('cars').remove([fileName]);
         }
 
-        // 3. ЗАПИСЫВАЕМ В АУДИТ-ЛОГ (admin_logs)
         await supabase.rpc('log_admin_action', {
           p_action: 'car_delete',
           p_target_user_id: null,
@@ -365,7 +430,6 @@
           p_details: { car_id: id, image_url: imageUrl }
         });
 
-        // 4. УВЕДОМЛЕНИЕ В DISCORD
         if (WEBHOOK_AUDIT) {
           await fetch(WEBHOOK_AUDIT, {
             method: 'POST',
@@ -379,7 +443,7 @@
         }
 
         toast('Транспорт успешно удален', 'success');
-        loadCars(); 
+        loadCars(); // Обновит и карточки, и таблицу истории
       } catch (err) {
         console.error(err);
         toast('Ошибка при удалении: ' + err.message, 'error');
