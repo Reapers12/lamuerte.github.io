@@ -55,52 +55,38 @@
       overflow: hidden; transition: 0.3s; position: relative; display: flex; flex-direction: column;
     }
     .car-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(192, 57, 43, 0.2); border-color: var(--accent); }
-    .car-image { width: 100%; height: 200px; object-fit: cover; background: var(--bg); }
-    .car-info { padding: 1.25rem; display: flex; justify-content: space-between; align-items: center; }
-
-    .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); }
-
-    /* КНОПКА "ТРИ ТОЧКИ" */
-    .btn-menu { 
-      background: rgba(255,255,255,0.1); border: 1px solid var(--border); color: var(--text); 
-      width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; 
-      cursor: pointer; transition: 0.2s; font-size: 1.2rem; line-height: 1;
-    }
-    .btn-menu:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* ВЫПАДАЮЩЕЕ МЕНЮ */
-    .dropdown-menu {
-      display: none; position: absolute; top: 60px; right: 15px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 220px; z-index: 10;
-      animation: fadeInDown 0.2s ease;
-    }
-    .dropdown-menu.active { display: flex; flex-direction: column; }
     
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .dropdown-header { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-
-    .dropdown-item { padding: 0.75rem 1rem; display: flex; justify-content: space-between; font-size: 0.9rem; border-bottom: 1px solid var(--border); }
-    .dropdown-item:last-child { border-bottom: none; }
-    .dropdown-label { color: var(--muted); }
-    .dropdown-value { font-weight: 700; color: var(--text); }
-    .dropdown-value.fuel { color: var(--blue); }
-    .dropdown-value.rank { color: var(--gold); }
-
-    .dropdown-delete { 
-      padding: 0.75rem 1rem; background: rgba(192, 57, 43, 0.1); color: var(--accent); 
-      border: none; text-align: left; font-family: inherit; font-weight: 700; font-size: 0.9rem; 
-      cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 0.5rem; border-radius: 0 0 8px 8px;
-    }
-    .dropdown-delete:hover { background: var(--accent); color: #fff; }
+    .car-image-wrapper { position: relative; width: 100%; height: 200px; overflow: hidden; background: var(--bg); }
+    .car-image { width: 100%; height: 100%; object-fit: cover; transition: 0.4s ease; }
     
-    /* Скрываем кнопку удаления для обычных игроков */
-    .dropdown-delete { display: none; }
-    body.is-admin .dropdown-delete { display: flex; }
+    /* При наведении картинка чуть приближается и темнеет */
+    .car-card:hover .car-image { transform: scale(1.05); filter: brightness(0.4); }
+
+    /* ВСПЛЫВАЮЩАЯ ПАНЕЛЬ ПРИ НАВЕДЕНИИ */
+    .car-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      opacity: 0; transition: opacity 0.3s ease; padding: 1rem; text-align: center; z-index: 2;
+    }
+    .car-card:hover .car-overlay { opacity: 1; }
+
+    .overlay-specs { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 200px; }
+    .overlay-row { display: flex; justify-content: space-between; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 0.3rem; }
+    .overlay-label { color: #ccc; font-weight: 600; }
+    .overlay-value { font-weight: 800; color: #fff; }
+    .overlay-value.fuel { color: var(--blue); }
+    .overlay-value.rank { color: var(--gold); }
+
+    .btn-delete-hover {
+      margin-top: 1rem; background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.2rem;
+      border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem;
+      display: none; /* Скрыто по умолчанию, покажем через JS для админов */
+    }
+    .btn-delete-hover:hover { background: #fff; color: var(--accent); transform: scale(1.05); }
+    body.is-admin .btn-delete-hover { display: block; }
+
+    /* Нижняя часть карточки (Название) */
+    .car-info { padding: 1.25rem; display: flex; justify-content: center; align-items: center; }
+    .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); text-align: center; }
 
     /* АДМИН ПАНЕЛЬ ДЛЯ ЗАГРУЗКИ */
     .admin-upload-panel { display: none; background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 2rem; margin-top: 3rem; }
@@ -153,11 +139,10 @@
 
   <section class="page-hero">
     <h1>Транспорт <em>La Muerte</em></h1>
-    <p>Автопарк нашей семьи. Нажмите на три точки в углу карточки, чтобы узнать характеристики.</p>
+    <p>Автопарк нашей семьи. Наведите мышку на машину, чтобы увидеть характеристики.</p>
   </section>
 
   <div class="container">
-    <!-- Сюда будут загружаться карточки машин -->
     <div class="cars-grid" id="carsGrid">
       <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка...</p>
     </div>
@@ -232,24 +217,6 @@
     let isAdmin = false;
     let currentUser = null;
 
-    // Закрытие меню при клике вне его
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.btn-menu') && !e.target.closest('.dropdown-menu')) {
-        document.querySelectorAll('.dropdown-menu.active').forEach(menu => {
-          menu.classList.remove('active');
-        });
-      }
-    });
-
-    // Открытие/закрытие меню
-    window.toggleMenu = function(btn) {
-      const menu = btn.nextElementSibling;
-      document.querySelectorAll('.dropdown-menu.active').forEach(m => {
-        if (m !== menu) m.classList.remove('active');
-      });
-      menu.classList.toggle('active');
-    };
-
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       
@@ -292,29 +259,31 @@
         const rankText = rankTitles[car.min_rank] || car.min_rank;
 
         card.innerHTML = `
-          <img src="${car.image_url}" class="car-image" alt="${car.name}">
-          
-          <div class="car-info">
-            <div class="car-name">${car.name}</div>
-            <button class="btn-menu" onclick="toggleMenu(this)">⋮</button>
+          <div class="car-image-wrapper">
+            <img src="${car.image_url}" class="car-image" alt="${car.name}">
+            
+            <!-- Всплывающая панель характеристик -->
+            <div class="car-overlay">
+              <div class="overlay-specs">
+                <div class="overlay-row">
+                  <span class="overlay-label">⛽ Топливо</span>
+                  <span class="overlay-value fuel">${car.fuel || '—'}</span>
+                </div>
+                <div class="overlay-row">
+                  <span class="overlay-label">🏅 Доступ</span>
+                  <span class="overlay-value rank">${car.min_rank} р. (${rankText})</span>
+                </div>
+              </div>
+              
+              <!-- Кнопка удаления (появится только у админов) -->
+              <button class="btn-delete-hover" onclick="deleteCar('${car.id}', '${car.image_url}')">
+                ✖ Удалить
+              </button>
+            </div>
           </div>
 
-          <!-- ВЫПАДАЮЩЕЕ МЕНЮ -->
-          <div class="dropdown-menu">
-            <div class="dropdown-header">Характеристики</div>
-            <div class="dropdown-item">
-              <span class="dropdown-label">⛽ Топливо</span>
-              <span class="dropdown-value fuel">${car.fuel || '—'}</span>
-            </div>
-            <div class="dropdown-item">
-              <span class="dropdown-label">🏅 Доступ</span>
-              <span class="dropdown-value rank">с ${car.min_rank} р. (${rankText})</span>
-            </div>
-            
-            <!-- Кнопка удаления (видна только админам благодаря CSS) -->
-            <button class="dropdown-delete" onclick="deleteCar('${car.id}', '${car.image_url}')">
-              ✖ Удалить транспорт
-            </button>
+          <div class="car-info">
+            <div class="car-name">${car.name}</div>
           </div>
         `;
         grid.appendChild(card);
@@ -344,7 +313,7 @@
         const { error: uploadError } = await supabase.storage.from('cars').upload(fileName, file);
         if (uploadError) throw uploadError;
 
-        const { data } = supabase.storage.from('cars').getPublicUrl(fileName);
+        const { data } = await supabase.storage.from('cars').getPublicUrl(fileName);
 
         const { error: dbError } = await supabase.from('cars').insert([{
           name: name,
