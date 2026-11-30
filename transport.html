@@ -149,11 +149,11 @@
           <label>Доступно с ранга</label>
           <select id="carRank">
             <option value="" disabled selected>Выберите ранг...</option>
-            <option value="1">1 ранг</option>
-            <option value="2">2 ранг</option>
-            <option value="3">3 ранг</option>
-            <option value="4">4 ранг</option>
-            <option value="5">5 ранг</option>
+            <option value="1">1 ранг — Новичок</option>
+            <option value="2">2 ранг — Стажер</option>
+            <option value="3">3 ранг — Кровь семьи</option>
+            <option value="4">4 ранг — Доверенный</option>
+            <option value="5">5 ранг — Глава семьи</option>
           </select>
         </div>
       </div>
@@ -225,12 +225,24 @@
         return;
       }
 
+      // Расшифровка рангов для красивого вывода на карточках
+      const rankTitles = {
+        1: 'Новичок',
+        2: 'Стажер',
+        3: 'Кровь семьи',
+        4: 'Доверенный',
+        5: 'Глава семьи'
+      };
+
       grid.innerHTML = '';
       cars.forEach(car => {
         const card = document.createElement('div');
         card.className = 'car-card';
         
         let deleteBtn = isAdmin ? `<button class="btn-delete-car" onclick="deleteCar('${car.id}', '${car.image_url}')">✖ Удалить</button>` : '';
+        
+        // Если вдруг сохранен неверный ранг, выведем просто цифру
+        const rankText = rankTitles[car.min_rank] || car.min_rank;
 
         card.innerHTML = `
           ${deleteBtn}
@@ -244,7 +256,7 @@
               </div>
               <div class="car-spec-row">
                 <span class="car-spec-label">🏅 Доступ:</span>
-                <span class="car-spec-value rank">с ${car.min_rank} ранга</span>
+                <span class="car-spec-value rank">с ${car.min_rank} ранга (${rankText})</span>
               </div>
             </div>
           </div>
@@ -270,18 +282,14 @@
       btn.textContent = 'Загрузка...';
 
       try {
-        // 1. Генерируем уникальное имя файла
         const fileExt = file.name.split('.').pop();
         const fileName = `${Date.now()}.${fileExt}`;
 
-        // 2. Загружаем в бакет 'cars'
         const { error: uploadError } = await supabase.storage.from('cars').upload(fileName, file);
         if (uploadError) throw uploadError;
 
-        // 3. Получаем публичную ссылку
         const { data } = supabase.storage.from('cars').getPublicUrl(fileName);
 
-        // 4. Сохраняем в базу данных
         const { error: dbError } = await supabase.from('cars').insert([{
           name: name,
           fuel: fuel,
@@ -292,7 +300,6 @@
 
         toast('Машина успешно добавлена!', 'success');
         
-        // Очищаем форму
         document.getElementById('carName').value = '';
         document.getElementById('carFuel').value = '';
         document.getElementById('carRank').value = '';
