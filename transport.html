@@ -25,7 +25,6 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    /* HEADER (копия с других страниц) */
     header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
     header .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
     header .logo span { color: var(--accent); }
@@ -54,21 +53,34 @@
     .car-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(192, 57, 43, 0.2); border-color: var(--accent); }
     .car-image { width: 100%; height: 200px; object-fit: cover; background: var(--bg); }
     .car-info { padding: 1.25rem; }
-    .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
-    .car-price { font-size: 1.1rem; font-weight: 700; color: var(--green); }
+    .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    
+    .car-specs { display: flex; flex-direction: column; gap: 0.5rem; }
+    .car-spec-row { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .car-spec-label { color: var(--muted); font-weight: 600; }
+    .car-spec-value { font-weight: 700; color: var(--text); }
+    .car-spec-value.fuel { color: var(--blue, #3498db); }
+    .car-spec-value.rank { color: var(--gold); }
 
     /* АДМИН ПАНЕЛЬ ДЛЯ ЗАГРУЗКИ */
     .admin-upload-panel { display: none; background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 2rem; margin-top: 3rem; }
     .admin-upload-panel.active { display: block; }
-    .admin-upload-panel h3 { margin-bottom: 1rem; color: var(--accent); text-align: center; }
-    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .admin-upload-panel h3 { margin-bottom: 1.5rem; color: var(--accent); text-align: center; font-size: 1.3rem; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
-    .form-group input { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; }
-    .btn-upload { background: var(--accent); color: #fff; border: none; padding: 0.8rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; }
-    .btn-upload:hover { background: #a93226; }
-    .btn-delete-car { position: absolute; top: 10px; right: 10px; background: rgba(192, 57, 43, 0.9); color: #fff; border: none; border-radius: 4px; padding: 0.4rem 0.6rem; cursor: pointer; font-weight: bold; display: none; }
-    .admin-upload-panel.active ~ .cars-grid .btn-delete-car { display: block; } /* Показываем кнопку удаления, если админ */
+    .form-group input, .form-group select { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.95rem; }
+    .form-group select { cursor: pointer; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+    
+    .btn-upload { background: var(--accent); color: #fff; border: none; padding: 0.9rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; font-size: 1rem; }
+    .btn-upload:hover { background: #a93226; transform: translateY(-2px); }
+    .btn-upload:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    
+    .btn-delete-car { position: absolute; top: 10px; right: 10px; background: rgba(192, 57, 43, 0.9); color: #fff; border: none; border-radius: 4px; padding: 0.4rem 0.6rem; cursor: pointer; font-weight: bold; display: none; z-index: 2; transition: 0.2s; }
+    .btn-delete-car:hover { background: var(--accent); }
+    .admin-upload-panel.active ~ .cars-grid .btn-delete-car { display: block; }
 
     /* TOAST */
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
@@ -76,10 +88,11 @@
     .toast.success { border-left-color: var(--green); }
     .toast.error { border-left-color: var(--accent); }
 
+    @media (max-width: 900px) { .upload-grid { grid-template-columns: 1fr; } }
     @media (max-width: 768px) {
-      .upload-grid { grid-template-columns: 1fr; }
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; }
+      .cars-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -104,7 +117,7 @@
 
   <section class="page-hero">
     <h1>Транспорт <em>La Muerte</em></h1>
-    <p>Автопарк нашей семьи. Актуальные цены и модели.</p>
+    <p>Автопарк нашей семьи. Характеристики и требования к рангу.</p>
   </section>
 
   <div class="container">
@@ -115,21 +128,41 @@
 
     <!-- СКРЫТАЯ ПАНЕЛЬ АДМИНА -->
     <div class="admin-upload-panel" id="adminPanel">
-      <h3>Загрузить новый автомобиль</h3>
+      <h3>Добавить транспорт в гараж</h3>
+      
       <div class="upload-grid">
         <div class="form-group">
           <label>Название машины</label>
           <input type="text" id="carName" placeholder="Например: BMW M5 F90">
         </div>
         <div class="form-group">
-          <label>Цена / Характеристики</label>
-          <input type="text" id="carPrice" placeholder="Например: 250.000$ (Фулл тюнинг)">
+          <label>Топливо</label>
+          <select id="carFuel">
+            <option value="" disabled selected>Выберите топливо...</option>
+            <option value="Regular">Regular</option>
+            <option value="Plus">Plus</option>
+            <option value="Premium">Premium</option>
+            <option value="Diesel">Diesel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Доступно с ранга</label>
+          <select id="carRank">
+            <option value="" disabled selected>Выберите ранг...</option>
+            <option value="1">1 ранг</option>
+            <option value="2">2 ранг</option>
+            <option value="3">3 ранг</option>
+            <option value="4">4 ранг</option>
+            <option value="5">5 ранг</option>
+          </select>
         </div>
       </div>
+      
       <div class="form-group">
         <label>Фотография машины (с компьютера)</label>
         <input type="file" id="carImage" accept="image/*">
       </div>
+      
       <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
     </div>
   </div>
@@ -163,27 +196,27 @@
     let currentUser = null;
 
     async function init() {
-      // 1. Проверяем, админ ли зашел
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
         currentUser = session.user;
         const { data: profile } = await supabase.from('profiles').select('role').eq('id', currentUser.id).single();
-        if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
+        
+        // ПАНЕЛЬ ВИДЯТ ТОЛЬКО АДМИН И ГЛАВА
+        if (profile && ['Администратор', 'Глава'].includes(profile.role)) {
           isAdmin = true;
           document.getElementById('adminPanel').classList.add('active');
         }
       }
 
-      // 2. Загружаем машины
       loadCars();
     }
 
     async function loadCars() {
       const grid = document.getElementById('carsGrid');
-      const { data: cars, error } = await supabase.from('cars').select('*').order('created_at', { ascending: false });
+      const { data: cars, error } = await supabase.from('cars').select('*').order('min_rank', { ascending: true });
 
       if (error) {
-        grid.innerHTML = '<p style="color: var(--accent);">Ошибка загрузки машин.</p>';
+        grid.innerHTML = '<p style="color: var(--accent); text-align: center; grid-column: 1 / -1;">Ошибка загрузки. Проверьте подключение.</p>';
         return;
       }
 
@@ -197,15 +230,23 @@
         const card = document.createElement('div');
         card.className = 'car-card';
         
-        // Кнопка удаления (видна только админам)
-        let deleteBtn = isAdmin ? `<button class="btn-delete-car" onclick="deleteCar('${car.id}', '${car.image_url}')">✖</button>` : '';
+        let deleteBtn = isAdmin ? `<button class="btn-delete-car" onclick="deleteCar('${car.id}', '${car.image_url}')">✖ Удалить</button>` : '';
 
         card.innerHTML = `
           ${deleteBtn}
           <img src="${car.image_url}" class="car-image" alt="${car.name}">
           <div class="car-info">
             <div class="car-name">${car.name}</div>
-            <div class="car-price">${car.price || ''}</div>
+            <div class="car-specs">
+              <div class="car-spec-row">
+                <span class="car-spec-label">⛽ Топливо:</span>
+                <span class="car-spec-value fuel">${car.fuel || '—'}</span>
+              </div>
+              <div class="car-spec-row">
+                <span class="car-spec-label">🏅 Доступ:</span>
+                <span class="car-spec-value rank">с ${car.min_rank} ранга</span>
+              </div>
+            </div>
           </div>
         `;
         grid.appendChild(card);
@@ -214,13 +255,14 @@
 
     window.uploadCar = async function() {
       const name = document.getElementById('carName').value.trim();
-      const price = document.getElementById('carPrice').value.trim();
+      const fuel = document.getElementById('carFuel').value;
+      const rank = document.getElementById('carRank').value;
       const fileInput = document.getElementById('carImage');
       const file = fileInput.files[0];
       const btn = document.getElementById('uploadBtn');
 
-      if (!name || !file) {
-        toast('Введите название и выберите фото', 'error');
+      if (!name || !fuel || !rank || !file) {
+        toast('Заполните все поля и выберите фото', 'error');
         return;
       }
 
@@ -242,7 +284,8 @@
         // 4. Сохраняем в базу данных
         const { error: dbError } = await supabase.from('cars').insert([{
           name: name,
-          price: price,
+          fuel: fuel,
+          min_rank: parseInt(rank),
           image_url: data.publicUrl
         }]);
         if (dbError) throw dbError;
@@ -251,7 +294,8 @@
         
         // Очищаем форму
         document.getElementById('carName').value = '';
-        document.getElementById('carPrice').value = '';
+        document.getElementById('carFuel').value = '';
+        document.getElementById('carRank').value = '';
         fileInput.value = '';
         
         loadCars();
@@ -266,17 +310,15 @@
     };
 
     window.deleteCar = async function(id, imageUrl) {
-      if (!confirm('Удалить эту машину?')) return;
+      if (!confirm('Удалить этот транспорт из гаража?')) return;
 
       try {
-        // 1. Удаляем запись из базы
         await supabase.from('cars').delete().eq('id', id);
         
-        // 2. Пытаемся удалить сам файл из хранилища (опционально)
         const fileName = imageUrl.split('/').pop();
         await supabase.storage.from('cars').remove([fileName]);
 
-        toast('Машина удалена', 'success');
+        toast('Транспорт удален', 'success');
         loadCars();
       } catch (err) {
         toast('Ошибка удаления', 'error');
