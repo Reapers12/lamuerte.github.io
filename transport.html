@@ -78,9 +78,10 @@
     .btn-upload:hover { background: #a93226; transform: translateY(-2px); }
     .btn-upload:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     
-    .btn-delete-car { position: absolute; top: 10px; right: 10px; background: rgba(192, 57, 43, 0.9); color: #fff; border: none; border-radius: 4px; padding: 0.4rem 0.6rem; cursor: pointer; font-weight: bold; display: none; z-index: 2; transition: 0.2s; }
-    .btn-delete-car:hover { background: var(--accent); }
-    .admin-upload-panel.active ~ .cars-grid .btn-delete-car { display: block; }
+    /* КНОПКА УДАЛЕНИЯ */
+    .btn-delete-car { position: absolute; top: 10px; right: 10px; background: rgba(192, 57, 43, 0.9); color: #fff; border: none; border-radius: 4px; padding: 0.4rem 0.6rem; cursor: pointer; font-weight: bold; display: none; z-index: 2; transition: 0.2s; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+    .btn-delete-car:hover { background: var(--accent); transform: scale(1.05); }
+    .is-admin .btn-delete-car { display: block; } /* Показываем кнопку, если есть класс is-admin */
 
     /* TOAST */
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
@@ -198,13 +199,17 @@
 
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
+      
       if (session) {
         currentUser = session.user;
         const { data: profile } = await supabase.from('profiles').select('role').eq('id', currentUser.id).single();
         
-        // ПАНЕЛЬ ВИДЯТ ТОЛЬКО АДМИН И ГЛАВА
-        if (profile && ['Администратор', 'Глава'].includes(profile.role)) {
+        // Проверяем права: Админ, Глава, Заместитель
+        if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
           isAdmin = true;
+          // Добавляем класс на body, чтобы CSS показал кнопки удаления
+          document.body.classList.add('is-admin');
+          // Показываем панель загрузки
           document.getElementById('adminPanel').classList.add('active');
         }
       }
@@ -226,23 +231,15 @@
         return;
       }
 
-      // Расшифровка рангов для красивого вывода на карточках
-      const rankTitles = {
-        1: 'Новичок',
-        2: 'Стажер',
-        3: 'Кровь семьи',
-        4: 'Доверенный',
-        5: 'Глава семьи'
-      };
+      const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Глава семьи' };
 
       grid.innerHTML = '';
       cars.forEach(car => {
         const card = document.createElement('div');
         card.className = 'car-card';
         
-        let deleteBtn = isAdmin ? `<button class="btn-delete-car" onclick="deleteCar('${car.id}', '${car.image_url}')">✖ Удалить</button>` : '';
-        
-        // Если вдруг сохранен неверный ранг, выведем просто цифру
+        // Кнопка удаления рендерится всегда, но CSS её скрывает, если нет класса is-admin на body
+        let deleteBtn = `<button class="btn-delete-car" onclick="deleteCar('${car.id}', '${car.image_url}')">✖ Удалить</button>`;
         const rankText = rankTitles[car.min_rank] || car.min_rank;
 
         card.innerHTML = `
@@ -317,19 +314,24 @@
       }
     };
 
+    // ФУНКЦИЯ УДАЛЕНИЯ
     window.deleteCar = async function(id, imageUrl) {
-      if (!confirm('Удалить этот транспорт из гаража?')) return;
+      if (!confirm('Вы уверены, что хотите удалить этот транспорт из гаража?')) return;
 
       try {
-        await supabase.from('cars').delete().eq('id', id);
+        // 1. Удаляем запись из базы данных
+        const { error: dbError } = await supabase.from('cars').delete().eq('id', id);
+        if (dbError) throw dbError;
         
+        // 2. Удаляем файл картинки из Storage
         const fileName = imageUrl.split('/').pop();
         await supabase.storage.from('cars').remove([fileName]);
 
-        toast('Транспорт удален', 'success');
-        loadCars();
+        toast('Транспорт успешно удален', 'success');
+        loadCars(); // Обновляем список на экране
       } catch (err) {
-        toast('Ошибка удаления', 'error');
+        console.error(err);
+        toast('Ошибка при удалении: ' + err.message, 'error');
       }
     };
 
