@@ -124,8 +124,9 @@
     .member-info { flex: 1; display: flex; flex-direction: column; }
     .member-name { font-weight: 700; font-size: 1.1rem; color: var(--text); }
     .member-role { font-size: 0.8rem; color: var(--gold); font-weight: 600; text-transform: uppercase; }
-    .member-stats { display: flex; gap: 1rem; font-size: 0.9rem; color: var(--muted); flex-wrap: wrap; }
+    .member-stats { display: flex; gap: 1rem; font-size: 0.9rem; color: var(--muted); flex-wrap: wrap; align-items: center; }
     .member-stats span { display: flex; align-items: center; gap: 0.3rem; }
+    .member-lastseen { font-size: 0.8rem; color: var(--blue, #3498db); font-weight: 600; }
     
     .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; color: transparent !important; }
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
@@ -406,6 +407,10 @@
 
       currentUser = session.user;
 
+      // === ОБНОВЛЕНИЕ ВРЕМЕНИ ПОСЛЕДНЕГО ВИЗИТА ===
+      // Записываем текущее время в базу для этого игрока
+      await supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id);
+
       const urlParams = new URLSearchParams(window.location.search);
       const viewId = urlParams.get('view_id');
 
@@ -495,7 +500,6 @@
       content.style.display = 'none';
       empty.style.display = 'none';
 
-      // Получаем последний активный розыгрыш (или последний завершенный)
       const { data: giveaways, error } = await supabase
         .from('giveaways')
         .select('*')
@@ -512,7 +516,6 @@
         loader.style.display = 'none';
         empty.style.display = 'block';
         
-        // Если мы админ, даем форму создания
         if (['Глава', 'Администратор'].includes(currentUserRole)) {
           content.innerHTML = `
             <div class="admin-form">
@@ -537,7 +540,6 @@
       loader.style.display = 'none';
       content.style.display = 'block';
 
-      // Проверяем, участвовал ли игрок (только для активного)
       let hasJoined = false;
       let participantsCount = 0;
 
@@ -553,7 +555,6 @@
 
       let html = '';
 
-      // Панель админа для управления текущим розыгрышем
       if (['Глава', 'Администратор'].includes(currentUserRole) && gw.status === 'active') {
         html += `
           <div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;">
@@ -586,7 +587,6 @@
 
       html += `</div>`;
 
-      // Если админ и розыгрыш завершен, можно создать новый
       if (['Глава', 'Администратор'].includes(currentUserRole) && gw.status === 'finished') {
         html += `
           <div class="admin-form">
@@ -642,7 +642,7 @@
         }]);
 
       if (error) {
-        if (error.code === '23505') { // Уникальный индекс (уже участвует)
+        if (error.code === '23505') { 
           toast('Вы уже участвуете в этом розыгрыше', 'info');
         } else {
           toast('Ошибка: ' + error.message, 'error');
@@ -654,7 +654,6 @@
     };
 
     window.finishGiveaway = async function(giveawayId) {
-      // 1. Получаем участников
       const { data: parts, error: partsError } = await supabase
         .from('giveaway_participants')
         .select('user_id, nickname')
@@ -665,20 +664,16 @@
         return;
       }
 
-      // 2. Выбираем случайного
       const winner = parts[Math.floor(Math.random() * parts.length)];
 
-      // 3. Получаем данные розыгрыша (сумму)
       const { data: gw } = await supabase.from('giveaways').select('prize_amount').eq('id', giveawayId).single();
       if (!gw) return;
 
-      // 4. Начисляем баланс победителю
       const { data: userBalance } = await supabase.from('profiles').select('balance').eq('id', winner.user_id).single();
       const newBalance = (userBalance?.balance || 0) + gw.prize_amount;
 
       await supabase.from('profiles').update({ balance: newBalance }).eq('id', winner.user_id);
       
-      // Запись в транзакции (чтобы отображалось в истории)
       await supabase.from('transactions').insert([{ 
         admin_id: currentUser.id, 
         user_id: winner.user_id, 
@@ -686,7 +681,6 @@
         type: 'add' 
       }]);
 
-      // 5. Обновляем статус розыгрыша
       await supabase.from('giveaways').update({
         status: 'finished',
         winner_id: winner.user_id,
@@ -790,6 +784,17 @@
           avatarHtml = `<div class="member-avatar">${displayName.charAt(0).toUpperCase()}</div>`;
         }
 
+        // Форматируем время последнего визита
+        let lastSeenText = 'Неизвестно';
+        if (user.last_seen) {
+          const d = new Date(user.last_seen);
+          // Формат: 25.11.2024, 14:30
+          lastSeenText = d.toLocaleString('ru-RU', { 
+            day: '2-digit', month: '2-digit', year: 'numeric', 
+            hour: '2-digit', minute: '2-digit' 
+          });
+        }
+
         card.style.cursor = 'pointer';
         card.onclick = () => { window.location.href = `profile.html?view_id=${user.id}`; };
 
@@ -802,6 +807,7 @@
           <div class="member-stats">
             <span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span>
             <span>📋 ${user.contracts || 0} контрактов</span>
+            <span class="member-lastseen" title="Последний раз был на сайте">🕒 ${lastSeenText}</span>
           </div>
         `;
         list.appendChild(card);
