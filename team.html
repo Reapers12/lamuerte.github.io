@@ -275,9 +275,7 @@
   </section>
 
   <section class="block">
-    <div class="team-grid" id="teamGrid">
-      <!-- Карточки будут добавлены через JavaScript -->
-    </div>
+    <div class="team-grid" id="teamGrid"></div>
   </section>
 
   <div class="back-block">
@@ -287,78 +285,55 @@
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
 
   <script>
-    /* ===== Данные команды ===== */
-    const teamData = [
-      {
-        name: "Глава семьи",
-        role: "Основатель / Высший ранг",
-        description: "Ответственный за общее направление, принятие стратегических решений, координацию высших рангов. Заложил фундамент братства и продолжает развивать его.",
-        discord: "#",
-        avatarEmoji: "👑"
-      },
-      {
-        name: "Заместитель главы",
-        role: "Второй в иерархии",
-        description: "Помогает главе, курирует администраторов, принимает решения при отсутствии главы. Обеспечивает стабильность руководства.",
-        discord: "#",
-        avatarEmoji: "🔥"
-      },
-      {
-        name: "Администраторы",
-        role: "Технические администраторы",
-        description: "Отвечают за техническую часть сайта, модерацию Discord, организацию мероприятий. Обеспечивают плавную работу всех процессов.",
-        discord: "#",
-        avatarEmoji: "⚙️"
-      },
-      {
-        name: "Координаторы",
-        role: "Средние ранги",
-        description: "Организуют мероприятия, помогают новичкам, курируют конкретные направления. Связующее звено между руководством и членами семьи.",
-        discord: "#",
-        avatarEmoji: "📋"
-      },
-      {
-        name: "Активные члены",
-        role: "Важные участники",
-        description: "Ключевые игроки, которые активно участвуют в жизни семьи. Помогают другим и выполняют важные задачи.",
-        discord: "#",
-        avatarEmoji: "⭐"
+    /* ===== Загрузка данных команды из JSON ===== */
+    async function loadTeamData() {
+      try {
+        const response = await fetch('team_data.json');
+        if (!response.ok) throw new Error('Ошибка загрузки team_data.json');
+        
+        const data = await response.json();
+        renderMembers(data.members);
+      } catch (error) {
+        console.error('Ошибка:', error);
+        document.getElementById('teamGrid').innerHTML = 
+          '<p style="text-align:center;color:var(--accent)">⚠️ Ошибка загрузки данных команды</p>';
       }
-    ];
+    }
 
     /* ===== Рендеринг карточек ===== */
-    const grid = document.getElementById('teamGrid');
-    
-    teamData.forEach((member, index) => {
-      const card = document.createElement('div');
-      card.className = 'team-member';
+    function renderMembers(members) {
+      const grid = document.getElementById('teamGrid');
       
-      // Определяем цвет для роли
-      let roleClass = '';
-      if (index === 0) roleClass = 'high';
-      else if (index <= 2) roleClass = 'high';
-      
-      const avatarBg = `linear-gradient(135deg, ${member.avatarEmoji === '👑' ? '#d4af37' : member.avatarEmoji === '🔥' ? '#c0392b' : member.avatarEmoji === '⚙️' ? '#666' : '#888', #fff)`;
-      
-      card.innerHTML = `
-        <div class="member-avatar" style="background: ${avatarBg}">
-          ${member.avatarEmoji || '👤'}
-        </div>
+      members.forEach((member, index) => {
+        const card = document.createElement('div');
+        card.className = 'team-member';
         
-        <h3 class="member-name">${member.name}</h3>
-        <span class="member-role ${roleClass}">${member.role}</span>
+        // Определяем цвет для роли (высшие ранги - золотые)
+        let roleClass = '';
+        if (index < 3) roleClass = 'high'; // Первые 3 карточки - высший ранг
         
-        <p class="member-desc">${member.description}</p>
+        const avatarBg = `linear-gradient(135deg, ${member.avatarEmoji === '👑' ? '#d4af37' : member.avatarEmoji === '🔥' ? '#c0392b' : member.avatarEmoji === '⚙️' ? '#666' : member.avatarEmoji === '⭐' ? '#888' : '#fff', #fff)`;
         
-        <div class="member-links">
-          <a href="${member.discord}" target="_blank" rel="noopener" class="member-link">
-            <span class="lightning-icon">⚡</span>Discord: ${member.discord === '#' ? 'Скоро...' : member.discord}
-          </a>
-        </div>
-      `;
-      
-      grid.appendChild(card);
-    });
+        card.innerHTML = `
+          <div class="member-avatar" style="background: ${avatarBg}">
+            ${member.avatarEmoji || '👤'}
+          </div>
+          
+          <h3 class="member-name">${member.name}</h3>
+          <span class="member-role ${roleClass}">${member.role}</span>
+          
+          <p class="member-desc">${member.description}</p>
+          
+          <div class="member-links">
+            <a href="${member.discord}" target="_blank" rel="noopener" class="member-link">
+              <span class="lightning-icon">⚡</span>Discord: ${member.discord === '#' ? 'Скоро...' : member.discord}
+            </a>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+    }
 
     /* ===== Переход в ЛК ===== */
     function goToProfile(e) {
@@ -378,6 +353,9 @@
         localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       });
     }
+
+    /* ===== Запуск ===== */
+    loadTeamData();
   </script>
 </body>
 </html>
