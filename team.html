@@ -359,3 +359,145 @@
   </script>
 </body>
 </html>
+<!-- ===== Форма добавления члена команды ===== -->
+<section class="back-block" style="margin-bottom: 3rem;">
+  <h2>📝 Добавить члена команды</h2>
+  
+  <form id="addMemberForm" onsubmit="handleAddMember(event)">
+    <div style="display: grid; gap: 1.5rem; max-width: 600px; margin: 0 auto;">
+      
+      <input type="text" name="name" placeholder="Имя члена команды" required maxlength="50">
+      <input type="text" name="role" placeholder="Роль/ранг (например, Координатор)" required maxlength="40">
+      <textarea name="description" placeholder="Описание обязанностей и достижений..." rows="3" maxlength="200"></textarea>
+      <input type="text" name="discord" placeholder="Discord ID (например #123456789)" maxlength="20">
+      <select name="avatarEmoji">
+        <option value="👤">👤 Обычный</option>
+        <option value="⭐">⭐ Активный</option>
+        <option value="⚙️">⚙️ Администратор</option>
+        <option value="🔥">🔥 Заместитель</option>
+        <option value="👑">👑 Глава семьи</option>
+      </select>
+      
+      <button type="submit" style="padding: 0.8rem 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer;">
+        ➕ Добавить члена команды
+      </button>
+      
+    </div>
+  </form>
+</section>
+
+<!-- ===== Скрипты ===== -->
+<script>
+// Функции добавления команды (см. выше)
+function addTeamMember(name, role, description, discord = '#', avatarEmoji = '👤') {
+  let members = getTeamMembers();
+  
+  const newMember = {
+    id: Date.now(),
+    name: name.trim(),
+    role: role.trim(),
+    description: description.trim(),
+    discord: discord.trim(),
+    avatarEmoji: avatarEmoji,
+    createdAt: new Date().toISOString()
+  };
+  
+  members.push(newMember);
+  saveTeamMembers(members);
+  
+  renderMembers(members);
+  
+  return newMember;
+}
+
+function getTeamMembers() {
+  try {
+    const stored = localStorage.getItem('lm_team_members');
+    if (stored) {
+      return JSON.parse(stored);
+    }
+    
+    fetch('team_data.json')
+      .then(res => res.ok ? res.json() : null)
+      .then(data => data?.members || [])
+      .catch(() => []);
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveTeamMembers(members) {
+  try {
+    localStorage.setItem('lm_team_members', JSON.stringify(members));
+  } catch (e) {}
+}
+
+function renderMembers(members) {
+  const grid = document.getElementById('teamGrid');
+  if (!grid) return;
+  
+  grid.innerHTML = '';
+  
+  members.forEach((member, index) => {
+    const card = createMemberCard(member, index);
+    grid.appendChild(card);
+  });
+}
+
+function createMemberCard(member, index) {
+  let roleClass = '';
+  if (index < 3) roleClass = 'high';
+  
+  const avatarBg = `linear-gradient(135deg, ${member.avatarEmoji === '👑' ? '#d4af37' : member.avatarEmoji === '🔥' ? '#c0392b' : member.avatarEmoji === '⚙️' ? '#666' : member.avatarEmoji === '⭐' ? '#888' : '#fff', #fff)`;
+  
+  return `
+    <div class="team-member">
+      <div class="member-avatar" style="background: ${avatarBg}">
+        ${member.avatarEmoji || '👤'}
+      </div>
+      
+      <h3 class="member-name">${escapeHtml(member.name)}</h3>
+      <span class="member-role ${roleClass}">${escapeHtml(member.role)}</span>
+      
+      <p class="member-desc">${escapeHtml(member.description)}</p>
+      
+      <div class="member-links">
+        <a href="${member.discord}" target="_blank" rel="noopener" class="member-link">
+          <span class="lightning-icon">⚡</span>${member.discord === '#' ? 'Скоро...' : member.discord}
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function handleAddMember(event) {
+  event.preventDefault();
+  
+  const form = document.getElementById('addMemberForm');
+  if (!form) return;
+  
+  const formData = new FormData(form);
+  const member = {
+    name: formData.get('name'),
+    role: formData.get('role'),
+    description: formData.get('description'),
+    discord: formData.get('discord') || '#',
+    avatarEmoji: formData.get('avatarEmoji')
+  };
+  
+  addTeamMember(member.name, member.role, member.description, member.discord, member.avatarEmoji);
+  
+  form.reset();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const members = getTeamMembers();
+  renderMembers(members);
+});
+</script>
