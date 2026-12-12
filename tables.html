@@ -57,7 +57,6 @@
     .accordion-header .arrow { font-size: 0.8rem; color: var(--accent); transition: transform 0.3s ease; }
     .accordion-header.active .arrow { transform: rotate(180deg); }
     .accordion-header.active { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: rgba(192, 57, 43, 0.08); }
-    
     .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease; border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; background: var(--panel); }
     .accordion-content.open { display: block; }
 
@@ -75,30 +74,16 @@
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
-    /* СТИЛИ ДЛЯ ЦВЕТНЫХ СТРОК */
-    tr.row-color-1 { 
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), transparent) !important; 
-      border-left: 3px solid var(--gold);
-    }
+    tr.row-color-1 { background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), transparent) !important; border-left: 3px solid var(--gold); }
     tr.row-color-1 .name-cell { color: var(--gold); }
-
-    tr.row-color-2 { 
-      background: linear-gradient(90deg, rgba(52, 152, 219, 0.15), transparent) !important; 
-      border-left: 3px solid var(--blue);
-    }
+    tr.row-color-2 { background: linear-gradient(90deg, rgba(52, 152, 219, 0.15), transparent) !important; border-left: 3px solid var(--blue); }
     tr.row-color-2 .name-cell { color: var(--blue); }
-
-    tr.row-color-3 { 
-      background: linear-gradient(90deg, rgba(192, 57, 43, 0.15), transparent) !important; 
-      border-left: 3px solid var(--accent);
-    }
+    tr.row-color-3 { background: linear-gradient(90deg, rgba(192, 57, 43, 0.15), transparent) !important; border-left: 3px solid var(--accent); }
     tr.row-color-3 .name-cell { color: var(--accent); }
 
     .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 160px; }
-    
     .qty-select { padding: 0.3rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-family: inherit; font-size: 0.75rem; cursor: pointer; outline: none; width: 100%; text-align: center; }
     .qty-select:hover { border-color: var(--accent); }
-
     .btn-timer-start { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 0.3rem 0.6rem; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap; width: 100%; }
     .btn-timer-start:hover { background: #a93226; }
 
@@ -106,22 +91,14 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* ТАЙМЕР */
-    #timerWidget {
-      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
-      display: none; flex-direction: column; transition: all 0.3s ease;
-    }
+    #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
-    
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header span { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
     .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; }
     .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
     .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
     .timer-header .icon-btn svg { width: 14px; height: 14px; }
-    
     .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
     .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
@@ -129,42 +106,32 @@
     .timer-dish-name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
     .timer-dish-sub { font-size: 0.75rem; color: var(--muted); }
     .timer-status-badge { background: rgba(192, 57, 43, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
-
     .timer-time-section { padding: 0.3rem 0; }
     .timer-time-display { font-size: 2.2rem; font-weight: 800; color: var(--text); margin: 0.2rem 0; font-variant-numeric: tabular-nums; display: inline-block; }
     .timer-time-display.finished { color: var(--accent); animation: pulse 1s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
     .timer-footer { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
     .timer-footer strong { color: var(--text); }
-    
     .timer-progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
     .timer-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
-
     .speedup-block { background: rgba(76, 175, 80, 0.05); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 8px; padding: 0.8rem; margin-top: 0.4rem; }
     .speedup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
     .speedup-title { color: var(--green); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem; }
     .speedup-count { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
     .speedup-text { font-size: 0.75rem; color: var(--text); font-weight: 600; margin-bottom: 0.5rem; }
     .speedup-text span { color: var(--muted); }
-    
     .btn-speedup { width: 100%; padding: 0.5rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
     .btn-speedup:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .btn-speedup:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
-
-    .btn-cancel-horizontal {
-      width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent);
-      border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem;
-    }
+    .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-
     #timerWidget.collapsed { width: 220px; }
     #timerWidget.collapsed .timer-body { display: none; }
 
-    /* КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ */
-    .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
-    .confirm-overlay.active { display: flex; }
-    .confirm-box { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.5rem; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; text-align: center; }
+    .confirm-overlay, .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
+    .confirm-overlay.active, .adjust-overlay.active { display: flex; }
+    .confirm-box, .adjust-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; text-align: center; }
     @keyframes confirmIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     .confirm-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
     .confirm-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.4; }
@@ -175,31 +142,23 @@
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
 
-    /* МОДАЛКА КОРРЕКТИРОВКИ ВРЕМЕНИ */
-    .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
-    .adjust-overlay.active { display: flex; }
-    .adjust-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; }
+    .adjust-box { text-align: left; max-width: 420px; }
     .adjust-box h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
     .adjust-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
-    
     .adjust-inputs { display: flex; gap: 1rem; margin-bottom: 1.2rem; }
     .adjust-input-group { flex: 1; text-align: center; }
     .adjust-input-group input { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-size: 1.2rem; font-family: inherit; text-align: center; font-weight: 700; }
     .adjust-input-group input:focus { outline: none; border-color: var(--accent); }
     .adjust-input-group label { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
-    
     .adjust-toggle { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; margin-bottom: 1.5rem; cursor: pointer; }
     .adjust-toggle-text h4 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
     .adjust-toggle-text p { font-size: 0.75rem; color: var(--muted); margin: 0; }
-    
-    /* Переключатель (Switch) */
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 24px; }
     .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
     input:checked + .slider { background-color: var(--accent); }
     input:checked + .slider:before { transform: translateX(20px); }
-
     .adjust-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
     .adjust-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
     .adjust-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
@@ -207,11 +166,7 @@
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
     .event-accordion .accordion-header { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent); border-color: rgba(212, 175, 55, 0.4); }
     .event-accordion .accordion-header:hover { border-color: var(--gold); background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), transparent); }
     .event-accordion .accordion-content { border-color: rgba(212, 175, 55, 0.4); }
@@ -795,7 +750,12 @@
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 5000);
     }
 
-    window.applySpeedup = function() {
+    // ==========================================
+    // 4. ОТПРАВКА В TELEGRAM ПРИ УСКОРЕНИИ
+    // ==========================================
+    const FUNCTION_URL = 'https://ВАШ_ПРОЕКТ.supabase.co/functions/v1/telegram-notify';
+
+    window.applySpeedup = async function() {
       if (!currentTimer) return;
       const cooldownMs = 60 * 60 * 1000;
       const timeSinceLast = Date.now() - (currentTimer.lastSpeedupTime || 0);
@@ -818,8 +778,25 @@
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
       updateSpeedupUI(currentTimer);
       updateTimerDisplay();
-    }
 
+      // Отправляем уведомление в Telegram
+      try {
+        await fetch(FUNCTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'schedule_speedup',
+            dishName: currentTimer.name
+          })
+        });
+      } catch (err) {
+        console.error('Ошибка при отправке уведомления в Telegram:', err);
+      }
+    };
+
+    // ==========================================
+    // 5. ОСТАЛЬНЫЕ ФУНКЦИИ
+    // ==========================================
     function startTimerTick() {
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
