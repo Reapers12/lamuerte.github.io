@@ -349,7 +349,7 @@
         title: "Простые Блюда",
         icon: "🍳",
         rows: [
-          { name: "Картофель Фри", craft: "х3 Картофель, Сливочное Масло, Травы", food: "55 | -10", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
+          { name: "Картофель Фри", craft: "х3 Картофель, х1 Сливочное Масло, х1 Травы", food: "55 | -10", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
           { name: "Английский Завтрак", craft: "х3 Яйца, х1 Консервированые Бобы, х1 Сливочное Масло", food: "61 | 0", exp1: "6 Exp", exp2: "12 Exp", exp3: "18 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
           { name: "Грибной Микс", craft: "х2 Вешенки, х2 Шампиньон, х1 Гипсизикус, х1 Подболотник, х1 Подберезовик", food: "22 | 6", exp1: "8 Exp", exp2: "16 Exp", exp3: "24 Exp", time1: "1 час 30 минут", time2: "2 часа 31 минуты", time3: "3 часа 47 минут", bonus: "—" },
           { name: "Кукуруза «Элоте»", craft: "х3 Кукуруза, х1 Сливочное масло, х1 Сыр, х1 Травы", food: "55 | -5", exp1: "8 Exp", exp2: "16 Exp", exp3: "24 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
@@ -613,15 +613,10 @@
       startTimerTick();
     }
 
-    // ==========================================
-    // 4. ЛОГИКА КОРРЕКТИРОВКИ ВРЕМЕНИ
-    // ==========================================
     window.openAdjustModal = function() {
       if (!currentTimer) return;
-      
       const now = Date.now();
       const remainingMs = currentTimer.endTime - now;
-      
       const hours = Math.floor(remainingMs / 3600000);
       const minutes = Math.floor((remainingMs % 3600000) / 60000);
       
@@ -664,9 +659,6 @@
       closeAdjustModal();
     }
 
-    // ==========================================
-    // 5. ОСТАЛЬНАЯ ЛОГИКА
-    // ==========================================
     window.openCancelModal = function() {
       document.getElementById('cancelConfirmModal').classList.add('active');
     }
