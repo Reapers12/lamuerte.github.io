@@ -109,6 +109,7 @@
       overflow: hidden;
       white-space: nowrap;
       transition: color 0.2s, background 0.2s, box-shadow 0.3s;
+      display: none; /* Скрыто по умолчанию, пока не проверим авторизацию */
     }
 
     nav a:hover {
@@ -122,6 +123,7 @@
       background: rgba(192, 57, 43, 0.14);
     }
 
+    /* Кнопку ЛК оставляем видимой всегда */
     .profile-btn {
       color: var(--gold) !important;
       font-weight: 700 !important;
@@ -129,6 +131,7 @@
       border-left: 1px solid var(--border);
       padding-left: 1rem !important;
       border-radius: 0 !important;
+      display: inline-block !important;
     }
     .profile-btn:hover {
       background: transparent !important;
@@ -502,41 +505,41 @@
     
     <div class="header-right">
       <nav>
-        <!-- Вкладка Главная -->
-        <a href="index.html" class="active">
+        <!-- Вкладка Главная (будет скрыта/показана скриптом) -->
+        <a href="index.html" class="active nav-link">
           Главная
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
         
         <!-- Вкладка Правила -->
-        <a href="family.html">
+        <a href="family.html" class="nav-link">
           Правила
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
         
         <!-- Вкладка О транспорте -->
-        <a href="transport.html">
+        <a href="transport.html" class="nav-link">
           О транспорте
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
         
         <!-- Вкладка Контракты -->
-        <a href="contracts.html">
+        <a href="contracts.html" class="nav-link">
           Контракты
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
         
         <!-- Вкладка Таблицы -->
-        <a href="tables.html">
+        <a href="tables.html" class="nav-link">
           Таблицы
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
-
+        
         <!-- Кнопка Личного кабинета -->
         <a href="#" onclick="goToProfile(event)" class="profile-btn">
           👤 Личный кабинет
@@ -627,7 +630,14 @@
     © 2024–2026 <span>R3ap3r</span> — Все права защищены.
   </footer>
 
-  <script>
+  <script type="module">
+    // Подключаем Supabase
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
     /* ===== Переключатель темы ===== */
     (function () {
       const toggleBtn = document.getElementById('themeToggle');
@@ -652,15 +662,32 @@
       window.location.href = 'profile.html';
     }
 
+    /* ===== Проверка авторизации для показа вкладок ===== */
+    async function checkAuthAndShowNav() {
+      const { data: { session } } = await supabase.auth.getSession();
+      const navLinks = document.querySelectorAll('.nav-link'); // Все ссылки, кроме ЛК
+
+      if (session) {
+        // Если залогинен — показываем вкладки
+        navLinks.forEach(link => link.style.display = 'inline-block');
+      } else {
+        // Если не залогинен — оставляем скрытыми (по умолчанию display: none в CSS)
+        navLinks.forEach(link => link.style.display = 'none');
+      }
+    }
+
+    // Запускаем проверку
+    checkAuthAndShowNav();
+
     /* ===== Модальное окно ===== */
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
 
-    function openModal() {
+    window.openModal = function() {
       document.getElementById('joinModal').classList.add('active');
       document.body.style.overflow = 'hidden';
     }
 
-    function closeModal() {
+    window.closeModal = function() {
       document.getElementById('joinModal').classList.remove('active');
       document.body.style.overflow = '';
       setTimeout(() => {
