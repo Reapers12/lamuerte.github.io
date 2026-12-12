@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Таблицы Кулинарии — La Muerte</title>
   <script>
-    // Проверка темы в начале
     if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -94,6 +93,31 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
+    /* МОДАЛЬНОЕ ОКНО ДЛЯ ВЫБОРА ПОРЦИЙ */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      z-index: 2000; justify-content: center; align-items: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .portion-modal {
+      background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      animation: modalIn 0.2s ease; text-align: center;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .portion-modal h3 { font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem; }
+    .portion-modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+    .portion-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
+    .portion-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 0.8rem; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center;
+    }
+    .portion-btn:hover { border-color: var(--accent); background: rgba(192, 57, 43, 0.1); color: var(--accent); transform: translateX(4px); }
+    .portion-btn .time { color: var(--gold); font-size: 0.85rem; }
+    .portion-close { margin-top: 1rem; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
+    .portion-close:hover { color: var(--accent); }
+
     /* Стили таймера */
     #timerWidget {
       position: fixed; bottom: 1.5rem; right: 1.5rem; width: 320px;
@@ -151,6 +175,31 @@
   </section>
 
   <div id="tablesContainer"></div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ПОРЦИЙ -->
+  <div class="modal-overlay" id="portionModal">
+    <div class="portion-modal">
+      <h3 id="portionTitle">Сколько порций?</h3>
+      <p>Выберите, сколько блюд вы хотите приготовить.</p>
+      
+      <div class="portion-buttons">
+        <button class="portion-btn" onclick="confirmPortions(1)">
+          <span>1 порция</span>
+          <span class="time" id="time1"></span>
+        </button>
+        <button class="portion-btn" onclick="confirmPortions(2)">
+          <span>2 порции</span>
+          <span class="time" id="time2"></span>
+        </button>
+        <button class="portion-btn" onclick="confirmPortions(3)">
+          <span>3 порции</span>
+          <span class="time" id="time3"></span>
+        </button>
+      </div>
+      
+      <button class="portion-close" onclick="closePortionModal()">Отмена</button>
+    </div>
+  </div>
 
   <!-- ВИДЖЕТ ТАЙМЕРА -->
   <div id="timerWidget">
@@ -343,7 +392,7 @@
               <td style="color: var(--gold); font-weight: 700;">${row.time2}</td>
               <td style="color: var(--gold); font-weight: 700;">${row.time3}</td>
               <td class="bonus-cell">${row.bonus}</td>
-              <td><button class="btn-timer-start" onclick="startTimer('${row.name}', '${row.time1}', '${row.time2}', '${row.time3}', '🍲')">⏱</button></td>
+              <td><button class="btn-timer-start" onclick="openPortionModal('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}')">⏱</button></td>
             </tr>
           `;
         });
@@ -384,7 +433,58 @@
     }
 
     // ==========================================
-    // 4. ЛОГИКА ТАЙМЕРА (ВСТРОЕНА)
+    // 4. ЛОГИКА МОДАЛЬНОГО ОКНА ВЫБОРА
+    // ==========================================
+    let pendingDish = null;
+
+    window.openPortionModal = function(dishName, t1, t2, t3) {
+      if (currentTimer && Date.now() < currentTimer.endTime) {
+        if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
+      }
+
+      pendingDish = { name: dishName, t1: t1, t2: t2, t3: t3 };
+      
+      document.getElementById('portionTitle').textContent = `Сколько порций "${dishName}"?`;
+      document.getElementById('time1').textContent = t1;
+      document.getElementById('time2').textContent = t2;
+      document.getElementById('time3').textContent = t3;
+      
+      document.getElementById('portionModal').classList.add('active');
+    }
+
+    window.closePortionModal = function() {
+      document.getElementById('portionModal').classList.remove('active');
+      pendingDish = null;
+    }
+
+    window.confirmPortions = function(portions) {
+      if (!pendingDish) return;
+      
+      let timeStr = '';
+      if (portions === 1) timeStr = pendingDish.t1;
+      if (portions === 2) timeStr = pendingDish.t2;
+      if (portions === 3) timeStr = pendingDish.t3;
+
+      const durationSeconds = parseTimeToSeconds(timeStr);
+      const endTime = Date.now() + (durationSeconds * 1000);
+      
+      currentTimer = { 
+        name: pendingDish.name, 
+        emoji: '🍲', 
+        duration: durationSeconds, 
+        endTime: endTime,
+        timeText: timeStr
+      };
+      
+      localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
+      
+      closePortionModal();
+      restoreTimerUI(currentTimer);
+      startTimerTick();
+    }
+
+    // ==========================================
+    // 5. ЛОГИКА ТАЙМЕРА
     // ==========================================
     let timerInterval = null;
     let currentTimer = null;
@@ -400,41 +500,6 @@
       }
       startTimerTick();
     }
-
-    window.startTimer = function(dishName, time1Str, time2Str, time3Str, emoji) {
-      if (currentTimer && Date.now() < currentTimer.endTime) {
-        if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
-      }
-
-      let choice = prompt(`Сколько порций "${dishName}" вы хотите приготовить?\n1. Одна порция (${time1Str})\n2. Две порции (${time2Str})\n3. Три порции (${time3Str})`, "1");
-      
-      if (choice === null) return;
-      
-      let durationSeconds = 0;
-      let chosenTimeText = '';
-
-      if (choice.trim() === '1') {
-        durationSeconds = parseTimeToSeconds(time1Str);
-        chosenTimeText = time1Str;
-      } else if (choice.trim() === '2') {
-        durationSeconds = parseTimeToSeconds(time2Str);
-        chosenTimeText = time2Str;
-      } else if (choice.trim() === '3') {
-        durationSeconds = parseTimeToSeconds(time3Str);
-        chosenTimeText = time3Str;
-      } else {
-        alert('Неверный ввод. Введите 1, 2 или 3.');
-        return;
-      }
-
-      const endTime = Date.now() + (durationSeconds * 1000);
-      currentTimer = { name: dishName, emoji: emoji, duration: durationSeconds, endTime: endTime, timeText: chosenTimeText };
-      
-      localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
-      
-      restoreTimerUI(currentTimer);
-      startTimerTick();
-    };
 
     function restoreTimerUI(timer) {
       const widget = document.getElementById('timerWidget');
@@ -524,7 +589,7 @@
     }
 
     // ==========================================
-    // 5. ОБЩИЕ ФУНКЦИИ И ЗАПУСК
+    // 6. ОБЩИЕ ФУНКЦИИ И ЗАПУСК
     // ==========================================
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
