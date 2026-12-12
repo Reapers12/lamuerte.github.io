@@ -351,7 +351,7 @@
               </select>
             </div>
             <div class="form-group item-group">
-              <label>Что Положил\Выложил (название и кол-во)</label>
+              <label>Что (название и кол-во)</label>
               <input type="text" id="invItem" placeholder="Например: 500 гр Мясо зайца">
             </div>
 
@@ -577,10 +577,6 @@
       document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
     }
 
-    // ==========================================
-    // 2FA ЛОГИКА
-    // ==========================================
-
     async function checkMFAOnLogin() {
         const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (error) { return true; }
@@ -692,10 +688,6 @@
             document.getElementById('mfaDisabledState').style.display = 'block';
         }
     }
-
-    // ==========================================
-    // ОСНОВНАЯ ЛОГИКА ПРОФИЛЯ
-    // ==========================================
 
     async function initProfile() {
       try {
@@ -825,9 +817,6 @@
       }
     }
 
-    // ==========================================
-    // ОСТАЛЬНОЙ КОД (ИНВЕНТАРЬ И Т.Д.)
-    // ==========================================
     let invCache = [];
     let invFilter = 'all';
 
@@ -1031,7 +1020,7 @@
 
       let error;
       if (editId) {
-        // Принудительно проверяем ответ от Supabase
+        console.log('Обновляем запись с ID:', editId); // ЛОГ ДЛЯ ОТЛАДКИ
         const response = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id);
         error = response.error;
       } else {
@@ -1040,6 +1029,7 @@
       }
 
       if (error) { 
+        console.error('Ошибка БД:', error);
         toast('Ошибка: ' + error.message, 'error'); 
         btn.disabled = false;
         btn.textContent = editId ? '💾 Сохранить' : '➕ Добавить';
@@ -1047,10 +1037,14 @@
       }
 
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
-      cancelInventoryEdit();
       
-      // Принудительно перезапрашиваем данные из базы, чтобы обновить интерфейс
-      await loadInventory();
+      // Если это было редактирование, перезагружаем страницу, чтобы гарантированно увидеть новые данные из базы
+      if (editId) {
+         window.location.reload();
+      } else {
+         cancelInventoryEdit();
+         await loadInventory();
+      }
     };
 
     window.deleteInventoryItem = async function (id) {
