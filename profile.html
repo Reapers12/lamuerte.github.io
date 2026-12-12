@@ -179,15 +179,13 @@
     .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
     .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
 
-    /* Сводка - сделаем сетку на 4 колонки */
-    .inv-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
+    /* Сводка */
+    .inv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
     .inv-sum-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
     .inv-sum-item.money { border-color: rgba(76,175,80,0.3); }
-    .inv-sum-item.total { border-color: var(--gold); background: rgba(212, 175, 55, 0.05); }
     .inv-sum-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: .5px; }
     .inv-sum-value { font-size: 1.3rem; font-weight: 800; color: var(--text); }
     .inv-sum-item.money .inv-sum-value { color: var(--green); }
-    .inv-sum-item.total .inv-sum-value { color: var(--gold); }
     .inv-sum-sub { font-size: 0.7rem; color: var(--muted); }
 
     /* Тулбар */
@@ -212,7 +210,7 @@
       .inv-buttons-row { flex-direction: column; }
       
       .inv-summary { grid-template-columns: 1fr 1fr; }
-      .inv-sum-item.money, .inv-sum-item.total { grid-column: 1 / -1; }
+      .inv-sum-item.money { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -331,11 +329,6 @@
               <span class="inv-sum-label">💸 Потрачено семян</span>
               <span class="inv-sum-value" id="sumSpent">0</span>
             </div>
-            <div class="inv-sum-item total">
-              <span class="inv-sum-label">📦 Тотальное кол-во</span>
-              <span class="inv-sum-value" id="sumTotalItems">0</span>
-              <span class="inv-sum-sub">предметов в наличии</span>
-            </div>
           </div>
 
           <div class="inventory-form">
@@ -384,12 +377,13 @@
               <button class="inv-filter-btn active" data-filter="all" onclick="setInvFilter('all', this)">Все</button>
               <button class="inv-filter-btn" data-filter="deposit" onclick="setInvFilter('deposit', this)">📥 Положил</button>
               <button class="inv-filter-btn" data-filter="withdraw" onclick="setInvFilter('withdraw', this)">📤 Выложил</button>
+              <button class="inv-filter-btn" data-filter="accounting" onclick="setInvFilter('accounting', this)">📦 Учёт Предметов</button>
             </div>
             <button class="btn-outline" style="width: auto; margin: 0; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="exportInventoryCsv()">⬇ CSV</button>
           </div>
 
-          <div class="inventory-table-wrapper">
-            <table class="history-table">
+          <div class="inventory-table-wrapper" id="invTableWrapper">
+            <table class="history-table" id="invHistoryTable">
               <thead>
                 <tr>
                   <th style="width: 110px;">Дата</th>
@@ -401,6 +395,18 @@
               </thead>
               <tbody id="inventoryTableBody">
                 <tr><td colspan="5" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
+              </tbody>
+            </table>
+
+            <table class="history-table" id="invAccountingTable" style="display: none;">
+              <thead>
+                <tr>
+                  <th>Предмет</th>
+                  <th style="width: 150px; text-align: right;">Тотальное кол-во</th>
+                </tr>
+              </thead>
+              <tbody id="accountingTableBody">
+                <!-- Сюда будут выводиться сгруппированные предметы -->
               </tbody>
             </table>
           </div>
@@ -647,11 +653,9 @@
         // ВОССТАНАВЛИВАЕМ ВКЛАДКУ ИЗ ПАМЯТИ (если она существует и доступна)
         const savedTab = localStorage.getItem('activeProfileTab');
         if (savedTab && document.getElementById(savedTab)) {
-          // Проверка на то, что вкладка "Участники" не открыта для обычного юзера
           if (savedTab === 'tab-members' && !ADMIN_ROLES.includes(myRole)) {
             switchTab(null, 'tab-stats');
           } 
-          // Проверка на то, что мы не открываем настройки/инвентарь при просмотре чужого профиля
           else if (isViewingOther && (savedTab === 'tab-settings' || savedTab === 'tab-inventory')) {
             switchTab(null, 'tab-stats');
           } 
@@ -674,11 +678,16 @@
     let invCache = [];
     let invFilter = 'all';
 
-    // ХЕЛПЕР ДЛЯ ИЗВЛЕЧЕНИЯ ЧИСЛА ИЗ СТРОКИ (например, "500 гр" -> 500)
-    function extractQuantity(text) {
-      if (!text) return 0;
-      const match = text.match(/\d+/);
-      return match ? parseInt(match[0], 10) : 0;
+    // ПАРСИМ НАЗВАНИЕ ПРЕДМЕТА ИЗ СТРОКИ (Убираем цифры и предлоги)
+    function parseItemName(text) {
+      if (!text) return 'Неизвестный предмет';
+      // Убираем числа
+      let clean = text.replace(/\d+/g, '');
+      // Убираем возможные сокращения веса/штук
+      clean = clean.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, '');
+      // Убираем лишние пробелы
+      clean = clean.trim().replace(/\s+/g, ' ');
+      return clean || 'Неизвестный предмет';
     }
 
     async function loadInventory() {
@@ -710,25 +719,24 @@
       const withdraws = invCache.filter(i => i.type === 'withdraw');
       const totalSpent = invCache.reduce((s, i) => s + (Number(i.spent) || 0), 0);
 
-      // СЧИТАЕМ ТОТАЛЬНОЕ КОЛИЧЕСТВО ПРЕДМЕТОВ
-      let totalItems = 0;
-      invCache.forEach(item => {
-        const qty = extractQuantity(item.item_text);
-        if (item.type === 'withdraw') {
-          totalItems -= qty;
-        } else {
-          totalItems += qty;
-        }
-      });
-
       if (invCache.length) {
         summary.style.display = 'grid';
         document.getElementById('sumDepositCount').textContent = deposits.length;
         document.getElementById('sumWithdrawCount').textContent = withdraws.length;
         document.getElementById('sumSpent').textContent = totalSpent.toLocaleString('ru-RU');
-        document.getElementById('sumTotalItems').textContent = totalItems.toLocaleString('ru-RU');
       } else {
         summary.style.display = 'none';
+      }
+
+      // ПЕРЕКЛЮЧАЕМ ТАБЛИЦЫ (Обычная или Учёт)
+      if (invFilter === 'accounting') {
+        document.getElementById('invHistoryTable').style.display = 'none';
+        document.getElementById('invAccountingTable').style.display = 'table';
+        renderAccounting();
+        return;
+      } else {
+        document.getElementById('invHistoryTable').style.display = 'table';
+        document.getElementById('invAccountingTable').style.display = 'none';
       }
 
       const rows = invFilter === 'all'
@@ -764,6 +772,50 @@
           </td>
         </tr>`;
       }).join('');
+    }
+
+    // РЕНДЕР УЧЁТА ПРЕДМЕТОВ (Сгруппированные остатки)
+    function renderAccounting() {
+      const tbody = document.getElementById('accountingTableBody');
+      const totals = {};
+
+      invCache.forEach(item => {
+        const qtyMatch = item.item_text.match(/\d+/);
+        const qty = qtyMatch ? parseInt(qtyMatch[0], 10) : 0;
+        if (qty === 0) return; // если нет числа, пропускаем
+        
+        const name = parseItemName(item.item_text).toLowerCase();
+        const isWithdraw = item.type === 'withdraw';
+
+        if (!totals[name]) {
+          totals[name] = 0;
+        }
+        
+        if (isWithdraw) {
+          totals[name] -= qty;
+        } else {
+          totals[name] += qty;
+        }
+      });
+
+      const items = Object.keys(totals).map(name => ({
+        name: name.charAt(0).toUpperCase() + name.slice(1),
+        qty: totals[name]
+      })).filter(i => i.qty > 0); // Показываем только то, что осталось (больше нуля)
+
+      items.sort((a, b) => b.qty - a.qty); // Сортируем по убыванию
+
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--muted); padding: 1.5rem;">Нет предметов в наличии (или не удалось распознать кол-во).</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => `
+        <tr>
+          <td style="font-weight: 700; font-size: 1rem;">${item.name}</td>
+          <td style="text-align: right; font-weight: 800; font-size: 1.1rem; color: var(--gold);">${item.qty.toLocaleString('ru-RU')} шт.</td>
+        </tr>
+      `).join('');
     }
 
     window.setInvFilter = function (filter, btn) {
