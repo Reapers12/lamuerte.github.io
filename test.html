@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Тест Telegram</title>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #111; color: #fff; margin: 0; }
+    button { padding: 15px 30px; font-size: 18px; background: #c0392b; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    #result { margin-top: 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div style="text-align: center;">
+    <button id="testBtn" onclick="testTelegram()">Отправить тест в Telegram</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const FUNCTION_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co/functions/v1/telegram-notify';
+
+    async function testTelegram() {
+      const btn = document.getElementById('testBtn');
+      const res = document.getElementById('result');
+      btn.disabled = true;
+      res.textContent = 'Отправка...';
+
+      try {
+        const response = await fetch(FUNCTION_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'test' })
+        });
+        const data = await response.json();
+        console.log('Ответ Supabase:', data);
+
+        if (data.ok) {
+          res.textContent = '✅ Успешно! Проверьте Telegram.';
+          res.style.color = '#4caf50';
+        } else {
+          res.textContent = '❌ Ошибка: ' + (data.description || 'Неизвестно');
+          res.style.color = '#c0392b';
+        }
+      } catch (err) {
+        console.error(err);
+        res.textContent = '❌ Ошибка сети: ' + err.message;
+        res.style.color = '#c0392b';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
