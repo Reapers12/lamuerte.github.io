@@ -180,11 +180,26 @@
     .inv-sum-sub { font-size: 0.7rem; color: var(--muted); }
 
     .inv-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
-    .inv-filters { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .inv-filters { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; }
     .inv-filter-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 20px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .inv-filter-btn:hover { background: rgba(128,128,128,0.2); color: var(--text); }
     .inv-filter-btn.active { background: var(--accent); color: #fff; }
 
+    /* Стили для поиска */
+    .inv-search-input { 
+        padding: 0.35rem 0.75rem; 
+        border: 1px solid var(--border); 
+        border-radius: 20px; 
+        background: var(--bg); 
+        color: var(--text); 
+        font-family: inherit; 
+        font-size: 0.8rem; 
+        outline: none; 
+        width: 200px; 
+        transition: 0.2s;
+    }
+    .inv-search-input:focus { border-color: var(--accent); width: 250px; }
+    
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
@@ -201,6 +216,9 @@
       
       .inv-summary { grid-template-columns: 1fr 1fr; }
       .inv-sum-item.money { grid-column: 1 / -1; }
+      
+      .inv-search-input { width: 100%; }
+      .inv-search-input:focus { width: 100%; }
     }
   </style>
 </head>
@@ -376,6 +394,7 @@
               <button class="inv-filter-btn" data-filter="deposit" onclick="setInvFilter('deposit', this)">📥 Положил</button>
               <button class="inv-filter-btn" data-filter="withdraw" onclick="setInvFilter('withdraw', this)">📤 Выложил</button>
               <button class="inv-filter-btn" data-filter="accounting" onclick="setInvFilter('accounting', this)">📦 Учёт Предметов</button>
+              <input type="text" id="invSearch" class="inv-search-input" placeholder="🔍 Поиск..." oninput="renderInventory()">
             </div>
             <button class="btn-outline" style="width: auto; margin: 0; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="exportInventoryCsv()">⬇ CSV</button>
           </div>
@@ -835,34 +854,16 @@
     let invFilter = 'all';
     let realtimeSubscription = null; 
 
-    // СЛОВАРЬ СИНОНИМОВ (Ключ: как пишет игрок, Значение: как показываем в учёте)
     const itemSynonyms = {
-        'картошки': 'Картофель',
-        'картошка': 'Картофель',
-        'картофеля': 'Картофель',
-        'картофель': 'Картофель',
-        
-        'куста': 'Куст конопли',
-        'куст': 'Куст конопли',
-        'кустов': 'Куст конопли',
-
-        'семечка': 'Семечко',
-        'семечко': 'Семечко',
-        'семян': 'Семечко',
-        'семя': 'Семечко',
-
-        'вертолет': 'Вертолет',
-        'вертолета': 'Вертолет',
-        'вертолёта': 'Вертолет',
-        'вертолёты': 'Вертолет',
-        'вертолеты': 'Вертолет'
+        'картошки': 'Картофель', 'картошка': 'Картофель', 'картофеля': 'Картофель', 'картофель': 'Картофель',
+        'куста': 'Куст конопли', 'куст': 'Куст конопли', 'кустов': 'Куст конопли',
+        'семечка': 'Семечко', 'семечко': 'Семечко', 'семян': 'Семечко', 'семя': 'Семечко',
+        'вертолет': 'Вертолет', 'вертолета': 'Вертолет', 'вертолёта': 'Вертолет', 'вертолёты': 'Вертолет', 'вертолеты': 'Вертолет'
     };
 
     function normalizeItemName(name) {
         const lowerName = name.toLowerCase().trim();
         if (itemSynonyms[lowerName]) return itemSynonyms[lowerName];
-        
-        // Если нет в словаре, просто делаем первую букву заглавной
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
@@ -942,6 +943,7 @@
     function renderInventory() {
       const tbody = document.getElementById('inventoryTableBody');
       const summary = document.getElementById('invSummary');
+      const searchQuery = document.getElementById('invSearch').value.toLowerCase().trim();
 
       const deposits = invCache.filter(i => i.type !== 'withdraw');
       const withdraws = invCache.filter(i => i.type === 'withdraw');
@@ -966,13 +968,21 @@
         document.getElementById('invAccountingTable').style.display = 'none';
       }
 
-      const rows = invFilter === 'all'
+      let rows = invFilter === 'all'
         ? invCache
         : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
 
+      // ФИЛЬТР ПОИСКА
+      if (searchQuery) {
+        rows = rows.filter(i => 
+            (i.item_text && i.item_text.toLowerCase().includes(searchQuery)) || 
+            (i.car_name && i.car_name.toLowerCase().includes(searchQuery))
+        );
+      }
+
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">${
-          invCache.length ? 'Нет записей по фильтру.' : 'Записей пока нет.'
+          invCache.length ? 'Нет записей по фильтру/поиску.' : 'Записей пока нет.'
         }</td></tr>`;
         return;
       }
@@ -1004,13 +1014,14 @@
     function renderAccounting() {
       const tbody = document.getElementById('accountingTableBody');
       const totals = {};
+      const searchQuery = document.getElementById('invSearch').value.toLowerCase().trim();
 
       invCache.forEach(item => {
         const parsed = parseItems(item.item_text);
         const isWithdraw = item.type === 'withdraw';
 
         parsed.forEach(p => {
-            const name = normalizeItemName(p.name); // НОРМАЛИЗУЕМ ИМЯ!
+            const name = normalizeItemName(p.name);
             if (!totals[name]) totals[name] = { qty: 0, ids: [] };
             
             if (isWithdraw) totals[name].qty -= p.qty;
@@ -1022,12 +1033,17 @@
         });
       });
 
-      const items = Object.keys(totals).map(name => ({
-        name: name, // Уже нормализованное имя
+      let items = Object.keys(totals).map(name => ({
+        name: name,
         rawName: name,
         qty: totals[name].qty,
         ids: totals[name].ids
       })).filter(i => i.qty !== 0);
+
+      // ФИЛЬТР ПОИСКА ДЛЯ УЧЁТА
+      if (searchQuery) {
+        items = items.filter(i => i.name.toLowerCase().includes(searchQuery));
+      }
 
       items.sort((a, b) => b.qty - a.qty);
 
