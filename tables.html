@@ -414,7 +414,7 @@
     ];
 
     // ==========================================
-    // 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (ВРЕМЯ И ИНГРЕДИЕНТЫ)
+    // 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
     // ==========================================
     function parseTimeToSeconds(timeStr) {
       let seconds = 0;
@@ -427,29 +427,22 @@
       return seconds;
     }
 
-    // Универсальная функция для пересчета строки ингредиентов
     function multiplyIngredients(craftStr, multiplier) {
-      if (multiplier === 1) return craftStr; // Если 1, оставляем как есть
+      if (multiplier === 1) return craftStr;
       
       return craftStr.split(',').map(part => {
         let str = part.trim();
-        
-        // 1. Проверяем, есть ли "х" в начале (х2, х500, х1000)
         let matchX = str.match(/^[хx]\s*(\d+)\s*(.*)/i);
         if (matchX) {
           let newCount = parseInt(matchX[1]) * multiplier;
           return `х${newCount} ${matchX[2]}`.trim();
         }
-        
-        // 2. Проверяем, есть ли число с "гр" или "шт" в начале (500 гр, 1500 гр)
         let matchNum = str.match(/^(\d+)\s*(гр|шт)?\s*(.*)/i);
         if (matchNum && matchNum[3].length > 0) {
           let newCount = parseInt(matchNum[1]) * multiplier;
-          let unit = matchNum[2] ? ` ${matchNum[2]}` : ''; // Сохраняем "гр" если было
+          let unit = matchNum[2] ? ` ${matchNum[2]}` : '';
           return `${newCount}${unit} ${matchNum[3]}`.trim();
         }
-
-        // 3. Если числа нет, возвращаем как есть (например, "Лук", "Травы")
         return str;
       }).join(', ');
     }
@@ -465,6 +458,7 @@
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
           
+          // Изначально ставим время (1) во все колонки
           rowsHtml += `
             <tr id="${rowId}">
               <td class="name-cell">${row.name}</td>
@@ -473,9 +467,9 @@
               <td>${row.exp1}</td>
               <td>${row.exp2}</td>
               <td>${row.exp3}</td>
-              <td style="color: var(--gold); font-weight: 700;">${row.time1}</td>
-              <td style="color: var(--gold); font-weight: 700;">${row.time2}</td>
-              <td style="color: var(--gold); font-weight: 700;">${row.time3}</td>
+              <td style="color: var(--gold); font-weight: 700;" id="time1-${rowId}">${row.time1}</td>
+              <td style="color: var(--gold); font-weight: 700;" id="time2-${rowId}">${row.time2}</td>
+              <td style="color: var(--gold); font-weight: 700;" id="time3-${rowId}">${row.time3}</td>
               <td class="bonus-cell">${row.bonus}</td>
               <td style="display: flex; gap: 0.3rem; align-items: center; justify-content: center;">
                 <select class="qty-select" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
@@ -529,10 +523,29 @@
 
     // Обновление при смене количества
     window.changeQty = function(rowId, originalCraft, t1, t2, t3, multiplier) {
+      // 1. Обновляем ингредиенты
       const craftCell = document.getElementById(`craft-${rowId}`);
       craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
       
-      // Обновляем кнопку таймера, чтобы она знала, сколько порций запускать
+      // 2. Подсвечиваем нужную колонку со временем
+      const timeCells = [
+        document.getElementById(`time1-${rowId}`),
+        document.getElementById(`time2-${rowId}`),
+        document.getElementById(`time3-${rowId}`)
+      ];
+      
+      timeCells.forEach((cell, i) => {
+        if (i === (multiplier - 1)) {
+          cell.style.background = 'rgba(212, 175, 55, 0.15)'; // Подсветка выбранного
+          cell.style.borderRadius = '4px';
+          cell.style.fontWeight = '900';
+        } else {
+          cell.style.background = 'transparent';
+          cell.style.fontWeight = '700';
+        }
+      });
+
+      // 3. Обновляем кнопку таймера
       const btn = document.querySelector(`#${rowId} .btn-timer-start`);
       const dishName = btn.getAttribute('data-name');
       btn.setAttribute('onclick', `startTimerFromTable('${dishName}', '${t1}', '${t2}', '${t3}', ${multiplier})`);
