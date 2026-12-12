@@ -25,7 +25,6 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
-    /* Стили для модалки 2FA */
     .mfa-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; }
     .mfa-overlay.active { display: flex; }
     .mfa-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%; text-align: center; }
@@ -131,7 +130,6 @@
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
-    /* ИНВЕНТАРЬ */
     .inventory-form { 
       display: grid; 
       grid-template-columns: 140px 120px 150px 1fr; 
@@ -498,7 +496,6 @@
     let myNickname = '';
     let myRole = '';
     
-    // Переменные для 2FA
     let pendingMfaFactorId = null; 
     let currentMfaFactorId = null; 
 
@@ -880,18 +877,16 @@
         summary.style.display = 'none';
       }
 
-      // ИСПРАВЛЕНИЕ: Если выбран "Учёт", показываем сводку и выходим, чтобы не ломать историю
       if (invFilter === 'accounting') {
         document.getElementById('invHistoryTable').style.display = 'none';
         document.getElementById('invAccountingTable').style.display = 'table';
         renderAccounting();
-        return; // ВАЖНО: Выходим, чтобы не рендерить строки истории
+        return; 
       } else {
         document.getElementById('invHistoryTable').style.display = 'table';
         document.getElementById('invAccountingTable').style.display = 'none';
       }
 
-      // ИСПРАВЛЕНИЕ: Рендерим строки истории, если фильтр НЕ "Учёт"
       const rows = invFilter === 'all'
         ? invCache
         : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
@@ -1029,16 +1024,33 @@
       };
       if (!payload.date || !payload.time || !payload.item_text) { toast('Заполните дату, время и что положили!', 'error'); return; }
       if (payload.date > getLocalDateString()) { toast('Дата не может быть в будущем', 'error'); return; }
+      
+      const btn = document.getElementById('invSubmitBtn');
+      btn.disabled = true; 
+      btn.textContent = 'Сохранение...';
+
       let error;
       if (editId) {
-        ({ error } = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id));
+        // Принудительно проверяем ответ от Supabase
+        const response = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id);
+        error = response.error;
       } else {
-        ({ error } = await supabase.from('inventory').insert([{ ...payload, user_id: currentUser.id }]));
+        const response = await supabase.from('inventory').insert([{ ...payload, user_id: currentUser.id }]);
+        error = response.error;
       }
-      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+
+      if (error) { 
+        toast('Ошибка: ' + error.message, 'error'); 
+        btn.disabled = false;
+        btn.textContent = editId ? '💾 Сохранить' : '➕ Добавить';
+        return; 
+      }
+
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
       cancelInventoryEdit();
-      loadInventory();
+      
+      // Принудительно перезапрашиваем данные из базы, чтобы обновить интерфейс
+      await loadInventory();
     };
 
     window.deleteInventoryItem = async function (id) {
