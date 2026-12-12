@@ -489,6 +489,9 @@
       const tc = document.getElementById(tabId);
       if (tc) tc.classList.add('active');
 
+      // СОХРАНЯЕМ ВКЛАДКУ В ПАМЯТЬ
+      localStorage.setItem('activeProfileTab', tabId);
+
       if (tabId === 'tab-history') loadHistory();
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
@@ -516,6 +519,8 @@
     window.logout = async function(evt) {
       if (evt) evt.preventDefault();
       try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
+      // Очищаем память вкладок при выходе
+      localStorage.removeItem('activeProfileTab');
       window.location.href = 'login.html';
     };
 
@@ -620,6 +625,22 @@
           document.getElementById('tabSettingsBtn').style.display = 'none';
           document.getElementById('avatarUrlGroup').style.display = 'none';
           document.getElementById('tab-inventory').style.display = 'none';
+        }
+
+        // ВОССТАНАВЛИВАЕМ ВКЛАДКУ ИЗ ПАМЯТИ (если она существует и доступна)
+        const savedTab = localStorage.getItem('activeProfileTab');
+        if (savedTab && document.getElementById(savedTab)) {
+          // Проверка на то, что вкладка "Участники" не открыта для обычного юзера
+          if (savedTab === 'tab-members' && !ADMIN_ROLES.includes(myRole)) {
+            switchTab(null, 'tab-stats');
+          } 
+          // Проверка на то, что мы не открываем настройки/инвентарь при просмотре чужого профиля
+          else if (isViewingOther && (savedTab === 'tab-settings' || savedTab === 'tab-inventory')) {
+            switchTab(null, 'tab-stats');
+          } 
+          else {
+            switchTab(null, savedTab);
+          }
         }
       } catch (err) {
         console.error('initProfile fatal:', err);
