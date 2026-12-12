@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>La Muerte — Семья</title>
-  
-  <!-- Скрипт против вспышки -->
+
+  <!-- Скрипт против вспышки темы -->
   <script>
     if (localStorage.getItem('theme') === 'dark') {
       document.documentElement.classList.add('dark');
@@ -28,7 +28,7 @@
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
       --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
       --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
-      --bg-overlay: rgba(0, 0, 0, 0.85); 
+      --bg-overlay: rgba(0, 0, 0, 0.85);
     }
 
     html, body { transition: background 0.4s ease, color 0.4s ease; }
@@ -98,6 +98,7 @@
       gap: 0.2rem;
     }
 
+    /* ВАЖНО: ссылки видны по умолчанию, скрываются JS только если нет сессии */
     nav a {
       position: relative;
       color: var(--muted);
@@ -109,7 +110,6 @@
       overflow: hidden;
       white-space: nowrap;
       transition: color 0.2s, background 0.2s, box-shadow 0.3s;
-      display: none; /* Скрыто по умолчанию, пока не проверим авторизацию */
     }
 
     nav a:hover {
@@ -123,7 +123,7 @@
       background: rgba(192, 57, 43, 0.14);
     }
 
-    /* Кнопку ЛК оставляем видимой всегда */
+    /* Кнопка ЛК видна всегда */
     .profile-btn {
       color: var(--gold) !important;
       font-weight: 700 !important;
@@ -190,7 +190,7 @@
       margin-left: 0.5rem;
       flex-shrink: 0;
     }
-    
+
     .theme-btn:hover {
       color: var(--gold);
       border-color: var(--gold);
@@ -502,45 +502,36 @@
 <body>
   <header>
     <a href="index.html" class="logo">LA <span>MUERTE</span></a>
-    
+
     <div class="header-right">
       <nav>
-        <!-- Вкладка Главная (будет скрыта/показана скриптом) -->
         <a href="index.html" class="active nav-link">
           Главная
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
-        
-        <!-- Вкладка Правила -->
         <a href="family.html" class="nav-link">
           Правила
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
-        
-        <!-- Вкладка О транспорте -->
         <a href="transport.html" class="nav-link">
           О транспорте
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
-        
-        <!-- Вкладка Контракты -->
         <a href="contracts.html" class="nav-link">
           Контракты
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
-        
-        <!-- Вкладка Таблицы -->
         <a href="tables.html" class="nav-link">
           Таблицы
           <span class="lightning left"></span><span class="lightning right"></span>
           <span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
         </a>
-        
-        <!-- Кнопка Личного кабинета -->
+
+        <!-- Кнопка Личного кабинета — видна всегда -->
         <a href="#" onclick="goToProfile(event)" class="profile-btn">
           👤 Личный кабинет
         </a>
@@ -618,7 +609,7 @@
       </form>
 
       <div class="success-block" id="successBlock">
-        <p class="success-message">✅ Заявка отправлена в Discord! Ожидайте ответа в Кратчайшие сроки!</p>
+        <p class="success-message">✅ Заявка отправлена в Discord! Ожидайте ответа в кратчайшие сроки!</p>
         <a href="https://discord.gg/gv4arpXuvj" target="_blank" rel="noopener" class="btn-discord">
           💬 Открыть Discord
         </a>
@@ -631,7 +622,6 @@
   </footer>
 
   <script type="module">
-    // Подключаем Supabase
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
@@ -642,42 +632,41 @@
     (function () {
       const toggleBtn = document.getElementById('themeToggle');
       if (!toggleBtn) return;
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark') {
+      if (localStorage.getItem('theme') === 'dark') {
         document.documentElement.classList.add('dark');
       }
       toggleBtn.addEventListener('click', () => {
         document.documentElement.classList.toggle('dark');
-        if (document.documentElement.classList.contains('dark')) {
-          localStorage.setItem('theme', 'dark');
-        } else {
-          localStorage.setItem('theme', 'light');
-        }
+        localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       });
     })();
 
-    /* ===== Переход в ЛК ===== */
-    function goToProfile(e) {
+    /* ===== Переход в ЛК (через Supabase, не localStorage) ===== */
+    window.goToProfile = async function(e) {
       if (e) e.preventDefault();
-      window.location.href = 'profile.html';
-    }
-
-    /* ===== Проверка авторизации для показа вкладок ===== */
-    async function checkAuthAndShowNav() {
-      const { data: { session } } = await supabase.auth.getSession();
-      const navLinks = document.querySelectorAll('.nav-link'); // Все ссылки, кроме ЛК
-
-      if (session) {
-        // Если залогинен — показываем вкладки
-        navLinks.forEach(link => link.style.display = 'inline-block');
-      } else {
-        // Если не залогинен — оставляем скрытыми (по умолчанию display: none в CSS)
-        navLinks.forEach(link => link.style.display = 'none');
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        window.location.href = session ? 'profile.html' : 'login.html';
+      } catch (err) {
+        console.error(err);
+        window.location.href = 'login.html';
       }
-    }
+    };
 
-    // Запускаем проверку
-    checkAuthAndShowNav();
+    /* ===== Скрываем вкладки, только если явно нет сессии ===== */
+    (async function checkAuthAndShowNav() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        const navLinks = document.querySelectorAll('.nav-link');
+        if (!session) {
+          navLinks.forEach(link => link.style.display = 'none');
+        }
+        // Если сессия есть — ссылки остаются видимыми (по умолчанию)
+      } catch (err) {
+        console.error('checkAuthAndShowNav:', err);
+        // При ошибке ничего не скрываем — лучше показать меню, чем пустоту
+      }
+    })();
 
     /* ===== Модальное окно ===== */
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
@@ -685,7 +674,7 @@
     window.openModal = function() {
       document.getElementById('joinModal').classList.add('active');
       document.body.style.overflow = 'hidden';
-    }
+    };
 
     window.closeModal = function() {
       document.getElementById('joinModal').classList.remove('active');
@@ -697,7 +686,7 @@
         document.getElementById('successBlock').classList.remove('show');
         document.getElementById('joinForm').reset();
       }, 300);
-    }
+    };
 
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') closeModal();
@@ -723,11 +712,7 @@
           method: 'POST',
           body: JSON.stringify({
             action: 'join',
-            realName: realName,
-            age: age,
-            icName: icName,
-            discord: discord,
-            plans: plans
+            realName, age, icName, discord, plans
           })
         });
         const result = await response.json();
