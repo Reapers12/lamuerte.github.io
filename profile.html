@@ -107,6 +107,7 @@
     .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0.7rem 1rem; min-width: 240px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); color: var(--text); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; pointer-events: auto; animation: toastIn 0.3s ease; }
     .toast.success { border-left-color: var(--green); }
     .toast.error { border-left-color: var(--accent); }
+    .toast.hide { opacity: 0; transform: translateX(20px); transition: opacity 0.3s, transform 0.3s; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
     .giveaway-card { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center; }
     .giveaway-title { font-size: 1.1rem; font-weight: 800; color: var(--gold); margin-bottom: 0.3rem; }
@@ -121,8 +122,8 @@
     .status-msg.error { color: var(--accent); }
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
-    
-    /* БАГАЖНИК */
+
+    /* ИНВЕНТАРЬ */
     .inventory-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; background: rgba(0,0,0,0.02); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); }
     html.dark .inventory-form { background: rgba(255,255,255,0.02); }
     .inventory-form .form-group { flex: 1; min-width: 100px; margin: 0; }
@@ -130,13 +131,30 @@
     .inventory-table-wrapper { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
     .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
     .btn-delete-inv:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    
+    .btn-edit-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; margin-right: 0.2rem; }
+    .btn-edit-inv:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+
     .op-deposit { color: var(--green); font-weight: 700; }
     .op-withdraw { color: var(--accent); font-weight: 700; }
-    
-    /* Новые стили для полей */
+
     .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
     .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
+
+    /* Сводка */
+    .inv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
+    .inv-sum-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
+    .inv-sum-item.money { border-color: rgba(76,175,80,0.3); }
+    .inv-sum-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: .5px; }
+    .inv-sum-value { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .inv-sum-item.money .inv-sum-value { color: var(--green); }
+    .inv-sum-sub { font-size: 0.7rem; color: var(--muted); }
+
+    /* Тулбар */
+    .inv-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+    .inv-filters { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+    .inv-filter-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 20px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+    .inv-filter-btn:hover { background: rgba(128,128,128,0.2); color: var(--text); }
+    .inv-filter-btn.active { background: var(--accent); color: #fff; }
 
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
@@ -145,6 +163,10 @@
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; margin-top: 0.5rem; }
       .inventory-form { flex-direction: column; }
+      .inventory-form .btn-save { width: 100%; }
+      .inventory-form .btn-outline { width: 100%; }
+      .inv-summary { grid-template-columns: 1fr 1fr; }
+      .inv-sum-item.money { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -191,7 +213,7 @@
         <div class="tabs-header" id="tabsHeader">
           <button class="tab-btn active" data-tab="tab-stats" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
-          <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Багажник</button>
+          <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
@@ -244,11 +266,29 @@
           </div>
         </div>
 
-        <!-- БАГАЖНИК -->
+        <!-- ИНВЕНТАРЬ -->
         <div id="tab-inventory" class="tab-content">
-          <div class="stats-title">Журнал багажника</div>
-          
+          <div class="stats-title">Журнал инвентаря</div>
+
+          <div id="invSummary" class="inv-summary" style="display: none;">
+            <div class="inv-sum-item">
+              <span class="inv-sum-label">📥 Положил</span>
+              <span class="inv-sum-value" id="sumDepositCount">0</span>
+              <span class="inv-sum-sub">позиций</span>
+            </div>
+            <div class="inv-sum-item">
+              <span class="inv-sum-label">📤 Выложил/Продал</span>
+              <span class="inv-sum-value" id="sumWithdrawCount">0</span>
+              <span class="inv-sum-sub">позиций</span>
+            </div>
+            <div class="inv-sum-item money">
+              <span class="inv-sum-label">💸 Потрачено всего</span>
+              <span class="inv-sum-value" id="sumSpent">0 $</span>
+            </div>
+          </div>
+
           <div class="inventory-form">
+            <input type="hidden" id="invEditId" value="">
             <div class="form-group" style="flex: 0.5;">
               <label>Дата</label>
               <input type="date" id="invDate">
@@ -276,18 +316,28 @@
               <label>Потрачено ($)</label>
               <input type="number" id="invSpent" placeholder="0" min="0">
             </div>
-            <button class="btn-save" onclick="addInventoryItem()">➕ Добавить</button>
+            <button class="btn-save" id="invSubmitBtn" onclick="submitInventoryForm()">➕ Добавить</button>
+            <button class="btn-outline" id="invCancelBtn" style="display: none; width: auto; margin: 0; padding: 0 1rem;" onclick="cancelInventoryEdit()">Отмена</button>
+          </div>
+
+          <div class="inv-toolbar">
+            <div class="inv-filters">
+              <button class="inv-filter-btn active" data-filter="all" onclick="setInvFilter('all', this)">Все</button>
+              <button class="inv-filter-btn" data-filter="deposit" onclick="setInvFilter('deposit', this)">📥 Положил</button>
+              <button class="inv-filter-btn" data-filter="withdraw" onclick="setInvFilter('withdraw', this)">📤 Выложил</button>
+            </div>
+            <button class="btn-outline" style="width: auto; margin: 0; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="exportInventoryCsv()">⬇ CSV</button>
           </div>
 
           <div class="inventory-table-wrapper">
             <table class="history-table">
               <thead>
                 <tr>
-                  <th style="width: 120px;">Дата</th>
-                  <th style="width: 80px;">Время</th>
-                  <th style="width: 100px;">Тип</th>
+                  <th style="width: 110px;">Дата</th>
+                  <th style="width: 70px;">Время</th>
+                  <th style="width: 110px;">Тип</th>
                   <th>Что</th>
-                  <th style="width: 60px; text-align: center;">Удалить</th>
+                  <th style="width: 90px; text-align: center;">Действия</th>
                 </tr>
               </thead>
               <tbody id="inventoryTableBody">
@@ -386,7 +436,7 @@
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       const tc = document.getElementById(tabId);
       if (tc) tc.classList.add('active');
-      
+
       if (tabId === 'tab-history') loadHistory();
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
@@ -529,8 +579,11 @@
     }
 
     // ==========================================
-    // БАГАЖНИК (INVENTORY)
+    // ИНВЕНТАРЬ (INVENTORY)
     // ==========================================
+    let invCache = [];
+    let invFilter = 'all';
+
     async function loadInventory() {
       const tbody = document.getElementById('inventoryTableBody');
       if (!tbody || !currentUser) return;
@@ -548,72 +601,166 @@
         return;
       }
 
-      if (!data || data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">Записей пока нет.</td></tr>`;
+      invCache = data || [];
+      renderInventory();
+    }
+
+    function renderInventory() {
+      const tbody = document.getElementById('inventoryTableBody');
+      const summary = document.getElementById('invSummary');
+
+      const deposits = invCache.filter(i => i.type !== 'withdraw');
+      const withdraws = invCache.filter(i => i.type === 'withdraw');
+      const totalSpent = invCache.reduce((s, i) => s + (Number(i.spent) || 0), 0);
+
+      if (invCache.length) {
+        summary.style.display = 'grid';
+        document.getElementById('sumDepositCount').textContent = deposits.length;
+        document.getElementById('sumWithdrawCount').textContent = withdraws.length;
+        document.getElementById('sumSpent').textContent = totalSpent.toLocaleString('ru-RU') + ' $';
+      } else {
+        summary.style.display = 'none';
+      }
+
+      const rows = invFilter === 'all'
+        ? invCache
+        : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">${
+          invCache.length ? 'Нет записей по фильтру.' : 'Записей пока нет.'
+        }</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = data.map(item => {
-        const isDeposit = item.type === 'deposit' || !item.type;
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+      tbody.innerHTML = rows.map(item => {
+        const isDeposit = item.type !== 'withdraw';
         const typeText = isDeposit ? '📥 Положил' : '📤 Выложил/Продал';
         const typeClass = isDeposit ? 'op-deposit' : 'op-withdraw';
-        
-        const carHtml = item.car_name ? `<span class="inv-car">🚗 ${item.car_name}</span>` : '';
-        const spentHtml = (item.spent && item.spent > 0) ? `<span class="inv-spent">💸 Потрачено: ${item.spent.toLocaleString('ru-RU')} $</span>` : '';
-        
+        const carHtml = item.car_name ? `<span class="inv-car">🚗 ${esc(item.car_name)}</span>` : '';
+        const spentHtml = (item.spent && item.spent > 0)
+          ? `<span class="inv-spent">💸 Потрачено: ${Number(item.spent).toLocaleString('ru-RU')} $</span>` : '';
+
         return `
         <tr>
-          <td>${item.date}</td>
-          <td>${item.time.slice(0, 5)}</td>
+          <td>${esc(item.date) || '—'}</td>
+          <td>${esc((item.time || '—').slice(0, 5))}</td>
           <td class="${typeClass}">${typeText}</td>
-          <td>
-            ${item.item_text}
-            ${carHtml}
-            ${spentHtml}
+          <td>${esc(item.item_text)}${carHtml}${spentHtml}</td>
+          <td style="text-align: center; white-space: nowrap;">
+            <button class="btn-edit-inv" onclick="editInventoryItem('${item.id}')" title="Редактировать">✏️</button>
+            <button class="btn-delete-inv" onclick="deleteInventoryItem('${item.id}')" title="Удалить">🗑</button>
           </td>
-          <td style="text-align: center;">
-            <button class="btn-delete-inv" onclick="deleteInventoryItem('${item.id}')">🗑</button>
-          </td>
-        </tr>
-      `}).join('');
+        </tr>`;
+      }).join('');
     }
 
-    window.addInventoryItem = async function() {
-      const date = document.getElementById('invDate').value;
-      const time = document.getElementById('invTime').value;
-      const type = document.getElementById('invType').value;
-      const car = document.getElementById('invCar').value.trim();
-      const text = document.getElementById('invItem').value.trim();
-      const spent = parseFloat(document.getElementById('invSpent').value) || 0;
+    window.setInvFilter = function (filter, btn) {
+      invFilter = filter;
+      document.querySelectorAll('.inv-filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderInventory();
+    };
 
-      if (!date || !time || !text) {
+    window.exportInventoryCsv = function () {
+      if (!invCache.length) { toast('Нечего экспортировать', 'error'); return; }
+
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['Дата', 'Время', 'Тип', 'Машина', 'Что', 'Потрачено ($)'];
+
+      const lines = [header.map(esc).join(';')];
+      invCache.forEach(i => {
+        lines.push([
+          i.date,
+          (i.time || '').slice(0, 5),
+          i.type === 'withdraw' ? 'Выложил/Продал' : 'Положил',
+          i.car_name || '',
+          i.item_text,
+          i.spent || 0,
+        ].map(esc).join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `inventory_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('CSV скачан', 'success');
+    };
+
+    window.editInventoryItem = function (id) {
+      const item = invCache.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('invEditId').value = id;
+      document.getElementById('invDate').value = item.date || '';
+      document.getElementById('invTime').value = (item.time || '').slice(0, 5);
+      document.getElementById('invType').value = item.type === 'withdraw' ? 'withdraw' : 'deposit';
+      document.getElementById('invCar').value = item.car_name || '';
+      document.getElementById('invItem').value = item.item_text || '';
+      document.getElementById('invSpent').value = item.spent || '';
+
+      document.getElementById('invSubmitBtn').textContent = '💾 Сохранить';
+      document.getElementById('invCancelBtn').style.display = 'block';
+      document.getElementById('invItem').focus();
+      document.querySelector('.inventory-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    };
+
+    window.cancelInventoryEdit = function () {
+      document.getElementById('invEditId').value = '';
+      document.getElementById('invItem').value = '';
+      document.getElementById('invCar').value = '';
+      document.getElementById('invSpent').value = '';
+
+      const now = new Date();
+      document.getElementById('invDate').value = now.toISOString().split('T')[0];
+      document.getElementById('invTime').value = now.toTimeString().slice(0, 5);
+      document.getElementById('invType').value = 'deposit';
+
+      document.getElementById('invSubmitBtn').textContent = '➕ Добавить';
+      document.getElementById('invCancelBtn').style.display = 'none';
+    };
+
+    window.submitInventoryForm = async function () {
+      const editId = document.getElementById('invEditId').value;
+      const payload = {
+        date: document.getElementById('invDate').value,
+        time: document.getElementById('invTime').value,
+        type: document.getElementById('invType').value,
+        car_name: document.getElementById('invCar').value.trim() || null,
+        item_text: document.getElementById('invItem').value.trim(),
+        spent: parseFloat(document.getElementById('invSpent').value) || 0,
+      };
+
+      if (!payload.date || !payload.time || !payload.item_text) {
         toast('Заполните дату, время и что положили!', 'error');
         return;
       }
-
-      const { error } = await supabase.from('inventory').insert([{
-        user_id: currentUser.id,
-        date: date,
-        time: time,
-        type: type,
-        car_name: car || null,
-        item_text: text,
-        spent: spent
-      }]);
-
-      if (error) {
-        toast('Ошибка: ' + error.message, 'error');
-      } else {
-        toast('Запись добавлена!', 'success');
-        document.getElementById('invItem').value = '';
-        document.getElementById('invSpent').value = '';
-        loadInventory();
+      if (payload.date > new Date().toISOString().slice(0, 10)) {
+        toast('Дата не может быть в будущем', 'error');
+        return;
       }
+
+      let error;
+      if (editId) {
+        ({ error } = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id));
+      } else {
+        ({ error } = await supabase.from('inventory').insert([{ ...payload, user_id: currentUser.id }]));
+      }
+
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+
+      toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
+      cancelInventoryEdit();
+      loadInventory();
     };
 
-    window.deleteInventoryItem = async function(id) {
+    window.deleteInventoryItem = async function (id) {
       if (!confirm('Удалить эту запись?')) return;
-      const { error } = await supabase.from('inventory').delete().eq('id', id);
+      const { error } = await supabase.from('inventory').delete().eq('id', id).eq('user_id', currentUser.id);
       if (error) {
         toast('Ошибка удаления: ' + error.message, 'error');
       } else {
@@ -783,6 +930,7 @@
       const file = event.target.files[0];
       if (!file) return;
       if (!currentUser) { toast('Сессия не найдена', 'error'); return; }
+      if (!file.type.startsWith('image/')) { toast('Можно загружать только изображения', 'error'); return; }
       if (file.size > 5 * 1024 * 1024) { toast('Файл > 5 МБ', 'error'); return; }
       const ext = file.name.split('.').pop();
       const fileName = `${currentUser.id}-${Date.now()}.${ext}`;
