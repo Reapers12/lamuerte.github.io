@@ -179,13 +179,15 @@
     .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
     .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
 
-    /* Сводка */
-    .inv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
+    /* Сводка - сделаем сетку на 4 колонки */
+    .inv-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
     .inv-sum-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
     .inv-sum-item.money { border-color: rgba(76,175,80,0.3); }
+    .inv-sum-item.total { border-color: var(--gold); background: rgba(212, 175, 55, 0.05); }
     .inv-sum-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: .5px; }
     .inv-sum-value { font-size: 1.3rem; font-weight: 800; color: var(--text); }
     .inv-sum-item.money .inv-sum-value { color: var(--green); }
+    .inv-sum-item.total .inv-sum-value { color: var(--gold); }
     .inv-sum-sub { font-size: 0.7rem; color: var(--muted); }
 
     /* Тулбар */
@@ -210,7 +212,7 @@
       .inv-buttons-row { flex-direction: column; }
       
       .inv-summary { grid-template-columns: 1fr 1fr; }
-      .inv-sum-item.money { grid-column: 1 / -1; }
+      .inv-sum-item.money, .inv-sum-item.total { grid-column: 1 / -1; }
     }
   </style>
 </head>
@@ -328,6 +330,11 @@
             <div class="inv-sum-item money">
               <span class="inv-sum-label">💸 Потрачено семян</span>
               <span class="inv-sum-value" id="sumSpent">0</span>
+            </div>
+            <div class="inv-sum-item total">
+              <span class="inv-sum-label">📦 Тотальное кол-во</span>
+              <span class="inv-sum-value" id="sumTotalItems">0</span>
+              <span class="inv-sum-sub">предметов в наличии</span>
             </div>
           </div>
 
@@ -667,6 +674,13 @@
     let invCache = [];
     let invFilter = 'all';
 
+    // ХЕЛПЕР ДЛЯ ИЗВЛЕЧЕНИЯ ЧИСЛА ИЗ СТРОКИ (например, "500 гр" -> 500)
+    function extractQuantity(text) {
+      if (!text) return 0;
+      const match = text.match(/\d+/);
+      return match ? parseInt(match[0], 10) : 0;
+    }
+
     async function loadInventory() {
       const tbody = document.getElementById('inventoryTableBody');
       if (!tbody || !currentUser) return;
@@ -696,11 +710,23 @@
       const withdraws = invCache.filter(i => i.type === 'withdraw');
       const totalSpent = invCache.reduce((s, i) => s + (Number(i.spent) || 0), 0);
 
+      // СЧИТАЕМ ТОТАЛЬНОЕ КОЛИЧЕСТВО ПРЕДМЕТОВ
+      let totalItems = 0;
+      invCache.forEach(item => {
+        const qty = extractQuantity(item.item_text);
+        if (item.type === 'withdraw') {
+          totalItems -= qty;
+        } else {
+          totalItems += qty;
+        }
+      });
+
       if (invCache.length) {
         summary.style.display = 'grid';
         document.getElementById('sumDepositCount').textContent = deposits.length;
         document.getElementById('sumWithdrawCount').textContent = withdraws.length;
         document.getElementById('sumSpent').textContent = totalSpent.toLocaleString('ru-RU');
+        document.getElementById('sumTotalItems').textContent = totalItems.toLocaleString('ru-RU');
       } else {
         summary.style.display = 'none';
       }
