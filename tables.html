@@ -95,57 +95,56 @@
     .portion-close { margin-top: 1rem; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
     .portion-close:hover { color: var(--accent); }
 
-    /* ТАЙМЕР */
+    /* УМЕНЬШЕННЫЙ ТАЙМЕР */
     #timerWidget {
-      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 290px; /* Было 340px */
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
-      display: none; flex-direction: column; transition: 0.3s;
+      display: none; flex-direction: column; transition: all 0.3s ease;
     }
     #timerWidget.active { display: flex; }
-    .timer-header { background: var(--accent); color: #fff; padding: 0.8rem 1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    
+    /* Кнопка свернуть */
+    .timer-header { background: var(--accent); color: #fff; padding: 0.5rem 0.8rem; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+    .timer-header:hover { background: #a93226; }
     .timer-header span { display: flex; align-items: center; gap: 0.5rem; }
-    .timer-header .close-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .timer-header .close-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
     .timer-header .close-btn:hover { background: rgba(0,0,0,0.4); }
     
-    .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
-    .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
-    .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
-    .timer-dish-img { width: 40px; height: 40px; background: var(--panel); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 1px solid var(--border); }
-    .timer-dish-name { font-weight: 800; font-size: 1rem; color: var(--text); }
-    .timer-dish-sub { font-size: 0.75rem; color: var(--muted); }
-    .timer-status-badge { background: rgba(192, 57, 43, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
+    .timer-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.6rem; transition: all 0.3s ease; }
+    .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border); }
+    .timer-dish-left { display: flex; align-items: center; gap: 0.6rem; }
+    .timer-dish-img { width: 32px; height: 32px; background: var(--panel); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid var(--border); }
+    .timer-dish-name { font-weight: 800; font-size: 0.85rem; color: var(--text); }
+    .timer-dish-sub { font-size: 0.7rem; color: var(--muted); }
+    .timer-status-badge { background: rgba(192, 57, 43, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
 
-    .timer-time-section { padding: 0.5rem 0; }
-    .timer-time-display { font-size: 2.2rem; font-weight: 800; color: var(--text); margin: 0.2rem 0; font-variant-numeric: tabular-nums; display: inline-block; }
+    .timer-time-section { padding: 0.2rem 0; }
+    .timer-time-display { font-size: 1.8rem; font-weight: 800; color: var(--text); margin: 0.1rem 0; font-variant-numeric: tabular-nums; display: inline-block; }
     .timer-time-display.finished { color: var(--accent); animation: pulse 1s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-    .timer-footer { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .timer-footer { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.3rem; }
     .timer-footer strong { color: var(--text); }
     
-    /* ПЛАВНЫЙ ПРОГРЕСС-БАР */
-    .timer-progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
-    .timer-progress-fill { 
-      height: 100%; 
-      background: var(--green); 
-      width: 100%; 
-      transition: width 0.1s linear; /* Плавное изменение */
-    }
+    .timer-progress-bar { width: 100%; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .timer-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
 
-    .speedup-block { background: rgba(76, 175, 80, 0.05); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 8px; padding: 0.8rem; margin-top: 0.5rem; }
-    .speedup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
-    .speedup-title { color: var(--green); font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem; }
-    .speedup-count { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
-    .speedup-text { font-size: 0.75rem; color: var(--text); font-weight: 600; margin-bottom: 0.5rem; }
+    .speedup-block { background: rgba(76, 175, 80, 0.05); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 6px; padding: 0.6rem; margin-top: 0.3rem; }
+    .speedup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem; }
+    .speedup-title { color: var(--green); font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
+    .speedup-count { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+    .speedup-text { font-size: 0.7rem; color: var(--text); font-weight: 600; margin-bottom: 0.4rem; }
     .speedup-text span { color: var(--muted); }
     
-    .btn-speedup { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
+    .btn-speedup { width: 100%; padding: 0.4rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
     .btn-speedup:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .btn-speedup:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
-    .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
+    .speedup-cooldown { font-size: 0.7rem; color: var(--accent); font-weight: 800; }
 
+    /* СВЕРНУТЫЙ ВИД */
+    #timerWidget.collapsed { width: 200px; }
     #timerWidget.collapsed .timer-body { display: none; }
-    #timerWidget.collapsed { width: 250px; }
+    #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
 
     @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } }
   </style>
@@ -244,7 +243,7 @@
 
   <script>
     // ==========================================
-    // 1. ДАННЫЕ РЕЦЕПТОВ (ОСТАЮТСЯ БЕЗ ИЗМЕНЕНИЙ)
+    // 1. ДАННЫЕ РЕЦЕПТОВ
     // ==========================================
     const categories = [
       {
@@ -546,7 +545,7 @@
       const savedMins = Math.floor((timer.savedSeconds || 0) / 60);
       document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMins} мин`;
 
-      const cooldownMs = 60 * 60 * 1000; // 1 час
+      const cooldownMs = 60 * 60 * 1000;
       const timeSinceLast = Date.now() - (timer.lastSpeedupTime || 0);
       
       const btn = document.getElementById('btnSpeedup');
@@ -612,7 +611,6 @@
 
     function startTimerTick() {
       if (timerInterval) clearInterval(timerInterval);
-      // ОБНОВЛЯЕМ КАЖДЫЕ 100 МС (10 раз в секунду) для плавности
       timerInterval = setInterval(() => {
         if (!currentTimer) return;
         const now = Date.now();
@@ -630,7 +628,7 @@
           updateTimerDisplay();
           updateSpeedupUI(currentTimer);
         }
-      }, 100); // <--- ИЗМЕНЕНО С 1000 НА 100
+      }, 100);
     }
 
     function updateTimerDisplay() {
@@ -638,7 +636,6 @@
       const now = Date.now();
       const remainingMs = currentTimer.endTime - now;
       
-      // Если время вышло, показываем нули
       if (remainingMs <= 0) {
         document.getElementById('timerDisplay').textContent = '00:00:00';
         document.getElementById('timerProgress').style.width = '0%';
@@ -659,7 +656,6 @@
       const dayStr = isToday ? 'Сегодня' : 'Завтра';
       document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${dayStr}, ${endTimeStr}</strong>`;
 
-      // Считаем проценты с высокой точностью
       const percent = Math.max(0, (remainingMs / (currentTimer.duration * 1000)) * 100);
       const fill = document.getElementById('timerProgress');
       fill.style.width = `${percent}%`;
