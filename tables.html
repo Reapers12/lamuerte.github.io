@@ -170,6 +170,24 @@
       to { transform: translateX(0); opacity: 1; }
     }
 
+    /* СПЕЦИАЛЬНЫЙ СТИЛЬ ДЛЯ ИВЕНТОВЫХ БЛЮД */
+    .event-accordion .accordion-header {
+      border-left-color: var(--gold);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent);
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+    .event-accordion .accordion-header:hover {
+      border-color: var(--gold);
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), transparent);
+    }
+    .event-accordion .accordion-content {
+      border-color: rgba(212, 175, 55, 0.4);
+    }
+    .event-accordion .cook-table thead {
+      background: rgba(212, 175, 55, 0.15);
+      border-bottom: 2px solid var(--gold);
+    }
+
     @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } }
   </style>
 </head>
@@ -202,7 +220,6 @@
 
   <div id="tablesContainer"></div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ПОРЦИЙ -->
   <div class="modal-overlay" id="portionModal">
     <div class="portion-modal">
       <h3 id="portionTitle">Сколько порций?</h3>
@@ -216,7 +233,6 @@
     </div>
   </div>
 
-  <!-- КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ОТМЕНЫ -->
   <div class="confirm-overlay" id="cancelConfirmModal">
     <div class="confirm-box">
       <div class="confirm-title">Отменить готовку?</div>
@@ -228,7 +244,6 @@
     </div>
   </div>
 
-  <!-- ВИДЖЕТ ТАЙМЕРА -->
   <div id="timerWidget">
     <div class="timer-header" onclick="toggleTimerCollapse()">
       <span>⏱ <span id="timerWidgetTitle">Готовка</span></span>
@@ -410,6 +425,17 @@
           { name: "Рагу по королевски", craft: "Мясо, Картошка, Свекла, Вода", food: "99 | 0", exp1: "286 Exp", exp2: "572 Exp", exp3: "858 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+1 к регенерации + обжорство" },
           { name: "Лесная корона", craft: "Мука, Мед, Вишня, Черника, Масло", food: "66 | 22", exp1: "280 Exp", exp2: "560 Exp", exp3: "840 Exp", time1: "2 дня", time2: "3 дня 8 часов 38 минут", time3: "5 дней 58 минут", bonus: "+1 к регенерации (10 Минут)" }
         ]
+      },
+      // НОВАЯ КАТЕГОРИЯ ИВЕНТОВЫХ БЛЮД
+      {
+        title: "Ивентовые Блюда",
+        icon: "🎉",
+        isEvent: true,
+        rows: [
+          { name: "Оливье", craft: "х500 Мясо зайца, х1 Лук, х2 Огурец, х1 Травы, х3 Яйцо", food: "80 | 25", exp1: "140 Exp", exp2: "280 Exp", exp3: "420 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "35 часов 17 минут", bonus: "Насыщение (1.5 часа) — не хочешь есть и пить" },
+          { name: "Селёдка под шубой", craft: "х2 Жареная рыба, х1 Лук, х2 Картошка, х2 Яйцо, х1 Морковь", food: "85 | 20", exp1: "215 Exp", exp2: "430 Exp", exp3: "645 Exp", time1: "16 часов", time2: "26 часов 53 минуты", time3: "40 часов 19 минут", bonus: "Иммунитет к Болезням (5 часов)" },
+          { name: "Новогоднее печенье", craft: "х2 Мука, х1 Сливочное масло, х1 Вишня, х1 Мед, х1 Апельсин", food: "100 | 0", exp1: "240 Exp", exp2: "480 Exp", exp3: "720 Exp", time1: "18 часов", time2: "30 часов 14 минут", time3: "45 часов 22 минут", bonus: "+1 к регенерации здоровья (60 минут)" }
+        ]
       }
     ];
 
@@ -452,8 +478,12 @@
             </tr>
           `;
         });
+        
+        // Добавляем класс event-accordion, если это ивентовое блюдо
+        const accordionClass = cat.isEvent ? 'event-accordion' : '';
+
         html += `
-          <section class="block">
+          <section class="block ${accordionClass}">
             <div class="accordion">
               <div class="accordion-header" onclick="toggleAccordion(this)">
                 <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
@@ -609,7 +639,7 @@
       const savedMins = Math.floor((timer.savedSeconds || 0) / 60);
       document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMins} мин`;
 
-      const cooldownMs = 60 * 60 * 1000; // 1 час
+      const cooldownMs = 60 * 60 * 1000;
       const timeSinceLast = Date.now() - (timer.lastSpeedupTime || 0);
       
       const btn = document.getElementById('btnSpeedup');
@@ -618,7 +648,7 @@
       if (timeSinceLast < cooldownMs && timer.speedups > 0) {
         btn.disabled = true;
         cdText.style.display = 'block';
-        speedupNotified = false; // Сбрасываем флаг, так как кулдаун начался
+        speedupNotified = false;
         
         if (!cooldownInterval) {
           cooldownInterval = setInterval(() => {
@@ -629,7 +659,6 @@
               document.getElementById('speedupCooldown').style.display = 'none';
               document.getElementById('btnSpeedup').disabled = false;
               
-              // Вызываем уведомление
               if (!speedupNotified) {
                 triggerSpeedupNotification();
                 speedupNotified = true;
@@ -651,15 +680,12 @@
       }
     }
 
-    // === ФУНКЦИЯ УВЕДОМЛЕНИЙ ===
     function triggerSpeedupNotification() {
-      // 1. Звук
       try {
         const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
         audio.play();
       } catch(e) {}
 
-      // 2. Всплывающее окно (Toast)
       const toast = document.createElement('div');
       toast.style.cssText = `
         position: fixed; top: 20px; right: 20px; background: var(--green); color: white;
@@ -672,7 +698,6 @@
 
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 5000);
 
-      // 3. Мигание вкладки
       let originalTitle = document.title;
       let isBlinking = true;
       let blinkInterval = setInterval(() => {
@@ -685,7 +710,6 @@
         document.title = originalTitle;
       }, { once: true });
 
-      // 4. Системное уведомление
       if (Notification.permission === 'granted') {
         new Notification('La Muerte | Кухня', {
           body: `Ускорение для блюда "${currentTimer.name}" снова доступно!`,
