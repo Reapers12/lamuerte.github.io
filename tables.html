@@ -43,9 +43,17 @@
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
 
-    .page-hero { padding: 4rem 2rem 2rem; text-align: center; position: relative; }
+    .page-hero { padding: 4rem 2rem 1rem; text-align: center; position: relative; }
     .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
     .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
+
+    /* НОВЫЙ БЛОК ПОИСКА */
+    .search-wrapper { max-width: 1300px; margin: 0 auto 1.5rem; padding: 0 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
+    .search-input { flex: 1; min-width: 250px; padding: 0.8rem 1.2rem; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none; transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2); }
+    
+    .btn-favorites { padding: 0.8rem 1.5rem; background: transparent; border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+    .btn-favorites:hover { background: var(--gold); color: #000; }
 
     section.block { padding: 0.2rem 2rem; max-width: 1400px; margin: 0 auto; }
     
@@ -61,7 +69,7 @@
     .accordion-content.open { display: block; }
 
     .table-wrapper { overflow-x: auto; }
-    .cook-table { width: 100%; border-collapse: collapse; min-width: 1000px; font-size: 0.8rem; }
+    .cook-table { width: 100%; border-collapse: collapse; min-width: 1100px; font-size: 0.8rem; }
     .cook-table thead { background: rgba(192, 57, 43, 0.1); border-bottom: 1px solid var(--border); }
     .cook-table thead th { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); padding: 0.6rem 0.5rem; text-align: center; white-space: nowrap; border-right: 1px solid var(--border); vertical-align: middle; }
     .cook-table thead th:last-child { border-right: none; }
@@ -70,7 +78,7 @@
     .cook-table tbody td { padding: 0.5rem; vertical-align: middle; border-right: 1px solid var(--border); color: var(--text); font-size: 0.8rem; line-height: 1.4; text-align: center; }
     .cook-table tbody td:last-child { border-right: none; }
     
-    .name-cell { font-weight: 700; color: var(--text); text-align: left !important; min-width: 150px; }
+    .name-cell { font-weight: 700; color: var(--text); text-align: left !important; min-width: 150px; display: flex; align-items: center; gap: 0.5rem; }
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
@@ -87,10 +95,20 @@
     .btn-timer-start { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 0.3rem 0.6rem; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap; width: 100%; }
     .btn-timer-start:hover { background: #a93226; }
 
+    /* ИЗБРАННОЕ */
+    .fav-btn { background: transparent; border: none; font-size: 1.2rem; cursor: pointer; transition: 0.2s; filter: grayscale(1); opacity: 0.5; padding: 0; }
+    .fav-btn:hover { transform: scale(1.2); opacity: 1; }
+    .fav-btn.active { filter: grayscale(0); opacity: 1; }
+
+    /* КНОПКА КОПИРОВАНИЯ */
+    .btn-copy { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; padding: 0.2rem 0.4rem; font-size: 0.65rem; cursor: pointer; transition: 0.2s; margin-top: 0.3rem; display: inline-block; }
+    .btn-copy:hover { border-color: var(--green); color: var(--green); background: rgba(76, 175, 80, 0.1); }
+
     .back-block { text-align: center; padding: 1.5rem 2rem 3rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
+    /* ТАЙМЕР */
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
@@ -172,7 +190,7 @@
     .event-accordion .accordion-content { border-color: rgba(212, 175, 55, 0.4); }
     .event-accordion .cook-table thead { background: rgba(212, 175, 55, 0.15); border-bottom: 2px solid var(--gold); }
 
-    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } }
+    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } .search-wrapper { flex-direction: column; } }
   </style>
 </head>
 <body>
@@ -201,6 +219,14 @@
     <h1>Таблицы Кулинарии</h1>
     <p>Выберите категорию блюд, чтобы раскрыть список рецептов.</p>
   </section>
+
+  <!-- ПОИСК И ИЗБРАННОЕ -->
+  <div class="search-wrapper">
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда (например: Борщ, Стейк)..." oninput="filterRecipes(this.value)">
+    <button class="btn-favorites" onclick="toggleFavoritesView()">
+      ⭐ <span id="favBtnText">Показать избранное</span>
+    </button>
+  </div>
 
   <div id="tablesContainer"></div>
 
@@ -493,16 +519,26 @@
     function buildTables() {
       const container = document.getElementById('tablesContainer');
       let html = '';
+      
+      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+
       categories.forEach((cat) => {
         let rowsHtml = '';
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
           const colorClass = row.color ? `row-color-${row.color}` : '';
-          
+          const isFav = favorites.includes(row.name) ? 'active' : '';
+
           rowsHtml += `
-            <tr id="${rowId}" class="${colorClass}">
-              <td class="name-cell">${row.name}</td>
-              <td class="craft-cell" id="craft-${rowId}">${row.craft}</td>
+            <tr id="${rowId}" class="${colorClass}" data-name="${row.name.toLowerCase()}">
+              <td class="name-cell">
+                <button class="fav-btn ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')" title="В избранное">⭐</button>
+                ${row.name}
+              </td>
+              <td class="craft-cell">
+                <div id="craft-${rowId}">${row.craft}</div>
+                <button class="btn-copy" onclick="copyCraft('${rowId}')">📋 Скопировать</button>
+              </td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
               <td>${row.exp1}</td>
               <td>${row.exp2}</td>
@@ -554,12 +590,132 @@
       container.innerHTML = html;
     }
 
+    // ==========================================
+    // 4. ЛОГИКА ИНТЕРФЕЙСА
+    // ==========================================
     window.changeQty = function(rowId, originalCraft, t1, t2, t3, multiplier) {
       const craftCell = document.getElementById(`craft-${rowId}`);
       craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
     }
 
+    window.copyCraft = function(rowId) {
+      const text = document.getElementById(`craft-${rowId}`).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelector(`#craft-${rowId} + .btn-copy`);
+        if (btn) {
+          const original = btn.textContent;
+          btn.textContent = '✅ Скопировано!';
+          btn.style.color = 'var(--green)';
+          setTimeout(() => { btn.textContent = original; btn.style.color = ''; }, 2000);
+        }
+      });
+    }
+
+    window.toggleFav = function(btn, dishName) {
+      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+      if (favorites.includes(dishName)) {
+        favorites = favorites.filter(name => name !== dishName);
+        btn.classList.remove('active');
+      } else {
+        favorites.push(dishName);
+        btn.classList.add('active');
+      }
+      localStorage.setItem('fav_recipes', JSON.stringify(favorites));
+    }
+
+    let showingFavorites = false;
+    window.toggleFavoritesView = function() {
+      showingFavorites = !showingFavorites;
+      const btn = document.querySelector('.btn-favorites');
+      const btnText = document.getElementById('favBtnText');
+      const searchInput = document.getElementById('searchInput');
+      
+      if (showingFavorites) {
+        btnText.textContent = 'Показать все рецепты';
+        btn.style.background = 'var(--gold)';
+        btn.style.color = '#000';
+        searchInput.value = '';
+        searchInput.disabled = true;
+        filterRecipes('', true);
+      } else {
+        btnText.textContent = 'Показать избранное';
+        btn.style.background = 'transparent';
+        btn.style.color = 'var(--gold)';
+        searchInput.disabled = false;
+        filterRecipes('');
+      }
+    }
+
+    // ФИЛЬТРАЦИЯ
+    window.filterRecipes = function(query, onlyFavs = false) {
+      const term = query.toLowerCase().trim();
+      const sections = document.querySelectorAll('.block');
+      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+
+      sections.forEach(section => {
+        const rows = section.querySelectorAll('tbody tr');
+        const accordion = section.querySelector('.accordion-header');
+        const accordionContent = section.querySelector('.accordion-content');
+        let hasVisibleRows = false;
+
+        rows.forEach(row => {
+          const name = row.getAttribute('data-name');
+          const isFav = favorites.includes(row.querySelector('.name-cell').textContent.trim().replace(/^⭐/, '').trim());
+          const isFavMatch = !onlyFavs || isFav;
+          
+          if (name.includes(term) && isFavMatch) {
+            row.style.display = '';
+            hasVisibleRows = true;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        if (hasVisibleRows) {
+          section.style.display = '';
+          if (accordion) accordion.style.display = 'flex';
+          if (accordionContent) {
+            accordionContent.style.height = 'auto';
+            accordionContent.classList.add('open');
+            if (accordion) accordion.classList.add('active');
+          }
+        } else {
+          section.style.display = 'none';
+        }
+      });
+    }
+
+    window.toggleAccordion = function(header) {
+      header.classList.toggle('active');
+      const content = header.nextElementSibling;
+      if (content.classList.contains('open')) {
+        content.style.height = content.scrollHeight + 'px';
+        void content.offsetHeight;
+        content.style.height = '0px';
+        content.classList.remove('open');
+      } else {
+        content.classList.add('open');
+        content.style.height = content.scrollHeight + 'px';
+      }
+    }
+
+    // ==========================================
+    // 5. ТАЙМЕР И УВЕДОМЛЕНИЯ
+    // ==========================================
+    let timerInterval = null;
+    let currentTimer = null;
+    let cooldownInterval = null;
+    let speedupNotified = false;
+
+    function requestNotificationPermission() {
+      if ("Notification" in window && Notification.permission !== "granted" && Notification.permission !== "denied") {
+        Notification.requestPermission();
+      }
+    }
+
     window.startTimerFromTable = function(dishName, t1, t2, t3, portions) {
+      requestNotificationPermission(); // Запрашиваем разрешение
+
       if (currentTimer && Date.now() < currentTimer.endTime) {
         if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
       }
@@ -588,74 +744,6 @@
       restoreTimerUI(currentTimer);
       startTimerTick();
     }
-
-    window.openAdjustModal = function() {
-      if (!currentTimer) return;
-      const now = Date.now();
-      const remainingMs = currentTimer.endTime - now;
-      const hours = Math.floor(remainingMs / 3600000);
-      const minutes = Math.floor((remainingMs % 3600000) / 60000);
-      
-      document.getElementById('adjustHours').value = hours > 0 ? hours : 0;
-      document.getElementById('adjustMinutes').value = minutes > 0 ? minutes : 0;
-      document.getElementById('adjustCooldown').checked = false;
-      
-      document.getElementById('adjustModal').classList.add('active');
-    }
-
-    window.closeAdjustModal = function() {
-      document.getElementById('adjustModal').classList.remove('active');
-    }
-
-    window.saveAdjustedTime = function() {
-      if (!currentTimer) return;
-      
-      const newHours = parseInt(document.getElementById('adjustHours').value) || 0;
-      const newMinutes = parseInt(document.getElementById('adjustMinutes').value) || 0;
-      const setCooldown = document.getElementById('adjustCooldown').checked;
-      
-      const newDurationMs = (newHours * 3600 + newMinutes * 60) * 1000;
-      
-      if (newDurationMs <= 0) {
-        alert('Введите корректное время (больше 0)');
-        return;
-      }
-      
-      currentTimer.endTime = Date.now() + newDurationMs;
-      
-      if (setCooldown) {
-        currentTimer.lastSpeedupTime = Date.now();
-        currentTimer.speedups = (currentTimer.speedups || 0) + 1;
-      }
-      
-      localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
-      
-      updateSpeedupUI(currentTimer);
-      updateTimerDisplay();
-      closeAdjustModal();
-    }
-
-    window.openCancelModal = function() {
-      document.getElementById('cancelConfirmModal').classList.add('active');
-    }
-
-    window.closeCancelModal = function() {
-      document.getElementById('cancelConfirmModal').classList.remove('active');
-    }
-
-    window.confirmCancelTimer = function() {
-      clearInterval(timerInterval);
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      currentTimer = null;
-      localStorage.removeItem('culinary_timer');
-      document.getElementById('timerWidget').classList.remove('active');
-      closeCancelModal();
-    }
-
-    let timerInterval = null;
-    let currentTimer = null;
-    let cooldownInterval = null;
-    let speedupNotified = false;
 
     function loadSavedTimer() {
       const saved = localStorage.getItem('culinary_timer');
@@ -731,7 +819,17 @@
       }
     }
 
+    // УВЕДОМЛЕНИЕ О ГОТОВНОСТИ
     function triggerSpeedupNotification() {
+      // Системное уведомление браузера
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("⚡ Ускорение готово!", {
+          body: `Вы можете ускорить "${currentTimer.name}"`,
+          icon: "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp"
+        });
+      }
+
+      // Всплывашка на сайте (Toast) + Звук
       try {
         const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
         audio.play();
@@ -750,12 +848,7 @@
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 5000);
     }
 
-    // ==========================================
-    // 4. ОТПРАВКА В TELEGRAM ПРИ УСКОРЕНИИ
-    // ==========================================
-    const FUNCTION_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co/functions/v1/telegram-notify';
-
-    window.applySpeedup = async function() {
+    window.applySpeedup = function() {
       if (!currentTimer) return;
       const cooldownMs = 60 * 60 * 1000;
       const timeSinceLast = Date.now() - (currentTimer.lastSpeedupTime || 0);
@@ -778,25 +871,8 @@
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
       updateSpeedupUI(currentTimer);
       updateTimerDisplay();
-
-      // Отправляем уведомление в Telegram
-      try {
-        await fetch(FUNCTION_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'schedule_speedup',
-            dishName: currentTimer.name
-          })
-        });
-      } catch (err) {
-        console.error('Ошибка при отправке уведомления в Telegram:', err);
-      }
     };
 
-    // ==========================================
-    // 5. ОСТАЛЬНЫЕ ФУНКЦИИ
-    // ==========================================
     function startTimerTick() {
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
@@ -808,10 +884,20 @@
           clearInterval(timerInterval);
           if (cooldownInterval) clearInterval(cooldownInterval);
           showFinishedState(currentTimer.name, currentTimer.emoji);
+          
+          // Уведомление об окончании готовки
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification("🍲 Блюдо готово!", {
+              body: `Ваше блюдо "${currentTimer.name}" приготовилось!`,
+              icon: "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp"
+            });
+          }
+
           try {
             const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
             audio.play();
           } catch(e) {}
+          
         } else {
           updateTimerDisplay();
           updateSpeedupUI(currentTimer);
@@ -864,6 +950,69 @@
       document.getElementById('speedupBlock').style.display = 'none';
     }
 
+    window.openAdjustModal = function() {
+      if (!currentTimer) return;
+      const now = Date.now();
+      const remainingMs = currentTimer.endTime - now;
+      const hours = Math.floor(remainingMs / 3600000);
+      const minutes = Math.floor((remainingMs % 3600000) / 60000);
+      
+      document.getElementById('adjustHours').value = hours > 0 ? hours : 0;
+      document.getElementById('adjustMinutes').value = minutes > 0 ? minutes : 0;
+      document.getElementById('adjustCooldown').checked = false;
+      
+      document.getElementById('adjustModal').classList.add('active');
+    }
+
+    window.closeAdjustModal = function() {
+      document.getElementById('adjustModal').classList.remove('active');
+    }
+
+    window.saveAdjustedTime = function() {
+      if (!currentTimer) return;
+      
+      const newHours = parseInt(document.getElementById('adjustHours').value) || 0;
+      const newMinutes = parseInt(document.getElementById('adjustMinutes').value) || 0;
+      const setCooldown = document.getElementById('adjustCooldown').checked;
+      
+      const newDurationMs = (newHours * 3600 + newMinutes * 60) * 1000;
+      
+      if (newDurationMs <= 0) {
+        alert('Введите корректное время (больше 0)');
+        return;
+      }
+      
+      currentTimer.endTime = Date.now() + newDurationMs;
+      
+      if (setCooldown) {
+        currentTimer.lastSpeedupTime = Date.now();
+        currentTimer.speedups = (currentTimer.speedups || 0) + 1;
+      }
+      
+      localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
+      
+      updateSpeedupUI(currentTimer);
+      updateTimerDisplay();
+      closeAdjustModal();
+    }
+
+    window.openCancelModal = function() {
+      document.getElementById('cancelConfirmModal').classList.add('active');
+    }
+
+    window.closeCancelModal = function() {
+      document.getElementById('cancelConfirmModal').classList.remove('active');
+    }
+
+    window.confirmCancelTimer = function() {
+      clearInterval(timerInterval);
+      if (cooldownInterval) clearInterval(cooldownInterval);
+      currentTimer = null;
+      localStorage.removeItem('culinary_timer');
+      document.getElementById('timerWidget').classList.remove('active');
+      closeCancelModal();
+    }
+
     window.toggleTimerCollapse = function() {
       const widget = document.getElementById('timerWidget');
       if (widget) widget.classList.toggle('collapsed');
@@ -874,26 +1023,12 @@
       openCancelModal();
     }
 
+    // Запуск
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
-    window.toggleAccordion = function(header) {
-      header.classList.toggle('active');
-      const content = header.nextElementSibling;
-      if (content.classList.contains('open')) {
-        content.style.height = content.scrollHeight + 'px';
-        void content.offsetHeight;
-        content.style.height = '0px';
-        content.classList.remove('open');
-      } else {
-        content.classList.add('open');
-        content.style.height = content.scrollHeight + 'px';
-      }
-    }
-
-    // Запуск
     buildTables();
     loadSavedTimer();
   </script>
