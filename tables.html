@@ -76,7 +76,7 @@
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
     /* Объединенная колонка времени */
-    .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 120px; }
+    .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 160px; }
     
     .time-display {
       font-weight: 700;
@@ -111,60 +111,60 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* ТАЙМЕР */
+    /* ТАЙМЕР (УВЕЛИЧЕН) */
     #timerWidget {
-      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 290px;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; /* Было 290px */
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
       display: none; flex-direction: column; transition: all 0.3s ease;
     }
     #timerWidget.active { display: flex; }
     
-    .timer-header { background: var(--accent); color: #fff; padding: 0.5rem 0.8rem; font-weight: 700; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
+    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
     .timer-header:hover { background: #a93226; }
     .timer-header span { display: flex; align-items: center; gap: 0.5rem; }
-    .timer-header .close-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .timer-header .close-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
     .timer-header .close-btn:hover { background: rgba(0,0,0,0.4); }
     
-    .timer-body { padding: 0.8rem; display: flex; flex-direction: column; gap: 0.6rem; transition: all 0.3s ease; }
-    .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border); }
-    .timer-dish-left { display: flex; align-items: center; gap: 0.6rem; }
-    .timer-dish-img { width: 32px; height: 32px; background: var(--panel); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid var(--border); }
-    .timer-dish-name { font-weight: 800; font-size: 0.85rem; color: var(--text); }
-    .timer-dish-sub { font-size: 0.7rem; color: var(--muted); }
-    .timer-status-badge { background: rgba(192, 57, 43, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
+    .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
+    .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
+    .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
+    .timer-dish-img { width: 40px; height: 40px; background: var(--panel); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; border: 1px solid var(--border); }
+    .timer-dish-name { font-weight: 800; font-size: 0.95rem; color: var(--text); }
+    .timer-dish-sub { font-size: 0.75rem; color: var(--muted); }
+    .timer-status-badge { background: rgba(192, 57, 43, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
 
-    .timer-time-section { padding: 0.2rem 0; }
-    .timer-time-display { font-size: 1.8rem; font-weight: 800; color: var(--text); margin: 0.1rem 0; font-variant-numeric: tabular-nums; display: inline-block; }
+    .timer-time-section { padding: 0.3rem 0; }
+    .timer-time-display { font-size: 2.2rem; font-weight: 800; color: var(--text); margin: 0.2rem 0; font-variant-numeric: tabular-nums; display: inline-block; }
     .timer-time-display.finished { color: var(--accent); animation: pulse 1s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
-    .timer-footer { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.3rem; }
+    .timer-footer { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
     .timer-footer strong { color: var(--text); }
     
-    .timer-progress-bar { width: 100%; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .timer-progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
     .timer-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
 
-    .speedup-block { background: rgba(76, 175, 80, 0.05); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 6px; padding: 0.6rem; margin-top: 0.3rem; }
-    .speedup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem; }
-    .speedup-title { color: var(--green); font-weight: 800; font-size: 0.75rem; display: flex; align-items: center; gap: 0.3rem; }
-    .speedup-count { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
-    .speedup-text { font-size: 0.7rem; color: var(--text); font-weight: 600; margin-bottom: 0.4rem; }
+    .speedup-block { background: rgba(76, 175, 80, 0.05); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 8px; padding: 0.8rem; margin-top: 0.4rem; }
+    .speedup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
+    .speedup-title { color: var(--green); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem; }
+    .speedup-count { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .speedup-text { font-size: 0.75rem; color: var(--text); font-weight: 600; margin-bottom: 0.5rem; }
     .speedup-text span { color: var(--muted); }
     
-    .btn-speedup { width: 100%; padding: 0.4rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
+    .btn-speedup { width: 100%; padding: 0.5rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
     .btn-speedup:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .btn-speedup:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
-    .speedup-cooldown { font-size: 0.7rem; color: var(--accent); font-weight: 800; }
+    .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
 
     .btn-cancel-horizontal {
-      width: 100%; padding: 0.4rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent);
-      border-radius: 4px; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.5rem;
+      width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent);
+      border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem;
     }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-    #timerWidget.collapsed { width: 200px; }
+    #timerWidget.collapsed { width: 220px; }
     #timerWidget.collapsed .timer-body { display: none; }
-    #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+    #timerWidget.collapsed .timer-header { padding: 0.5rem 0.8rem; font-size: 0.85rem; }
 
     /* КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ */
     .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
@@ -481,7 +481,10 @@
               <td>${row.exp2}</td>
               <td>${row.exp3}</td>
               
-              <!-- ОБЪЕДИНЕННАЯ КОЛОНКА ВРЕМЕНИ И ДЕЙСТВИЙ -->
+              <!-- БОНУС ТЕПЕРЬ ЗДЕСЬ (ПЕРЕД ВРЕМЕНЕМ) -->
+              <td class="bonus-cell">${row.bonus}</td>
+
+              <!-- ВРЕМЯ И ДЕЙСТВИЕ В КОНЦЕ -->
               <td class="time-control-cell">
                 <select class="qty-select" id="qty-${rowId}" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
                   <option value="1">1 порция (${row.time1})</option>
@@ -490,8 +493,6 @@
                 </select>
                 <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', document.getElementById('qty-${rowId}').value)">⏱ Запустить</button>
               </td>
-
-              <td class="bonus-cell">${row.bonus}</td>
             </tr>
           `;
         });
@@ -516,8 +517,12 @@
                         <th>⭐ Опыт (1)</th>
                         <th>⭐ Опыт (2)</th>
                         <th>⭐ Опыт (3)</th>
-                        <th style="min-width: 180px;">Время и Действие</th>
+                        
+                        <!-- БОНУС ПЕРЕД ВРЕМЕНЕМ -->
                         <th style="min-width: 150px;">Бонус</th>
+                        
+                        <!-- ВРЕМЯ В КОНЦЕ -->
+                        <th style="min-width: 180px;">Время и Действие</th>
                       </tr>
                     </thead>
                     <tbody>${rowsHtml}</tbody>
