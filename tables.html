@@ -82,7 +82,6 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* МОДАЛЬНОЕ ОКНО ВЫБОРА ПОРЦИЙ */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 2000; justify-content: center; align-items: center; }
     .modal-overlay.active { display: flex; }
     .portion-modal { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: modalIn 0.2s ease; text-align: center; }
@@ -96,7 +95,7 @@
     .portion-close { margin-top: 1rem; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
     .portion-close:hover { color: var(--accent); }
 
-    /* ТАЙМЕР (С УСКОРЕНИЕМ) */
+    /* ТАЙМЕР */
     #timerWidget {
       position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -110,8 +109,6 @@
     .timer-header .close-btn:hover { background: rgba(0,0,0,0.4); }
     
     .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
-    
-    /* Блок с инфой о блюде */
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
     .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
     .timer-dish-img { width: 40px; height: 40px; background: var(--panel); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 1px solid var(--border); }
@@ -119,7 +116,6 @@
     .timer-dish-sub { font-size: 0.75rem; color: var(--muted); }
     .timer-status-badge { background: rgba(192, 57, 43, 0.1); color: var(--accent); border: 1px solid var(--accent); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; }
 
-    /* Основное время */
     .timer-time-section { padding: 0.5rem 0; }
     .timer-time-display { font-size: 2.2rem; font-weight: 800; color: var(--text); margin: 0.2rem 0; font-variant-numeric: tabular-nums; display: inline-block; }
     .timer-time-display.finished { color: var(--accent); animation: pulse 1s infinite; }
@@ -127,10 +123,15 @@
     .timer-footer { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; }
     .timer-footer strong { color: var(--text); }
     
+    /* ПЛАВНЫЙ ПРОГРЕСС-БАР */
     .timer-progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
-    .timer-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 1s linear; }
+    .timer-progress-fill { 
+      height: 100%; 
+      background: var(--green); 
+      width: 100%; 
+      transition: width 0.1s linear; /* Плавное изменение */
+    }
 
-    /* Блок ускорения */
     .speedup-block { background: rgba(76, 175, 80, 0.05); border: 1px solid rgba(76, 175, 80, 0.3); border-radius: 8px; padding: 0.8rem; margin-top: 0.5rem; }
     .speedup-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem; }
     .speedup-title { color: var(--green); font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; gap: 0.3rem; }
@@ -138,11 +139,7 @@
     .speedup-text { font-size: 0.75rem; color: var(--text); font-weight: 600; margin-bottom: 0.5rem; }
     .speedup-text span { color: var(--muted); }
     
-    .btn-speedup { 
-      width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); 
-      border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; 
-      display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s;
-    }
+    .btn-speedup { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
     .btn-speedup:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .btn-speedup:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
@@ -182,7 +179,6 @@
 
   <div id="tablesContainer"></div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА ПОРЦИЙ -->
   <div class="modal-overlay" id="portionModal">
     <div class="portion-modal">
       <h3 id="portionTitle">Сколько порций?</h3>
@@ -196,14 +192,12 @@
     </div>
   </div>
 
-  <!-- ВИДЖЕТ ТАЙМЕРА С УСКОРЕНИЕМ -->
   <div id="timerWidget">
     <div class="timer-header" onclick="toggleTimerCollapse()">
       <span>⏱ <span id="timerWidgetTitle">Готовка</span></span>
       <button class="close-btn" onclick="closeTimer(event)">×</button>
     </div>
     <div class="timer-body">
-      <!-- Блюдо -->
       <div class="timer-dish-box">
         <div class="timer-dish-left">
           <div class="timer-dish-img" id="timerDishImg">🍲</div>
@@ -215,7 +209,6 @@
         <div class="timer-status-badge" id="timerStatus">Активен</div>
       </div>
 
-      <!-- Время -->
       <div class="timer-time-section">
         <div class="timer-footer">Осталось времени</div>
         <div class="timer-time-display" id="timerDisplay">00:00:00</div>
@@ -225,7 +218,6 @@
         </div>
       </div>
 
-      <!-- Ускорение -->
       <div class="speedup-block" id="speedupBlock">
         <div class="speedup-header">
           <div class="speedup-title">⚡ Ускорено</div>
@@ -252,7 +244,7 @@
 
   <script>
     // ==========================================
-    // 1. ДАННЫЕ РЕЦЕПТОВ
+    // 1. ДАННЫЕ РЕЦЕПТОВ (ОСТАЮТСЯ БЕЗ ИЗМЕНЕНИЙ)
     // ==========================================
     const categories = [
       {
@@ -491,7 +483,6 @@
       const durationSeconds = parseTimeToSeconds(timeStr);
       const endTime = Date.now() + (durationSeconds * 1000);
       
-      // Добавляем поля для ускорения
       currentTimer = { 
         name: pendingDish.name, 
         emoji: '🍲', 
@@ -500,7 +491,7 @@
         timeText: timeStr,
         speedups: 0,
         savedSeconds: 0,
-        lastSpeedupTime: 0 // Время последнего ускорения
+        lastSpeedupTime: 0
       };
       
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
@@ -542,6 +533,7 @@
       document.getElementById('timerDishImg').textContent = timer.emoji || '🍲';
       document.getElementById('timerDisplay').classList.remove('finished');
       document.getElementById('timerStatus').textContent = 'Активен';
+      document.getElementById('speedupBlock').style.display = 'block';
       
       updateSpeedupUI(timer);
       updateTimerDisplay();
@@ -554,15 +546,13 @@
       const savedMins = Math.floor((timer.savedSeconds || 0) / 60);
       document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMins} мин`;
 
-      // Проверка кулдауна (1 час = 3600000 мс)
-      const cooldownMs = 60 * 60 * 1000;
+      const cooldownMs = 60 * 60 * 1000; // 1 час
       const timeSinceLast = Date.now() - (timer.lastSpeedupTime || 0);
       
       const btn = document.getElementById('btnSpeedup');
       const cdText = document.getElementById('speedupCooldown');
       
       if (timeSinceLast < cooldownMs && timer.speedups > 0) {
-        // Кулдаун активен
         btn.disabled = true;
         cdText.style.display = 'block';
         
@@ -607,24 +597,22 @@
       
       if (remainingMs <= 0) return;
 
-      // Экономим 15% от оставшегося времени
       const savedMs = remainingMs * 0.15;
-      currentTimer.endTime -= savedMs; // Сдвигаем время окончания
+      currentTimer.endTime -= savedMs;
       
       currentTimer.speedups = (currentTimer.speedups || 0) + 1;
       currentTimer.savedSeconds = (currentTimer.savedSeconds || 0) + Math.floor(savedMs / 1000);
       currentTimer.lastSpeedupTime = now;
 
-      // Сохраняем
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
       
-      // Обновляем UI
       updateSpeedupUI(currentTimer);
       updateTimerDisplay();
     }
 
     function startTimerTick() {
       if (timerInterval) clearInterval(timerInterval);
+      // ОБНОВЛЯЕМ КАЖДЫЕ 100 МС (10 раз в секунду) для плавности
       timerInterval = setInterval(() => {
         if (!currentTimer) return;
         const now = Date.now();
@@ -640,16 +628,23 @@
           } catch(e) {}
         } else {
           updateTimerDisplay();
-          // Обновляем UI ускорения каждую секунду (для кулдауна)
           updateSpeedupUI(currentTimer);
         }
-      }, 1000);
+      }, 100); // <--- ИЗМЕНЕНО С 1000 НА 100
     }
 
     function updateTimerDisplay() {
       if (!currentTimer) return;
       const now = Date.now();
       const remainingMs = currentTimer.endTime - now;
+      
+      // Если время вышло, показываем нули
+      if (remainingMs <= 0) {
+        document.getElementById('timerDisplay').textContent = '00:00:00';
+        document.getElementById('timerProgress').style.width = '0%';
+        return;
+      }
+
       const totalSeconds = Math.floor(remainingMs / 1000);
       const h = Math.floor(totalSeconds / 3600);
       const m = Math.floor((totalSeconds % 3600) / 60);
@@ -664,6 +659,7 @@
       const dayStr = isToday ? 'Сегодня' : 'Завтра';
       document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${dayStr}, ${endTimeStr}</strong>`;
 
+      // Считаем проценты с высокой точностью
       const percent = Math.max(0, (remainingMs / (currentTimer.duration * 1000)) * 100);
       const fill = document.getElementById('timerProgress');
       fill.style.width = `${percent}%`;
@@ -688,7 +684,6 @@
       document.getElementById('timerProgress').style.width = '0%';
       document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
       
-      // Скрываем блок ускорения
       document.getElementById('speedupBlock').style.display = 'none';
     }
 
