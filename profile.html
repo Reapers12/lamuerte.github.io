@@ -422,7 +422,6 @@
         </div>
 
         <div id="tab-settings" class="tab-content">
-          <!-- Смена пароля -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🔒 Смена пароля</span><span class="arrow">▼</span>
@@ -443,7 +442,6 @@
             </div>
           </div>
 
-          <!-- 2FA -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🛡️ Двухфакторная аутентификация (2FA)</span><span class="arrow">▼</span>
@@ -819,6 +817,7 @@
 
     let invCache = [];
     let invFilter = 'all';
+    let realtimeSubscription = null; // Для хранения канала
 
     function parseItemName(text) {
       if (!text) return 'Неизвестный предмет';
@@ -847,6 +846,27 @@
 
       invCache = data || [];
       renderInventory();
+
+      // ЗАПУСКАЕМ РЕАЛТАЙМ (если еще не запущен)
+      if (!realtimeSubscription && currentUser) {
+        setupRealtime();
+      }
+    }
+
+    function setupRealtime() {
+        realtimeSubscription = supabase
+            .channel('inventory_changes')
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'inventory', filter: `user_id=eq.${currentUser.id}` },
+                (payload) => {
+                    console.log('Realtime update:', payload);
+                    // При любом изменении просто перезапрашиваем данные из БД
+                    loadInventory();
+                    toast('Данные инвентаря обновлены в реальном времени', 'info', 2000);
+                }
+            )
+            .subscribe();
     }
 
     function renderInventory() {
@@ -1020,7 +1040,6 @@
 
       let error;
       if (editId) {
-        console.log('Обновляем запись с ID:', editId); // ЛОГ ДЛЯ ОТЛАДКИ
         const response = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id);
         error = response.error;
       } else {
@@ -1037,14 +1056,11 @@
       }
 
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
+      cancelInventoryEdit();
       
-      // Если это было редактирование, перезагружаем страницу, чтобы гарантированно увидеть новые данные из базы
-      if (editId) {
-         window.location.reload();
-      } else {
-         cancelInventoryEdit();
-         await loadInventory();
-      }
+      // Если у нас работает RealTime, перезагружать вручную не обязательно,
+      // но для надежности можно вызвать loadInventory() для мгновенного отображения
+      await loadInventory(); 
     };
 
     window.deleteInventoryItem = async function (id) {
