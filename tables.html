@@ -78,17 +78,6 @@
     /* Объединенная колонка времени */
     .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 160px; }
     
-    .time-display {
-      font-weight: 700;
-      color: var(--gold);
-      font-size: 0.85rem;
-      text-align: center;
-      padding: 0.2rem;
-      background: rgba(212, 175, 55, 0.1);
-      border-radius: 4px;
-      width: 100%;
-    }
-
     .qty-select {
       padding: 0.3rem;
       background: var(--bg);
@@ -111,9 +100,9 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* ТАЙМЕР (УВЕЛИЧЕН) */
+    /* ТАЙМЕР */
     #timerWidget {
-      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; /* Было 290px */
+      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
       display: none; flex-direction: column; transition: all 0.3s ease;
@@ -287,7 +276,28 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <script>
+  <script type="module">
+    // Подключаем Supabase
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ==========================================
+    // ФУНКЦИЯ ДЛЯ ОТПРАВКИ В TELEGRAM
+    // ==========================================
+    async function sendTelegramNotify(text) {
+      try {
+        const { error } = await supabase.functions.invoke('send-telegram', {
+          body: { message: text }
+        });
+        if (error) console.error('Ошибка отправки в Telegram:', error);
+      } catch (e) {
+        console.error('Ошибка вызова функции:', e);
+      }
+    }
+
     // ==========================================
     // 1. ДАННЫЕ РЕЦЕПТОВ
     // ==========================================
@@ -443,7 +453,6 @@
 
     function multiplyIngredients(craftStr, multiplier) {
       if (multiplier === 1) return craftStr;
-      
       return craftStr.split(',').map(part => {
         let str = part.trim();
         let matchX = str.match(/^[хx]\s*(\d+)\s*(.*)/i);
@@ -471,7 +480,6 @@
         let rowsHtml = '';
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
-          
           rowsHtml += `
             <tr id="${rowId}">
               <td class="name-cell">${row.name}</td>
@@ -480,11 +488,7 @@
               <td>${row.exp1}</td>
               <td>${row.exp2}</td>
               <td>${row.exp3}</td>
-              
-              <!-- БОНУС ТЕПЕРЬ ЗДЕСЬ (ПЕРЕД ВРЕМЕНЕМ) -->
               <td class="bonus-cell">${row.bonus}</td>
-
-              <!-- ВРЕМЯ И ДЕЙСТВИЕ В КОНЦЕ -->
               <td class="time-control-cell">
                 <select class="qty-select" id="qty-${rowId}" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
                   <option value="1">1 порция (${row.time1})</option>
@@ -498,7 +502,6 @@
         });
         
         const accordionClass = cat.isEvent ? 'event-accordion' : '';
-
         html += `
           <section class="block ${accordionClass}">
             <div class="accordion">
@@ -517,11 +520,7 @@
                         <th>⭐ Опыт (1)</th>
                         <th>⭐ Опыт (2)</th>
                         <th>⭐ Опыт (3)</th>
-                        
-                        <!-- БОНУС ПЕРЕД ВРЕМЕНЕМ -->
                         <th style="min-width: 150px;">Бонус</th>
-                        
-                        <!-- ВРЕМЯ В КОНЦЕ -->
                         <th style="min-width: 180px;">Время и Действие</th>
                       </tr>
                     </thead>
@@ -536,13 +535,11 @@
       container.innerHTML = html;
     }
 
-    // Обновление ингредиентов при смене количества
     window.changeQty = function(rowId, originalCraft, t1, t2, t3, multiplier) {
       const craftCell = document.getElementById(`craft-${rowId}`);
       craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
     }
 
-    // Запуск таймера прямо из таблицы
     window.startTimerFromTable = function(dishName, t1, t2, t3, portions) {
       if (currentTimer && Date.now() < currentTimer.endTime) {
         if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
@@ -569,13 +566,13 @@
       
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
       
+      // Уведомление в Telegram о старте
+      sendTelegramNotify(`🍳 Начата готовка блюда: "${dishName}"\n⏱ Время: ${timeStr}`);
+      
       restoreTimerUI(currentTimer);
       startTimerTick();
     }
 
-    // ==========================================
-    // 4. КАСТОМНАЯ ОТМЕНА ТАЙМЕРА
-    // ==========================================
     window.openCancelModal = function() {
       document.getElementById('cancelConfirmModal').classList.add('active');
     }
@@ -585,18 +582,17 @@
     }
 
     window.confirmCancelTimer = function() {
+      if (currentTimer) {
+        sendTelegramNotify(`❌ Готовка отменена: "${currentTimer.name}"`);
+      }
       clearInterval(timerInterval);
       if (cooldownInterval) clearInterval(cooldownInterval);
       currentTimer = null;
       localStorage.removeItem('culinary_timer');
       document.getElementById('timerWidget').classList.remove('active');
-      
       closeCancelModal();
     }
 
-    // ==========================================
-    // 5. ЛОГИКА ТАЙМЕРА И УСКОРЕНИЯ
-    // ==========================================
     let timerInterval = null;
     let currentTimer = null;
     let cooldownInterval = null;
@@ -606,7 +602,6 @@
       const saved = localStorage.getItem('culinary_timer');
       if (!saved) return;
       currentTimer = JSON.parse(saved);
-      
       if (Date.now() > currentTimer.endTime) {
         showFinishedState(currentTimer.name, currentTimer.emoji);
       } else {
@@ -620,7 +615,6 @@
       if (!widget) return;
       widget.classList.add('active');
       widget.classList.remove('collapsed');
-      
       document.getElementById('timerWidgetTitle').textContent = 'Готовка';
       document.getElementById('timerDishName').textContent = timer.name;
       document.getElementById('timerDishSub').textContent = 'Кухня La Muerte';
@@ -628,7 +622,6 @@
       document.getElementById('timerDisplay').classList.remove('finished');
       document.getElementById('timerStatus').textContent = 'Активен';
       document.getElementById('speedupBlock').style.display = 'block';
-      
       updateSpeedupUI(timer);
       updateTimerDisplay();
     }
@@ -636,7 +629,6 @@
     function updateSpeedupUI(timer) {
       if (!timer) return;
       document.getElementById('speedupCount').textContent = `${timer.speedups || 0} раз`;
-      
       const savedMins = Math.floor((timer.savedSeconds || 0) / 60);
       document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMins} мин`;
 
@@ -650,7 +642,6 @@
         btn.disabled = true;
         cdText.style.display = 'block';
         speedupNotified = false;
-        
         if (!cooldownInterval) {
           cooldownInterval = setInterval(() => {
             const remaining = cooldownMs - (Date.now() - currentTimer.lastSpeedupTime);
@@ -682,11 +673,15 @@
     }
 
     function triggerSpeedupNotification() {
+      // Уведомление в Telegram о готовности ускорения
+      sendTelegramNotify(`⚡ Ускорение для "${currentTimer.name}" готово!`);
+
       try {
         const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
         audio.play();
       } catch(e) {}
 
+      // Всплывающее окно на сайте
       const toast = document.createElement('div');
       toast.style.cssText = `
         position: fixed; top: 20px; right: 20px; background: var(--green); color: white;
@@ -698,32 +693,10 @@
       document.body.appendChild(toast);
 
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 5000);
-
-      let originalTitle = document.title;
-      let isBlinking = true;
-      let blinkInterval = setInterval(() => {
-        document.title = isBlinking ? '⚡ УСКОРЕНИЕ!' : originalTitle;
-        isBlinking = !isBlinking;
-      }, 1000);
-
-      window.addEventListener('focus', () => {
-        clearInterval(blinkInterval);
-        document.title = originalTitle;
-      }, { once: true });
-
-      if (Notification.permission === 'granted') {
-        new Notification('La Muerte | Кухня', {
-          body: `Ускорение для блюда "${currentTimer.name}" снова доступно!`,
-          icon: 'https://cdn-icons-png.flaticon.com/512/2621/2621040.png'
-        });
-      } else if (Notification.permission !== 'denied') {
-        Notification.requestPermission();
-      }
     }
 
     window.applySpeedup = function() {
       if (!currentTimer) return;
-      
       const cooldownMs = 60 * 60 * 1000;
       const timeSinceLast = Date.now() - (currentTimer.lastSpeedupTime || 0);
       
@@ -734,18 +707,15 @@
 
       const now = Date.now();
       const remainingMs = currentTimer.endTime - now;
-      
       if (remainingMs <= 0) return;
 
       const savedMs = remainingMs * 0.15;
       currentTimer.endTime -= savedMs;
-      
       currentTimer.speedups = (currentTimer.speedups || 0) + 1;
       currentTimer.savedSeconds = (currentTimer.savedSeconds || 0) + Math.floor(savedMs / 1000);
       currentTimer.lastSpeedupTime = now;
 
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
-      
       updateSpeedupUI(currentTimer);
       updateTimerDisplay();
     }
@@ -776,13 +746,11 @@
       if (!currentTimer) return;
       const now = Date.now();
       const remainingMs = currentTimer.endTime - now;
-      
       if (remainingMs <= 0) {
         document.getElementById('timerDisplay').textContent = '00:00:00';
         document.getElementById('timerProgress').style.width = '0%';
         return;
       }
-
       const totalSeconds = Math.floor(remainingMs / 1000);
       const h = Math.floor(totalSeconds / 3600);
       const m = Math.floor((totalSeconds % 3600) / 60);
@@ -808,7 +776,6 @@
       if (!widget) return;
       widget.classList.add('active');
       widget.classList.remove('collapsed');
-      
       document.getElementById('timerStatus').textContent = 'Готово';
       document.getElementById('timerDishName').textContent = dishName;
       document.getElementById('timerDishSub').textContent = 'Можно забирать!';
@@ -820,8 +787,10 @@
       
       document.getElementById('timerProgress').style.width = '0%';
       document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
-      
       document.getElementById('speedupBlock').style.display = 'none';
+
+      // Уведомление в Telegram об окончании готовки
+      sendTelegramNotify(`🍳 Блюдо готово!\n"${dishName}" можно забирать.`);
     }
 
     window.toggleTimerCollapse = function() {
@@ -834,9 +803,6 @@
       openCancelModal();
     }
 
-    // ==========================================
-    // 6. ОБЩИЕ ФУНКЦИИ И ЗАПУСК
-    // ==========================================
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
