@@ -62,7 +62,7 @@
     .accordion-content.open { display: block; }
 
     .table-wrapper { overflow-x: auto; }
-    .cook-table { width: 100%; border-collapse: collapse; min-width: 1200px; font-size: 0.8rem; }
+    .cook-table { width: 100%; border-collapse: collapse; min-width: 1000px; font-size: 0.8rem; }
     .cook-table thead { background: rgba(192, 57, 43, 0.1); border-bottom: 1px solid var(--border); }
     .cook-table thead th { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); padding: 0.6rem 0.5rem; text-align: center; white-space: nowrap; border-right: 1px solid var(--border); vertical-align: middle; }
     .cook-table thead th:last-child { border-right: none; }
@@ -74,6 +74,20 @@
     .name-cell { font-weight: 700; color: var(--text); text-align: left !important; min-width: 150px; }
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
+
+    /* Объединенная колонка времени */
+    .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 120px; }
+    
+    .time-display {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 0.2rem;
+      background: rgba(212, 175, 55, 0.1);
+      border-radius: 4px;
+      width: 100%;
+    }
 
     .qty-select {
       padding: 0.3rem;
@@ -458,7 +472,6 @@
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
           
-          // Изначально ставим время (1) во все колонки
           rowsHtml += `
             <tr id="${rowId}">
               <td class="name-cell">${row.name}</td>
@@ -467,18 +480,18 @@
               <td>${row.exp1}</td>
               <td>${row.exp2}</td>
               <td>${row.exp3}</td>
-              <td style="color: var(--gold); font-weight: 700;" id="time1-${rowId}">${row.time1}</td>
-              <td style="color: var(--gold); font-weight: 700;" id="time2-${rowId}">${row.time2}</td>
-              <td style="color: var(--gold); font-weight: 700;" id="time3-${rowId}">${row.time3}</td>
-              <td class="bonus-cell">${row.bonus}</td>
-              <td style="display: flex; gap: 0.3rem; align-items: center; justify-content: center;">
-                <select class="qty-select" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
-                  <option value="1">1 шт</option>
-                  <option value="2">2 шт</option>
-                  <option value="3">3 шт</option>
+              
+              <!-- ОБЪЕДИНЕННАЯ КОЛОНКА ВРЕМЕНИ И ДЕЙСТВИЙ -->
+              <td class="time-control-cell">
+                <select class="qty-select" id="qty-${rowId}" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
+                  <option value="1">1 порция (${row.time1})</option>
+                  <option value="2">2 порции (${row.time2})</option>
+                  <option value="3">3 порции (${row.time3})</option>
                 </select>
-                <button class="btn-timer-start" data-name="${row.name.replace(/'/g, "\\'")}" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', 1)">⏱</button>
+                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', document.getElementById('qty-${rowId}').value)">⏱ Запустить</button>
               </td>
+
+              <td class="bonus-cell">${row.bonus}</td>
             </tr>
           `;
         });
@@ -503,11 +516,8 @@
                         <th>⭐ Опыт (1)</th>
                         <th>⭐ Опыт (2)</th>
                         <th>⭐ Опыт (3)</th>
-                        <th>⏱ Время (1)</th>
-                        <th>⏱ Время (2)</th>
-                        <th>⏱ Время (3)</th>
+                        <th style="min-width: 180px;">Время и Действие</th>
                         <th style="min-width: 150px;">Бонус</th>
-                        <th>Кол-во и Действие</th>
                       </tr>
                     </thead>
                     <tbody>${rowsHtml}</tbody>
@@ -521,34 +531,10 @@
       container.innerHTML = html;
     }
 
-    // Обновление при смене количества
+    // Обновление ингредиентов при смене количества
     window.changeQty = function(rowId, originalCraft, t1, t2, t3, multiplier) {
-      // 1. Обновляем ингредиенты
       const craftCell = document.getElementById(`craft-${rowId}`);
       craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
-      
-      // 2. Подсвечиваем нужную колонку со временем
-      const timeCells = [
-        document.getElementById(`time1-${rowId}`),
-        document.getElementById(`time2-${rowId}`),
-        document.getElementById(`time3-${rowId}`)
-      ];
-      
-      timeCells.forEach((cell, i) => {
-        if (i === (multiplier - 1)) {
-          cell.style.background = 'rgba(212, 175, 55, 0.15)'; // Подсветка выбранного
-          cell.style.borderRadius = '4px';
-          cell.style.fontWeight = '900';
-        } else {
-          cell.style.background = 'transparent';
-          cell.style.fontWeight = '700';
-        }
-      });
-
-      // 3. Обновляем кнопку таймера
-      const btn = document.querySelector(`#${rowId} .btn-timer-start`);
-      const dishName = btn.getAttribute('data-name');
-      btn.setAttribute('onclick', `startTimerFromTable('${dishName}', '${t1}', '${t2}', '${t3}', ${multiplier})`);
     }
 
     // Запуск таймера прямо из таблицы
@@ -558,9 +544,9 @@
       }
 
       let timeStr = '';
-      if (portions === 1) timeStr = t1;
-      if (portions === 2) timeStr = t2;
-      if (portions === 3) timeStr = t3;
+      if (portions === '1') timeStr = t1;
+      if (portions === '2') timeStr = t2;
+      if (portions === '3') timeStr = t3;
 
       const durationSeconds = parseTimeToSeconds(timeStr);
       const endTime = Date.now() + (durationSeconds * 1000);
