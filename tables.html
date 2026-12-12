@@ -642,6 +642,15 @@
         btn.style.background = 'transparent';
         btn.style.color = 'var(--gold)';
         searchInput.disabled = false;
+        
+        document.querySelectorAll('.accordion-content').forEach(content => {
+          content.style.height = '0px';
+          content.classList.remove('open');
+        });
+        document.querySelectorAll('.accordion-header').forEach(header => {
+          header.classList.remove('active');
+        });
+        
         filterRecipes('');
       }
     }
@@ -657,6 +666,18 @@
         const accordion = section.querySelector('.accordion-header');
         const accordionContent = section.querySelector('.accordion-content');
         let hasVisibleRows = false;
+
+        if (term === '' && !onlyFavs) {
+          rows.forEach(row => row.style.display = '');
+          section.style.display = '';
+          if (accordion) accordion.style.display = 'flex';
+          if (accordionContent) {
+            accordionContent.style.height = '0px';
+            accordionContent.classList.remove('open');
+            if (accordion) accordion.classList.remove('active');
+          }
+          return;
+        }
 
         rows.forEach(row => {
           const name = row.getAttribute('data-name');
@@ -714,7 +735,7 @@
     }
 
     window.startTimerFromTable = function(dishName, t1, t2, t3, portions) {
-      requestNotificationPermission(); // Запрашиваем разрешение
+      requestNotificationPermission();
 
       if (currentTimer && Date.now() < currentTimer.endTime) {
         if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
@@ -819,9 +840,7 @@
       }
     }
 
-    // УВЕДОМЛЕНИЕ О ГОТОВНОСТИ
     function triggerSpeedupNotification() {
-      // Системное уведомление браузера
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("⚡ Ускорение готово!", {
           body: `Вы можете ускорить "${currentTimer.name}"`,
@@ -829,7 +848,6 @@
         });
       }
 
-      // Всплывашка на сайте (Toast) + Звук
       try {
         const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
         audio.play();
@@ -885,7 +903,6 @@
           if (cooldownInterval) clearInterval(cooldownInterval);
           showFinishedState(currentTimer.name, currentTimer.emoji);
           
-          // Уведомление об окончании готовки
           if ("Notification" in window && Notification.permission === "granted") {
             new Notification("🍲 Блюдо готово!", {
               body: `Ваше блюдо "${currentTimer.name}" приготовилось!`,
