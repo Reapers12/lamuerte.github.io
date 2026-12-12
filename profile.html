@@ -25,6 +25,14 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
+    /* Стили для модалки 2FA */
+    .mfa-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; }
+    .mfa-overlay.active { display: flex; }
+    .mfa-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%; text-align: center; }
+    .mfa-modal h2 { color: var(--accent); margin-bottom: 1rem; }
+    .mfa-modal input { width: 100%; padding: 0.8rem; font-size: 1.5rem; text-align: center; letter-spacing: 5px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); margin-bottom: 1rem; }
+    .mfa-modal .btn-save { width: 100%; padding: 0.8rem; font-size: 1rem; }
+
     header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 0.8rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; letter-spacing: 2px; color: var(--text); text-decoration: none; }
     header .logo img { height: 35px; width: auto; border-radius: 4px; }
@@ -115,7 +123,7 @@
     .btn-join { background: var(--green); color: #fff; border: none; padding: 0.6rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
     .winner-box { background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold); border-radius: 6px; padding: 0.8rem; margin-top: 0.8rem; color: var(--gold); font-weight: 700; font-size: 0.9rem; }
     .admin-form { background: rgba(192, 57, 43, 0.05); border: 1px dashed var(--accent); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
-    .settings-accordion { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .settings-accordion { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
     .settings-header { padding: 0.8rem 1rem; background: var(--bg); font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.9rem; }
     .settings-body { height: 0; overflow: hidden; padding: 0 1.5rem; transition: height 0.3s; }
     .status-msg { font-size: 0.85rem; margin-top: 0.5rem; }
@@ -138,15 +146,12 @@
     html.dark .inventory-form { background: rgba(255,255,255,0.02); }
     .inventory-form .form-group { margin: 0; }
     
-    /* Спец. классы для сетки */
     .inventory-form .form-group.item-group { grid-column: span 2; }
     .inventory-form .form-group.car-group { grid-column: span 2; }
     
-    /* Тексты по центру */
     .inventory-form input, .inventory-form select { text-align: center; }
     .inventory-form input::placeholder { text-align: center; }
 
-    /* Кнопки по центру */
     .inv-buttons-row { 
       display: flex; 
       gap: 0.5rem; 
@@ -154,19 +159,8 @@
       grid-column: 1 / -1; 
       margin-top: 0.5rem;
     }
-    .inventory-form .btn-save { 
-      width: 50%; 
-      max-width: 300px; 
-      margin: 0; 
-      padding: 0 1.5rem; 
-      height: 42px; 
-    }
-    .inventory-form .btn-outline { 
-      width: auto; 
-      margin: 0; 
-      padding: 0 1.5rem; 
-      height: 42px; 
-    }
+    .inventory-form .btn-save { width: 50%; max-width: 300px; margin: 0; padding: 0 1.5rem; height: 42px; }
+    .inventory-form .btn-outline { width: auto; margin: 0; padding: 0 1.5rem; height: 42px; }
 
     .inventory-table-wrapper { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
     .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
@@ -179,7 +173,6 @@
     .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
     .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
 
-    /* Сводка */
     .inv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
     .inv-sum-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
     .inv-sum-item.money { border-color: rgba(76,175,80,0.3); }
@@ -188,7 +181,6 @@
     .inv-sum-item.money .inv-sum-value { color: var(--green); }
     .inv-sum-sub { font-size: 0.7rem; color: var(--muted); }
 
-    /* Тулбар */
     .inv-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
     .inv-filters { display: flex; gap: 0.3rem; flex-wrap: wrap; }
     .inv-filter-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 20px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
@@ -215,6 +207,17 @@
   </style>
 </head>
 <body>
+  <!-- Модалка 2FA -->
+  <div class="mfa-overlay" id="mfaOverlay">
+    <div class="mfa-modal">
+      <h2>🔒 Требуется 2FA</h2>
+      <p style="margin-bottom: 1rem; color: var(--muted); font-size: 0.9rem;">Введите 6-значный код из приложения-аутентификатора.</p>
+      <input type="text" id="mfaCodeInput" maxlength="6" placeholder="000000" inputmode="numeric">
+      <button class="btn-save" id="mfaVerifyBtn">Подтвердить</button>
+      <button class="btn-outline" style="margin-top: 0.5rem;" onclick="logout(event)">Выйти</button>
+    </div>
+  </div>
+
   <header>
     <a href="index.html" class="logo">
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
@@ -334,7 +337,6 @@
           <div class="inventory-form">
             <input type="hidden" id="invEditId" value="">
             
-            <!-- Строка 1 -->
             <div class="form-group">
               <label>Дата</label>
               <input type="date" id="invDate">
@@ -355,7 +357,6 @@
               <input type="text" id="invItem" placeholder="Например: 500 гр Мясо зайца">
             </div>
 
-            <!-- Строка 2 -->
             <div class="form-group car-group">
               <label>Машина (кастом)</label>
               <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
@@ -365,7 +366,6 @@
               <input type="number" id="invSpent" placeholder="0" min="0">
             </div>
             
-            <!-- Кнопки (по центру) -->
             <div class="inv-buttons-row">
               <button class="btn-outline" id="invCancelBtn" style="display: none;" onclick="cancelInventoryEdit()">Отмена</button>
               <button class="btn-save" id="invSubmitBtn" onclick="submitInventoryForm()">➕ Добавить</button>
@@ -405,9 +405,7 @@
                   <th style="width: 150px; text-align: right;">Тотальное кол-во</th>
                 </tr>
               </thead>
-              <tbody id="accountingTableBody">
-                <!-- Сюда будут выводиться сгруппированные предметы -->
-              </tbody>
+              <tbody id="accountingTableBody"></tbody>
             </table>
           </div>
         </div>
@@ -426,6 +424,7 @@
         </div>
 
         <div id="tab-settings" class="tab-content">
+          <!-- Смена пароля -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🔒 Смена пароля</span><span class="arrow">▼</span>
@@ -443,6 +442,37 @@
                 <button type="submit" class="btn-save" id="savePassBtn">Обновить пароль</button>
                 <p class="status-msg" id="passStatusMsg"></p>
               </form>
+            </div>
+          </div>
+
+          <!-- 2FA -->
+          <div class="settings-accordion">
+            <div class="settings-header" onclick="toggleSettingsAccordion(this)">
+              <span>🛡️ Двухфакторная аутентификация (2FA)</span><span class="arrow">▼</span>
+            </div>
+            <div class="settings-body">
+              <div id="mfaStatusContainer" style="padding-top: 1rem;">
+                <p style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--muted);">
+                  Защитите аккаунт дополнительным кодом из приложения (Google Authenticator, Authy и т.д.).
+                </p>
+                <div id="mfaEnabledState" style="display: none;">
+                  <p style="color: var(--green); font-weight: 700; margin-bottom: 1rem;">✅ 2FA включена</p>
+                  <button class="btn-outline" style="border-color: var(--accent); color: var(--accent);" onclick="disableMFA()">Отключить 2FA</button>
+                </div>
+                <div id="mfaDisabledState">
+                  <button class="btn-save" onclick="startMFAEnrollment()">Включить 2FA</button>
+                </div>
+
+                <div id="mfaEnrollContainer" style="display: none; margin-top: 1rem; text-align: center;">
+                  <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">1. Отсканируйте QR-код в приложении</p>
+                  <img id="mfaQrCode" style="max-width: 200px; margin: 0 auto 1rem; display: block; background: #fff; padding: 0.5rem; border-radius: 8px;" />
+                  <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">2. Введите 6-значный код</p>
+                  <input type="text" id="mfaEnrollCode" placeholder="000000" maxlength="6" style="text-align: center; font-size: 1.2rem; letter-spacing: 3px; width: 100%; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); margin-bottom: 0.5rem;">
+                  <button class="btn-save" id="mfaConfirmBtn" onclick="verifyMFAEnrollment()">Подтвердить и включить</button>
+                  <button class="btn-outline" style="margin-top: 0.5rem;" onclick="cancelMFAEnrollment()">Отмена</button>
+                  <p class="status-msg" id="mfaEnrollMsg"></p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -467,11 +497,14 @@
     let currentUserRole = '';
     let myNickname = '';
     let myRole = '';
+    
+    // Переменные для 2FA
+    let pendingMfaFactorId = null; // Для процесса включения
+    let currentMfaFactorId = null; // Для процесса входа
 
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
 
-    // ХЕЛПЕР ДЛЯ ПОЛУЧЕНИЯ ЛОКАЛЬНОЙ ДАТЫ (без сдвигов UTC)
     function getLocalDateString() {
       const d = new Date();
       const year = d.getFullYear();
@@ -510,8 +543,6 @@
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       const tc = document.getElementById(tabId);
       if (tc) tc.classList.add('active');
-
-      // СОХРАНЯЕМ ВКЛАДКУ В ПАМЯТЬ
       localStorage.setItem('activeProfileTab', tabId);
 
       if (tabId === 'tab-history') loadHistory();
@@ -541,7 +572,6 @@
     window.logout = async function(evt) {
       if (evt) evt.preventDefault();
       try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
-      // Очищаем память вкладок при выходе
       localStorage.removeItem('activeProfileTab');
       window.location.href = 'login.html';
     };
@@ -549,6 +579,145 @@
     function removeSkeletons() {
       document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
     }
+
+    // ==========================================
+    // 2FA ЛОГИКА
+    // ==========================================
+
+    // 1. Проверка при входе (Challenge)
+    async function checkMFAOnLogin() {
+        const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (error) {
+            console.error('Ошибка получения AAL:', error);
+            return true; // Пропускаем, если не удалось проверить
+        }
+        
+        // Если nextLevel === aal2, но currentLevel === aal1, значит 2FA включена, но не пройдена
+        if (data.nextLevel === 'aal2' && data.currentLevel !== data.nextLevel) {
+            // Нужно показать окно ввода кода
+            const { data: factors } = await supabase.auth.mfa.listFactors();
+            const totpFactor = factors?.totp?.find(f => f.status === 'verified');
+            if (totpFactor) {
+                currentMfaFactorId = totpFactor.id;
+                document.getElementById('mfaOverlay').classList.add('active');
+                document.getElementById('mfaCodeInput').focus();
+                return false; // Блокируем загрузку профиля
+            }
+        }
+        return true; // Всё ок, можно грузить профиль
+    }
+
+    // Обработчик кнопки "Подтвердить" в модалке
+    document.getElementById('mfaVerifyBtn').addEventListener('click', async () => {
+        const code = document.getElementById('mfaCodeInput').value.trim();
+        if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
+        
+        const btn = document.getElementById('mfaVerifyBtn');
+        btn.disabled = true; btn.textContent = 'Проверка...';
+
+        const { error } = await supabase.auth.mfa.challengeAndVerify({
+            factorId: currentMfaFactorId,
+            code: code
+        });
+
+        btn.disabled = false; btn.textContent = 'Подтвердить';
+
+        if (error) {
+            toast('Неверный код. Попробуйте снова.', 'error');
+            document.getElementById('mfaCodeInput').value = '';
+        } else {
+            document.getElementById('mfaOverlay').classList.remove('active');
+            // После успешной проверки обновляем страницу, чтобы initProfile отработал заново с aal2
+            window.location.reload(); 
+        }
+    });
+
+    // 2. Включение 2FA (Enrollment) в настройках
+    window.startMFAEnrollment = async function() {
+        const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' });
+        if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+        
+        pendingMfaFactorId = data.id;
+        document.getElementById('mfaQrCode').src = data.totp.qr_code;
+        document.getElementById('mfaEnrollContainer').style.display = 'block';
+        document.getElementById('mfaDisabledState').style.display = 'none';
+        document.getElementById('mfaConfirmBtn').disabled = false;
+        document.getElementById('mfaEnrollCode').value = '';
+        document.getElementById('mfaEnrollMsg').textContent = '';
+    };
+
+    window.verifyMFAEnrollment = async function() {
+        const code = document.getElementById('mfaEnrollCode').value.trim();
+        if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
+        
+        const btn = document.getElementById('mfaConfirmBtn');
+        const msg = document.getElementById('mfaEnrollMsg');
+        btn.disabled = true; msg.textContent = 'Проверка...'; msg.className = 'status-msg';
+
+        const { error } = await supabase.auth.mfa.challengeAndVerify({
+            factorId: pendingMfaFactorId,
+            code: code
+        });
+
+        if (error) {
+            msg.textContent = '❌ Ошибка: ' + error.message;
+            msg.className = 'status-msg error';
+            btn.disabled = false;
+        } else {
+            msg.textContent = '✅ 2FA успешно включена!';
+            msg.className = 'status-msg success';
+            toast('Двухфакторная аутентификация включена', 'success');
+            // Обновляем UI настроек
+            document.getElementById('mfaEnrollContainer').style.display = 'none';
+            document.getElementById('mfaEnabledState').style.display = 'block';
+            document.getElementById('mfaDisabledState').style.display = 'none';
+            // Очищаем фактор из памяти
+            pendingMfaFactorId = null;
+        }
+    };
+
+    window.cancelMFAEnrollment = async function() {
+        if (pendingMfaFactorId) {
+            await supabase.auth.mfa.unenroll({ factorId: pendingMfaFactorId });
+        }
+        document.getElementById('mfaEnrollContainer').style.display = 'none';
+        document.getElementById('mfaDisabledState').style.display = 'block';
+        pendingMfaFactorId = null;
+    };
+
+    // 3. Отключение 2FA
+    window.disableMFA = async function() {
+        if (!confirm('Вы уверены, что хотите отключить 2FA? Это снизит безопасность аккаунта.')) return;
+        
+        const { data: factors } = await supabase.auth.mfa.listFactors();
+        const totpFactor = factors?.totp?.find(f => f.status === 'verified');
+        if (!totpFactor) return;
+
+        const { error } = await supabase.auth.mfa.unenroll({ factorId: totpFactor.id });
+        if (error) { toast('Ошибка: ' + error.message, 'error'); }
+        else {
+            toast('2FA отключена', 'success');
+            document.getElementById('mfaEnabledState').style.display = 'none';
+            document.getElementById('mfaDisabledState').style.display = 'block';
+        }
+    };
+
+    // Обновление UI настроек 2FA при загрузке
+    async function updateMFAStatusUI() {
+        const { data: factors } = await supabase.auth.mfa.listFactors();
+        const hasVerified = factors?.totp?.some(f => f.status === 'verified');
+        if (hasVerified) {
+            document.getElementById('mfaEnabledState').style.display = 'block';
+            document.getElementById('mfaDisabledState').style.display = 'none';
+        } else {
+            document.getElementById('mfaEnabledState').style.display = 'none';
+            document.getElementById('mfaDisabledState').style.display = 'block';
+        }
+    }
+
+    // ==========================================
+    // ОСНОВНАЯ ЛОГИКА ПРОФИЛЯ
+    // ==========================================
 
     async function initProfile() {
       try {
@@ -560,9 +729,13 @@
           return;
         }
         if (!session) { window.location.href = 'login.html'; return; }
+        
+        // ПРОВЕРКА 2FA ПЕРЕД ЗАГРУЗКОЙ ДАННЫХ
+        const canProceed = await checkMFAOnLogin();
+        if (!canProceed) return; // Ждем ввода кода в модалке
+
         currentUser = session.user;
 
-        // ИСПОЛЬЗУЕМ ЛОКАЛЬНОЕ ВРЕМЯ ВМЕСТО UTC
         const now = new Date();
         const dateEl = document.getElementById('invDate');
         const timeEl = document.getElementById('invTime');
@@ -650,7 +823,11 @@
           document.getElementById('tab-inventory').style.display = 'none';
         }
 
-        // ВОССТАНАВЛИВАЕМ ВКЛАДКУ ИЗ ПАМЯТИ (если она существует и доступна)
+        // Обновляем статус 2FA в настройках
+        if (!isViewingOther) {
+            updateMFAStatusUI();
+        }
+
         const savedTab = localStorage.getItem('activeProfileTab');
         if (savedTab && document.getElementById(savedTab)) {
           if (savedTab === 'tab-members' && !ADMIN_ROLES.includes(myRole)) {
@@ -673,19 +850,15 @@
     }
 
     // ==========================================
-    // ИНВЕНТАРЬ (INVENTORY)
+    // ОСТАЛЬНОЙ КОД (ИНВЕНТАРЬ И Т.Д.)
     // ==========================================
     let invCache = [];
     let invFilter = 'all';
 
-    // ПАРСИМ НАЗВАНИЕ ПРЕДМЕТА ИЗ СТРОКИ (Убираем цифры и предлоги)
     function parseItemName(text) {
       if (!text) return 'Неизвестный предмет';
-      // Убираем числа
       let clean = text.replace(/\d+/g, '');
-      // Убираем возможные сокращения веса/штук
       clean = clean.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, '');
-      // Убираем лишние пробелы
       clean = clean.trim().replace(/\s+/g, ' ');
       return clean || 'Неизвестный предмет';
     }
@@ -728,7 +901,6 @@
         summary.style.display = 'none';
       }
 
-      // ПЕРЕКЛЮЧАЕМ ТАБЛИЦЫ (Обычная или Учёт)
       if (invFilter === 'accounting') {
         document.getElementById('invHistoryTable').style.display = 'none';
         document.getElementById('invAccountingTable').style.display = 'table';
@@ -774,7 +946,6 @@
       }).join('');
     }
 
-    // РЕНДЕР УЧЁТА ПРЕДМЕТОВ (Сгруппированные остатки)
     function renderAccounting() {
       const tbody = document.getElementById('accountingTableBody');
       const totals = {};
@@ -782,28 +953,22 @@
       invCache.forEach(item => {
         const qtyMatch = item.item_text.match(/\d+/);
         const qty = qtyMatch ? parseInt(qtyMatch[0], 10) : 0;
-        if (qty === 0) return; // если нет числа, пропускаем
+        if (qty === 0) return;
         
         const name = parseItemName(item.item_text).toLowerCase();
         const isWithdraw = item.type === 'withdraw';
 
-        if (!totals[name]) {
-          totals[name] = 0;
-        }
-        
-        if (isWithdraw) {
-          totals[name] -= qty;
-        } else {
-          totals[name] += qty;
-        }
+        if (!totals[name]) totals[name] = 0;
+        if (isWithdraw) totals[name] -= qty;
+        else totals[name] += qty;
       });
 
       const items = Object.keys(totals).map(name => ({
         name: name.charAt(0).toUpperCase() + name.slice(1),
         qty: totals[name]
-      })).filter(i => i.qty > 0); // Показываем только то, что осталось (больше нуля)
+      })).filter(i => i.qty > 0);
 
-      items.sort((a, b) => b.qty - a.qty); // Сортируем по убыванию
+      items.sort((a, b) => b.qty - a.qty);
 
       if (!items.length) {
         tbody.innerHTML = `<tr><td colspan="2" style="text-align: center; color: var(--muted); padding: 1.5rem;">Нет предметов в наличии (или не удалось распознать кол-во).</td></tr>`;
@@ -827,22 +992,12 @@
 
     window.exportInventoryCsv = function () {
       if (!invCache.length) { toast('Нечего экспортировать', 'error'); return; }
-
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const header = ['Дата', 'Время', 'Тип', 'Машина', 'Что', 'Потрачено семян'];
-
       const lines = [header.map(esc).join(';')];
       invCache.forEach(i => {
-        lines.push([
-          i.date,
-          (i.time || '').slice(0, 5),
-          i.type === 'withdraw' ? 'Выложил/Продал' : 'Положил',
-          i.car_name || '',
-          i.item_text,
-          i.spent || 0,
-        ].map(esc).join(';'));
+        lines.push([i.date, (i.time || '').slice(0, 5), i.type === 'withdraw' ? 'Выложил/Продал' : 'Положил', i.car_name || '', i.item_text, i.spent || 0].map(esc).join(';'));
       });
-
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -855,7 +1010,6 @@
     window.editInventoryItem = function (id) {
       const item = invCache.find(i => i.id === id);
       if (!item) return;
-
       document.getElementById('invEditId').value = id;
       document.getElementById('invDate').value = item.date || '';
       document.getElementById('invTime').value = (item.time || '').slice(0, 5);
@@ -863,7 +1017,6 @@
       document.getElementById('invCar').value = item.car_name || '';
       document.getElementById('invItem').value = item.item_text || '';
       document.getElementById('invSpent').value = item.spent || '';
-
       document.getElementById('invSubmitBtn').textContent = '💾 Сохранить';
       document.getElementById('invCancelBtn').style.display = 'block';
       document.getElementById('invItem').focus();
@@ -875,12 +1028,10 @@
       document.getElementById('invItem').value = '';
       document.getElementById('invCar').value = '';
       document.getElementById('invSpent').value = '';
-
       const now = new Date();
-      document.getElementById('invDate').value = getLocalDateString(); // ИСПОЛЬЗУЕМ ЛОКАЛЬНОЕ ВРЕМЯ
+      document.getElementById('invDate').value = getLocalDateString();
       document.getElementById('invTime').value = now.toTimeString().slice(0, 5);
       document.getElementById('invType').value = 'deposit';
-
       document.getElementById('invSubmitBtn').textContent = '➕ Добавить';
       document.getElementById('invCancelBtn').style.display = 'none';
     };
@@ -895,26 +1046,15 @@
         item_text: document.getElementById('invItem').value.trim(),
         spent: parseFloat(document.getElementById('invSpent').value) || 0,
       };
-
-      if (!payload.date || !payload.time || !payload.item_text) {
-        toast('Заполните дату, время и что положили!', 'error');
-        return;
-      }
-      // ПРОВЕРКА НА БУДУЩЕЕ ТОЖЕ ПО ЛОКАЛЬНОМУ ВРЕМЕНИ
-      if (payload.date > getLocalDateString()) {
-        toast('Дата не может быть в будущем', 'error');
-        return;
-      }
-
+      if (!payload.date || !payload.time || !payload.item_text) { toast('Заполните дату, время и что положили!', 'error'); return; }
+      if (payload.date > getLocalDateString()) { toast('Дата не может быть в будущем', 'error'); return; }
       let error;
       if (editId) {
         ({ error } = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id));
       } else {
         ({ error } = await supabase.from('inventory').insert([{ ...payload, user_id: currentUser.id }]));
       }
-
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
       cancelInventoryEdit();
       loadInventory();
@@ -923,17 +1063,10 @@
     window.deleteInventoryItem = async function (id) {
       if (!confirm('Удалить эту запись?')) return;
       const { error } = await supabase.from('inventory').delete().eq('id', id).eq('user_id', currentUser.id);
-      if (error) {
-        toast('Ошибка удаления: ' + error.message, 'error');
-      } else {
-        toast('Удалено', 'success');
-        loadInventory();
-      }
+      if (error) { toast('Ошибка удаления: ' + error.message, 'error'); }
+      else { toast('Удалено', 'success'); loadInventory(); }
     };
 
-    // ==========================================
-    // ИСТОРИЯ, УЧАСТНИКИ, РОЗЫГРЫШИ И Т.Д.
-    // ==========================================
     async function loadHistory() {
       if (!targetUserId) return;
       const loader = document.getElementById('historyLoader');
