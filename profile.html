@@ -185,21 +185,18 @@
     .inv-filter-btn:hover { background: rgba(128,128,128,0.2); color: var(--text); }
     .inv-filter-btn.active { background: var(--accent); color: #fff; }
 
-    /* Стили для поиска */
-    .inv-search-input { 
-        padding: 0.35rem 0.75rem; 
-        border: 1px solid var(--border); 
-        border-radius: 20px; 
-        background: var(--bg); 
-        color: var(--text); 
-        font-family: inherit; 
-        font-size: 0.8rem; 
-        outline: none; 
-        width: 200px; 
-        transition: 0.2s;
-    }
+    .inv-search-input { padding: 0.35rem 0.75rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.8rem; outline: none; width: 200px; transition: 0.2s; }
     .inv-search-input:focus { border-color: var(--accent); width: 250px; }
-    
+
+    /* Админ-панель */
+    .admin-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .admin-panel-block { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .admin-panel-title { font-size: 1rem; font-weight: 800; color: var(--gold); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    .admin-log-item { font-size: 0.8rem; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
+    .admin-log-item:last-child { border-bottom: none; }
+    .admin-log-time { color: var(--muted); font-size: 0.7rem; }
+    .admin-log-text { color: var(--text); }
+
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
@@ -219,6 +216,8 @@
       
       .inv-search-input { width: 100%; }
       .inv-search-input:focus { width: 100%; }
+
+      .admin-panel-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -279,6 +278,7 @@
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
+          <button class="tab-btn" id="tabAdminBtn" data-tab="tab-admin" onclick="switchTab(event, 'tab-admin')" style="display: none; color: var(--gold);">🛡️ Админ-панель</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -441,6 +441,63 @@
           <div id="membersList" class="members-list" style="display: none;"></div>
         </div>
 
+        <!-- АДМИН-ПАНЕЛЬ -->
+        <div id="tab-admin" class="tab-content">
+          <div class="stats-title" style="color: var(--gold);">🛡️ Панель управления</div>
+          
+          <div class="admin-panel-grid">
+            <!-- Блок 1: Баланс -->
+            <div class="admin-panel-block">
+              <div class="admin-panel-title">💰 Управление балансом</div>
+              <div class="form-group">
+                <label>Выберите игрока</label>
+                <select id="adminSelectUserBalance"></select>
+              </div>
+              <div class="form-group">
+                <label>Сумма ($)</label>
+                <input type="number" id="adminAmount" placeholder="Введите сумму" min="1">
+              </div>
+              <div class="form-group">
+                <label>Причина / Комментарий</label>
+                <input type="text" id="adminReason" placeholder="Например: Оплата контракта">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn-save" style="background: var(--green); flex: 1;" onclick="adminChangeBalance(1)">Начислить</button>
+                <button class="btn-save" style="background: var(--accent); flex: 1;" onclick="adminChangeBalance(-1)">Списать</button>
+              </div>
+            </div>
+
+            <!-- Блок 2: Роли -->
+            <div class="admin-panel-block">
+              <div class="admin-panel-title">👑 Управление ролями</div>
+              <div class="form-group">
+                <label>Выберите игрока</label>
+                <select id="adminSelectUserRole"></select>
+              </div>
+              <div class="form-group">
+                <label>Новая роль</label>
+                <select id="adminNewRole">
+                  <option value="Боец">Боец</option>
+                  <option value="Стажер">Стажер</option>
+                  <option value="Кровь Семьи">Кровь Семьи</option>
+                  <option value="Заместитель">Заместитель</option>
+                  <option value="Глава">Глава</option>
+                  <option value="Администратор">Администратор</option>
+                </select>
+              </div>
+              <button class="btn-save" style="margin-top: 1rem;" onclick="adminChangeRole()">Изменить роль</button>
+            </div>
+          </div>
+
+          <!-- Блок 3: Логи -->
+          <div class="admin-panel-block" style="margin-top: 1.5rem;">
+            <div class="admin-panel-title">📋 Последние действия администрации</div>
+            <div id="adminLogsContainer" style="max-height: 250px; overflow-y: auto; padding-right: 0.5rem;">
+              <div style="text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem;">Загрузка логов...</div>
+            </div>
+          </div>
+        </div>
+
         <div id="tab-settings" class="tab-content">
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
@@ -513,7 +570,8 @@
     let currentUserRole = '';
     let myNickname = '';
     let myRole = '';
-    
+    let allUsers = []; // Для админ-панели
+
     let pendingMfaFactorId = null; 
     let currentMfaFactorId = null; 
 
@@ -583,6 +641,7 @@
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
+      if (tabId === 'tab-admin' && ADMIN_ROLES.includes(myRole)) loadAdminPanel();
     };
 
     window.toggleSettingsAccordion = function(header) {
@@ -790,8 +849,9 @@
         }
 
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
-          document.getElementById('adminPanelBtn').style.display = 'flex';
+          document.getElementById('adminPanelBtn').style.display = 'flex'; // Это кнопка из старого интерфейса, оставим или уберем
           document.getElementById('tabMembersBtn').style.display = 'block';
+          document.getElementById('tabAdminBtn').style.display = 'block'; // Новая кнопка
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
@@ -821,6 +881,7 @@
           if (ov) ov.style.display = 'none';
           document.getElementById('avatarBox').style.cursor = 'default';
           document.getElementById('tabSettingsBtn').style.display = 'none';
+          document.getElementById('tabAdminBtn').style.display = 'none'; // Скрываем админку при просмотре чужого профиля
           document.getElementById('avatarUrlGroup').style.display = 'none';
           document.getElementById('tab-inventory').style.display = 'none';
         }
@@ -829,12 +890,21 @@
             updateMFAStatusUI();
         }
 
+        // Загружаем всех пользователей для админки, если мы админ
+        if (ADMIN_ROLES.includes(myRole) && !isViewingOther) {
+            const { data: allProfiles } = await supabase.from('profiles').select('*').order('nickname');
+            if (allProfiles) allUsers = allProfiles;
+        }
+
         const savedTab = localStorage.getItem('activeProfileTab');
         if (savedTab && document.getElementById(savedTab)) {
           if (savedTab === 'tab-members' && !ADMIN_ROLES.includes(myRole)) {
             switchTab(null, 'tab-stats');
           } 
-          else if (isViewingOther && (savedTab === 'tab-settings' || savedTab === 'tab-inventory')) {
+          else if (savedTab === 'tab-admin' && !ADMIN_ROLES.includes(myRole)) {
+            switchTab(null, 'tab-stats');
+          }
+          else if (isViewingOther && (savedTab === 'tab-settings' || savedTab === 'tab-inventory' || savedTab === 'tab-admin')) {
             switchTab(null, 'tab-stats');
           } 
           else {
@@ -850,6 +920,151 @@
       }
     }
 
+    // ==========================================
+    // АДМИН-ПАНЕЛЬ ЛОГИКА
+    // ==========================================
+    async function loadAdminPanel() {
+        // Заполняем выпадающие списки
+        const selectBalance = document.getElementById('adminSelectUserBalance');
+        const selectRole = document.getElementById('adminSelectUserRole');
+        
+        if (selectBalance.options.length === 0 || selectRole.options.length === 0) {
+            const options = allUsers.map(u => `<option value="${u.id}">${u.nickname} (${u.role})</option>`).join('');
+            selectBalance.innerHTML = options;
+            selectRole.innerHTML = options;
+        }
+
+        // Загружаем логи
+        const { data: logs, error } = await supabase
+            .from('admin_logs')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(20);
+
+        const container = document.getElementById('adminLogsContainer');
+        if (error) {
+            container.innerHTML = `<p style="color: var(--accent); font-size: 0.85rem;">Ошибка загрузки логов (возможно, таблица не создана): ${error.message}</p>`;
+            return;
+        }
+
+        if (!logs || logs.length === 0) {
+            container.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem; text-align: center;">Логов пока нет.</p>`;
+            return;
+        }
+
+        container.innerHTML = logs.map(log => {
+            const date = new Date(log.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            return `
+                <div class="admin-log-item">
+                    <div class="admin-log-time">${date}</div>
+                    <div class="admin-log-text">
+                        <strong>${log.admin_nick}</strong>: ${log.details} 
+                        ${log.target_nick ? `(для <strong>${log.target_nick}</strong>)` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.adminChangeBalance = async function(multiplier) {
+        const targetId = document.getElementById('adminSelectUserBalance').value;
+        const amount = parseFloat(document.getElementById('adminAmount').value);
+        const reason = document.getElementById('adminReason').value.trim() || 'Без указания причины';
+
+        if (!targetId || isNaN(amount) || amount <= 0) {
+            toast('Выберите игрока и введите сумму больше 0', 'error');
+            return;
+        }
+
+        const targetUser = allUsers.find(u => u.id === targetId);
+        if (!targetUser) return;
+
+        const finalAmount = amount * multiplier;
+
+        // Обновляем баланс в БД (можно использовать RPC для атомарности, но для простоты пока так)
+        const newBalance = (targetUser.balance || 0) + finalAmount;
+        
+        const { error: updateErr } = await supabase
+            .from('profiles')
+            .update({ balance: newBalance })
+            .eq('id', targetId);
+
+        if (updateErr) {
+            toast('Ошибка обновления баланса: ' + updateErr.message, 'error');
+            return;
+        }
+
+        // Записываем транзакцию (чтобы у игрока в истории было)
+        await supabase.from('transactions').insert([{
+            admin_id: currentUser.id,
+            user_id: targetId,
+            amount: Math.abs(finalAmount),
+            type: multiplier > 0 ? 'add' : 'remove',
+            reason: reason
+        }]);
+
+        // Записываем в админ-лог
+        await supabase.from('admin_logs').insert([{
+            admin_id: currentUser.id,
+            admin_nick: myNickname,
+            target_user_id: targetId,
+            target_nick: targetUser.nickname,
+            action: multiplier > 0 ? 'add_balance' : 'remove_balance',
+            details: `${multiplier > 0 ? 'Начислено' : 'Списано'} ${amount}$ (${reason})`
+        }]);
+
+        toast(`Баланс ${targetUser.nickname} изменен на ${finalAmount > 0 ? '+' : ''}${finalAmount}$`, 'success');
+        
+        // Обновляем локальные данные
+        targetUser.balance = newBalance;
+        document.getElementById('adminAmount').value = '';
+        document.getElementById('adminReason').value = '';
+        loadAdminPanel(); // Перезагружаем логи
+    };
+
+    window.adminChangeRole = async function() {
+        const targetId = document.getElementById('adminSelectUserRole').value;
+        const newRole = document.getElementById('adminNewRole').value;
+
+        if (!targetId || !newRole) return;
+
+        const targetUser = allUsers.find(u => u.id === targetId);
+        if (!targetUser) return;
+
+        if (targetUser.role === newRole) {
+            toast('У игрока уже эта роль', 'info');
+            return;
+        }
+
+        const { error } = await supabase
+            .from('profiles')
+            .update({ role: newRole })
+            .eq('id', targetId);
+
+        if (error) {
+            toast('Ошибка изменения роли: ' + error.message, 'error');
+            return;
+        }
+
+        // Записываем в админ-лог
+        await supabase.from('admin_logs').insert([{
+            admin_id: currentUser.id,
+            admin_nick: myNickname,
+            target_user_id: targetId,
+            target_nick: targetUser.nickname,
+            action: 'change_role',
+            details: `Роль изменена с ${targetUser.role} на ${newRole}`
+        }]);
+
+        toast(`Роль ${targetUser.nickname} изменена на ${newRole}`, 'success');
+        
+        targetUser.role = newRole;
+        loadAdminPanel(); // Перезагружаем логи
+    };
+
+    // ==========================================
+    // ИНВЕНТАРЬ (ОСНОВНОЙ КОД)
+    // ==========================================
     let invCache = [];
     let invFilter = 'all';
     let realtimeSubscription = null; 
@@ -972,7 +1187,6 @@
         ? invCache
         : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
 
-      // ФИЛЬТР ПОИСКА
       if (searchQuery) {
         rows = rows.filter(i => 
             (i.item_text && i.item_text.toLowerCase().includes(searchQuery)) || 
@@ -1040,7 +1254,6 @@
         ids: totals[name].ids
       })).filter(i => i.qty !== 0);
 
-      // ФИЛЬТР ПОИСКА ДЛЯ УЧЁТА
       if (searchQuery) {
         items = items.filter(i => i.name.toLowerCase().includes(searchQuery));
       }
@@ -1346,7 +1559,7 @@
       const { data: ub } = await supabase.from('profiles').select('balance').eq('id', w.user_id).single();
       const nb = (ub?.balance || 0) + gw.prize_amount;
       await supabase.from('profiles').update({ balance: nb }).eq('id', w.user_id);
-      await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: w.user_id, amount: gw.prize_amount, type: 'add' }]);
+      await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: w.user_id, amount: gw.prize_amount, type: 'add', reason: 'Выигрыш в розыгрыше' }]);
       await supabase.from('giveaways').update({ status: 'finished', winner_id: w.user_id, winner_nick: w.nickname, finished_at: new Date().toISOString() }).eq('id', id);
       toast(`Победитель: ${w.nickname}!`, 'success'); loadGiveaways();
     };
