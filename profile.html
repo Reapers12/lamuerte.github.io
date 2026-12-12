@@ -31,23 +31,9 @@
     header .logo span { color: var(--accent); }
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
-    nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; padding: 0.3rem 0.6rem; border-radius: 6px; transition: 0.2s; overflow: hidden; white-space: nowrap; }
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; padding: 0.3rem 0.6rem; border-radius: 6px; transition: 0.2s; white-space: nowrap; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35); }
     .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
-    nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
-    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
-    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
-    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
-    nav a .spark { position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
-    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
-    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
-    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
-    nav a:hover .spark.s2 { animation-delay: 0.12s; }
-    nav a:hover .spark.s3 { animation-delay: 0.24s; }
-    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
-    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
-    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
-
     .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
     .theme-btn svg { width: 14px; height: 14px; }
@@ -79,17 +65,17 @@
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .stats-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: var(--text); }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
-    .stat-item { background: linear-gradient(135deg, rgba(192,57,43,0.08) 0%, rgba(192,57,43,0.01) 100%); border: 1px solid rgba(192,57,43,0.2); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.2rem; position: relative; overflow: hidden; }
+    .stat-item { background: linear-gradient(135deg, rgba(192,57,43,0.08) 0%, rgba(192,57,43,0.01) 100%); border: 1px solid rgba(192,57,43,0.2); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.2rem; }
     .stat-item.money-stat { background: linear-gradient(135deg, rgba(76,175,80,0.08) 0%, rgba(76,175,80,0.01) 100%); border-color: rgba(76,175,80,0.2); }
     .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
     .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
     .stat-value.money { color: var(--green); }
     .admin-note-view { background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--gold); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
-    .admin-note-view h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .admin-note-view h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.5rem; }
     .admin-note-view p { color: var(--text); font-size: 0.9rem; font-style: italic; }
     .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1rem; }
     .action-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.2s; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
-    .action-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    .action-btn:hover { border-color: var(--accent); color: var(--accent); }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
     .form-group input { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.9rem; }
@@ -121,7 +107,6 @@
     .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0.7rem 1rem; min-width: 240px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); color: var(--text); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; pointer-events: auto; animation: toastIn 0.3s ease; }
     .toast.success { border-left-color: var(--green); }
     .toast.error { border-left-color: var(--accent); }
-    .toast.info { border-left-color: var(--blue); }
     @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
     .giveaway-card { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center; }
     .giveaway-title { font-size: 1.1rem; font-weight: 800; color: var(--gold); margin-bottom: 0.3rem; }
@@ -146,7 +131,6 @@
   </style>
 </head>
 <body>
-
   <header>
     <a href="index.html" class="logo">
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
@@ -159,7 +143,7 @@
         <a href="transport.html">О транспорте</a>
         <a href="contracts.html">Контракты</a>
         <a href="tables.html">Таблицы</a>
-        <a href="#" onclick="logout(event)" class="logout-btn" id="logoutBtn">Выйти</a>
+        <a href="#" onclick="logout(event)" class="logout-btn">Выйти</a>
       </nav>
       <button class="theme-btn" id="themeToggle" title="Переключить тему">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
@@ -175,13 +159,12 @@
           <span id="avatarLetter" class="skeleton">?</span>
           <img id="avatarImg" src="" alt="Аватар">
           <div class="avatar-overlay">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </div>
         </div>
         <input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="uploadAvatar(event)">
         <div class="profile-name skeleton" id="displayName">Загрузка...</div>
         <div class="profile-status skeleton" id="userRoleDisplay">Загрузка...</div>
-        
         <a href="admin.html" id="adminPanelBtn" class="btn-outline btn-admin" style="display: none;">⚙️ Панель управления</a>
         <a href="#" id="logoutProfileBtn" class="btn-outline" onclick="logout(event)">Выйти из аккаунта</a>
       </div>
@@ -200,7 +183,6 @@
             <h4>📝 Заметка администрации</h4>
             <p id="adminNoteText"></p>
           </div>
-
           <div class="stats-title">Ваш прогресс</div>
           <div class="stats-grid">
             <div class="stat-item money-stat">
@@ -212,7 +194,6 @@
               <span class="stat-value skeleton" id="statContracts">0</span>
             </div>
           </div>
-
           <div class="stats-title">Информация</div>
           <div class="form-group">
             <label>Ваш Никнейм</label>
@@ -222,7 +203,6 @@
             <label>Ссылка на аватар</label>
             <input type="text" id="avatarUrlInput" placeholder="https://example.com/anime.gif" onchange="saveAvatarUrl()" class="skeleton">
           </div>
-
           <div class="stats-title" style="margin-top: 1.5rem;">Быстрые действия</div>
           <div class="quick-actions">
             <a href="contracts.html" class="action-btn">📝 Подать заявку</a>
@@ -231,7 +211,7 @@
         </div>
 
         <div id="tab-history" class="tab-content">
-          <div class="stats-title" id="historyTitle">История заявок</div>
+          <div class="stats-title">История заявок</div>
           <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
           <div id="historyContent" style="display: none; overflow-x: auto;">
             <table class="history-table">
@@ -279,7 +259,6 @@
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </section>
@@ -294,59 +273,54 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ---------- Глобальные переменные ----------
     let currentUser = null;
     let targetUserId = null;
     let isViewingOther = false;
     let currentUserRole = '';
     let myNickname = '';
     let myRole = '';
-    let profileLoaded = false;
 
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
 
-    // ---------- Тема ----------
+    // Тема
     (function () {
-      const toggleBtn = document.getElementById('themeToggle');
-      if (!toggleBtn) return;
-      toggleBtn.addEventListener('click', () => {
+      const btn = document.getElementById('themeToggle');
+      if (!btn) return;
+      btn.addEventListener('click', () => {
         document.documentElement.classList.toggle('dark');
         localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       });
     })();
 
-    // ---------- Toast ----------
+    // Toast
     window.toast = function(message, type = 'success', duration = 3500) {
-      const container = document.getElementById('toastContainer');
-      if (!container) { console.log(`[toast] ${message}`); return; }
+      const c = document.getElementById('toastContainer');
+      if (!c) { console.log(`[toast] ${message}`); return; }
       const icons = { success: '✅', error: '❌', info: 'ℹ️' };
       const el = document.createElement('div');
       el.className = `toast ${type}`;
       el.innerHTML = `<span>${icons[type] || ''}</span><span>${message}</span>`;
-      container.appendChild(el);
-      const remove = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); };
-      setTimeout(remove, duration);
-      el.addEventListener('click', remove);
+      c.appendChild(el);
+      const rm = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); };
+      setTimeout(rm, duration);
+      el.addEventListener('click', rm);
     };
 
-    // ---------- Вкладки ----------
+    // Вкладки
     window.switchTab = function(evt, tabId) {
       if (evt) evt.preventDefault();
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
-      if (targetBtn) targetBtn.classList.add('active');
-
-      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-      const targetTab = document.getElementById(tabId);
-      if (targetTab) targetTab.classList.add('active');
-
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      const tb = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (tb) tb.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      const tc = document.getElementById(tabId);
+      if (tc) tc.classList.add('active');
       if (tabId === 'tab-history') loadHistory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
     };
 
-    // ---------- Аккордеон ----------
     window.toggleSettingsAccordion = function(header) {
       header.classList.toggle('active');
       const body = header.nextElementSibling;
@@ -365,43 +339,32 @@
       }
     };
 
-    // ---------- Logout ----------
     window.logout = async function(evt) {
       if (evt) evt.preventDefault();
-      try {
-        await supabase.auth.signOut();
-      } catch (e) {
-        console.error('Signout error:', e);
-      }
+      try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
       window.location.href = 'login.html';
     };
 
-    // ---------- Снятие скелетонов ----------
     function removeSkeletons() {
       document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
     }
 
-    // ---------- Инициализация профиля ----------
     async function initProfile() {
       try {
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-        if (sessionError) {
-          console.error('Session error:', sessionError);
-          toast('Ошибка сессии. Войдите заново.', 'error');
-          setTimeout(() => window.location.href = 'login.html', 1500);
+        const { data: { session }, error: sErr } = await supabase.auth.getSession();
+        if (sErr) {
+          console.error(sErr);
+          toast('Ошибка сессии', 'error');
+          setTimeout(() => window.location.href = 'login.html', 1200);
           return;
         }
         if (!session) { window.location.href = 'login.html'; return; }
         currentUser = session.user;
 
-        // Обновляем last_seen (не критично, если упадёт)
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
 
-        // Загружаем свой профиль
-        const { data: myProfile, error: myProfileError } = await supabase
+        const { data: myProfile } = await supabase
           .from('profiles').select('role, nickname').eq('id', currentUser.id).maybeSingle();
-
-        if (myProfileError) console.error('myProfile error:', myProfileError);
         myRole = myProfile?.role || 'Стажер';
         myNickname = myProfile?.nickname || 'Игрок';
 
@@ -414,12 +377,11 @@
           isViewingOther = true;
         }
 
-        // Загружаем целевой профиль
         const { data, error } = await supabase.from('profiles').select('*').eq('id', targetUserId).maybeSingle();
         removeSkeletons();
 
         if (error) {
-          console.error('profile load error:', error);
+          console.error(error);
           document.getElementById('displayName').textContent = 'Ошибка загрузки';
           document.getElementById('userRoleDisplay').textContent = '—';
           toast('Не удалось загрузить профиль: ' + error.message, 'error', 5000);
@@ -428,11 +390,10 @@
         if (!data) {
           document.getElementById('displayName').textContent = 'Профиль не найден';
           document.getElementById('userRoleDisplay').textContent = '—';
-          toast('Профиль не найден в базе данных', 'error', 5000);
+          toast('Профиль не найден. Обратитесь к администратору.', 'error', 6000);
           return;
         }
 
-        profileLoaded = true;
         currentUserRole = data.role;
         document.getElementById('displayName').textContent = data.nickname;
         document.getElementById('inputName').value = data.nickname;
@@ -440,19 +401,16 @@
         document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
         document.getElementById('statContracts').textContent = data.contracts || 0;
 
-        // Заметка администрации (только при просмотре чужого профиля)
         if (isViewingOther && ADMIN_ROLES.includes(myRole) && data.admin_notes) {
           document.getElementById('adminNoteText').textContent = data.admin_notes;
           document.getElementById('adminNoteView').style.display = 'block';
         }
 
-        // Кнопки для админов
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
         }
 
-        // Аватар
         const avatarLetter = document.getElementById('avatarLetter');
         const avatarImg = document.getElementById('avatarImg');
         const urlInput = document.getElementById('avatarUrlInput');
@@ -463,26 +421,22 @@
           avatarLetter.style.display = 'none';
           urlInput.value = data.avatar;
         } else {
-          avatarLetter.textContent = data.nickname.charAt(0).toUpperCase();
+          avatarLetter.textContent = (data.nickname || '?').charAt(0).toUpperCase();
           avatarLetter.style.display = 'block';
         }
 
-        // Режим просмотра чужого профиля
         if (isViewingOther) {
           document.getElementById('mainProfileCard').style.borderTopColor = 'var(--gold)';
-          const logoutProfileBtn = document.getElementById('logoutProfileBtn');
-          if (logoutProfileBtn) logoutProfileBtn.style.display = 'none';
-
-          const adminBtn = document.getElementById('adminPanelBtn');
-          adminBtn.textContent = '← Вернуться в ЛК';
-          adminBtn.href = 'profile.html';
-          adminBtn.style.display = 'flex';
-
+          const lp = document.getElementById('logoutProfileBtn');
+          if (lp) lp.style.display = 'none';
+          const ab = document.getElementById('adminPanelBtn');
+          ab.textContent = '← Вернуться в ЛК';
+          ab.href = 'profile.html';
+          ab.style.display = 'flex';
           document.getElementById('avatarBox').onclick = null;
-          const overlay = document.getElementById('avatarBox').querySelector('.avatar-overlay');
-          if (overlay) overlay.style.display = 'none';
+          const ov = document.getElementById('avatarBox').querySelector('.avatar-overlay');
+          if (ov) ov.style.display = 'none';
           document.getElementById('avatarBox').style.cursor = 'default';
-
           document.getElementById('tabSettingsBtn').style.display = 'none';
           document.getElementById('avatarUrlGroup').style.display = 'none';
         }
@@ -491,341 +445,191 @@
         removeSkeletons();
         document.getElementById('displayName').textContent = 'Ошибка';
         document.getElementById('userRoleDisplay').textContent = '—';
-        toast('Критическая ошибка при загрузке профиля', 'error', 5000);
+        toast('Критическая ошибка: ' + (err.message || ''), 'error', 5000);
       }
     }
 
-    // ---------- История ----------
     async function loadHistory() {
       if (!targetUserId) return;
       const loader = document.getElementById('historyLoader');
       const content = document.getElementById('historyContent');
       const empty = document.getElementById('historyEmpty');
       const tbody = document.getElementById('historyTableBody');
-
-      loader.style.display = 'block';
-      content.style.display = 'none';
-      empty.style.display = 'none';
-
+      loader.style.display = 'block'; content.style.display = 'none'; empty.style.display = 'none';
       try {
-        const { data, error } = await supabase
-          .from('payout_requests')
-          .select('*')
-          .eq('user_id', targetUserId)
-          .order('created_at', { ascending: false });
-
+        const { data, error } = await supabase.from('payout_requests').select('*').eq('user_id', targetUserId).order('created_at', { ascending: false });
         if (error) throw error;
         loader.style.display = 'none';
-
         if (!data || data.length === 0) { empty.style.display = 'block'; return; }
-
         content.style.display = 'block';
         tbody.innerHTML = '';
-
         data.forEach(req => {
           const tr = document.createElement('tr');
-          const date = new Date(req.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
-          let statusClass = 'status-pending';
-          let statusText = 'В ожидании';
-          if (req.status === 'approved') { statusClass = 'status-approved'; statusText = 'Одобрено'; }
-          if (req.status === 'rejected') { statusClass = 'status-rejected'; statusText = 'Отклонено'; }
-
-          tr.innerHTML = `
-            <td>${date}</td>
-            <td>${req.details || req.category || '—'}</td>
-            <td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td>
-            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-          `;
+          const date = new Date(req.created_at).toLocaleDateString('ru-RU');
+          let sc = 'status-pending', st = 'В ожидании';
+          if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
+          if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
+          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td>`;
           tbody.appendChild(tr);
         });
       } catch (err) {
-        console.error('loadHistory:', err);
-        loader.textContent = '❌ Ошибка загрузки: ' + (err.message || '');
+        console.error(err);
+        loader.textContent = '❌ Ошибка: ' + (err.message || '');
       }
     }
 
-    // ---------- Участники ----------
     async function loadMembers() {
       const loader = document.getElementById('membersLoader');
       const list = document.getElementById('membersList');
-      loader.style.display = 'block';
-      list.style.display = 'none';
-
+      loader.style.display = 'block'; list.style.display = 'none';
       const { data: users, error } = await supabase.from('profiles').select('*');
       loader.style.display = 'none';
-
-      if (error) {
-        list.innerHTML = `<p style="color: var(--accent); font-size: 0.9rem;">Ошибка: ${error.message}</p>`;
-        list.style.display = 'flex';
-        return;
-      }
-      if (!users || users.length === 0) {
-        list.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Нет участников.</p>`;
-        list.style.display = 'flex';
-        return;
-      }
-
+      if (error) { list.innerHTML = `<p style="color: var(--accent); font-size: 0.9rem;">Ошибка: ${error.message}</p>`; list.style.display = 'flex'; return; }
+      if (!users || !users.length) { list.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Нет участников.</p>`; list.style.display = 'flex'; return; }
       users.sort((a, b) => (rolePriority[a.role] ?? 99) - (rolePriority[b.role] ?? 99));
-      list.innerHTML = '';
-      list.style.display = 'flex';
-
+      list.innerHTML = ''; list.style.display = 'flex';
       users.forEach(user => {
         const card = document.createElement('div');
         card.className = 'member-card';
-
-        let displayName = user.nickname || 'Игрок';
-        if (displayName.includes('@')) displayName = displayName.split('@')[0];
-
-        const avatarHtml = user.avatar
-          ? `<img src="${user.avatar}" class="member-avatar" alt="${displayName}" onerror="this.style.display='none'">`
-          : `<div class="member-avatar">${displayName.charAt(0).toUpperCase()}</div>`;
-
-        let lastSeenText = 'Неизвестно';
-        if (user.last_seen) {
-          const d = new Date(user.last_seen);
-          lastSeenText = d.toLocaleString('ru-RU', {
-            day: '2-digit', month: '2-digit', year: 'numeric',
-            hour: '2-digit', minute: '2-digit'
-          });
-        }
-
+        let dn = user.nickname || 'Игрок';
+        if (dn.includes('@')) dn = dn.split('@')[0];
+        const av = user.avatar ? `<img src="${user.avatar}" class="member-avatar" alt="${dn}" onerror="this.style.display='none'">` : `<div class="member-avatar">${dn.charAt(0).toUpperCase()}</div>`;
+        let ls = 'Неизвестно';
+        if (user.last_seen) ls = new Date(user.last_seen).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         card.style.cursor = 'pointer';
         card.onclick = () => { window.location.href = `profile.html?view_id=${user.id}`; };
-
-        card.innerHTML = `
-          ${avatarHtml}
-          <div class="member-info">
-            <div class="member-name">${displayName}</div>
-            <div class="member-role">${user.role || '—'}</div>
-          </div>
-          <div class="member-stats">
-            <span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span>
-            <span>📋 ${user.contracts || 0} контрактов</span>
-            <span class="member-lastseen" title="Последний визит">🕒 ${lastSeenText}</span>
-          </div>
-        `;
+        card.innerHTML = `${av}<div class="member-info"><div class="member-name">${dn}</div><div class="member-role">${user.role || '—'}</div></div><div class="member-stats"><span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span><span>📋 ${user.contracts || 0}</span><span class="member-lastseen">🕒 ${ls}</span></div>`;
         list.appendChild(card);
       });
     }
 
-    // ---------- Розыгрыши ----------
     function renderGiveawayAdminForm() {
-      const content = document.getElementById('giveawayContent');
-      content.innerHTML = `
-        <div class="admin-form">
-          <h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3>
-          <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
-          <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
-          <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
-        </div>
-      `;
-      content.style.display = 'block';
+      const c = document.getElementById('giveawayContent');
+      c.innerHTML = `<div class="admin-form"><h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3><div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div><div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div><button class="btn-save" onclick="createGiveaway()">🎁 Начать</button></div>`;
+      c.style.display = 'block';
     }
 
     async function loadGiveaways() {
       const loader = document.getElementById('giveawayLoader');
       const content = document.getElementById('giveawayContent');
       const empty = document.getElementById('giveawayEmpty');
-
-      loader.style.display = 'block';
-      content.style.display = 'none';
-      empty.style.display = 'none';
-
+      loader.style.display = 'block'; content.style.display = 'none'; empty.style.display = 'none';
       try {
-        const { data: giveaways, error } = await supabase
-          .from('giveaways')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(1);
-
+        const { data: giveaways, error } = await supabase.from('giveaways').select('*').order('created_at', { ascending: false }).limit(1);
         if (error) throw error;
         loader.style.display = 'none';
-
         const isAdmin = ['Глава', 'Администратор'].includes(myRole);
-
-        if (!giveaways || giveaways.length === 0) {
-          if (isAdmin) {
-            renderGiveawayAdminForm();
-          } else {
-            empty.style.display = 'block';
-          }
+        if (!giveaways || !giveaways.length) {
+          if (isAdmin) renderGiveawayAdminForm(); else empty.style.display = 'block';
           return;
         }
-
         const gw = giveaways[0];
         content.style.display = 'block';
-
-        let hasJoined = false;
-        let participantsCount = 0;
-
-        const { data: parts } = await supabase
-          .from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', gw.id);
-        if (parts) {
-          participantsCount = parts.length;
-          hasJoined = parts.some(p => p.user_id === currentUser.id);
-        }
-
+        let hasJoined = false, pc = 0;
+        const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', gw.id);
+        if (parts) { pc = parts.length; hasJoined = parts.some(p => p.user_id === currentUser.id); }
         let html = '';
         if (isAdmin && gw.status === 'active') {
-          html += `
-            <div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="color: var(--accent); font-weight: 700; font-size: 0.85rem;">Управление</span>
-              <button class="btn-save" style="width: auto; margin: 0; background: var(--accent); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="finishGiveaway('${gw.id}')">Остановить</button>
-            </div>
-          `;
+          html += `<div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;"><span style="color: var(--accent); font-weight: 700; font-size: 0.85rem;">Управление</span><button class="btn-save" style="width: auto; margin: 0; background: var(--accent); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="finishGiveaway('${gw.id}')">Остановить</button></div>`;
         }
-
-        html += `
-          <div class="giveaway-card">
-            <div class="giveaway-title">${gw.title || 'Розыгрыш'}</div>
-            <div class="giveaway-prize">${(gw.prize_amount || 0).toLocaleString('ru-RU')} $</div>
-            <div style="color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Участников: ${participantsCount}</div>
-        `;
-
+        html += `<div class="giveaway-card"><div class="giveaway-title">${gw.title || 'Розыгрыш'}</div><div class="giveaway-prize">${(gw.prize_amount || 0).toLocaleString('ru-RU')} $</div><div style="color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Участников: ${pc}</div>`;
         if (gw.status === 'active') {
-          if (hasJoined) {
-            html += `<button class="btn-join" disabled style="background: var(--green); opacity: 0.7;">✅ Вы участвуете</button>`;
-          } else {
-            html += `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎲 Участвовать</button>`;
-          }
+          html += hasJoined ? `<button class="btn-join" disabled style="background: var(--green); opacity: 0.7;">✅ Вы участвуете</button>` : `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎲 Участвовать</button>`;
         } else if (gw.status === 'finished') {
           html += `<div class="winner-box">🏆 Победитель: ${gw.winner_nick || '—'}</div>`;
         }
         html += `</div>`;
-
         if (isAdmin && gw.status === 'finished') {
-          html += `
-            <div class="admin-form">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                <h3 style="color: var(--accent); margin: 0; font-size: 1rem;">Новый розыгрыш</h3>
-                <button class="btn-save" style="width: auto; margin: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="clearWinner()">Очистить</button>
-              </div>
-              <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
-              <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
-              <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
-            </div>
-          `;
+          html += `<div class="admin-form"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;"><h3 style="color: var(--accent); margin: 0; font-size: 1rem;">Новый розыгрыш</h3><button class="btn-save" style="width: auto; margin: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="clearWinner()">Очистить</button></div><div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div><div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div><button class="btn-save" onclick="createGiveaway()">🎁 Начать</button></div>`;
         }
         content.innerHTML = html;
       } catch (err) {
-        console.error('loadGiveaways:', err);
+        console.error(err);
         loader.style.display = 'none';
         empty.style.display = 'block';
-        empty.textContent = 'Ошибка загрузки розыгрышей: ' + (err.message || '');
+        empty.textContent = 'Ошибка загрузки: ' + (err.message || '');
       }
     }
 
     window.clearWinner = function() {
-      const content = document.getElementById('giveawayContent');
-      const empty = document.getElementById('giveawayEmpty');
-      content.style.display = 'none';
-      empty.style.display = 'none';
-      if (['Глава', 'Администратор'].includes(myRole)) {
-        renderGiveawayAdminForm();
-      } else {
-        empty.style.display = 'block';
-      }
+      document.getElementById('giveawayContent').style.display = 'none';
+      document.getElementById('giveawayEmpty').style.display = 'none';
+      if (['Глава', 'Администратор'].includes(myRole)) renderGiveawayAdminForm();
+      else document.getElementById('giveawayEmpty').style.display = 'block';
     };
 
     window.createGiveaway = async function() {
-      const titleEl = document.getElementById('gwTitle');
-      const prizeEl = document.getElementById('gwPrize');
-      if (!titleEl || !prizeEl) return;
-      const title = titleEl.value.trim();
-      const prize = parseInt(prizeEl.value);
-      if (!title || isNaN(prize) || prize <= 0) { toast('Заполните поля корректно', 'error'); return; }
-
+      const t = document.getElementById('gwTitle'), p = document.getElementById('gwPrize');
+      if (!t || !p) return;
+      const title = t.value.trim(), prize = parseInt(p.value);
+      if (!title || isNaN(prize) || prize <= 0) { toast('Заполните поля', 'error'); return; }
       const { error } = await supabase.from('giveaways').insert([{ title, prize_amount: prize, status: 'active' }]);
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-      toast('Розыгрыш создан', 'success');
-      loadGiveaways();
+      toast('Розыгрыш создан', 'success'); loadGiveaways();
     };
 
-    window.joinGiveaway = async function(giveawayId) {
-      const { error } = await supabase.from('giveaway_participants').insert([{ giveaway_id: giveawayId, user_id: currentUser.id, nickname: myNickname }]);
-      if (error) { toast('Ошибка: ' + error.message, 'error'); }
+    window.joinGiveaway = async function(id) {
+      const { error } = await supabase.from('giveaway_participants').insert([{ giveaway_id: id, user_id: currentUser.id, nickname: myNickname }]);
+      if (error) toast('Ошибка: ' + error.message, 'error');
       else { toast('Вы участвуете!', 'success'); loadGiveaways(); }
     };
 
-    window.finishGiveaway = async function(giveawayId) {
-      const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', giveawayId);
-      if (!parts || parts.length === 0) { toast('Нет участников', 'error'); return; }
-
-      const winner = parts[Math.floor(Math.random() * parts.length)];
-      const { data: gw } = await supabase.from('giveaways').select('prize_amount').eq('id', giveawayId).single();
+    window.finishGiveaway = async function(id) {
+      const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', id);
+      if (!parts || !parts.length) { toast('Нет участников', 'error'); return; }
+      const w = parts[Math.floor(Math.random() * parts.length)];
+      const { data: gw } = await supabase.from('giveaways').select('prize_amount').eq('id', id).single();
       if (!gw) { toast('Розыгрыш не найден', 'error'); return; }
-
-      const { data: userBalance } = await supabase.from('profiles').select('balance').eq('id', winner.user_id).single();
-      const newBalance = (userBalance?.balance || 0) + gw.prize_amount;
-
-      await supabase.from('profiles').update({ balance: newBalance }).eq('id', winner.user_id);
-      await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: winner.user_id, amount: gw.prize_amount, type: 'add' }]);
-      await supabase.from('giveaways').update({ status: 'finished', winner_id: winner.user_id, winner_nick: winner.nickname, finished_at: new Date().toISOString() }).eq('id', giveawayId);
-
-      toast(`Победитель: ${winner.nickname}!`, 'success');
-      loadGiveaways();
+      const { data: ub } = await supabase.from('profiles').select('balance').eq('id', w.user_id).single();
+      const nb = (ub?.balance || 0) + gw.prize_amount;
+      await supabase.from('profiles').update({ balance: nb }).eq('id', w.user_id);
+      await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: w.user_id, amount: gw.prize_amount, type: 'add' }]);
+      await supabase.from('giveaways').update({ status: 'finished', winner_id: w.user_id, winner_nick: w.nickname, finished_at: new Date().toISOString() }).eq('id', id);
+      toast(`Победитель: ${w.nickname}!`, 'success'); loadGiveaways();
     };
 
-    // ---------- Смена пароля ----------
     document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      const newPass = document.getElementById('newPassword').value;
-      const confirmPass = document.getElementById('confirmPassword').value;
+      const np = document.getElementById('newPassword').value;
+      const cp = document.getElementById('confirmPassword').value;
       const btn = document.getElementById('savePassBtn');
       const msg = document.getElementById('passStatusMsg');
-
-      if (newPass !== confirmPass) { msg.textContent = '❌ Пароли не совпадают'; msg.className = 'status-msg error'; return; }
-      if (newPass.length < 6) { msg.textContent = '❌ Пароль короткий'; msg.className = 'status-msg error'; return; }
-
-      btn.disabled = true;
-      btn.textContent = 'Сохранение...';
-
-      const { error } = await supabase.auth.updateUser({ password: newPass });
-      if (error) {
-        msg.textContent = '❌ Ошибка: ' + error.message;
-        msg.className = 'status-msg error';
-      } else {
-        msg.textContent = '✅ Пароль изменен!';
-        msg.className = 'status-msg success';
-        toast('Пароль обновлён', 'success');
-        document.getElementById('changePasswordForm').reset();
-      }
-      btn.disabled = false;
-      btn.textContent = 'Обновить пароль';
+      if (np !== cp) { msg.textContent = '❌ Пароли не совпадают'; msg.className = 'status-msg error'; return; }
+      if (np.length < 6) { msg.textContent = '❌ Пароль короткий'; msg.className = 'status-msg error'; return; }
+      btn.disabled = true; btn.textContent = 'Сохранение...';
+      const { error } = await supabase.auth.updateUser({ password: np });
+      if (error) { msg.textContent = '❌ ' + error.message; msg.className = 'status-msg error'; }
+      else { msg.textContent = '✅ Пароль изменён'; msg.className = 'status-msg success'; toast('Пароль обновлён', 'success'); document.getElementById('changePasswordForm').reset(); }
+      btn.disabled = false; btn.textContent = 'Обновить пароль';
     });
 
-    // ---------- Аватар ----------
     window.uploadAvatar = async function(event) {
       const file = event.target.files[0];
       if (!file) return;
       if (!currentUser) { toast('Сессия не найдена', 'error'); return; }
-      if (file.size > 5 * 1024 * 1024) { toast('Файл больше 5 МБ', 'error'); return; }
-
-      const fileExt = file.name.split('.').pop();
-      const fileName = `${currentUser.id}-${Date.now()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, file, { upsert: true });
-      if (uploadError) { toast('Ошибка загрузки: ' + uploadError.message, 'error'); return; }
-
+      if (file.size > 5 * 1024 * 1024) { toast('Файл > 5 МБ', 'error'); return; }
+      const ext = file.name.split('.').pop();
+      const fileName = `${currentUser.id}-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('avatars').upload(fileName, file, { upsert: true });
+      if (upErr) { toast('Ошибка загрузки: ' + upErr.message, 'error'); return; }
       const { data } = supabase.storage.from('avatars').getPublicUrl(fileName);
-      const publicUrl = data.publicUrl;
-
-      const { error: dbError } = await supabase.from('profiles').update({ avatar: publicUrl }).eq('id', currentUser.id);
-      if (dbError) { toast('Ошибка базы: ' + dbError.message, 'error'); }
+      const url = data.publicUrl;
+      const { error: dbErr } = await supabase.from('profiles').update({ avatar: url }).eq('id', currentUser.id);
+      if (dbErr) toast('Ошибка базы: ' + dbErr.message, 'error');
       else {
-        document.getElementById('avatarImg').src = publicUrl;
+        document.getElementById('avatarImg').src = url;
         document.getElementById('avatarImg').style.display = 'block';
         document.getElementById('avatarLetter').style.display = 'none';
-        document.getElementById('avatarUrlInput').value = publicUrl;
+        document.getElementById('avatarUrlInput').value = url;
         toast('Аватар обновлён', 'success');
       }
     };
 
     window.saveAvatarUrl = async function() {
       const url = document.getElementById('avatarUrlInput').value.trim();
-      if (!url) return;
+      if (!url || !currentUser) return;
       const { error } = await supabase.from('profiles').update({ avatar: url }).eq('id', currentUser.id);
-      if (error) { toast('Ошибка: ' + error.message, 'error'); }
+      if (error) toast('Ошибка: ' + error.message, 'error');
       else {
         document.getElementById('avatarImg').src = url;
         document.getElementById('avatarImg').style.display = 'block';
@@ -834,7 +638,6 @@
       }
     };
 
-    // ---------- Запуск ----------
     initProfile();
   </script>
 </body>
