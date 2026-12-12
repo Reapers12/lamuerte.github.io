@@ -124,10 +124,29 @@
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
     /* ИНВЕНТАРЬ */
-    .inventory-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; background: rgba(0,0,0,0.02); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); }
+    .inventory-form { 
+      display: grid; 
+      grid-template-columns: 130px 100px 140px 1fr; 
+      gap: 0.8rem; 
+      margin-bottom: 1rem; 
+      background: rgba(0,0,0,0.02); 
+      padding: 1rem; 
+      border-radius: 8px; 
+      border: 1px solid var(--border); 
+      align-items: end; 
+    }
     html.dark .inventory-form { background: rgba(255,255,255,0.02); }
-    .inventory-form .form-group { flex: 1; min-width: 100px; margin: 0; }
-    .inventory-form .btn-save { width: auto; margin: 0; padding: 0 1.2rem; }
+    .inventory-form .form-group { margin: 0; }
+    .inventory-form .btn-save { width: auto; margin: 0; padding: 0 1.5rem; height: 38px; justify-self: end; }
+    .inventory-form .btn-outline { width: auto; margin: 0; padding: 0 1rem; height: 38px; justify-self: end; }
+    
+    /* Центрирование текста */
+    .inventory-form input, .inventory-form select { text-align: center; }
+    .inventory-form input::placeholder { text-align: center; }
+
+    /* Кнопка в футере (справа) */
+    .inv-buttons-row { display: flex; gap: 0.5rem; justify-content: flex-end; grid-column: span 2; }
+
     .inventory-table-wrapper { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
     .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
     .btn-delete-inv:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -136,7 +155,6 @@
 
     .op-deposit { color: var(--green); font-weight: 700; }
     .op-withdraw { color: var(--accent); font-weight: 700; }
-
     .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
     .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
 
@@ -162,9 +180,11 @@
       .quick-actions { grid-template-columns: 1fr; }
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; margin-top: 0.5rem; }
-      .inventory-form { flex-direction: column; }
-      .inventory-form .btn-save { width: 100%; }
-      .inventory-form .btn-outline { width: 100%; }
+      
+      .inventory-form { grid-template-columns: 1fr 1fr; }
+      .inventory-form .btn-save, .inventory-form .btn-outline { width: 100%; justify-self: stretch; }
+      .inv-buttons-row { grid-column: span 2; }
+      
       .inv-summary { grid-template-columns: 1fr 1fr; }
       .inv-sum-item.money { grid-column: 1 / -1; }
     }
@@ -289,35 +309,43 @@
 
           <div class="inventory-form">
             <input type="hidden" id="invEditId" value="">
-            <div class="form-group" style="flex: 0.5;">
+            
+            <!-- Строка 1 -->
+            <div class="form-group">
               <label>Дата</label>
               <input type="date" id="invDate">
             </div>
-            <div class="form-group" style="flex: 0.5;">
+            <div class="form-group">
               <label>Время</label>
               <input type="time" id="invTime">
             </div>
-            <div class="form-group" style="flex: 1;">
+            <div class="form-group">
               <label>Тип</label>
               <select id="invType">
                 <option value="deposit">📥 Положил</option>
                 <option value="withdraw">📤 Выложил/Продал</option>
               </select>
             </div>
-            <div class="form-group" style="flex: 1.5;">
-              <label>Машина (кастом)</label>
-              <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
-            </div>
-            <div class="form-group" style="flex: 2;">
+            <div class="form-group">
               <label>Что (название и кол-во)</label>
               <input type="text" id="invItem" placeholder="Например: 500 гр Мясо зайца">
             </div>
-            <div class="form-group" style="flex: 0.8;">
-              <label>Потрачено</label>
+
+            <!-- Строка 2 -->
+            <div class="form-group" style="grid-column: span 2;">
+              <label>Машина (кастом)</label>
+              <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
+            </div>
+            <div class="form-group">
+              <label>Потрачено ($)</label>
               <input type="number" id="invSpent" placeholder="0" min="0">
             </div>
-            <button class="btn-save" id="invSubmitBtn" onclick="submitInventoryForm()">➕ Добавить</button>
-            <button class="btn-outline" id="invCancelBtn" style="display: none; width: auto; margin: 0; padding: 0 1rem;" onclick="cancelInventoryEdit()">Отмена</button>
+            
+            <!-- Кнопки -->
+            <div class="inv-buttons-row">
+              <button class="btn-outline" id="invCancelBtn" style="display: none;" onclick="cancelInventoryEdit()">Отмена</button>
+              <button class="btn-save" id="invSubmitBtn" onclick="submitInventoryForm()">➕ Добавить</button>
+            </div>
           </div>
 
           <div class="inv-toolbar">
