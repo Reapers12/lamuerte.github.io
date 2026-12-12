@@ -396,7 +396,6 @@
               </tbody>
             </table>
 
-            <!-- Таблица учёта -->
             <table class="history-table" id="invAccountingTable" style="display: none;">
               <thead>
                 <tr>
@@ -424,7 +423,6 @@
         </div>
 
         <div id="tab-settings" class="tab-content">
-          <!-- Смена пароля -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🔒 Смена пароля</span><span class="arrow">▼</span>
@@ -445,7 +443,6 @@
             </div>
           </div>
 
-          <!-- 2FA -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🛡️ Двухфакторная аутентификация (2FA)</span><span class="arrow">▼</span>
@@ -838,7 +835,6 @@
     let invFilter = 'all';
     let realtimeSubscription = null; 
 
-    // УМНЫЙ ПАРСЕР: вытаскивает предметы и их количество
     function parseItems(text) {
         if (!text) return [];
         const cleanText = text.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, ' ');
@@ -857,7 +853,6 @@
                 currentQty = parseInt(token, 10);
             } else {
                 currentName.push(token);
-                // Если следующее слово — число или конец строки, сохраняем текущий предмет
                 if (i === tokens.length - 1 || /^\d+$/.test(tokens[i+1])) {
                     if (currentQty !== null) {
                         items.push({ qty: currentQty, name: currentName.join(' ') });
@@ -867,7 +862,6 @@
                 }
             }
         }
-        // Фолбэк, если ничего не распознали
         if (items.length === 0) {
             const numMatch = text.match(/\d+/);
             items.push({ qty: numMatch ? parseInt(numMatch[0]) : 0, name: text });
@@ -978,7 +972,7 @@
 
     function renderAccounting() {
       const tbody = document.getElementById('accountingTableBody');
-      const totals = {}; // Ключ: имя предмета, Значение: { qty, ids: [] }
+      const totals = {};
 
       invCache.forEach(item => {
         const parsed = parseItems(item.item_text);
@@ -991,7 +985,6 @@
             if (isWithdraw) totals[name].qty -= p.qty;
             else totals[name].qty += p.qty;
             
-            // Сохраняем ID записи для удаления
             if (!totals[name].ids.includes(item.id)) {
                 totals[name].ids.push(item.id);
             }
@@ -1000,9 +993,10 @@
 
       const items = Object.keys(totals).map(name => ({
         name: name.charAt(0).toUpperCase() + name.slice(1),
+        rawName: name, // Сохраняем оригинальное название для замены
         qty: totals[name].qty,
         ids: totals[name].ids
-      })).filter(i => i.qty !== 0); // Показываем даже отрицательные остатки
+      })).filter(i => i.qty !== 0);
 
       items.sort((a, b) => b.qty - a.qty);
 
@@ -1015,14 +1009,42 @@
         <tr>
           <td style="font-weight: 700; font-size: 1rem;">${item.name}</td>
           <td style="text-align: right; font-weight: 800; font-size: 1.1rem; color: var(--gold);">${item.qty.toLocaleString('ru-RU')} шт.</td>
-          <td style="text-align: center;">
+          <td style="text-align: center; white-space: nowrap;">
+            <button class="btn-edit-inv" onclick="editAccountingItem('${item.rawName}', '${item.ids.join(',')}')" title="Переименовать предмет">✏️</button>
             <button class="btn-delete-inv" onclick="deleteAccountingItem('${item.name}', '${item.ids.join(',')}')" title="Удалить все записи предмета">🗑</button>
           </td>
         </tr>
       `).join('');
     }
 
-    // Удаление всех записей по предмету из таблицы учёта
+    window.editAccountingItem = async function(oldName, idsStr) {
+        const newName = prompt(`Введите новое название для предмета "${oldName}":`, oldName);
+        if (!newName || newName.trim() === '' || newName.toLowerCase() === oldName) return;
+
+        const ids = idsStr.split(',');
+        
+        // Получаем записи, которые нужно изменить
+        const { data: itemsToUpdate, error: fetchErr } = await supabase.from('inventory').select('*').in('id', ids);
+        if (fetchErr) { toast('Ошибка получения данных: ' + fetchErr.message, 'error'); return; }
+
+        let hasError = false;
+        for (const item of itemsToUpdate) {
+            // Заменяем старое название на новое в тексте (регистронезависимо)
+            const regex = new RegExp(oldName, 'gi');
+            const newText = item.item_text.replace(regex, newName.trim());
+            
+            const { error } = await supabase.from('inventory').update({ item_text: newText }).eq('id', item.id);
+            if (error) { hasError = true; console.error(error); }
+        }
+
+        if (hasError) {
+            toast('Некоторые записи не удалось обновить', 'error');
+        } else {
+            toast('Название предмета обновлено', 'success');
+        }
+        loadInventory();
+    };
+
     window.deleteAccountingItem = async function(itemName, idsStr) {
         if (!confirm(`Удалить все записи из истории, связанные с предметом "${itemName}"?`)) return;
         
@@ -1115,16 +1137,25 @@
         error = response.error;
       }
 
+      btn.disabled = false;
+      btn.textContent = editId ? '💾 Сохранить' : '➕ Добавить';
+
       if (error) { 
         console.error('Ошибка БД:', error);
         toast('Ошибка: ' + error.message, 'error'); 
-        btn.disabled = false;
-        btn.textContent = editId ? '💾 Сохранить' : '➕ Добавить';
         return; 
       }
 
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
-      cancelInventoryEdit();
+      
+      document.getElementById('invEditId').value = '';
+      document.getElementById('invItem').value = '';
+      document.getElementById('invCar').value = '';
+      document.getElementById('invSpent').value = '';
+      document.getElementById('invDate').value = getLocalDateString();
+      document.getElementById('invTime').value = getLocalTimeString();
+      document.getElementById('invType').value = 'deposit';
+      document.getElementById('invCancelBtn').style.display = 'none';
       
       await loadInventory(); 
     };
