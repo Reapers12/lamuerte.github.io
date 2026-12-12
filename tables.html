@@ -3,450 +3,400 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Таблицы — La Muerte</title>
+  <title>Таблицы Кулинарии — La Muerte</title>
   <script>
+    // Возвращаем проверку темы в начало, чтобы не было "вспышки" белого
     if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
-    /* ===== Светлая тема (по умолчанию) ===== */
     :root {
-      --bg: #f4f4f7;
-      --panel: rgba(255, 255, 255, 0.92);
-      --border: #e0e0e6;
-      --text: #1a1a1a;
-      --muted: #666;
-      --accent: #c0392b;
-      --gold: #b8860b;
-      --green: #2e7d32;
-      --bg-image: none;
-      --bg-overlay: rgba(255, 255, 255, 0.9);
+      --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
+      --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32; --blue: #3498db;
+      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
     }
-
-    /* ===== Тёмная тема ===== */
     html.dark {
-      --bg: #0a0a0a;
-      --panel: rgba(17, 17, 17, 0.95);
-      --border: #222;
-      --text: #eaeaea;
-      --muted: #999;
-      --gold: #d4af37;
-      --green: #4caf50;
+      --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
+      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
       --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
       --bg-overlay: rgba(0, 0, 0, 0.85);
     }
-
     html, body { transition: background 0.4s ease, color 0.4s ease; }
+    body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; }
+    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    body {
-      font-family: 'Overpass', sans-serif;
-      background: var(--bg-image) center/cover no-repeat fixed;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-      position: relative;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: var(--bg-overlay);
-      z-index: -1;
-      pointer-events: none;
-      transition: background 0.4s ease;
-    }
-
-    /* ===== Шапка ===== */
-    header {
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      flex-wrap: wrap;
-      gap: 1rem;
-      transition: background 0.4s ease, border-color 0.4s ease;
-    }
-
-    header .logo {
-      font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: 3px;
-      color: var(--text);
-      text-decoration: none;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    header .logo:hover { opacity: 0.75; }
+    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 1rem; }
+    header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
+    header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      flex: 1;
-      flex-wrap: wrap;
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.2rem;
-    }
-
-    nav a {
-      position: relative;
-      color: var(--muted);
-      text-decoration: none;
-      font-size: 0.95rem;
-      font-weight: 500;
-      padding: 0.35rem 0.75rem;
-      border-radius: 6px;
-      overflow: hidden;
-      white-space: nowrap;
-      transition: color 0.2s, background 0.2s, box-shadow 0.3s;
-    }
-
-    nav a:hover {
-      color: var(--text);
-      background: rgba(192, 57, 43, 0.08);
-      box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35);
-    }
-
-    nav a.active {
-      color: var(--text);
-      background: rgba(192, 57, 43, 0.14);
-    }
-
-    .profile-btn {
-      color: var(--gold) !important;
-      font-weight: 700 !important;
-      margin-left: 0.5rem;
-      border-left: 1px solid var(--border);
-      padding-left: 1rem !important;
-      border-radius: 0 !important;
-    }
-    .profile-btn:hover {
-      background: transparent !important;
-      box-shadow: none !important;
-      text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
-    }
-
-    /* Молнии в навигации */
-    nav a .lightning {
-      position: absolute; top: 0; bottom: 0; width: 2px;
-      background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent);
-      filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9));
-      opacity: 0; pointer-events: none; z-index: 1;
-    }
-    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
-    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
-    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
-    nav a .spark {
-      position: absolute; top: 50%; left: 0; width: 3px; height: 3px;
-      border-radius: 50%; background: #fff;
-      box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7);
-      opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1;
-    }
-    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
-    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
-    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
-    nav a:hover .spark.s2 { animation-delay: 0.12s; }
-    nav a:hover .spark.s3 { animation-delay: 0.24s; }
-
-    /* ===== Круглая кнопка переключения тем ===== */
-    .theme-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      width: 32px;
-      height: 32px; 
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: var(--muted);
-      transition: all 0.3s ease;
-      margin-left: 0.75rem;
-      flex-shrink: 0;
-    }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: 0.2s; }
+    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
+    nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+    .profile-btn { color: var(--gold) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
     
-    .theme-btn:hover {
-      color: var(--gold);
-      border-color: var(--gold);
-      box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
-      transform: rotate(15deg) scale(1.05);
-    }
-
-    .theme-btn svg {
-      width: 16px;
-      height: 16px;
-      transition: transform 0.4s ease;
-    }
-
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; margin-left: 0.5rem; }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .theme-btn svg { width: 16px; height: 16px; }
     .theme-btn .icon-moon { display: none; }
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
-    html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
 
-    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
-    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
-    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
+    .page-hero { padding: 4rem 2rem 2rem; text-align: center; position: relative; }
+    .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
+    .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
-    /* ===== Контент ===== */
-    .page-hero {
-      padding: 5rem 2rem 2rem;
-      text-align: center;
-      position: relative;
-    }
-    .page-hero::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 0%, rgba(192, 57, 43, 0.3), transparent 60%);
-      pointer-events: none;
-    }
-    .page-hero h1 {
-      font-family: 'Overpass', sans-serif;
-      font-weight: 800;
-      font-size: clamp(2rem, 5vw, 3rem);
-      letter-spacing: 1px;
-      color: var(--text);
-      margin-bottom: 1rem;
-      position: relative;
-    }
-    .page-hero h1 em {
-      color: var(--accent);
-      font-style: normal;
-    }
-    .page-hero p {
-      color: var(--muted);
-      max-width: 640px;
-      margin: 0 auto;
-      font-size: 1.05rem;
-      position: relative;
-    }
+    section.block { padding: 0.2rem 2rem; max-width: 1400px; margin: 0 auto; }
     
-    section.block {
-      padding: 2rem;
-      max-width: 960px;
-      margin: 0 auto;
+    /* УМЕНЬШИЛИ АККОРДЕОНЫ */
+    .accordion { max-width: 1300px; margin: 0 auto 0.4rem; }
+    .accordion-header { 
+      font-weight: 700; font-size: 0.95rem; /* Шрифт меньше */
+      color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; 
+      padding: 0.4rem 1rem; /* Отступы меньше */
+      background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); 
+      border-radius: 6px; cursor: pointer; transition: 0.2s; user-select: none; 
     }
+    .accordion-header:hover { border-color: var(--accent); transform: translateX(4px); background: rgba(192, 57, 43, 0.05); }
+    .accordion-header .header-left { display: flex; align-items: center; gap: 0.6rem; }
+    .accordion-header .icon { font-size: 1.1rem; } /* Иконка меньше */
+    .accordion-header .arrow { font-size: 0.8rem; color: var(--accent); transition: transform 0.3s ease; }
+    .accordion-header.active .arrow { transform: rotate(180deg); }
+    .accordion-header.active { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: rgba(192, 57, 43, 0.08); }
     
-    .table-cards {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    
-    .table-card {
-      background: var(--panel);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 10px;
-      padding: 0.85rem 1.15rem;
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      text-decoration: none;
-      color: var(--text);
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.4s;
-    }
-    
-    .table-card:hover {
-      transform: translateX(8px);
-      border-color: var(--accent);
-      box-shadow: 0 8px 24px rgba(192, 57, 43, 0.25);
-    }
-    
-    .table-card .card-icon {
-      font-size: 1.75rem;
-      flex-shrink: 0;
-    }
-    
-    .table-card .card-content {
-      flex: 1;
-    }
-    
-    .table-card .card-title {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text);
-      margin-bottom: 0.15rem;
-    }
-    
-    .table-card .card-desc {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-    
-    .table-card .card-arrow {
-      font-size: 1.1rem;
-      color: var(--accent);
-      transition: transform 0.2s;
-      flex-shrink: 0;
-    }
-    
-    .table-card:hover .card-arrow {
-      transform: translateX(4px);
-    }
+    .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease; border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; background: var(--panel); }
+    .accordion-content.open { display: block; }
 
-    .back-block {
-      text-align: center;
-      padding: 2rem 2rem 4rem;
-    }
-    .btn-back {
-      display: inline-block;
-      padding: 0.8rem 1.75rem;
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      letter-spacing: 1px;
-      transition: border-color 0.2s, color 0.2s, transform 0.15s;
-    }
-    .btn-back:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      transform: translateY(-2px);
-    }
+    .table-wrapper { overflow-x: auto; }
+    .cook-table { width: 100%; border-collapse: collapse; min-width: 1200px; font-size: 0.8rem; }
+    .cook-table thead { background: rgba(192, 57, 43, 0.1); border-bottom: 1px solid var(--border); }
+    .cook-table thead th { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); padding: 0.6rem 0.5rem; text-align: center; white-space: nowrap; border-right: 1px solid var(--border); vertical-align: middle; }
+    .cook-table thead th:last-child { border-right: none; }
+    .cook-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+    .cook-table tbody tr:hover { background: rgba(192, 57, 43, 0.05); }
+    .cook-table tbody td { padding: 0.5rem; vertical-align: middle; border-right: 1px solid var(--border); color: var(--text); font-size: 0.8rem; line-height: 1.4; text-align: center; }
+    .cook-table tbody td:last-child { border-right: none; }
+    
+    .name-cell { font-weight: 700; color: var(--text); text-align: left !important; min-width: 150px; }
+    .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
+    .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
-    footer {
-      background: var(--panel);
-      backdrop-filter: blur(6px);
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      text-align: center;
-      padding: 1.5rem;
-      font-size: 0.9rem;
-      transition: background 0.4s ease, border-color 0.4s ease;
+    .btn-timer-start {
+      background: var(--accent); color: #fff; border: none; border-radius: 4px;
+      padding: 0.2rem 0.5rem; font-weight: 700; font-family: inherit; font-size: 0.75rem;
+      cursor: pointer; transition: 0.2s; white-space: nowrap;
     }
-    footer span { color: var(--accent); }
+    .btn-timer-start:hover { background: #a93226; transform: scale(1.05); }
 
-    @media (max-width: 850px) {
-      header { flex-direction: column; align-items: flex-start; }
-      .header-right { width: 100%; justify-content: space-between; flex-wrap: wrap; }
-      nav { justify-content: flex-start; }
+    .back-block { text-align: center; padding: 1.5rem 2rem 3rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
+    .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* Стили для таймера */
+    #timerWidget {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; width: 320px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden;
+      display: none; flex-direction: column; transition: 0.3s;
     }
+    #timerWidget.active { display: flex; }
+    .timer-header { background: var(--accent); color: #fff; padding: 0.8rem 1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .timer-header span { display: flex; align-items: center; gap: 0.5rem; }
+    .timer-header .close-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .timer-header .close-btn:hover { background: rgba(0,0,0,0.4); }
+    .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+    .timer-dish-info { display: flex; align-items: center; gap: 0.8rem; }
+    .timer-dish-img { width: 50px; height: 50px; background: var(--bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .timer-dish-name { font-weight: 800; font-size: 1rem; color: var(--text); }
+    .timer-dish-sub { font-size: 0.8rem; color: var(--muted); }
+    .timer-time-display { font-size: 2rem; font-weight: 800; color: var(--text); margin: 0.5rem 0; text-align: center; font-variant-numeric: tabular-nums; }
+    .timer-time-display.finished { color: var(--accent); animation: pulse 1s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    .timer-progress-bar { width: 100%; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .timer-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 1s linear; }
+    .timer-footer { font-size: 0.8rem; color: var(--muted); text-align: center; }
+    #timerWidget.collapsed .timer-body { display: none; }
+    #timerWidget.collapsed { width: 250px; }
+
+    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } }
   </style>
 </head>
 <body>
   <header>
-    <a href="index.html" class="logo">LA <span>MUERTE</span></a>
-    
+    <a href="index.html" class="logo">
+      <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
+      <span>LA <span style="color: var(--accent);">MUERTE</span></span>
+    </a>
     <div class="header-right">
       <nav>
-        <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
-        <!-- Изменено "О семье" на "Правила" -->
-        <a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
-        <a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="tables.html" class="active">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
-        <!-- Добавлены молнии для ЛК -->
-        <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="index.html">Главная</a>
+        <a href="family.html">Правила</a>
+        <a href="transport.html">О транспорте</a>
+        <a href="contracts.html">Контракты</a>
+        <a href="tables.html" class="active">Таблицы</a>
+        <a href="profile.html" class="profile-btn">👤 Личный кабинет</a>
       </nav>
-
-      <button class="theme-btn" id="themeToggle" title="Переключить тему">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
+      <button class="theme-btn" id="themeToggle" title="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
     </div>
   </header>
 
   <section class="page-hero">
-    <h1>Таблицы <em>La Muerte</em></h1>
-    <p>Все таблицы: прокачка, статистика и гайды.</p>
+    <h1>Таблицы Кулинарии</h1>
+    <p>Выберите категорию блюд, чтобы раскрыть список рецептов.</p>
   </section>
 
-  <section class="block">
-    <div class="table-cards">
+  <div id="tablesContainer"></div>
 
-      <a href="house.html" class="table-card">
-        <span class="card-icon">🏠</span>
-        <div class="card-content">
-          <div class="card-title">Прокачка Кухни и Шкафа</div>
-          <div class="card-desc">Уровни кухни и шкафа в доме или квартире</div>
-        </div>
-        <span class="card-arrow">→</span>
-      </a>
-
-      <a href="culinary.html" class="table-card">
-        <span class="card-icon">🍳</span>
-        <div class="card-content">
-          <div class="card-title">Прокачка Кулинарии</div>
-          <div class="card-desc">Все уровни и рецепты для кулинарии</div>
-        </div>
-        <span class="card-arrow">→</span>
-      </a>
-
+  <!-- Виджет таймера -->
+  <div id="timerWidget">
+    <div class="timer-header" onclick="toggleTimerCollapse()">
+      <span>⏱ <span id="timerWidgetTitle">Таймер</span></span>
+      <button class="close-btn" onclick="closeTimer(event)">×</button>
     </div>
-  </section>
+    <div class="timer-body">
+      <div class="timer-dish-info">
+        <div class="timer-dish-img" id="timerDishImg">🍲</div>
+        <div>
+          <div class="timer-dish-name" id="timerDishName">Название блюда</div>
+          <div class="timer-dish-sub" id="timerDishSub">Кухня La Muerte</div>
+        </div>
+      </div>
+      <div class="timer-time-display" id="timerDisplay">00:00:00</div>
+      <div class="timer-progress-bar">
+        <div class="timer-progress-fill" id="timerProgress"></div>
+      </div>
+      <div class="timer-footer" id="timerFooter">Окончание в: --:--</div>
+    </div>
+  </div>
 
   <div class="back-block">
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <footer>
-    © 2024–2026 <span>La Muerte</span> — Все права защищены.
-  </footer>
+  <script src="timer.js"></script>
 
   <script>
-    /* ===== Переключатель темы ===== */
-    (function () {
-      const toggleBtn = document.getElementById('themeToggle');
-      if (!toggleBtn) return;
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
+    // МАССИВ С ДАННЫМИ
+    const categories = [
+      {
+        title: "Простые Блюда",
+        icon: "🍳",
+        rows: [
+          { name: "Картофель Фри", craft: "х3 Картофель, Сливочное Масло, Травы", food: "55 | -10", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
+          { name: "Английский Завтрак", craft: "х3 Яйца, х1 Бобы, х1 Масло", food: "61 | 0", exp1: "6 Exp", exp2: "12 Exp", exp3: "18 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
+          { name: "Грибной Микс", craft: "х2 Вешенки, х2 Шампиньон, х1 Гипсизикус", food: "22 | 6", exp1: "8 Exp", exp2: "16 Exp", exp3: "24 Exp", time1: "1 час 30 минут", time2: "2 часа 31 минуты", time3: "3 часа 47 минут", bonus: "—" },
+          { name: "Кукуруза Элоте", craft: "х3 Кукуруза, х1 Масло, х1 Сыр, х1 Травы", food: "55 | -5", exp1: "8 Exp", exp2: "16 Exp", exp3: "24 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
+          { name: "Ягодный Джем", craft: "х2 Клубника, х1 Черника, х1 Вишня, х1 Мед", food: "33 | 17", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
+          { name: "Шашлычки из Черемши", craft: "500 гр Мясо зайца, х1 Лук, х1 Помидор", food: "66 | 0", exp1: "16 Exp", exp2: "32 Exp", exp3: "48 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Фруктовый Салат", craft: "х1 Яблоко, х1 Банан, х1 Апельсин, Нож", food: "44 | 39", exp1: "16 Exp", exp2: "32 Exp", exp3: "48 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Запеченое яблоко", craft: "х2 Яблоко, х1 Мед, Нож", food: "39 | 22", exp1: "23 Exp", exp2: "46 Exp", exp3: "69 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "+10% бег + 100% выносливость (15 мин)" },
+          { name: "Жаркое из зайца", craft: "500 гр Мясо зайца, х2 Картошки, х1 Морковь", food: "66 | 6", exp1: "28 Exp", exp2: "56 Exp", exp3: "84 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Вакцины + Противирусное + Детокс" }
+        ]
+      },
+      {
+        title: "Обычные Блюда",
+        icon: "🍲",
+        rows: [
+          { name: "Шакшука", craft: "х2 Помидор, Перец, Лук, х2 Яйцо", food: "61 | 0", exp1: "11 Exp", exp2: "22 Exp", exp3: "33 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
+          { name: "Рататуй", craft: "Баклажан, Помидор, Перец, Лук", food: "55 | 17", exp1: "17 Exp", exp2: "34 Exp", exp3: "51 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "+30% к хп (30 минут)" },
+          { name: "Пшенная каша", craft: "х2 Пшено, Тыква, Молоко, Масло", food: "66 | 6", exp1: "21 Exp", exp2: "42 Exp", exp3: "63 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Азиатский Вок", craft: "х2 Лапша, 500гр Мясо, Морковь, Лук", food: "72 | -5", exp1: "21 Exp", exp2: "42 Exp", exp3: "63 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Жареный Рис", craft: "х2 Рис, Яйцо, Морковь, Лук", food: "61 | 0", exp1: "30 Exp", exp2: "60 Exp", exp3: "90 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "—" },
+          { name: "Смузи Мультифрукт", craft: "Яблоко, Апельсин, Банан, Молоко", food: "28 | 55", exp1: "32 Exp", exp2: "64 Exp", exp3: "96 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Противоядие" },
+          { name: "Кулеш", craft: "х2 Пшено, 500 гр Мясо, Лук, Вода", food: "66 | 11", exp1: "41 Exp", exp2: "82 Exp", exp3: "123 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Винегрет", craft: "х2 Свекла, Картошка, Огурец, Лук", food: "50 | 22", exp1: "40 Exp", exp2: "80 Exp", exp3: "120 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Крем-суп из тыквы", craft: "х2 Тыква, Молоко, Трава", food: "61 | 22", exp1: "40 Exp", exp2: "80 Exp", exp3: "120 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Сложные Блюда",
+        icon: "🥘",
+        rows: [
+          { name: "Эчпочмак", craft: "х2 Мука, 1500гр Мясо, Картошка, Лук", food: "77 | -10", exp1: "21 Exp", exp2: "42 Exp", exp3: "63 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
+          { name: "Борщ", craft: "х2 Свекла, 1500гр Мясо, Салат, Картошка", food: "72 | 28", exp1: "26 Exp", exp2: "52 Exp", exp3: "78 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "Обжорство" },
+          { name: "Гуляш", craft: "1500гр Мясо, х2 Помидор, Перец, Лук", food: "66 | 11", exp1: "38 Exp", exp2: "76 Exp", exp3: "114 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Обжорство" },
+          { name: "Кесадилия", craft: "х2 Мука, х2 Мясо, Сыр, Кукуруза, Помидор", food: "61 | -5", exp1: "38 Exp", exp2: "76 Exp", exp3: "114 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "—" },
+          { name: "Онигири", craft: "х2 Нори, х2 Рис, Вода, Кастрюля", food: "50 | 0", exp1: "49 Exp", exp2: "98 Exp", exp3: "147 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Карныярык", craft: "х2 Баклажан, х2 Мясо, Помидор, Лук", food: "66 | 0", exp1: "50 Exp", exp2: "100 Exp", exp3: "150 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Обжорство" },
+          { name: "Панкейки", craft: "х2 Мука, Молоко, Яйцо, Банан", food: "50 | 0", exp1: "71 Exp", exp2: "142 Exp", exp3: "207 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" },
+          { name: "Луковый Угар", craft: "х2 Сыр, х2 Лук, Вода, х2 Апельсин", food: "55 | 22", exp1: "69 Exp", exp2: "138 Exp", exp3: "207 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Продвинутые Блюда",
+        icon: "🍱",
+        rows: [
+          { name: "Пельмени", craft: "х2 Мука, Вода, Мясо, Лук, Яйцо", food: "77 | 11", exp1: "36 Exp", exp2: "72 Exp", exp3: "108 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Эмпанадас", craft: "х2 Мука, Мясо, Тыква, Лук", food: "66 | -5", exp1: "49 Exp", exp2: "98 Exp", exp3: "147 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Обжорство" },
+          { name: "Суп Том Ям", craft: "Вода, х2 Креветки, Перец, Помидор", food: "61 | 33", exp1: "66 Exp", exp2: "132 Exp", exp3: "198 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Креветки Темпура", craft: "х3 Креветки, Мука, Яйцо, Вода", food: "55 | -5", exp1: "67 Exp", exp2: "134 Exp", exp3: "201 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Паэлья", craft: "Рис, Морепродукты, Помидор, Перец", food: "72 | 0", exp1: "78 Exp", exp2: "156 Exp", exp3: "234 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Обжорство" },
+          { name: "Кукурузный Чаудер", craft: "Кукуруза, Морепродукты, Картошка", food: "66 | 22", exp1: "81 Exp", exp2: "162 Exp", exp3: "243 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "—" },
+          { name: "Салат Чука", craft: "Ламинария, Огурец, Травы", food: "39 | 33", exp1: "95 Exp", exp2: "190 Exp", exp3: "285 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "+30% к хп (30 минут)" },
+          { name: "Чизкейк", craft: "Сыр, Яйцо, Мука, Клубника, Черника", food: "50 | 0", exp1: "66 Exp", exp2: "132 Exp", exp3: "198 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Ресторанные Блюда",
+        icon: "🍽️",
+        rows: [
+          { name: "Фиш-Энд-Чипс", craft: "Рустер, Картошка, Мука, Вода", food: "66 | -5", exp1: "41 Exp", exp2: "82 Exp", exp3: "123 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Суши-Роллы", craft: "Нори, Рис, Сериола, Огурец", food: "61 | 0", exp1: "60 Exp", exp2: "120 Exp", exp3: "180 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "—" },
+          { name: "Севиче", craft: "Сериола, Апельсин, Лук, Травы", food: "50 | 28", exp1: "97 Exp", exp2: "194 Exp", exp3: "291 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Вакцины + Детокс" },
+          { name: "Буйабес", craft: "Рустер, Морепродукты, Помидор, Вода", food: "77 | 22", exp1: "92 Exp", exp2: "184 Exp", exp3: "276 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Обжорство" },
+          { name: "Рыбный пирог", craft: "Мука, Рыба, Салат, Помидор", food: "61 | 0", exp1: "110 Exp", exp2: "220 Exp", exp3: "330 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" },
+          { name: "Паста с морепродуктами", craft: "Лапша, Морепродукты, Креветки", food: "72 | -5", exp1: "106 Exp", exp2: "212 Exp", exp3: "318 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" },
+          { name: "Стейк из рыбы", craft: "Рыба, Баклажан, Перец, Помидор", food: "66 | 17", exp1: "133 Exp", exp2: "266 Exp", exp3: "399 Exp", time1: "16 часов", time2: "1 день 2 часа 53 минуты", time3: "1 день 16 часов 19 минут", bonus: "—" },
+          { name: "Пшенник", craft: "Пшено, Молоко, Яйцо, Клубника", food: "72 | 0", exp1: "136 Exp", exp2: "272 Exp", exp3: "408 Exp", time1: "16 часов", time2: "1 день 2 часа 53 минуты", time3: "1 день 16 часов 19 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Фирменные Блюда",
+        icon: "👨‍🍳",
+        rows: [
+          { name: "Паста Болоньезе", craft: "Лапша, Мясо, Помидор, Лук, Сыр", food: "83 | -5", exp1: "79 Exp", exp2: "158 Exp", exp3: "237 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Иммунитет к Болезням (4 часа)" },
+          { name: "Стейк из оленины", craft: "Мясо Оленя, Черника, Вишня, Масло", food: "77 | 0", exp1: "100 Exp", exp2: "200 Exp", exp3: "300 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Лобстер термидор", craft: "Лобстер, Сыр, Масло, Молоко, Травы", food: "72 | 0", exp1: "129 Exp", exp2: "258 Exp", exp3: "387 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "Обжорство" },
+          { name: "Олений Веллингтон", craft: "Мука, Мясо Оленя, Грибной микс, Яйцо", food: "88 | -5", exp1: "154 Exp", exp2: "308 Exp", exp3: "462 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "Не хочешь кушать (1 час)" },
+          { name: "Лобстер-Ролл", craft: "Мука, Лобстер, Масло, Салат", food: "61 | 0", exp1: "170 Exp", exp2: "340 Exp", exp3: "510 Exp", time1: "18 часов", time2: "1 день 6 часов 14 минут", time3: "1 день 21 час 22 минуты", bonus: "+30% к хп (30 минут)" },
+          { name: "Карпачо из Оленины", craft: "Мясо оленя, Сыр, Травы, Апельсин", food: "55 | 22", exp1: "185 Exp", exp2: "370 Exp", exp3: "555 Exp", time1: "20 часов", time2: "1 день 9 часов 36 минут", time3: "2 дня 2 часа 24 минуты", bonus: "—" },
+          { name: "Вишневый пирог", craft: "Мука, Яйцо, Масло, Вишня, Мед", food: "61 | 28", exp1: "188 Exp", exp2: "376 Exp", exp3: "564 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "Противоядие" }
+        ]
+      },
+      {
+        title: "Изысканные Блюда",
+        icon: "🦞",
+        rows: [
+          { name: "Картошка по французски", craft: "Картошка, Мясо, Сыр, Лук, Яйцо", food: "83 | -5", exp1: "124 Exp", exp2: "248 Exp", exp3: "372 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Не хочешь кушать (1 час)" },
+          { name: "Биск из Лобстера", craft: "Лобстер, Вода, Молоко, Помидор", food: "72 | 28", exp1: "140 Exp", exp2: "280 Exp", exp3: "420 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "—" },
+          { name: "Ролл Филадельфия", craft: "Нори, Рис, Сериола, Сыр, Огурец", food: "66 | 0", exp1: "190 Exp", exp2: "380 Exp", exp3: "570 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "—" },
+          { name: "Тыквенное Ризотто", craft: "Рис, Тыква, Сыр, Жареное Мясо", food: "77 | 0", exp1: "214 Exp", exp2: "428 Exp", exp3: "642 Exp", time1: "18 часов", time2: "1 день 6 часов 14 минут", time3: "1 день 21 час 22 минуты", bonus: "Обжорство" },
+          { name: "Королевское Плато", craft: "Лобстер, Креветки, Ламинария, Апельсин", food: "66 | 28", exp1: "238 Exp", exp2: "476 Exp", exp3: "714 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+10% бег + 100% выносливость" },
+          { name: "Бёф Бургиньон", craft: "Мясо, Грибной микс, Морковь, Лук", food: "88 | 0", exp1: "239 Exp", exp2: "478 Exp", exp3: "717 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+30% хп + Обжорство" },
+          { name: "Анна-Павлова", craft: "Яйцо, Мёд, Клубника, Черника, Вишня", food: "55 | -5", exp1: "244 Exp", exp2: "488 Exp", exp3: "732 Exp", time1: "1 день 6 часов", time2: "2 дня 6 часов 24 минуты", time3: "3 дня 3 часа 36 минут", bonus: "Обжорство" }
+        ]
+      },
+      {
+        title: "Техничные Блюда",
+        icon: "🧪",
+        rows: [
+          { name: "Пицца Мясная", craft: "Мука, Помидор, Сыр, Мясо, Грибной микс", food: "88 | -10", exp1: "186 Exp", exp2: "372 Exp", exp3: "558 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Сашими из фугу", craft: "Токсичный окунь, Травы, Апельсин, Вода", food: "61 | 22", exp1: "234 Exp", exp2: "468 Exp", exp3: "702 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "+30% к хп (30 минут)" },
+          { name: "Отвар Шамана", craft: "Мухомор, Вода, Перец, Травы", food: "100 | 100", exp1: "287 Exp", exp2: "574 Exp", exp3: "861 Exp", time1: "20 часов", time2: "1 день 9 часов 36 минут", time3: "2 дня 2 часа 24 минуты", bonus: "+1 к регенерации + не хочешь кушать" },
+          { name: "Стейк из Древней Гинерии", craft: "Древняя гинерия, Масло, Травы, Перец", food: "83 | 0", exp1: "302 Exp", exp2: "604 Exp", exp3: "906 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Экзотический Том Кха", craft: "Древняя Гинерия, Молоко, Вода, Грибной микс", food: "77 | 33", exp1: "290 Exp", exp2: "580 Exp", exp3: "870 Exp", time1: "1 день 6 часов", time2: "2 дня 2 часа 24 минуты", time3: "3 дня 3 часа 36 минут", bonus: "+10% бег + 100% выносливость" },
+          { name: "Классическая Лазанья", craft: "Лапша, Мясо, Помидор, Сыр, Молоко", food: "94 | -5", exp1: "248 Exp", exp2: "496 Exp", exp3: "744 Exp", time1: "1 день 12 часов", time2: "2 дня 12 часов 29 минут", time3: "3 дня 18 часов 43 минуты", bonus: "Иммунитет к Болезням (4 часа)" },
+          { name: "Токсичный Ролл", craft: "Нори, Токсичный окунь, Мука, Яйцо, Рис", food: "61 | 0", exp1: "247 Exp", exp2: "494 Exp", exp3: "741 Exp", time1: "1 день 12 часов", time2: "2 дня 12 часов 29 минут", time3: "3 дня 18 часов 43 минуты", bonus: "+30% к хп (30 минут)" }
+        ]
+      },
+      {
+        title: "Легендарные Блюда",
+        icon: "👑",
+        rows: [
+          { name: "Похлебка Берсерка", craft: "Мясо Оленя-Альбиноса, Мухомор, Вода", food: "99 | 28", exp1: "162 Exp", exp2: "324 Exp", exp3: "486 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Иммунитет к Болезням (4 часа)" },
+          { name: "Стейк Томагавк", craft: "Мясо, Масло, Травы, Картошка", food: "94 | -5", exp1: "196 Exp", exp2: "392 Exp", exp3: "588 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Обжорство + 10% бег" },
+          { name: "Консоме с лобстером", craft: "Лобстер, Мясо, Вода, Травы", food: "77 | 39", exp1: "175 Exp", exp2: "350 Exp", exp3: "525 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "Не хочешь кушать (1 час)" },
+          { name: "Запеченый Окунь", craft: "Токсичный окунь, Ламинария, Вода", food: "72 | 33", exp1: "219 Exp", exp2: "438 Exp", exp3: "657 Exp", time1: "16 часов", time2: "1 день 2 часа 53 минуты", time3: "1 день 16 часов 19 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Рагу по королевски", craft: "Мясо, Картошка, Свекла, Вода", food: "99 | 0", exp1: "286 Exp", exp2: "572 Exp", exp3: "858 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+1 к регенерации + обжорство" },
+          { name: "Лесная корона", craft: "Мука, Мед, Вишня, Черника, Масло", food: "66 | 22", exp1: "280 Exp", exp2: "560 Exp", exp3: "840 Exp", time1: "2 дня", time2: "3 дня 8 часов 38 минут", time3: "5 дней 58 минут", bonus: "+1 к регенерации (10 Минут)" }
+        ]
       }
-      toggleBtn.addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        if (document.documentElement.classList.contains('dark')) {
-          localStorage.setItem('theme', 'dark');
-        } else {
-          localStorage.setItem('theme', 'light');
-        }
-      });
-    })();
+    ];
 
-    /* ===== Переход в ЛК ===== */
-    function goToProfile(e) {
-      if (e) e.preventDefault();
-      if (localStorage.getItem('lm_logged') === 'true') {
-        window.location.href = 'profile.html';
+    function parseTimeToSeconds(timeStr) {
+      let seconds = 0;
+      const daysMatch = timeStr.match(/(\d+)\s*(день|дня|дней)/i);
+      const hoursMatch = timeStr.match(/(\d+)\s*(час|часа|часов)/i);
+      const minsMatch = timeStr.match(/(\d+)\s*(минут|минуты|минута)/i);
+      if (daysMatch) seconds += parseInt(daysMatch[1]) * 24 * 60 * 60;
+      if (hoursMatch) seconds += parseInt(hoursMatch[1]) * 60 * 60;
+      if (minsMatch) seconds += parseInt(minsMatch[1]) * 60;
+      return seconds;
+    }
+
+    function buildTables() {
+      const container = document.getElementById('tablesContainer');
+      let html = '';
+      categories.forEach((cat) => {
+        let rowsHtml = '';
+        cat.rows.forEach(row => {
+          rowsHtml += `
+            <tr>
+              <td class="name-cell">${row.name}</td>
+              <td class="craft-cell">${row.craft}</td>
+              <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
+              <td>${row.exp1}</td>
+              <td>${row.exp2}</td>
+              <td>${row.exp3}</td>
+              <td style="color: var(--gold); font-weight: 700;">${row.time1}</td>
+              <td style="color: var(--gold); font-weight: 700;">${row.time2}</td>
+              <td style="color: var(--gold); font-weight: 700;">${row.time3}</td>
+              <td class="bonus-cell">${row.bonus}</td>
+              <td><button class="btn-timer-start" onclick="startTimer('${row.name}', '${row.time1}', '${row.time2}', '${row.time3}', '🍲')">⏱</button></td>
+            </tr>
+          `;
+        });
+        html += `
+          <section class="block">
+            <div class="accordion">
+              <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
+                <span class="arrow">▼</span>
+              </div>
+              <div class="accordion-content">
+                <div class="table-wrapper">
+                  <table class="cook-table">
+                    <thead>
+                      <tr>
+                        <th style="min-width: 150px;">Название рецепта</th>
+                        <th style="min-width: 200px;">Что нужно для крафта</th>
+                        <th>🍴 Еда</th>
+                        <th>⭐ Опыт (1)</th>
+                        <th>⭐ Опыт (2)</th>
+                        <th>⭐ Опыт (3)</th>
+                        <th>⏱ Время (1)</th>
+                        <th>⏱ Время (2)</th>
+                        <th>⏱ Время (3)</th>
+                        <th style="min-width: 150px;">Бонус</th>
+                        <th>Действие</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    buildTables();
+    
+    // УБРАЛ АВТО-ОТКРЫТИЕ ПЕРВОЙ ВКЛАДКИ (теперь все закрыты по умолчанию)
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    window.toggleAccordion = function(header) {
+      header.classList.toggle('active');
+      const content = header.nextElementSibling;
+      if (content.classList.contains('open')) {
+        content.style.height = content.scrollHeight + 'px';
+        void content.offsetHeight;
+        content.style.height = '0px';
+        content.classList.remove('open');
       } else {
-        window.location.href = 'login.html';
+        content.classList.add('open');
+        content.style.height = content.scrollHeight + 'px';
       }
     }
   </script>
