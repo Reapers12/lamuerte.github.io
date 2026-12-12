@@ -41,7 +41,7 @@
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
 
-    section.block { padding: 2rem 1.5rem; max-width: 1000px; margin: 0 auto; flex: 1; width: 100%; }
+    section.block { padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; }
     .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
     .profile-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; border-top: 3px solid var(--accent); height: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     .avatar-wrapper { position: relative; width: 125px; height: 125px; margin: 0 auto 1.2rem; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: 800; color: var(--accent); border: 3px solid var(--border); overflow: hidden; cursor: pointer; transition: 0.2s; }
@@ -131,9 +131,12 @@
     .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
     .btn-delete-inv:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
     
-    /* Цвета для операций */
     .op-deposit { color: var(--green); font-weight: 700; }
     .op-withdraw { color: var(--accent); font-weight: 700; }
+    
+    /* Новые стили для полей */
+    .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
+    .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
 
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
@@ -261,9 +264,17 @@
                 <option value="withdraw">📤 Выложил/Продал</option>
               </select>
             </div>
+            <div class="form-group" style="flex: 1.5;">
+              <label>Машина (кастом)</label>
+              <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
+            </div>
             <div class="form-group" style="flex: 2;">
               <label>Что (название и кол-во)</label>
               <input type="text" id="invItem" placeholder="Например: 500 гр Мясо зайца">
+            </div>
+            <div class="form-group" style="flex: 0.8;">
+              <label>Потрачено ($)</label>
+              <input type="number" id="invSpent" placeholder="0" min="0">
             </div>
             <button class="btn-save" onclick="addInventoryItem()">➕ Добавить</button>
           </div>
@@ -547,12 +558,19 @@
         const typeText = isDeposit ? '📥 Положил' : '📤 Выложил/Продал';
         const typeClass = isDeposit ? 'op-deposit' : 'op-withdraw';
         
+        const carHtml = item.car_name ? `<span class="inv-car">🚗 ${item.car_name}</span>` : '';
+        const spentHtml = (item.spent && item.spent > 0) ? `<span class="inv-spent">💸 Потрачено: ${item.spent.toLocaleString('ru-RU')} $</span>` : '';
+        
         return `
         <tr>
           <td>${item.date}</td>
           <td>${item.time.slice(0, 5)}</td>
           <td class="${typeClass}">${typeText}</td>
-          <td>${item.item_text}</td>
+          <td>
+            ${item.item_text}
+            ${carHtml}
+            ${spentHtml}
+          </td>
           <td style="text-align: center;">
             <button class="btn-delete-inv" onclick="deleteInventoryItem('${item.id}')">🗑</button>
           </td>
@@ -563,11 +581,13 @@
     window.addInventoryItem = async function() {
       const date = document.getElementById('invDate').value;
       const time = document.getElementById('invTime').value;
-      const text = document.getElementById('invItem').value.trim();
       const type = document.getElementById('invType').value;
+      const car = document.getElementById('invCar').value.trim();
+      const text = document.getElementById('invItem').value.trim();
+      const spent = parseFloat(document.getElementById('invSpent').value) || 0;
 
       if (!date || !time || !text) {
-        toast('Заполните все поля!', 'error');
+        toast('Заполните дату, время и что положили!', 'error');
         return;
       }
 
@@ -575,8 +595,10 @@
         user_id: currentUser.id,
         date: date,
         time: time,
+        type: type,
+        car_name: car || null,
         item_text: text,
-        type: type
+        spent: spent
       }]);
 
       if (error) {
@@ -584,6 +606,7 @@
       } else {
         toast('Запись добавлена!', 'success');
         document.getElementById('invItem').value = '';
+        document.getElementById('invSpent').value = '';
         loadInventory();
       }
     };
