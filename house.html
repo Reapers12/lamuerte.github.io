@@ -124,15 +124,10 @@
     <div class="header-right">
       <nav>
         <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
-        <!-- Изменено "О семье" на "Правила" -->
         <a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
         <a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="tables.html" class="active">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        
-        <!-- Добавлены молнии для ЛК -->
         <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
       </nav>
 
@@ -272,45 +267,66 @@
 
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
 
-  <script>
-    function toggleAccordion(header) {
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    /* ===== Переход в ЛК (через Supabase) ===== */
+    window.goToProfile = async function(e) {
+      if (e) e.preventDefault();
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        window.location.href = session ? 'profile.html' : 'login.html';
+      } catch (err) {
+        console.error(err);
+        window.location.href = 'login.html';
+      }
+    };
+
+    /* ===== Аккордеон ===== */
+    window.toggleAccordion = function(header) {
       header.classList.toggle('active');
       const content = header.nextElementSibling;
+      if (!content) return;
+
       if (content.classList.contains('open')) {
+        // Закрываем
         content.style.height = content.scrollHeight + 'px';
         void content.offsetHeight;
         content.style.height = '0px';
         content.classList.remove('open');
-        content.addEventListener('transitionend', function handler(e) {
-          if (e.propertyName === 'height') { content.style.height = ''; content.removeEventListener('transitionend', handler); }
-        });
       } else {
+        // Открываем
         content.classList.add('open');
         const targetHeight = content.scrollHeight;
         content.style.height = '0px';
         void content.offsetHeight;
         content.style.height = targetHeight + 'px';
+        // После анимации фиксируем auto, чтобы при ресайзе не обрезалось
         content.addEventListener('transitionend', function handler(e) {
-          if (e.propertyName === 'height') { content.style.height = 'auto'; content.removeEventListener('transitionend', handler); }
+          if (e.propertyName === 'height') {
+            content.style.height = 'auto';
+            content.removeEventListener('transitionend', handler);
+          }
         });
       }
-    }
+    };
 
+    /* ===== Переключатель темы ===== */
     (function () {
       const toggleBtn = document.getElementById('themeToggle');
       if (!toggleBtn) return;
-      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
       toggleBtn.addEventListener('click', () => {
         document.documentElement.classList.toggle('dark');
         localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
       });
     })();
-
-    function goToProfile(e) {
-      if (e) e.preventDefault();
-      if (localStorage.getItem('lm_logged') === 'true') window.location.href = 'profile.html';
-      else window.location.href = 'login.html';
-    }
   </script>
 </body>
 </html>
