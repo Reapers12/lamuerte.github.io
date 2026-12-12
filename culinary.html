@@ -47,7 +47,6 @@
     .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
     .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
-    /* Стили для выпадающих меню (Аккордеонов) */
     section.block { padding: 0.4rem 2rem; max-width: 1400px; margin: 0 auto; }
     .accordion { max-width: 1300px; margin: 0 auto 0.8rem; }
     .accordion-header { font-weight: 700; font-size: 1.1rem; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.8rem 1.2rem; background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; cursor: pointer; transition: 0.2s; user-select: none; }
@@ -86,7 +85,6 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* Таймер */
     #timerWidget {
       position: fixed; bottom: 1.5rem; right: 1.5rem; width: 320px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -172,7 +170,7 @@
   </div>
 
   <script>
-    // === БАЗА ДАННЫХ РЕЦЕПТОВ (из вашего файла) ===
+    // === БАЗА ДАННЫХ РЕЦЕПТОВ ===
     const rawData = `
 Простые Блюда|🍳
 Картофель Фри|х3 Картофель, Сливочное Масло, Травы|55 \| -10|12 Exp|24 Exp|36 Exp|3 часа|5 часов 2 минуты|7 часов 34 минуты|---
@@ -279,34 +277,31 @@
         const parts = line.split('|');
         if (parts.length < 3) return;
 
-        // Если это заголовок категории (2 элемента)
         if (parts.length === 2) {
           currentCategory = {
-            title: parts[0],
-            icon: parts[1],
+            title: parts[0].trim(),
+            icon: parts[1].trim(),
             rows: []
           };
           categories.push(currentCategory);
           return;
         }
 
-        // Если это строка с рецептом
         if (parts.length >= 11 && currentCategory) {
           currentCategory.rows.push({
-            name: parts[0],
-            craft: parts[1],
-            food: parts[2].replace(/\\/g, ''),
-            exp1: parts[3], exp2: parts[4], exp3: parts[5],
-            time1: parts[6], time2: parts[7], time3: parts[8],
-            bonus: parts[9] !== '---' ? parts[9] : '—',
+            name: parts[0].trim(),
+            craft: parts[1].trim(),
+            food: parts[2].replace(/\\/g, '').trim(),
+            exp1: parts[3].trim(), exp2: parts[4].trim(), exp3: parts[5].trim(),
+            time1: parts[6].trim(), time2: parts[7].trim(), time3: parts[8].trim(),
+            bonus: parts[9] !== '---' ? parts[9].trim() : '—',
             timeSec1: parseTimeToSeconds(parts[6])
           });
         }
       });
 
-      // Генерируем HTML для каждой категории
       let html = '';
-      categories.forEach((cat, index) => {
+      categories.forEach((cat) => {
         let rowsHtml = '';
         
         cat.rows.forEach(row => {
@@ -366,11 +361,8 @@
       container.innerHTML = html;
     }
 
-    // Инициализация
     document.addEventListener('DOMContentLoaded', () => {
       buildTables();
-      
-      // Открываем первый аккордеон по умолчанию
       const firstHeader = document.querySelector('.accordion-header');
       if (firstHeader) toggleAccordion(firstHeader);
     });
