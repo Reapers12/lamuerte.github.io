@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Таблицы Кулинарии — La Muerte</title>
   <script>
-    // Возвращаем проверку темы в начало, чтобы не было "вспышки" белого
+    // Проверка темы в начале
     if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
@@ -50,18 +50,18 @@
 
     section.block { padding: 0.2rem 2rem; max-width: 1400px; margin: 0 auto; }
     
-    /* УМЕНЬШИЛИ АККОРДЕОНЫ */
+    /* Компактные аккордеоны */
     .accordion { max-width: 1300px; margin: 0 auto 0.4rem; }
     .accordion-header { 
-      font-weight: 700; font-size: 0.95rem; /* Шрифт меньше */
+      font-weight: 700; font-size: 0.95rem;
       color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; 
-      padding: 0.4rem 1rem; /* Отступы меньше */
+      padding: 0.4rem 1rem;
       background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); 
       border-radius: 6px; cursor: pointer; transition: 0.2s; user-select: none; 
     }
     .accordion-header:hover { border-color: var(--accent); transform: translateX(4px); background: rgba(192, 57, 43, 0.05); }
     .accordion-header .header-left { display: flex; align-items: center; gap: 0.6rem; }
-    .accordion-header .icon { font-size: 1.1rem; } /* Иконка меньше */
+    .accordion-header .icon { font-size: 1.1rem; }
     .accordion-header .arrow { font-size: 0.8rem; color: var(--accent); transition: transform 0.3s ease; }
     .accordion-header.active .arrow { transform: rotate(180deg); }
     .accordion-header.active { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: rgba(192, 57, 43, 0.08); }
@@ -94,7 +94,7 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* Стили для таймера */
+    /* Стили таймера */
     #timerWidget {
       position: fixed; bottom: 1.5rem; right: 1.5rem; width: 320px;
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
@@ -152,7 +152,7 @@
 
   <div id="tablesContainer"></div>
 
-  <!-- Виджет таймера -->
+  <!-- ВИДЖЕТ ТАЙМЕРА -->
   <div id="timerWidget">
     <div class="timer-header" onclick="toggleTimerCollapse()">
       <span>⏱ <span id="timerWidgetTitle">Таймер</span></span>
@@ -178,10 +178,10 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <script src="timer.js"></script>
-
   <script>
-    // МАССИВ С ДАННЫМИ
+    // ==========================================
+    // 1. ДАННЫЕ РЕЦЕПТОВ
+    // ==========================================
     const categories = [
       {
         title: "Простые Блюда",
@@ -308,6 +308,9 @@
       }
     ];
 
+    // ==========================================
+    // 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (ВРЕМЯ)
+    // ==========================================
     function parseTimeToSeconds(timeStr) {
       let seconds = 0;
       const daysMatch = timeStr.match(/(\d+)\s*(день|дня|дней)/i);
@@ -319,6 +322,9 @@
       return seconds;
     }
 
+    // ==========================================
+    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ
+    // ==========================================
     function buildTables() {
       const container = document.getElementById('tablesContainer');
       let html = '';
@@ -377,10 +383,149 @@
       container.innerHTML = html;
     }
 
-    buildTables();
-    
-    // УБРАЛ АВТО-ОТКРЫТИЕ ПЕРВОЙ ВКЛАДКИ (теперь все закрыты по умолчанию)
+    // ==========================================
+    // 4. ЛОГИКА ТАЙМЕРА (ВСТРОЕНА)
+    // ==========================================
+    let timerInterval = null;
+    let currentTimer = null;
 
+    function loadSavedTimer() {
+      const saved = localStorage.getItem('culinary_timer');
+      if (!saved) return;
+      currentTimer = JSON.parse(saved);
+      if (Date.now() > currentTimer.endTime) {
+        showFinishedState(currentTimer.name, currentTimer.emoji);
+      } else {
+        restoreTimerUI(currentTimer);
+      }
+      startTimerTick();
+    }
+
+    window.startTimer = function(dishName, time1Str, time2Str, time3Str, emoji) {
+      if (currentTimer && Date.now() < currentTimer.endTime) {
+        if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
+      }
+
+      let choice = prompt(`Сколько порций "${dishName}" вы хотите приготовить?\n1. Одна порция (${time1Str})\n2. Две порции (${time2Str})\n3. Три порции (${time3Str})`, "1");
+      
+      if (choice === null) return;
+      
+      let durationSeconds = 0;
+      let chosenTimeText = '';
+
+      if (choice.trim() === '1') {
+        durationSeconds = parseTimeToSeconds(time1Str);
+        chosenTimeText = time1Str;
+      } else if (choice.trim() === '2') {
+        durationSeconds = parseTimeToSeconds(time2Str);
+        chosenTimeText = time2Str;
+      } else if (choice.trim() === '3') {
+        durationSeconds = parseTimeToSeconds(time3Str);
+        chosenTimeText = time3Str;
+      } else {
+        alert('Неверный ввод. Введите 1, 2 или 3.');
+        return;
+      }
+
+      const endTime = Date.now() + (durationSeconds * 1000);
+      currentTimer = { name: dishName, emoji: emoji, duration: durationSeconds, endTime: endTime, timeText: chosenTimeText };
+      
+      localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
+      
+      restoreTimerUI(currentTimer);
+      startTimerTick();
+    };
+
+    function restoreTimerUI(timer) {
+      const widget = document.getElementById('timerWidget');
+      if (!widget) return;
+      widget.classList.add('active');
+      widget.classList.remove('collapsed');
+      document.getElementById('timerWidgetTitle').textContent = 'Готовка...';
+      document.getElementById('timerDishName').textContent = timer.name;
+      document.getElementById('timerDishSub').textContent = 'Кухня La Muerte';
+      document.getElementById('timerDishImg').textContent = timer.emoji || '🍲';
+      document.getElementById('timerDisplay').classList.remove('finished');
+      updateTimerDisplay();
+    }
+
+    function startTimerTick() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!currentTimer) return;
+        const now = Date.now();
+        const remaining = currentTimer.endTime - now;
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          showFinishedState(currentTimer.name, currentTimer.emoji);
+          try {
+            const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+            audio.play();
+          } catch(e) {}
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      if (!currentTimer) return;
+      const now = Date.now();
+      const remainingMs = currentTimer.endTime - now;
+      const totalSeconds = Math.floor(remainingMs / 1000);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      const s = totalSeconds % 60;
+      const timeStr = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      document.getElementById('timerDisplay').textContent = timeStr;
+
+      const endTimeDate = new Date(currentTimer.endTime);
+      const endTimeStr = endTimeDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const today = new Date();
+      const isToday = endTimeDate.getDate() === today.getDate() && endTimeDate.getMonth() === today.getMonth();
+      const dayStr = isToday ? 'Сегодня' : 'Завтра';
+      document.getElementById('timerFooter').textContent = `Окончание в ${dayStr}, ${endTimeStr}`;
+
+      const percent = Math.max(0, (remainingMs / (currentTimer.duration * 1000)) * 100);
+      const fill = document.getElementById('timerProgress');
+      fill.style.width = `${percent}%`;
+      fill.style.background = percent < 10 ? 'var(--accent)' : 'var(--green)';
+    }
+
+    function showFinishedState(dishName, emoji) {
+      const widget = document.getElementById('timerWidget');
+      if (!widget) return;
+      widget.classList.add('active');
+      widget.classList.remove('collapsed');
+      document.getElementById('timerWidgetTitle').textContent = 'Готово!';
+      document.getElementById('timerDishName').textContent = dishName;
+      document.getElementById('timerDishSub').textContent = 'Можно забирать!';
+      document.getElementById('timerDishImg').textContent = emoji || '🍲';
+      const display = document.getElementById('timerDisplay');
+      display.textContent = '00:00:00';
+      display.classList.add('finished');
+      document.getElementById('timerProgress').style.width = '0%';
+      document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
+    }
+
+    window.toggleTimerCollapse = function() {
+      const widget = document.getElementById('timerWidget');
+      if (widget) widget.classList.toggle('collapsed');
+    }
+
+    window.closeTimer = function(e) {
+      if (e) e.stopPropagation();
+      if (confirm('Вы уверены, что хотите закрыть таймер? Прогресс будет потерян.')) {
+        clearInterval(timerInterval);
+        currentTimer = null;
+        localStorage.removeItem('culinary_timer');
+        document.getElementById('timerWidget').classList.remove('active');
+      }
+    }
+
+    // ==========================================
+    // 5. ОБЩИЕ ФУНКЦИИ И ЗАПУСК
+    // ==========================================
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -399,6 +544,10 @@
         content.style.height = content.scrollHeight + 'px';
       }
     }
+
+    // Запускаем всё
+    buildTables();
+    loadSavedTimer();
   </script>
 </body>
 </html>
