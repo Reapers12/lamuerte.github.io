@@ -835,6 +835,37 @@
     let invFilter = 'all';
     let realtimeSubscription = null; 
 
+    // СЛОВАРЬ СИНОНИМОВ (Ключ: как пишет игрок, Значение: как показываем в учёте)
+    const itemSynonyms = {
+        'картошки': 'Картофель',
+        'картошка': 'Картофель',
+        'картофеля': 'Картофель',
+        'картофель': 'Картофель',
+        
+        'куста': 'Куст конопли',
+        'куст': 'Куст конопли',
+        'кустов': 'Куст конопли',
+
+        'семечка': 'Семечко',
+        'семечко': 'Семечко',
+        'семян': 'Семечко',
+        'семя': 'Семечко',
+
+        'вертолет': 'Вертолет',
+        'вертолета': 'Вертолет',
+        'вертолёта': 'Вертолет',
+        'вертолёты': 'Вертолет',
+        'вертолеты': 'Вертолет'
+    };
+
+    function normalizeItemName(name) {
+        const lowerName = name.toLowerCase().trim();
+        if (itemSynonyms[lowerName]) return itemSynonyms[lowerName];
+        
+        // Если нет в словаре, просто делаем первую букву заглавной
+        return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
     function parseItems(text) {
         if (!text) return [];
         const cleanText = text.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, ' ');
@@ -979,7 +1010,7 @@
         const isWithdraw = item.type === 'withdraw';
 
         parsed.forEach(p => {
-            const name = p.name.toLowerCase();
+            const name = normalizeItemName(p.name); // НОРМАЛИЗУЕМ ИМЯ!
             if (!totals[name]) totals[name] = { qty: 0, ids: [] };
             
             if (isWithdraw) totals[name].qty -= p.qty;
@@ -992,8 +1023,8 @@
       });
 
       const items = Object.keys(totals).map(name => ({
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        rawName: name, // Сохраняем оригинальное название для замены
+        name: name, // Уже нормализованное имя
+        rawName: name,
         qty: totals[name].qty,
         ids: totals[name].ids
       })).filter(i => i.qty !== 0);
@@ -1023,13 +1054,11 @@
 
         const ids = idsStr.split(',');
         
-        // Получаем записи, которые нужно изменить
         const { data: itemsToUpdate, error: fetchErr } = await supabase.from('inventory').select('*').in('id', ids);
         if (fetchErr) { toast('Ошибка получения данных: ' + fetchErr.message, 'error'); return; }
 
         let hasError = false;
         for (const item of itemsToUpdate) {
-            // Заменяем старое название на новое в тексте (регистронезависимо)
             const regex = new RegExp(oldName, 'gi');
             const newText = item.item_text.replace(regex, newName.trim());
             
