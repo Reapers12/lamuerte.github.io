@@ -29,13 +29,11 @@
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; letter-spacing: 2px; color: var(--text); text-decoration: none; }
     header .logo img { height: 35px; width: auto; border-radius: 4px; }
     header .logo span { color: var(--accent); }
-    
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
     nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; padding: 0.3rem 0.6rem; border-radius: 6px; transition: 0.2s; overflow: hidden; white-space: nowrap; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35); }
     .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
-    
     nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
     nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
     nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
@@ -46,7 +44,6 @@
     nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
     nav a:hover .spark.s2 { animation-delay: 0.12s; }
     nav a:hover .spark.s3 { animation-delay: 0.24s; }
-
     @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
     @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
     @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
@@ -60,96 +57,72 @@
 
     section.block { padding: 2rem 1.5rem; max-width: 1000px; margin: 0 auto; flex: 1; width: 100%; }
     .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
-    
-    /* Карточка слева */
     .profile-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; border-top: 3px solid var(--accent); height: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    
     .avatar-wrapper { position: relative; width: 125px; height: 125px; margin: 0 auto 1.2rem; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: 800; color: var(--accent); border: 3px solid var(--border); overflow: hidden; cursor: pointer; transition: 0.2s; }
     .avatar-wrapper:hover { border-color: var(--accent); }
     .avatar-wrapper img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.2s; color: #fff; }
     .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
-    
     .profile-name { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.2rem; color: var(--text); word-break: break-all; }
     .profile-status { display: inline-block; padding: 0.2rem 0.8rem; background: rgba(192, 57, 43, 0.1); border: 1px solid var(--accent); border-radius: 20px; font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; margin-bottom: 1rem; }
-    
     .btn-outline { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s; text-decoration: none; font-size: 0.85rem; width: 100%; margin-bottom: 0.5rem; }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(192, 57, 43, 0.05); }
     .btn-admin { border-color: var(--accent) !important; color: #fff !important; background: var(--accent) !important; font-weight: 700 !important; }
     .btn-admin:hover { background: #a93226 !important; }
-    
-    /* Правая колонка */
     .stats-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-    
-    /* Вкладки */
     .tabs-header { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.5rem; }
     .tab-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem; cursor: pointer; transition: 0.2s; border-radius: 20px; white-space: nowrap; }
     .tab-btn:hover { color: var(--text); background: rgba(128,128,128,0.2); }
     .tab-btn.active { color: #fff; background: var(--accent); box-shadow: 0 4px 10px rgba(192, 57, 43, 0.3); }
-    
     .tab-content { display: none; animation: fadeIn 0.3s ease; }
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
     .stats-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 1rem; color: var(--text); }
-    
-    /* Карточки статистики */
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
     .stat-item { background: linear-gradient(135deg, rgba(192,57,43,0.08) 0%, rgba(192,57,43,0.01) 100%); border: 1px solid rgba(192,57,43,0.2); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.2rem; position: relative; overflow: hidden; }
     .stat-item.money-stat { background: linear-gradient(135deg, rgba(76,175,80,0.08) 0%, rgba(76,175,80,0.01) 100%); border-color: rgba(76,175,80,0.2); }
     .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
     .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
     .stat-value.money { color: var(--green); }
-
-    /* Блок заметки админа */
     .admin-note-view { background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--gold); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
     .admin-note-view h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
     .admin-note-view p { color: var(--text); font-size: 0.9rem; font-style: italic; }
-
-    /* Быстрые действия */
     .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 1rem; }
     .action-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.2s; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
     .action-btn:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
-    
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
     .form-group input { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.9rem; }
     .form-group input:focus { outline: none; border-color: var(--accent); }
-    
     .btn-save { width: 100%; padding: 0.7rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.9rem; margin-top: 0.5rem; }
     .btn-save:hover { background: #a93226; }
-    
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
     .history-table { width: 100%; border-collapse: collapse; }
     .history-table th, .history-table td { padding: 0.6rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
     .history-table th { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 0.7rem; }
-    
     .status-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
     .status-pending { background: rgba(212, 175, 55, 0.15); color: var(--gold); }
     .status-approved { background: rgba(76, 175, 80, 0.15); color: var(--green); }
     .status-rejected { background: rgba(192, 57, 43, 0.15); color: var(--accent); }
-
     .members-list { display: flex; flex-direction: column; gap: 0.8rem; }
     .member-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem 1rem; display: flex; align-items: center; gap: 1rem; transition: 0.2s; }
     .member-card:hover { transform: translateX(4px); border-color: var(--accent); }
     .member-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--panel); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--accent); }
-    .member-name { font-weight: 700; font-size: 1rem; }
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-weight: 700; font-size: 1rem; word-break: break-word; }
     .member-role { font-size: 0.75rem; color: var(--gold); font-weight: 600; text-transform: uppercase; }
     .member-stats { display: flex; gap: 1rem; font-size: 0.85rem; color: var(--muted); flex-wrap: wrap; align-items: center; }
     .member-lastseen { font-size: 0.8rem; color: var(--blue); font-weight: 600; }
-
     .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.05) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; color: transparent !important; }
     @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
     footer { background: var(--panel); border-top: 1px solid var(--border); color: var(--muted); text-align: center; padding: 1rem; font-size: 0.8rem; margin-top: auto; }
     footer span { color: var(--accent); }
-
-    /* TOAST */
     .toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
     .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 0.7rem 1rem; min-width: 240px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); color: var(--text); font-weight: 600; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; pointer-events: auto; animation: toastIn 0.3s ease; }
     .toast.success { border-left-color: var(--green); }
     .toast.error { border-left-color: var(--accent); }
-
-    /* GIVEAWAY */
+    .toast.info { border-left-color: var(--blue); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
     .giveaway-card { background: rgba(128, 128, 128, 0.05); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; text-align: center; }
     .giveaway-title { font-size: 1.1rem; font-weight: 800; color: var(--gold); margin-bottom: 0.3rem; }
     .giveaway-prize { font-size: 1.5rem; font-weight: 800; color: var(--green); margin-bottom: 0.5rem; }
@@ -159,7 +132,10 @@
     .settings-accordion { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .settings-header { padding: 0.8rem 1rem; background: var(--bg); font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.9rem; }
     .settings-body { height: 0; overflow: hidden; padding: 0 1.5rem; transition: height 0.3s; }
-
+    .status-msg { font-size: 0.85rem; margin-top: 0.5rem; }
+    .status-msg.error { color: var(--accent); }
+    .status-msg.success { color: var(--green); }
+    .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
@@ -178,14 +154,13 @@
     </a>
     <div class="header-right">
       <nav>
-        <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="#" onclick="logout()" class="logout-btn" id="logoutBtn">Выйти</a>
+        <a href="index.html">Главная</a>
+        <a href="family.html">Правила</a>
+        <a href="transport.html">О транспорте</a>
+        <a href="contracts.html">Контракты</a>
+        <a href="tables.html">Таблицы</a>
+        <a href="#" onclick="logout(event)" class="logout-btn" id="logoutBtn">Выйти</a>
       </nav>
-
       <button class="theme-btn" id="themeToggle" title="Переключить тему">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -195,7 +170,6 @@
 
   <section class="block">
     <div class="profile-grid">
-      <!-- ЛЕВАЯ КОЛОНКА -->
       <div class="profile-card" id="mainProfileCard">
         <div class="avatar-wrapper" id="avatarBox" onclick="document.getElementById('avatarInput').click()" title="Изменить аватар">
           <span id="avatarLetter" class="skeleton">?</span>
@@ -209,17 +183,16 @@
         <div class="profile-status skeleton" id="userRoleDisplay">Загрузка...</div>
         
         <a href="admin.html" id="adminPanelBtn" class="btn-outline btn-admin" style="display: none;">⚙️ Панель управления</a>
-        <a href="#" id="logoutProfileBtn" class="btn-outline" onclick="logout()">Выйти из аккаунта</a>
+        <a href="#" id="logoutProfileBtn" class="btn-outline" onclick="logout(event)">Выйти из аккаунта</a>
       </div>
 
-      <!-- ПРАВАЯ КОЛОНКА -->
       <div class="stats-card">
         <div class="tabs-header" id="tabsHeader">
-          <button class="tab-btn active" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
-          <button class="tab-btn" onclick="switchTab(event, 'tab-history')">🧾 История</button>
-          <button class="tab-btn" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
-          <button class="tab-btn" id="tabMembersBtn" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
-          <button class="tab-btn" id="tabSettingsBtn" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
+          <button class="tab-btn active" data-tab="tab-stats" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
+          <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
+          <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
+          <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
+          <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
         <div id="tab-stats" class="tab-content active">
@@ -266,7 +239,7 @@
               <tbody id="historyTableBody"></tbody>
             </table>
           </div>
-          <div id="historyEmpty" class="empty-state" style="display: none; text-align: center; padding: 1.5rem; color: var(--muted);">
+          <div id="historyEmpty" class="empty-state" style="display: none;">
             <p style="font-size: 0.9rem;">Заявок пока нет.</p>
             <a href="contracts.html" class="action-btn" style="margin-top: 1rem; display: inline-flex;">Перейти к контрактам →</a>
           </div>
@@ -276,7 +249,7 @@
           <div class="stats-title">🎁 Розыгрыши</div>
           <div id="giveawayLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
           <div id="giveawayContent" style="display: none;"></div>
-          <div id="giveawayEmpty" class="empty-state" style="display: none; text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.9rem;">Нет активных розыгрышей.</div>
+          <div id="giveawayEmpty" class="empty-state" style="display: none; font-size: 0.9rem;">Нет активных розыгрышей.</div>
         </div>
 
         <div id="tab-members" class="tab-content">
@@ -321,6 +294,19 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    // ---------- Глобальные переменные ----------
+    let currentUser = null;
+    let targetUserId = null;
+    let isViewingOther = false;
+    let currentUserRole = '';
+    let myNickname = '';
+    let myRole = '';
+    let profileLoaded = false;
+
+    const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
+    const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
+
+    // ---------- Тема ----------
     (function () {
       const toggleBtn = document.getElementById('themeToggle');
       if (!toggleBtn) return;
@@ -330,6 +316,7 @@
       });
     })();
 
+    // ---------- Toast ----------
     window.toast = function(message, type = 'success', duration = 3500) {
       const container = document.getElementById('toastContainer');
       if (!container) { console.log(`[toast] ${message}`); return; }
@@ -343,37 +330,27 @@
       el.addEventListener('click', remove);
     };
 
-    let currentUser = null;
-    let targetUserId = null; 
-    let isViewingOther = false; 
-    let currentUserRole = ''; 
-    let myNickname = '';
-
-    const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
-
+    // ---------- Вкладки ----------
     window.switchTab = function(evt, tabId) {
-      if (evt && evt.currentTarget) {
-        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-        evt.currentTarget.classList.add('active');
-      } else {
-        const btn = document.querySelector(`.tab-btn[onclick*="${tabId}"]`);
-        if (btn) {
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-        }
-      }
+      if (evt) evt.preventDefault();
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (targetBtn) targetBtn.classList.add('active');
 
       document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
+      const targetTab = document.getElementById(tabId);
+      if (targetTab) targetTab.classList.add('active');
 
       if (tabId === 'tab-history') loadHistory();
-      if (tabId === 'tab-members' && ['Глава', 'Администратор', 'Заместитель'].includes(currentUserRole)) loadMembers();
+      if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
-    }
+    };
 
+    // ---------- Аккордеон ----------
     window.toggleSettingsAccordion = function(header) {
       header.classList.toggle('active');
       const body = header.nextElementSibling;
+      if (!body) return;
       if (body.classList.contains('open')) {
         body.style.height = body.scrollHeight + 'px';
         void body.offsetHeight;
@@ -386,85 +363,141 @@
         body.style.height = body.scrollHeight + 'px';
         setTimeout(() => { body.style.height = 'auto'; }, 300);
       }
-    }
+    };
 
-    async function initProfile() {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { window.location.href = 'login.html'; return; }
-      currentUser = session.user;
-
-      await supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id);
-
-      const urlParams = new URLSearchParams(window.location.search);
-      const viewId = urlParams.get('view_id');
-      targetUserId = currentUser.id;
-
-      const { data: myProfile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).single();
-      const myRole = myProfile ? myProfile.role : 'Стажер';
-      myNickname = myProfile ? myProfile.nickname : 'Игрок';
-
-      if (viewId && viewId !== currentUser.id && ['Глава', 'Администратор', 'Заместитель'].includes(myRole)) {
-        targetUserId = viewId;
-        isViewingOther = true;
+    // ---------- Logout ----------
+    window.logout = async function(evt) {
+      if (evt) evt.preventDefault();
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        console.error('Signout error:', e);
       }
+      window.location.href = 'login.html';
+    };
 
-      const { data, error } = await supabase.from('profiles').select('*').eq('id', targetUserId).maybeSingle();
+    // ---------- Снятие скелетонов ----------
+    function removeSkeletons() {
       document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
+    }
 
-      if (error || !data) return;
+    // ---------- Инициализация профиля ----------
+    async function initProfile() {
+      try {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) {
+          console.error('Session error:', sessionError);
+          toast('Ошибка сессии. Войдите заново.', 'error');
+          setTimeout(() => window.location.href = 'login.html', 1500);
+          return;
+        }
+        if (!session) { window.location.href = 'login.html'; return; }
+        currentUser = session.user;
 
-      currentUserRole = data.role;
-      document.getElementById('displayName').textContent = data.nickname;
-      document.getElementById('inputName').value = data.nickname;
-      document.getElementById('userRoleDisplay').textContent = data.role;
-      document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
-      document.getElementById('statContracts').textContent = data.contracts || 0;
+        // Обновляем last_seen (не критично, если упадёт)
+        supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
 
-      if (isViewingOther && ['Глава', 'Администратор', 'Заместитель'].includes(myRole) && data.admin_notes) {
-        document.getElementById('adminNoteText').textContent = data.admin_notes;
-        document.getElementById('adminNoteView').style.display = 'block';
-      }
+        // Загружаем свой профиль
+        const { data: myProfile, error: myProfileError } = await supabase
+          .from('profiles').select('role, nickname').eq('id', currentUser.id).maybeSingle();
 
-      if (!isViewingOther && ['Глава', 'Администратор', 'Заместитель'].includes(data.role)) {
-        document.getElementById('adminPanelBtn').style.display = 'flex';
-        document.getElementById('tabMembersBtn').style.display = 'block';
-      }
+        if (myProfileError) console.error('myProfile error:', myProfileError);
+        myRole = myProfile?.role || 'Стажер';
+        myNickname = myProfile?.nickname || 'Игрок';
 
-      const avatarLetter = document.getElementById('avatarLetter');
-      const avatarImg = document.getElementById('avatarImg');
-      const urlInput = document.getElementById('avatarUrlInput');
+        const urlParams = new URLSearchParams(window.location.search);
+        const viewId = urlParams.get('view_id');
+        targetUserId = currentUser.id;
 
-      if (data.avatar) {
-        avatarImg.src = data.avatar;
-        avatarImg.style.display = 'block';
-        avatarLetter.style.display = 'none';
-        urlInput.value = data.avatar;
-      } else {
-        avatarLetter.textContent = data.nickname.charAt(0).toUpperCase();
-        avatarLetter.style.display = 'block';
-      }
+        if (viewId && viewId !== currentUser.id && ADMIN_ROLES.includes(myRole)) {
+          targetUserId = viewId;
+          isViewingOther = true;
+        }
 
-      if (isViewingOther) {
-        document.getElementById('mainProfileCard').style.borderTopColor = 'var(--gold)'; 
-        document.getElementById('logoutProfileBtn').style.display = 'none';
-        const adminBtn = document.getElementById('adminPanelBtn');
-        adminBtn.textContent = '← Вернуться в ЛК';
-        adminBtn.href = 'profile.html'; 
-        adminBtn.style.display = 'flex';
+        // Загружаем целевой профиль
+        const { data, error } = await supabase.from('profiles').select('*').eq('id', targetUserId).maybeSingle();
+        removeSkeletons();
 
-        document.getElementById('avatarBox').onclick = null;
-        document.getElementById('avatarBox').querySelector('.avatar-overlay').style.display = 'none';
-        document.getElementById('avatarBox').style.cursor = 'default';
+        if (error) {
+          console.error('profile load error:', error);
+          document.getElementById('displayName').textContent = 'Ошибка загрузки';
+          document.getElementById('userRoleDisplay').textContent = '—';
+          toast('Не удалось загрузить профиль: ' + error.message, 'error', 5000);
+          return;
+        }
+        if (!data) {
+          document.getElementById('displayName').textContent = 'Профиль не найден';
+          document.getElementById('userRoleDisplay').textContent = '—';
+          toast('Профиль не найден в базе данных', 'error', 5000);
+          return;
+        }
 
-        document.getElementById('tabSettingsBtn').style.display = 'none';
-        document.getElementById('avatarUrlGroup').style.display = 'none';
-        document.getElementById('historyToContractsBtn').style.display = 'none';
+        profileLoaded = true;
+        currentUserRole = data.role;
+        document.getElementById('displayName').textContent = data.nickname;
+        document.getElementById('inputName').value = data.nickname;
+        document.getElementById('userRoleDisplay').textContent = data.role;
+        document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
+        document.getElementById('statContracts').textContent = data.contracts || 0;
+
+        // Заметка администрации (только при просмотре чужого профиля)
+        if (isViewingOther && ADMIN_ROLES.includes(myRole) && data.admin_notes) {
+          document.getElementById('adminNoteText').textContent = data.admin_notes;
+          document.getElementById('adminNoteView').style.display = 'block';
+        }
+
+        // Кнопки для админов
+        if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
+          document.getElementById('adminPanelBtn').style.display = 'flex';
+          document.getElementById('tabMembersBtn').style.display = 'block';
+        }
+
+        // Аватар
+        const avatarLetter = document.getElementById('avatarLetter');
+        const avatarImg = document.getElementById('avatarImg');
+        const urlInput = document.getElementById('avatarUrlInput');
+
+        if (data.avatar) {
+          avatarImg.src = data.avatar;
+          avatarImg.style.display = 'block';
+          avatarLetter.style.display = 'none';
+          urlInput.value = data.avatar;
+        } else {
+          avatarLetter.textContent = data.nickname.charAt(0).toUpperCase();
+          avatarLetter.style.display = 'block';
+        }
+
+        // Режим просмотра чужого профиля
+        if (isViewingOther) {
+          document.getElementById('mainProfileCard').style.borderTopColor = 'var(--gold)';
+          const logoutProfileBtn = document.getElementById('logoutProfileBtn');
+          if (logoutProfileBtn) logoutProfileBtn.style.display = 'none';
+
+          const adminBtn = document.getElementById('adminPanelBtn');
+          adminBtn.textContent = '← Вернуться в ЛК';
+          adminBtn.href = 'profile.html';
+          adminBtn.style.display = 'flex';
+
+          document.getElementById('avatarBox').onclick = null;
+          const overlay = document.getElementById('avatarBox').querySelector('.avatar-overlay');
+          if (overlay) overlay.style.display = 'none';
+          document.getElementById('avatarBox').style.cursor = 'default';
+
+          document.getElementById('tabSettingsBtn').style.display = 'none';
+          document.getElementById('avatarUrlGroup').style.display = 'none';
+        }
+      } catch (err) {
+        console.error('initProfile fatal:', err);
+        removeSkeletons();
+        document.getElementById('displayName').textContent = 'Ошибка';
+        document.getElementById('userRoleDisplay').textContent = '—';
+        toast('Критическая ошибка при загрузке профиля', 'error', 5000);
       }
     }
 
-    initProfile();
-
+    // ---------- История ----------
     async function loadHistory() {
+      if (!targetUserId) return;
       const loader = document.getElementById('historyLoader');
       const content = document.getElementById('historyContent');
       const empty = document.getElementById('historyEmpty');
@@ -499,17 +532,19 @@
 
           tr.innerHTML = `
             <td>${date}</td>
-            <td>${req.details || req.category}</td>
-            <td style="color: var(--gold); font-weight: 700;">${req.amount.toLocaleString('ru-RU')} $</td>
+            <td>${req.details || req.category || '—'}</td>
+            <td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td>
             <td><span class="status-badge ${statusClass}">${statusText}</span></td>
           `;
           tbody.appendChild(tr);
         });
       } catch (err) {
-        loader.textContent = '❌ Ошибка загрузки.';
+        console.error('loadHistory:', err);
+        loader.textContent = '❌ Ошибка загрузки: ' + (err.message || '');
       }
     }
 
+    // ---------- Участники ----------
     async function loadMembers() {
       const loader = document.getElementById('membersLoader');
       const list = document.getElementById('membersList');
@@ -518,7 +553,17 @@
 
       const { data: users, error } = await supabase.from('profiles').select('*');
       loader.style.display = 'none';
-      if (error || !users) return;
+
+      if (error) {
+        list.innerHTML = `<p style="color: var(--accent); font-size: 0.9rem;">Ошибка: ${error.message}</p>`;
+        list.style.display = 'flex';
+        return;
+      }
+      if (!users || users.length === 0) {
+        list.innerHTML = `<p style="color: var(--muted); font-size: 0.9rem;">Нет участников.</p>`;
+        list.style.display = 'flex';
+        return;
+      }
 
       users.sort((a, b) => (rolePriority[a.role] ?? 99) - (rolePriority[b.role] ?? 99));
       list.innerHTML = '';
@@ -527,20 +572,20 @@
       users.forEach(user => {
         const card = document.createElement('div');
         card.className = 'member-card';
-        
-        let displayName = user.nickname;
-        if (displayName && displayName.includes('@')) displayName = displayName.split('@')[0];
-        
-        let avatarHtml = user.avatar 
-          ? `<img src="${user.avatar}" class="member-avatar" alt="${displayName}">`
+
+        let displayName = user.nickname || 'Игрок';
+        if (displayName.includes('@')) displayName = displayName.split('@')[0];
+
+        const avatarHtml = user.avatar
+          ? `<img src="${user.avatar}" class="member-avatar" alt="${displayName}" onerror="this.style.display='none'">`
           : `<div class="member-avatar">${displayName.charAt(0).toUpperCase()}</div>`;
 
         let lastSeenText = 'Неизвестно';
         if (user.last_seen) {
           const d = new Date(user.last_seen);
-          lastSeenText = d.toLocaleString('ru-RU', { 
-            day: '2-digit', month: '2-digit', year: 'numeric', 
-            hour: '2-digit', minute: '2-digit' 
+          lastSeenText = d.toLocaleString('ru-RU', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
           });
         }
 
@@ -551,7 +596,7 @@
           ${avatarHtml}
           <div class="member-info">
             <div class="member-name">${displayName}</div>
-            <div class="member-role">${user.role}</div>
+            <div class="member-role">${user.role || '—'}</div>
           </div>
           <div class="member-stats">
             <span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span>
@@ -563,6 +608,20 @@
       });
     }
 
+    // ---------- Розыгрыши ----------
+    function renderGiveawayAdminForm() {
+      const content = document.getElementById('giveawayContent');
+      content.innerHTML = `
+        <div class="admin-form">
+          <h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3>
+          <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
+          <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
+          <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
+        </div>
+      `;
+      content.style.display = 'block';
+    }
+
     async function loadGiveaways() {
       const loader = document.getElementById('giveawayLoader');
       const content = document.getElementById('giveawayContent');
@@ -572,119 +631,119 @@
       content.style.display = 'none';
       empty.style.display = 'none';
 
-      const { data: giveaways, error } = await supabase
-        .from('giveaways')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(1);
+      try {
+        const { data: giveaways, error } = await supabase
+          .from('giveaways')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(1);
 
-      if (error) { loader.style.display = 'none'; return; }
-
-      if (!giveaways || giveaways.length === 0) {
+        if (error) throw error;
         loader.style.display = 'none';
-        empty.style.display = 'block';
-        
-        if (['Глава', 'Администратор'].includes(currentUserRole)) {
-          content.innerHTML = `
+
+        const isAdmin = ['Глава', 'Администратор'].includes(myRole);
+
+        if (!giveaways || giveaways.length === 0) {
+          if (isAdmin) {
+            renderGiveawayAdminForm();
+          } else {
+            empty.style.display = 'block';
+          }
+          return;
+        }
+
+        const gw = giveaways[0];
+        content.style.display = 'block';
+
+        let hasJoined = false;
+        let participantsCount = 0;
+
+        const { data: parts } = await supabase
+          .from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', gw.id);
+        if (parts) {
+          participantsCount = parts.length;
+          hasJoined = parts.some(p => p.user_id === currentUser.id);
+        }
+
+        let html = '';
+        if (isAdmin && gw.status === 'active') {
+          html += `
+            <div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="color: var(--accent); font-weight: 700; font-size: 0.85rem;">Управление</span>
+              <button class="btn-save" style="width: auto; margin: 0; background: var(--accent); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="finishGiveaway('${gw.id}')">Остановить</button>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="giveaway-card">
+            <div class="giveaway-title">${gw.title || 'Розыгрыш'}</div>
+            <div class="giveaway-prize">${(gw.prize_amount || 0).toLocaleString('ru-RU')} $</div>
+            <div style="color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Участников: ${participantsCount}</div>
+        `;
+
+        if (gw.status === 'active') {
+          if (hasJoined) {
+            html += `<button class="btn-join" disabled style="background: var(--green); opacity: 0.7;">✅ Вы участвуете</button>`;
+          } else {
+            html += `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎲 Участвовать</button>`;
+          }
+        } else if (gw.status === 'finished') {
+          html += `<div class="winner-box">🏆 Победитель: ${gw.winner_nick || '—'}</div>`;
+        }
+        html += `</div>`;
+
+        if (isAdmin && gw.status === 'finished') {
+          html += `
             <div class="admin-form">
-              <h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h3 style="color: var(--accent); margin: 0; font-size: 1rem;">Новый розыгрыш</h3>
+                <button class="btn-save" style="width: auto; margin: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="clearWinner()">Очистить</button>
+              </div>
               <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
               <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
               <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
             </div>
           `;
-          content.style.display = 'block';
         }
-        return;
+        content.innerHTML = html;
+      } catch (err) {
+        console.error('loadGiveaways:', err);
+        loader.style.display = 'none';
+        empty.style.display = 'block';
+        empty.textContent = 'Ошибка загрузки розыгрышей: ' + (err.message || '');
       }
-
-      const gw = giveaways[0];
-      loader.style.display = 'none';
-      content.style.display = 'block';
-
-      let hasJoined = false;
-      let participantsCount = 0;
-
-      const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', gw.id);
-      if (parts) {
-        participantsCount = parts.length;
-        hasJoined = parts.some(p => p.user_id === currentUser.id);
-      }
-
-      let html = '';
-      if (['Глава', 'Администратор'].includes(currentUserRole) && gw.status === 'active') {
-        html += `
-          <div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="color: var(--accent); font-weight: 700; font-size: 0.85rem;">Управление</span>
-            <button class="btn-save" style="width: auto; margin: 0; background: var(--accent); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="finishGiveaway('${gw.id}')">Остановить</button>
-          </div>
-        `;
-      }
-
-      html += `
-        <div class="giveaway-card">
-          <div class="giveaway-title">${gw.title}</div>
-          <div class="giveaway-prize">${gw.prize_amount.toLocaleString('ru-RU')} $</div>
-          <div style="color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Участников: ${participantsCount}</div>
-      `;
-
-      if (gw.status === 'active') {
-        if (hasJoined) {
-          html += `<button class="btn-join" disabled style="background: var(--green); opacity: 0.7;">✅ Вы участвуете</button>`;
-        } else {
-          html += `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎲 Участвовать</button>`;
-        }
-      } else if (gw.status === 'finished') {
-        html += `<div class="winner-box">🏆 Победитель: ${gw.winner_nick}</div>`;
-      }
-      html += `</div>`;
-
-      if (['Глава', 'Администратор'].includes(currentUserRole) && gw.status === 'finished') {
-        html += `
-          <div class="admin-form">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-              <h3 style="color: var(--accent); margin: 0; font-size: 1rem;">Новый розыгрыш</h3>
-              <button class="btn-save" style="width: auto; margin: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="clearWinner()">Очистить</button>
-            </div>
-            <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
-            <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
-            <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
-          </div>
-        `;
-      }
-      content.innerHTML = html;
     }
 
     window.clearWinner = function() {
       const content = document.getElementById('giveawayContent');
       const empty = document.getElementById('giveawayEmpty');
       content.style.display = 'none';
-      empty.style.display = 'block';
-      if (['Глава', 'Администратор'].includes(currentUserRole)) {
-        content.innerHTML = `
-          <div class="admin-form">
-            <h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3>
-            <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
-            <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
-            <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
-          </div>
-        `;
-        content.style.display = 'block';
+      empty.style.display = 'none';
+      if (['Глава', 'Администратор'].includes(myRole)) {
+        renderGiveawayAdminForm();
+      } else {
+        empty.style.display = 'block';
       }
     };
 
     window.createGiveaway = async function() {
-      const title = document.getElementById('gwTitle').value.trim();
-      const prize = parseInt(document.getElementById('gwPrize').value);
-      if (!title || isNaN(prize) || prize <= 0) { toast('Заполните поля', 'error'); return; }
-      await supabase.from('giveaways').insert([{ title, prize_amount: prize, status: 'active' }]);
+      const titleEl = document.getElementById('gwTitle');
+      const prizeEl = document.getElementById('gwPrize');
+      if (!titleEl || !prizeEl) return;
+      const title = titleEl.value.trim();
+      const prize = parseInt(prizeEl.value);
+      if (!title || isNaN(prize) || prize <= 0) { toast('Заполните поля корректно', 'error'); return; }
+
+      const { error } = await supabase.from('giveaways').insert([{ title, prize_amount: prize, status: 'active' }]);
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
       toast('Розыгрыш создан', 'success');
       loadGiveaways();
     };
 
     window.joinGiveaway = async function(giveawayId) {
       const { error } = await supabase.from('giveaway_participants').insert([{ giveaway_id: giveawayId, user_id: currentUser.id, nickname: myNickname }]);
-      if (error) { toast('Ошибка: ' + error.message, 'error'); } 
+      if (error) { toast('Ошибка: ' + error.message, 'error'); }
       else { toast('Вы участвуете!', 'success'); loadGiveaways(); }
     };
 
@@ -694,7 +753,7 @@
 
       const winner = parts[Math.floor(Math.random() * parts.length)];
       const { data: gw } = await supabase.from('giveaways').select('prize_amount').eq('id', giveawayId).single();
-      if (!gw) return;
+      if (!gw) { toast('Розыгрыш не найден', 'error'); return; }
 
       const { data: userBalance } = await supabase.from('profiles').select('balance').eq('id', winner.user_id).single();
       const newBalance = (userBalance?.balance || 0) + gw.prize_amount;
@@ -702,11 +761,12 @@
       await supabase.from('profiles').update({ balance: newBalance }).eq('id', winner.user_id);
       await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: winner.user_id, amount: gw.prize_amount, type: 'add' }]);
       await supabase.from('giveaways').update({ status: 'finished', winner_id: winner.user_id, winner_nick: winner.nickname, finished_at: new Date().toISOString() }).eq('id', giveawayId);
-      
+
       toast(`Победитель: ${winner.nickname}!`, 'success');
       loadGiveaways();
     };
 
+    // ---------- Смена пароля ----------
     document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       const newPass = document.getElementById('newPassword').value;
@@ -719,7 +779,7 @@
 
       btn.disabled = true;
       btn.textContent = 'Сохранение...';
-      
+
       const { error } = await supabase.auth.updateUser({ password: newPass });
       if (error) {
         msg.textContent = '❌ Ошибка: ' + error.message;
@@ -734,22 +794,24 @@
       btn.textContent = 'Обновить пароль';
     });
 
+    // ---------- Аватар ----------
     window.uploadAvatar = async function(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (!currentUser) { toast('Сессия не найдена', 'error'); return; }
       if (file.size > 5 * 1024 * 1024) { toast('Файл больше 5 МБ', 'error'); return; }
 
       const fileExt = file.name.split('.').pop();
       const fileName = `${currentUser.id}-${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage.from('avatars').upload(fileName, file, { upsert: true });
-      if (uploadError) { toast('Ошибка загрузки', 'error'); return; }
+      if (uploadError) { toast('Ошибка загрузки: ' + uploadError.message, 'error'); return; }
 
       const { data } = supabase.storage.from('avatars').getPublicUrl(fileName);
       const publicUrl = data.publicUrl;
 
       const { error: dbError } = await supabase.from('profiles').update({ avatar: publicUrl }).eq('id', currentUser.id);
-      if (dbError) { toast('Ошибка базы', 'error'); } 
+      if (dbError) { toast('Ошибка базы: ' + dbError.message, 'error'); }
       else {
         document.getElementById('avatarImg').src = publicUrl;
         document.getElementById('avatarImg').style.display = 'block';
@@ -763,7 +825,7 @@
       const url = document.getElementById('avatarUrlInput').value.trim();
       if (!url) return;
       const { error } = await supabase.from('profiles').update({ avatar: url }).eq('id', currentUser.id);
-      if (error) { toast('Ошибка', 'error'); } 
+      if (error) { toast('Ошибка: ' + error.message, 'error'); }
       else {
         document.getElementById('avatarImg').src = url;
         document.getElementById('avatarImg').style.display = 'block';
@@ -772,10 +834,8 @@
       }
     };
 
-    window.logout = async function() {
-      await supabase.auth.signOut();
-      window.location.href = 'login.html';
-    };
+    // ---------- Запуск ----------
+    initProfile();
   </script>
 </body>
 </html>
