@@ -7,8 +7,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    :root { 
-      --bg: #0a0a0a; --panel: rgba(17,17,17,0.95); --border: #222; 
+    :root {
+      --bg: #0a0a0a; --panel: rgba(17,17,17,0.95); --border: #222;
       --text: #eaeaea; --muted: #999; --accent: #c0392b; --green: #4caf50; --gold: #d4af37;
     }
     body {
@@ -16,27 +16,22 @@
       background-color: #050505; color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh;
     }
     body::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: -1; }
-    
     .auth-box {
       background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent);
       padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     }
     .auth-box h1 { text-align: center; margin-bottom: 1.5rem; font-size: 1.8rem; font-weight: 800; }
     .auth-box h1 span { color: var(--accent); }
-
     .tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
     .tabs button {
       flex: 1; padding: 0.8rem; background: transparent; border: none; color: var(--muted);
       font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; border-bottom: 2px solid transparent;
     }
     .tabs button.active { color: #fff; border-bottom-color: var(--accent); }
-    
     .auth-view { display: none; }
     .auth-view.active { display: block; }
-
     .form-group { margin-bottom: 1.2rem; }
     .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
-    
     .password-wrapper { position: relative; display: flex; align-items: center; }
     .form-group input {
       width: 100%; padding: 0.8rem; padding-right: 2.5rem;
@@ -44,7 +39,6 @@
       border-radius: 6px; font-family: inherit; transition: border 0.2s; font-size: 1rem;
     }
     .form-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(192,57,43,0.3); }
-
     .toggle-password {
       position: absolute; right: 0.8rem; background: transparent; border: none;
       color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -52,25 +46,21 @@
     }
     .toggle-password:hover { color: var(--text); }
     .toggle-password svg { width: 18px; height: 18px; }
-
     .btn {
       width: 100%; padding: 0.9rem; background: var(--accent); color: #fff; border: none;
       border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1rem; letter-spacing: 1px;
     }
     .btn:hover { background: #a93226; transform: translateY(-2px); }
-    
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .msg { text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--green); display: none; font-weight: 600; }
     .msg.error { color: var(--accent); }
-    
     .back-link { display: block; text-align: center; margin-top: 1.5rem; color: #666; text-decoration: none; font-size: 0.85rem; transition: 0.2s; }
     .back-link:hover { color: #fff; }
   </style>
 </head>
 <body>
-
   <div class="auth-box">
     <h1>LA <span>MUERTE</span></h1>
-    
     <div class="tabs">
       <button class="active" onclick="switchTab('login')" id="tabLogin">Вход</button>
       <button onclick="switchTab('register')" id="tabRegister">Регистрация</button>
@@ -85,15 +75,12 @@
         <label>Пароль</label>
         <div class="password-wrapper">
           <input type="password" id="loginPass" placeholder="••••••••">
-          <button type="button" class="toggle-password" onclick="togglePassword('loginPass')" title="Показать пароль">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
+          <button type="button" class="toggle-password" onclick="togglePassword('loginPass')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </div>
-      <button class="btn" onclick="doLogin()">Войти</button>
+      <button class="btn" id="loginBtn" onclick="doLogin()">Войти</button>
     </div>
 
     <div class="auth-view" id="registerForm">
@@ -109,15 +96,12 @@
         <label>Пароль (мин. 6 символов)</label>
         <div class="password-wrapper">
           <input type="password" id="regPass" placeholder="••••••••">
-          <button type="button" class="toggle-password" onclick="togglePassword('regPass')" title="Показать пароль">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
+          <button type="button" class="toggle-password" onclick="togglePassword('regPass')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
       </div>
-      <button class="btn" onclick="doRegister()">Зарегистрироваться</button>
+      <button class="btn" id="registerBtn" onclick="doRegister()">Зарегистрироваться</button>
     </div>
 
     <div class="msg" id="authMsg"></div>
@@ -131,30 +115,25 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    window.togglePassword = function(inputId) {
-      const input = document.getElementById(inputId);
-      if (input.type === 'password') {
-        input.type = 'text';
-      } else {
-        input.type = 'password';
-      }
+    // Если уже залогинен — сразу в ЛК
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) window.location.href = 'profile.html';
+    })();
+
+    window.togglePassword = function(id) {
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
     };
 
     function switchTab(tab) {
-      document.getElementById('tabLogin').classList.remove('active');
-      document.getElementById('tabRegister').classList.remove('active');
-      document.getElementById('loginForm').classList.remove('active');
-      document.getElementById('registerForm').classList.remove('active');
-      
-      if (tab === 'login') {
-        document.getElementById('tabLogin').classList.add('active');
-        document.getElementById('loginForm').classList.add('active');
-      } else {
-        document.getElementById('tabRegister').classList.add('active');
-        document.getElementById('registerForm').classList.add('active');
-      }
+      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+      document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+      document.getElementById('registerForm').classList.toggle('active', tab === 'register');
       hideMsg();
     }
+    window.switchTab = switchTab;
 
     function showMsg(text, isError = false) {
       const msg = document.getElementById('authMsg');
@@ -162,61 +141,71 @@
       msg.className = isError ? 'msg error' : 'msg';
       msg.style.display = 'block';
     }
-
     function hideMsg() { document.getElementById('authMsg').style.display = 'none'; }
 
     window.doRegister = async function() {
       const nickname = document.getElementById('regNickname').value.trim();
       const email = document.getElementById('regEmail').value.trim();
       const pass = document.getElementById('regPass').value;
+      const btn = document.getElementById('registerBtn');
 
       if (!nickname || !email || !pass) return showMsg('Заполните все поля!', true);
       if (pass.length < 6) return showMsg('Пароль должен быть от 6 символов!', true);
 
+      btn.disabled = true;
+      btn.textContent = 'Регистрация...';
+
       try {
-        const { data: authData, error: authError } = await supabase.auth.signUp({
-          email: email,
+        const { data, error } = await supabase.auth.signUp({
+          email,
           password: pass,
+          options: { data: { nickname } }
         });
-        if (authError) throw authError;
+        if (error) throw error;
 
-        const { error: dbError } = await supabase
-          .from('profiles')
-          .upsert({ 
-            id: authData.user.id, 
-            nickname: nickname, 
-            role: 'Стажер',
-            balance: 0
-          }, { onConflict: 'id' });
-
-        if (dbError) throw dbError;
+        if (!data.session) {
+          // Подтверждение email включено
+          showMsg('Регистрация успешна. Подтвердите email и войдите.', false);
+          setTimeout(() => switchTab('login'), 2000);
+          return;
+        }
 
         showMsg('Успешная регистрация! Переход...');
-        setTimeout(() => { window.location.href = 'profile.html'; }, 1000);
+        setTimeout(() => { window.location.href = 'profile.html'; }, 800);
       } catch (error) {
         console.error(error);
-        showMsg('Ошибка: ' + error.message, true);
+        showMsg('Ошибка: ' + (error.message || 'неизвестно'), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Зарегистрироваться';
       }
     };
 
     window.doLogin = async function() {
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPass').value;
+      const btn = document.getElementById('loginBtn');
 
       if (!email || !pass) return showMsg('Заполните все поля!', true);
 
+      btn.disabled = true;
+      btn.textContent = 'Вход...';
+
       try {
-        const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
         if (error) throw error;
+        if (!data.session) throw new Error('Сессия не создана');
+
         showMsg('Успешный вход! Переход...');
-        setTimeout(() => { window.location.href = 'profile.html'; }, 1000);
+        setTimeout(() => { window.location.href = 'profile.html'; }, 600);
       } catch (error) {
         console.error(error);
         showMsg('Неверный email или пароль!', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Войти';
       }
     };
-
-    window.switchTab = switchTab;
   </script>
 </body>
 </html>
