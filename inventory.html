@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Журнал Багажника — La Muerte</title>
+  <script>
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
+      --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32; --blue: #3498db;
+      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
+    }
+    html.dark {
+      --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
+      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
+      --bg-overlay: rgba(0, 0, 0, 0.85);
+    }
+    html, body { transition: background 0.4s ease, color 0.4s ease; }
+    body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; }
+    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
+
+    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 1rem; }
+    header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
+    header .logo img { height: 35px; border-radius: 4px; }
+    header .logo span { color: var(--accent); }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: 0.2s; }
+    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
+    nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+    .profile-btn { color: var(--gold) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
+    
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; margin-left: 0.5rem; }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .theme-btn svg { width: 16px; height: 16px; }
+    .theme-btn .icon-moon { display: none; }
+    html.dark .theme-btn .icon-sun { display: none; }
+    html.dark .theme-btn .icon-moon { display: block; }
+
+    .page-hero { padding: 4rem 2rem 1rem; text-align: center; position: relative; }
+    .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
+    .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
+
+    .container { max-width: 900px; margin: 0 auto 3rem; padding: 0 1.5rem; }
+
+    .form-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    .form-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .form-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
+    .form-group label { font-size: 0.8rem; color: var(--muted); font-weight: 600; margin-bottom: 0.3rem; }
+    .form-group input { padding: 0.7rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.95rem; outline: none; transition: 0.2s; }
+    .form-group input:focus { border-color: var(--accent); }
+    
+    .btn-add { width: 100%; padding: 0.8rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+    .btn-add:hover { background: #a93226; }
+
+    .table-wrapper { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px; background: rgba(0,0,0,0.02); }
+    html.dark th { background: rgba(255,255,255,0.02); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: rgba(192, 57, 43, 0.03); }
+
+    .btn-delete { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.3rem 0.6rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.8rem; }
+    .btn-delete:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .empty-state span { font-size: 3rem; display: block; margin-bottom: 1rem; }
+
+    @media (max-width: 600px) {
+      .form-row { flex-direction: column; }
+      th, td { padding: 0.7rem 0.5rem; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo">
+      <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
+      <span>LA <span style="color: var(--accent);">MUERTE</span></span>
+    </a>
+    <div class="header-right">
+      <nav>
+        <a href="index.html">Главная</a>
+        <a href="family.html">Правила</a>
+        <a href="transport.html">О транспорте</a>
+        <a href="contracts.html">Контракты</a>
+        <a href="tables.html">Таблицы</a>
+        <a href="inventory.html" class="active">Журнал</a>
+        <a href="profile.html" class="profile-btn">👤 Личный кабинет</a>
+      </nav>
+      <button class="theme-btn" id="themeToggle" title="Сменить тему">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="page-hero">
+    <h1>Журнал Багажника</h1>
+    <p>Фиксируйте, что и когда вы положили в багажник автомобиля.</p>
+  </section>
+
+  <div class="container">
+    <!-- ФОРМА ДОБАВЛЕНИЯ -->
+    <div class="form-card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Дата</label>
+          <input type="date" id="inputDate">
+        </div>
+        <div class="form-group">
+          <label>Время</label>
+          <input type="time" id="inputTime">
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label>Что положил (Название и количество)</label>
+        <input type="text" id="inputItem" placeholder="Например: 500 гр Мясо зайца, 3 шт Яйца">
+      </div>
+      <button class="btn-add" onclick="addItem()">➕ Добавить запись</button>
+    </div>
+
+    <!-- ТАБЛИЦА -->
+    <div class="table-wrapper">
+      <table id="inventoryTable">
+        <thead>
+          <tr>
+            <th>Дата и Время</th>
+            <th>Что положил</th>
+            <th style="text-align: center; width: 100px;">Действие</th>
+          </tr>
+        </thead>
+        <tbody id="inventoryBody">
+          <!-- Записи будут здесь -->
+        </tbody>
+      </table>
+      <div id="emptyState" class="empty-state">
+        <span>📦</span>
+        Пока нет записей. Добавьте первую!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация даты и времени текущим моментом
+    function initDateTime() {
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      const timeStr = now.toTimeString().slice(0, 5);
+      document.getElementById('inputDate').value = dateStr;
+      document.getElementById('inputTime').value = timeStr;
+    }
+
+    function getInventory() {
+      return JSON.parse(localStorage.getItem('lm_inventory') || '[]');
+    }
+
+    function saveInventory(data) {
+      localStorage.setItem('lm_inventory', JSON.stringify(data));
+    }
+
+    function renderInventory() {
+      const items = getInventory();
+      const tbody = document.getElementById('inventoryBody');
+      const emptyState = document.getElementById('emptyState');
+
+      if (items.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      tbody.innerHTML = items.map((item, index) => `
+        <tr>
+          <td><strong>${item.date}</strong> <span style="color: var(--muted); font-size: 0.85rem;">в ${item.time}</span></td>
+          <td>${item.text}</td>
+          <td style="text-align: center;">
+            <button class="btn-delete" onclick="deleteItem(${index})">🗑 Удалить</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.addItem = function() {
+      const date = document.getElementById('inputDate').value;
+      const time = document.getElementById('inputTime').value;
+      const text = document.getElementById('inputItem').value.trim();
+
+      if (!date || !time || !text) {
+        alert('Заполните все поля!');
+        return;
+      }
+
+      const items = getInventory();
+      // Добавляем новую запись в начало списка
+      items.unshift({ date, time, text });
+      saveInventory(items);
+      
+      // Очищаем поле ввода и обновляем таблицу
+      document.getElementById('inputItem').value = '';
+      renderInventory();
+    };
+
+    window.deleteItem = function(index) {
+      if (confirm('Удалить эту запись?')) {
+        const items = getInventory();
+        items.splice(index, 1);
+        saveInventory(items);
+        renderInventory();
+      }
+    };
+
+    // Переключение темы
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Запуск
+    initDateTime();
+    renderInventory();
+  </script>
+</body>
+</html>
