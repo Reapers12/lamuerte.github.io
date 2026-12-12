@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет — La Muerte</title>
   <script>
-    // === АВТО-ТЕМА (Пункт 5) ===
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-    }
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -17,8 +13,7 @@
     :root {
       --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
       --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
-      --blue: #3498db;
-      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
+      --blue: #3498db; --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
     }
     html.dark {
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
@@ -31,8 +26,10 @@
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
     header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 0.8rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
-    header .logo { font-weight: 800; font-size: 1.1rem; letter-spacing: 2px; color: var(--text); text-decoration: none; }
+    header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; letter-spacing: 2px; color: var(--text); text-decoration: none; }
+    header .logo img { height: 35px; width: auto; border-radius: 4px; }
     header .logo span { color: var(--accent); }
+    
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
     nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; padding: 0.3rem 0.6rem; border-radius: 6px; transition: 0.2s; overflow: hidden; white-space: nowrap; }
@@ -104,7 +101,7 @@
     .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
     .stat-value.money { color: var(--green); }
 
-    /* Блок заметки админа (пункт 4) */
+    /* Блок заметки админа */
     .admin-note-view { background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--gold); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
     .admin-note-view h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
     .admin-note-view p { color: var(--text); font-size: 0.9rem; font-style: italic; }
@@ -175,7 +172,10 @@
 <body>
 
   <header>
-    <a href="index.html" class="logo">LA <span>MUERTE</span></a>
+    <a href="index.html" class="logo">
+      <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
+      <span>LA <span style="color: var(--accent);">MUERTE</span></span>
+    </a>
     <div class="header-right">
       <nav>
         <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
@@ -214,7 +214,6 @@
 
       <!-- ПРАВАЯ КОЛОНКА -->
       <div class="stats-card">
-        
         <div class="tabs-header" id="tabsHeader">
           <button class="tab-btn active" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
           <button class="tab-btn" onclick="switchTab(event, 'tab-history')">🧾 История</button>
@@ -223,10 +222,7 @@
           <button class="tab-btn" id="tabSettingsBtn" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
-        <!-- Вкладка: Дашборд -->
         <div id="tab-stats" class="tab-content active">
-          
-          <!-- БЛОК ЗАМЕТКИ АДМИНА (Пункт 4) -->
           <div class="admin-note-view" id="adminNoteView" style="display: none;">
             <h4>📝 Заметка администрации</h4>
             <p id="adminNoteText"></p>
@@ -261,7 +257,6 @@
           </div>
         </div>
 
-        <!-- Вкладка: История выплат -->
         <div id="tab-history" class="tab-content">
           <div class="stats-title" id="historyTitle">История заявок</div>
           <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
@@ -277,7 +272,6 @@
           </div>
         </div>
 
-        <!-- Вкладка: Розыгрыши -->
         <div id="tab-giveaways" class="tab-content">
           <div class="stats-title">🎁 Розыгрыши</div>
           <div id="giveawayLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
@@ -285,14 +279,12 @@
           <div id="giveawayEmpty" class="empty-state" style="display: none; text-align: center; padding: 1.5rem; color: var(--muted); font-size: 0.9rem;">Нет активных розыгрышей.</div>
         </div>
 
-        <!-- Вкладка: Участники -->
         <div id="tab-members" class="tab-content">
           <div class="stats-title">Участники семьи</div>
           <div id="membersLoader" style="text-align: center; padding: 1rem; color: var(--muted);">Загрузка...</div>
           <div id="membersList" class="members-list" style="display: none;"></div>
         </div>
 
-        <!-- Вкладка: Настройки -->
         <div id="tab-settings" class="tab-content">
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
@@ -332,7 +324,6 @@
     (function () {
       const toggleBtn = document.getElementById('themeToggle');
       if (!toggleBtn) return;
-      // Если тема уже задана в HTML (авто-режим), просто вешаем обработчик
       toggleBtn.addEventListener('click', () => {
         document.documentElement.classList.toggle('dark');
         localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -402,9 +393,6 @@
       if (!session) { window.location.href = 'login.html'; return; }
       currentUser = session.user;
 
-      // === ЗАПИСЬ ВХОДА (Пункт 3) ===
-      await supabase.rpc('log_user_login', { p_user_agent: navigator.userAgent });
-
       await supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id);
 
       const urlParams = new URLSearchParams(window.location.search);
@@ -432,8 +420,6 @@
       document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
       document.getElementById('statContracts').textContent = data.contracts || 0;
 
-      // === ВЫВОД ЗАМЕТКИ (Пункт 4) ===
-      // Если мы смотрим чужой профиль и мы админ/глава/зам, и есть заметка
       if (isViewingOther && ['Глава', 'Администратор', 'Заместитель'].includes(myRole) && data.admin_notes) {
         document.getElementById('adminNoteText').textContent = data.admin_notes;
         document.getElementById('adminNoteView').style.display = 'block';
@@ -577,8 +563,149 @@
       });
     }
 
-    // ... (Функции loadGiveaways, createGiveaway, joinGiveaway, finishGiveaway остаются без изменений) ...
-    // Для экономии места я их пропустил, они у вас уже есть.
+    async function loadGiveaways() {
+      const loader = document.getElementById('giveawayLoader');
+      const content = document.getElementById('giveawayContent');
+      const empty = document.getElementById('giveawayEmpty');
+
+      loader.style.display = 'block';
+      content.style.display = 'none';
+      empty.style.display = 'none';
+
+      const { data: giveaways, error } = await supabase
+        .from('giveaways')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) { loader.style.display = 'none'; return; }
+
+      if (!giveaways || giveaways.length === 0) {
+        loader.style.display = 'none';
+        empty.style.display = 'block';
+        
+        if (['Глава', 'Администратор'].includes(currentUserRole)) {
+          content.innerHTML = `
+            <div class="admin-form">
+              <h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3>
+              <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
+              <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
+              <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
+            </div>
+          `;
+          content.style.display = 'block';
+        }
+        return;
+      }
+
+      const gw = giveaways[0];
+      loader.style.display = 'none';
+      content.style.display = 'block';
+
+      let hasJoined = false;
+      let participantsCount = 0;
+
+      const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', gw.id);
+      if (parts) {
+        participantsCount = parts.length;
+        hasJoined = parts.some(p => p.user_id === currentUser.id);
+      }
+
+      let html = '';
+      if (['Глава', 'Администратор'].includes(currentUserRole) && gw.status === 'active') {
+        html += `
+          <div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--accent); font-weight: 700; font-size: 0.85rem;">Управление</span>
+            <button class="btn-save" style="width: auto; margin: 0; background: var(--accent); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="finishGiveaway('${gw.id}')">Остановить</button>
+          </div>
+        `;
+      }
+
+      html += `
+        <div class="giveaway-card">
+          <div class="giveaway-title">${gw.title}</div>
+          <div class="giveaway-prize">${gw.prize_amount.toLocaleString('ru-RU')} $</div>
+          <div style="color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Участников: ${participantsCount}</div>
+      `;
+
+      if (gw.status === 'active') {
+        if (hasJoined) {
+          html += `<button class="btn-join" disabled style="background: var(--green); opacity: 0.7;">✅ Вы участвуете</button>`;
+        } else {
+          html += `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎲 Участвовать</button>`;
+        }
+      } else if (gw.status === 'finished') {
+        html += `<div class="winner-box">🏆 Победитель: ${gw.winner_nick}</div>`;
+      }
+      html += `</div>`;
+
+      if (['Глава', 'Администратор'].includes(currentUserRole) && gw.status === 'finished') {
+        html += `
+          <div class="admin-form">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <h3 style="color: var(--accent); margin: 0; font-size: 1rem;">Новый розыгрыш</h3>
+              <button class="btn-save" style="width: auto; margin: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="clearWinner()">Очистить</button>
+            </div>
+            <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
+            <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
+            <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
+          </div>
+        `;
+      }
+      content.innerHTML = html;
+    }
+
+    window.clearWinner = function() {
+      const content = document.getElementById('giveawayContent');
+      const empty = document.getElementById('giveawayEmpty');
+      content.style.display = 'none';
+      empty.style.display = 'block';
+      if (['Глава', 'Администратор'].includes(currentUserRole)) {
+        content.innerHTML = `
+          <div class="admin-form">
+            <h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3>
+            <div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div>
+            <div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div>
+            <button class="btn-save" onclick="createGiveaway()">🎁 Начать</button>
+          </div>
+        `;
+        content.style.display = 'block';
+      }
+    };
+
+    window.createGiveaway = async function() {
+      const title = document.getElementById('gwTitle').value.trim();
+      const prize = parseInt(document.getElementById('gwPrize').value);
+      if (!title || isNaN(prize) || prize <= 0) { toast('Заполните поля', 'error'); return; }
+      await supabase.from('giveaways').insert([{ title, prize_amount: prize, status: 'active' }]);
+      toast('Розыгрыш создан', 'success');
+      loadGiveaways();
+    };
+
+    window.joinGiveaway = async function(giveawayId) {
+      const { error } = await supabase.from('giveaway_participants').insert([{ giveaway_id: giveawayId, user_id: currentUser.id, nickname: myNickname }]);
+      if (error) { toast('Ошибка: ' + error.message, 'error'); } 
+      else { toast('Вы участвуете!', 'success'); loadGiveaways(); }
+    };
+
+    window.finishGiveaway = async function(giveawayId) {
+      const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', giveawayId);
+      if (!parts || parts.length === 0) { toast('Нет участников', 'error'); return; }
+
+      const winner = parts[Math.floor(Math.random() * parts.length)];
+      const { data: gw } = await supabase.from('giveaways').select('prize_amount').eq('id', giveawayId).single();
+      if (!gw) return;
+
+      const { data: userBalance } = await supabase.from('profiles').select('balance').eq('id', winner.user_id).single();
+      const newBalance = (userBalance?.balance || 0) + gw.prize_amount;
+
+      await supabase.from('profiles').update({ balance: newBalance }).eq('id', winner.user_id);
+      await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: winner.user_id, amount: gw.prize_amount, type: 'add' }]);
+      await supabase.from('giveaways').update({ status: 'finished', winner_id: winner.user_id, winner_nick: winner.nickname, finished_at: new Date().toISOString() }).eq('id', giveawayId);
+      
+      toast(`Победитель: ${winner.nickname}!`, 'success');
+      loadGiveaways();
+    };
 
     document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
       e.preventDefault();
