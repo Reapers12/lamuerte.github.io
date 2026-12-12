@@ -326,8 +326,8 @@
               <span class="inv-sum-sub">позиций</span>
             </div>
             <div class="inv-sum-item money">
-              <span class="inv-sum-label">💸 Потрачено всего</span>
-              <span class="inv-sum-value" id="sumSpent">0 $</span>
+              <span class="inv-sum-label">💸 Потрачено семян</span>
+              <span class="inv-sum-value" id="sumSpent">0</span>
             </div>
           </div>
 
@@ -361,7 +361,7 @@
               <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
             </div>
             <div class="form-group">
-              <label>Потрачено ($)</label>
+              <label>Потрачено семян</label>
               <input type="number" id="invSpent" placeholder="0" min="0">
             </div>
             
@@ -669,7 +669,7 @@
         summary.style.display = 'grid';
         document.getElementById('sumDepositCount').textContent = deposits.length;
         document.getElementById('sumWithdrawCount').textContent = withdraws.length;
-        document.getElementById('sumSpent').textContent = totalSpent.toLocaleString('ru-RU') + ' $';
+        document.getElementById('sumSpent').textContent = totalSpent.toLocaleString('ru-RU');
       } else {
         summary.style.display = 'none';
       }
@@ -693,7 +693,7 @@
         const typeClass = isDeposit ? 'op-deposit' : 'op-withdraw';
         const carHtml = item.car_name ? `<span class="inv-car">🚗 ${esc(item.car_name)}</span>` : '';
         const spentHtml = (item.spent && item.spent > 0)
-          ? `<span class="inv-spent">💸 Потрачено: ${Number(item.spent).toLocaleString('ru-RU')} $</span>` : '';
+          ? `<span class="inv-spent">💸 Потрачено семян: ${Number(item.spent).toLocaleString('ru-RU')}</span>` : '';
 
         return `
         <tr>
@@ -720,7 +720,7 @@
       if (!invCache.length) { toast('Нечего экспортировать', 'error'); return; }
 
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const header = ['Дата', 'Время', 'Тип', 'Машина', 'Что', 'Потрачено ($)'];
+      const header = ['Дата', 'Время', 'Тип', 'Машина', 'Что', 'Потрачено семян'];
 
       const lines = [header.map(esc).join(';')];
       invCache.forEach(i => {
