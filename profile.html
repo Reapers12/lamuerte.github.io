@@ -499,8 +499,8 @@
     let myRole = '';
     
     // Переменные для 2FA
-    let pendingMfaFactorId = null; // Для процесса включения
-    let currentMfaFactorId = null; // Для процесса входа
+    let pendingMfaFactorId = null; 
+    let currentMfaFactorId = null; 
 
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
@@ -584,34 +584,25 @@
     // 2FA ЛОГИКА
     // ==========================================
 
-    // 1. Проверка при входе (Challenge)
     async function checkMFAOnLogin() {
         const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (error) {
-            console.error('Ошибка получения AAL:', error);
-            return true; // Пропускаем, если не удалось проверить
-        }
-        
-        // Если nextLevel === aal2, но currentLevel === aal1, значит 2FA включена, но не пройдена
+        if (error) { return true; }
         if (data.nextLevel === 'aal2' && data.currentLevel !== data.nextLevel) {
-            // Нужно показать окно ввода кода
             const { data: factors } = await supabase.auth.mfa.listFactors();
             const totpFactor = factors?.totp?.find(f => f.status === 'verified');
             if (totpFactor) {
                 currentMfaFactorId = totpFactor.id;
                 document.getElementById('mfaOverlay').classList.add('active');
                 document.getElementById('mfaCodeInput').focus();
-                return false; // Блокируем загрузку профиля
+                return false;
             }
         }
-        return true; // Всё ок, можно грузить профиль
+        return true;
     }
 
-    // Обработчик кнопки "Подтвердить" в модалке
     document.getElementById('mfaVerifyBtn').addEventListener('click', async () => {
         const code = document.getElementById('mfaCodeInput').value.trim();
         if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
-        
         const btn = document.getElementById('mfaVerifyBtn');
         btn.disabled = true; btn.textContent = 'Проверка...';
 
@@ -627,16 +618,13 @@
             document.getElementById('mfaCodeInput').value = '';
         } else {
             document.getElementById('mfaOverlay').classList.remove('active');
-            // После успешной проверки обновляем страницу, чтобы initProfile отработал заново с aal2
             window.location.reload(); 
         }
     });
 
-    // 2. Включение 2FA (Enrollment) в настройках
     window.startMFAEnrollment = async function() {
         const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' });
         if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-        
         pendingMfaFactorId = data.id;
         document.getElementById('mfaQrCode').src = data.totp.qr_code;
         document.getElementById('mfaEnrollContainer').style.display = 'block';
@@ -649,7 +637,6 @@
     window.verifyMFAEnrollment = async function() {
         const code = document.getElementById('mfaEnrollCode').value.trim();
         if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
-        
         const btn = document.getElementById('mfaConfirmBtn');
         const msg = document.getElementById('mfaEnrollMsg');
         btn.disabled = true; msg.textContent = 'Проверка...'; msg.className = 'status-msg';
@@ -667,11 +654,9 @@
             msg.textContent = '✅ 2FA успешно включена!';
             msg.className = 'status-msg success';
             toast('Двухфакторная аутентификация включена', 'success');
-            // Обновляем UI настроек
             document.getElementById('mfaEnrollContainer').style.display = 'none';
             document.getElementById('mfaEnabledState').style.display = 'block';
             document.getElementById('mfaDisabledState').style.display = 'none';
-            // Очищаем фактор из памяти
             pendingMfaFactorId = null;
         }
     };
@@ -685,14 +670,11 @@
         pendingMfaFactorId = null;
     };
 
-    // 3. Отключение 2FA
     window.disableMFA = async function() {
         if (!confirm('Вы уверены, что хотите отключить 2FA? Это снизит безопасность аккаунта.')) return;
-        
         const { data: factors } = await supabase.auth.mfa.listFactors();
         const totpFactor = factors?.totp?.find(f => f.status === 'verified');
         if (!totpFactor) return;
-
         const { error } = await supabase.auth.mfa.unenroll({ factorId: totpFactor.id });
         if (error) { toast('Ошибка: ' + error.message, 'error'); }
         else {
@@ -702,7 +684,6 @@
         }
     };
 
-    // Обновление UI настроек 2FA при загрузке
     async function updateMFAStatusUI() {
         const { data: factors } = await supabase.auth.mfa.listFactors();
         const hasVerified = factors?.totp?.some(f => f.status === 'verified');
@@ -730,9 +711,8 @@
         }
         if (!session) { window.location.href = 'login.html'; return; }
         
-        // ПРОВЕРКА 2FA ПЕРЕД ЗАГРУЗКОЙ ДАННЫХ
         const canProceed = await checkMFAOnLogin();
-        if (!canProceed) return; // Ждем ввода кода в модалке
+        if (!canProceed) return; 
 
         currentUser = session.user;
 
@@ -823,7 +803,6 @@
           document.getElementById('tab-inventory').style.display = 'none';
         }
 
-        // Обновляем статус 2FA в настройках
         if (!isViewingOther) {
             updateMFAStatusUI();
         }
@@ -901,16 +880,18 @@
         summary.style.display = 'none';
       }
 
+      // ИСПРАВЛЕНИЕ: Если выбран "Учёт", показываем сводку и выходим, чтобы не ломать историю
       if (invFilter === 'accounting') {
         document.getElementById('invHistoryTable').style.display = 'none';
         document.getElementById('invAccountingTable').style.display = 'table';
         renderAccounting();
-        return;
+        return; // ВАЖНО: Выходим, чтобы не рендерить строки истории
       } else {
         document.getElementById('invHistoryTable').style.display = 'table';
         document.getElementById('invAccountingTable').style.display = 'none';
       }
 
+      // ИСПРАВЛЕНИЕ: Рендерим строки истории, если фильтр НЕ "Учёт"
       const rows = invFilter === 'all'
         ? invCache
         : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
