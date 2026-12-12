@@ -422,6 +422,7 @@
         </div>
 
         <div id="tab-settings" class="tab-content">
+          <!-- Смена пароля -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🔒 Смена пароля</span><span class="arrow">▼</span>
@@ -442,6 +443,7 @@
             </div>
           </div>
 
+          <!-- 2FA -->
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🛡️ Двухфакторная аутентификация (2FA)</span><span class="arrow">▼</span>
@@ -506,6 +508,27 @@
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
+    }
+
+    function getLocalTimeString() {
+      const d = new Date();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');
+      return `${hours}:${minutes}`;
+    }
+
+    // Таймер для обновления времени в реальном времени
+    let timeInterval = null;
+    function startRealtimeClock() {
+      if (timeInterval) clearInterval(timeInterval);
+      timeInterval = setInterval(() => {
+        // Обновляем только если форма не в режиме редактирования
+        const editId = document.getElementById('invEditId').value;
+        if (!editId) {
+          document.getElementById('invDate').value = getLocalDateString();
+          document.getElementById('invTime').value = getLocalTimeString();
+        }
+      }, 1000); // Каждую секунду
     }
 
     (function () {
@@ -703,11 +726,8 @@
 
         currentUser = session.user;
 
-        const now = new Date();
-        const dateEl = document.getElementById('invDate');
-        const timeEl = document.getElementById('invTime');
-        if (dateEl) dateEl.value = getLocalDateString();
-        if (timeEl) timeEl.value = now.toTimeString().slice(0, 5);
+        // Запускаем часы
+        startRealtimeClock();
 
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
 
@@ -817,7 +837,7 @@
 
     let invCache = [];
     let invFilter = 'all';
-    let realtimeSubscription = null; // Для хранения канала
+    let realtimeSubscription = null; 
 
     function parseItemName(text) {
       if (!text) return 'Неизвестный предмет';
@@ -847,7 +867,6 @@
       invCache = data || [];
       renderInventory();
 
-      // ЗАПУСКАЕМ РЕАЛТАЙМ (если еще не запущен)
       if (!realtimeSubscription && currentUser) {
         setupRealtime();
       }
@@ -861,7 +880,6 @@
                 { event: '*', schema: 'public', table: 'inventory', filter: `user_id=eq.${currentUser.id}` },
                 (payload) => {
                     console.log('Realtime update:', payload);
-                    // При любом изменении просто перезапрашиваем данные из БД
                     loadInventory();
                     toast('Данные инвентаря обновлены в реальном времени', 'info', 2000);
                 }
@@ -1013,9 +1031,9 @@
       document.getElementById('invItem').value = '';
       document.getElementById('invCar').value = '';
       document.getElementById('invSpent').value = '';
-      const now = new Date();
+      // При отмене возвращаем актуальное время
       document.getElementById('invDate').value = getLocalDateString();
-      document.getElementById('invTime').value = now.toTimeString().slice(0, 5);
+      document.getElementById('invTime').value = getLocalTimeString();
       document.getElementById('invType').value = 'deposit';
       document.getElementById('invSubmitBtn').textContent = '➕ Добавить';
       document.getElementById('invCancelBtn').style.display = 'none';
@@ -1058,8 +1076,6 @@
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
       cancelInventoryEdit();
       
-      // Если у нас работает RealTime, перезагружать вручную не обязательно,
-      // но для надежности можно вызвать loadInventory() для мгновенного отображения
       await loadInventory(); 
     };
 
