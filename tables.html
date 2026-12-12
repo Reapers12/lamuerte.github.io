@@ -75,22 +75,9 @@
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
-    /* Объединенная колонка времени */
     .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 160px; }
     
-    .qty-select {
-      padding: 0.3rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 4px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      cursor: pointer;
-      outline: none;
-      width: 100%;
-      text-align: center;
-    }
+    .qty-select { padding: 0.3rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-family: inherit; font-size: 0.75rem; cursor: pointer; outline: none; width: 100%; text-align: center; }
     .qty-select:hover { border-color: var(--accent); }
 
     .btn-timer-start { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 0.3rem 0.6rem; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap; width: 100%; }
@@ -109,11 +96,12 @@
     }
     #timerWidget.active { display: flex; }
     
-    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; }
-    .timer-header:hover { background: #a93226; }
-    .timer-header span { display: flex; align-items: center; gap: 0.5rem; }
-    .timer-header .close-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
-    .timer-header .close-btn:hover { background: rgba(0,0,0,0.4); }
+    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+    .timer-header span { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; }
+    .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
+    .timer-header .icon-btn svg { width: 14px; height: 14px; }
     
     .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
@@ -153,7 +141,6 @@
 
     #timerWidget.collapsed { width: 220px; }
     #timerWidget.collapsed .timer-body { display: none; }
-    #timerWidget.collapsed .timer-header { padding: 0.5rem 0.8rem; font-size: 0.85rem; }
 
     /* КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ */
     .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
@@ -168,6 +155,38 @@
     .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
+
+    /* МОДАЛКА КОРРЕКТИРОВКИ ВРЕМЕНИ */
+    .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
+    .adjust-overlay.active { display: flex; }
+    .adjust-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; }
+    .adjust-box h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
+    .adjust-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
+    
+    .adjust-inputs { display: flex; gap: 1rem; margin-bottom: 1.2rem; }
+    .adjust-input-group { flex: 1; text-align: center; }
+    .adjust-input-group input { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-size: 1.2rem; font-family: inherit; text-align: center; font-weight: 700; }
+    .adjust-input-group input:focus { outline: none; border-color: var(--accent); }
+    .adjust-input-group label { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+    
+    .adjust-toggle { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; margin-bottom: 1.5rem; cursor: pointer; }
+    .adjust-toggle-text h4 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .adjust-toggle-text p { font-size: 0.75rem; color: var(--muted); margin: 0; }
+    
+    /* Переключатель (Switch) */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    .adjust-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+    .adjust-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+    .adjust-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .adjust-btn.cancel:hover { border-color: var(--muted); }
+    .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
     @keyframes slideIn {
       from { transform: translateX(100%); opacity: 0; }
@@ -211,6 +230,7 @@
 
   <div id="tablesContainer"></div>
 
+  <!-- МОДАЛКА ОТМЕНЫ -->
   <div class="confirm-overlay" id="cancelConfirmModal">
     <div class="confirm-box">
       <div class="confirm-title">Отменить готовку?</div>
@@ -222,10 +242,54 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА КОРРЕКТИРОВКИ ВРЕМЕНИ -->
+  <div class="adjust-overlay" id="adjustModal">
+    <div class="adjust-box">
+      <h3>Корректировка времени</h3>
+      <p>Если ты ускорил готовку в игре, но забыл нажать кнопку на сайте — укажи, сколько времени осталось до приготовления в игре.</p>
+      
+      <div class="adjust-inputs">
+        <div class="adjust-input-group">
+          <input type="number" id="adjustHours" min="0" max="99" value="0">
+          <label>часы</label>
+        </div>
+        <div class="adjust-input-group">
+          <input type="number" id="adjustMinutes" min="0" max="59" value="0">
+          <label>минуты</label>
+        </div>
+      </div>
+
+      <label class="adjust-toggle">
+        <div class="adjust-toggle-text">
+          <h4>Я ускорил прямо сейчас</h4>
+          <p>Кулдаун ускорения пойдёт с этой минуты</p>
+        </div>
+        <div class="switch">
+          <input type="checkbox" id="adjustCooldown">
+          <span class="slider"></span>
+        </div>
+      </label>
+
+      <div class="adjust-actions">
+        <button class="adjust-btn cancel" onclick="closeAdjustModal()">Отмена</button>
+        <button class="adjust-btn save" onclick="saveAdjustedTime()">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВИДЖЕТ ТАЙМЕРА -->
   <div id="timerWidget">
-    <div class="timer-header" onclick="toggleTimerCollapse()">
-      <span>⏱ <span id="timerWidgetTitle">Готовка</span></span>
-      <button class="close-btn" onclick="closeTimer(event)">×</button>
+    <div class="timer-header">
+      <span onclick="toggleTimerCollapse()">⏱ <span id="timerWidgetTitle">Готовка</span></span>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openAdjustModal()" title="Корректировка времени">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" onclick="closeTimer(event)" title="Закрыть">×</button>
+      </div>
     </div>
     <div class="timer-body">
       <div class="timer-dish-box">
@@ -276,28 +340,7 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <script type="module">
-    // Подключаем Supabase
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // ==========================================
-    // ФУНКЦИЯ ДЛЯ ОТПРАВКИ В TELEGRAM
-    // ==========================================
-    async function sendTelegramNotify(text) {
-      try {
-        const { error } = await supabase.functions.invoke('send-telegram', {
-          body: { message: text }
-        });
-        if (error) console.error('Ошибка отправки в Telegram:', error);
-      } catch (e) {
-        console.error('Ошибка вызова функции:', e);
-      }
-    }
-
+  <script>
     // ==========================================
     // 1. ДАННЫЕ РЕЦЕПТОВ
     // ==========================================
@@ -566,13 +609,64 @@
       
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
       
-      // Уведомление в Telegram о старте
-      sendTelegramNotify(`🍳 Начата готовка блюда: "${dishName}"\n⏱ Время: ${timeStr}`);
-      
       restoreTimerUI(currentTimer);
       startTimerTick();
     }
 
+    // ==========================================
+    // 4. ЛОГИКА КОРРЕКТИРОВКИ ВРЕМЕНИ
+    // ==========================================
+    window.openAdjustModal = function() {
+      if (!currentTimer) return;
+      
+      const now = Date.now();
+      const remainingMs = currentTimer.endTime - now;
+      
+      const hours = Math.floor(remainingMs / 3600000);
+      const minutes = Math.floor((remainingMs % 3600000) / 60000);
+      
+      document.getElementById('adjustHours').value = hours > 0 ? hours : 0;
+      document.getElementById('adjustMinutes').value = minutes > 0 ? minutes : 0;
+      document.getElementById('adjustCooldown').checked = false;
+      
+      document.getElementById('adjustModal').classList.add('active');
+    }
+
+    window.closeAdjustModal = function() {
+      document.getElementById('adjustModal').classList.remove('active');
+    }
+
+    window.saveAdjustedTime = function() {
+      if (!currentTimer) return;
+      
+      const newHours = parseInt(document.getElementById('adjustHours').value) || 0;
+      const newMinutes = parseInt(document.getElementById('adjustMinutes').value) || 0;
+      const setCooldown = document.getElementById('adjustCooldown').checked;
+      
+      const newDurationMs = (newHours * 3600 + newMinutes * 60) * 1000;
+      
+      if (newDurationMs <= 0) {
+        alert('Введите корректное время (больше 0)');
+        return;
+      }
+      
+      currentTimer.endTime = Date.now() + newDurationMs;
+      
+      if (setCooldown) {
+        currentTimer.lastSpeedupTime = Date.now();
+        currentTimer.speedups = (currentTimer.speedups || 0) + 1;
+      }
+      
+      localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
+      
+      updateSpeedupUI(currentTimer);
+      updateTimerDisplay();
+      closeAdjustModal();
+    }
+
+    // ==========================================
+    // 5. ОСТАЛЬНАЯ ЛОГИКА
+    // ==========================================
     window.openCancelModal = function() {
       document.getElementById('cancelConfirmModal').classList.add('active');
     }
@@ -582,9 +676,6 @@
     }
 
     window.confirmCancelTimer = function() {
-      if (currentTimer) {
-        sendTelegramNotify(`❌ Готовка отменена: "${currentTimer.name}"`);
-      }
       clearInterval(timerInterval);
       if (cooldownInterval) clearInterval(cooldownInterval);
       currentTimer = null;
@@ -673,15 +764,11 @@
     }
 
     function triggerSpeedupNotification() {
-      // Уведомление в Telegram о готовности ускорения
-      sendTelegramNotify(`⚡ Ускорение для "${currentTimer.name}" готово!`);
-
       try {
         const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
         audio.play();
       } catch(e) {}
 
-      // Всплывающее окно на сайте
       const toast = document.createElement('div');
       toast.style.cssText = `
         position: fixed; top: 20px; right: 20px; background: var(--green); color: white;
@@ -780,17 +867,11 @@
       document.getElementById('timerDishName').textContent = dishName;
       document.getElementById('timerDishSub').textContent = 'Можно забирать!';
       document.getElementById('timerDishImg').textContent = emoji || '🍲';
-      
-      const display = document.getElementById('timerDisplay');
-      display.textContent = '00:00:00';
-      display.classList.add('finished');
-      
+      document.getElementById('timerDisplay').textContent = '00:00:00';
+      document.getElementById('timerDisplay').classList.add('finished');
       document.getElementById('timerProgress').style.width = '0%';
       document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
       document.getElementById('speedupBlock').style.display = 'none';
-
-      // Уведомление в Telegram об окончании готовки
-      sendTelegramNotify(`🍳 Блюдо готово!\n"${dishName}" можно забирать.`);
     }
 
     window.toggleTimerCollapse = function() {
