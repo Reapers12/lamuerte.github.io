@@ -75,25 +75,28 @@
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
-    .btn-timer-start { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 0.2rem 0.5rem; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap; }
-    .btn-timer-start:hover { background: #a93226; transform: scale(1.05); }
+    /* Выпадающее меню в таблице */
+    .qty-select {
+      padding: 0.3rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      outline: none;
+      width: 100%;
+      text-align: center;
+    }
+    .qty-select:hover { border-color: var(--accent); }
+
+    .btn-timer-start { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 0.3rem 0.6rem; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap; width: 100%; }
+    .btn-timer-start:hover { background: #a93226; }
 
     .back-block { text-align: center; padding: 1.5rem 2rem 3rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 2000; justify-content: center; align-items: center; }
-    .modal-overlay.active { display: flex; }
-    .portion-modal { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.5rem; width: 90%; max-width: 400px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: modalIn 0.2s ease; text-align: center; }
-    @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
-    .portion-modal h3 { font-size: 1.2rem; color: var(--text); margin-bottom: 0.5rem; }
-    .portion-modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
-    .portion-buttons { display: flex; flex-direction: column; gap: 0.5rem; }
-    .portion-btn { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 0.8rem; border-radius: 8px; font-family: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; }
-    .portion-btn:hover { border-color: var(--accent); background: rgba(192, 57, 43, 0.1); color: var(--accent); transform: translateX(4px); }
-    .portion-btn .time { color: var(--gold); font-size: 0.85rem; }
-    .portion-close { margin-top: 1rem; background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 0.85rem; text-decoration: underline; }
-    .portion-close:hover { color: var(--accent); }
 
     /* ТАЙМЕР */
     #timerWidget {
@@ -164,29 +167,15 @@
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
 
-    /* АНИМАЦИЯ ДЛЯ УВЕДОМЛЕНИЯ */
     @keyframes slideIn {
       from { transform: translateX(100%); opacity: 0; }
       to { transform: translateX(0); opacity: 1; }
     }
 
-    /* СПЕЦИАЛЬНЫЙ СТИЛЬ ДЛЯ ИВЕНТОВЫХ БЛЮД */
-    .event-accordion .accordion-header {
-      border-left-color: var(--gold);
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent);
-      border-color: rgba(212, 175, 55, 0.4);
-    }
-    .event-accordion .accordion-header:hover {
-      border-color: var(--gold);
-      background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), transparent);
-    }
-    .event-accordion .accordion-content {
-      border-color: rgba(212, 175, 55, 0.4);
-    }
-    .event-accordion .cook-table thead {
-      background: rgba(212, 175, 55, 0.15);
-      border-bottom: 2px solid var(--gold);
-    }
+    .event-accordion .accordion-header { border-left-color: var(--gold); background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent); border-color: rgba(212, 175, 55, 0.4); }
+    .event-accordion .accordion-header:hover { border-color: var(--gold); background: linear-gradient(90deg, rgba(212, 175, 55, 0.2), transparent); }
+    .event-accordion .accordion-content { border-color: rgba(212, 175, 55, 0.4); }
+    .event-accordion .cook-table thead { background: rgba(212, 175, 55, 0.15); border-bottom: 2px solid var(--gold); }
 
     @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } }
   </style>
@@ -219,19 +208,6 @@
   </section>
 
   <div id="tablesContainer"></div>
-
-  <div class="modal-overlay" id="portionModal">
-    <div class="portion-modal">
-      <h3 id="portionTitle">Сколько порций?</h3>
-      <p>Выберите, сколько блюд вы хотите приготовить.</p>
-      <div class="portion-buttons">
-        <button class="portion-btn" onclick="confirmPortions(1)"><span>1 порция</span><span class="time" id="time1"></span></button>
-        <button class="portion-btn" onclick="confirmPortions(2)"><span>2 порции</span><span class="time" id="time2"></span></button>
-        <button class="portion-btn" onclick="confirmPortions(3)"><span>3 порции</span><span class="time" id="time3"></span></button>
-      </div>
-      <button class="portion-close" onclick="closePortionModal()">Отмена</button>
-    </div>
-  </div>
 
   <div class="confirm-overlay" id="cancelConfirmModal">
     <div class="confirm-box">
@@ -426,7 +402,6 @@
           { name: "Лесная корона", craft: "Мука, Мед, Вишня, Черника, Масло", food: "66 | 22", exp1: "280 Exp", exp2: "560 Exp", exp3: "840 Exp", time1: "2 дня", time2: "3 дня 8 часов 38 минут", time3: "5 дней 58 минут", bonus: "+1 к регенерации (10 Минут)" }
         ]
       },
-      // НОВАЯ КАТЕГОРИЯ ИВЕНТОВЫХ БЛЮД
       {
         title: "Ивентовые Блюда",
         icon: "🎉",
@@ -434,13 +409,13 @@
         rows: [
           { name: "Оливье", craft: "х500 Мясо зайца, х1 Лук, х2 Огурец, х1 Травы, х3 Яйцо", food: "80 | 25", exp1: "140 Exp", exp2: "280 Exp", exp3: "420 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "35 часов 17 минут", bonus: "Насыщение (1.5 часа) — не хочешь есть и пить" },
           { name: "Селёдка под шубой", craft: "х2 Жареная рыба, х1 Лук, х2 Картошка, х2 Яйцо, х1 Морковь", food: "85 | 20", exp1: "215 Exp", exp2: "430 Exp", exp3: "645 Exp", time1: "16 часов", time2: "26 часов 53 минуты", time3: "40 часов 19 минут", bonus: "Иммунитет к Болезням (5 часов)" },
-          { name: "Новогоднее печенье", craft: "х2 Мука, х1 Сливочное масло, х1 Вишня, х1 Мед, х1 Апельсин", food: "100 | 0", exp1: "240 Exp", exp2: "480 Exp", exp3: "720 Exp", time1: "18 часов", time2: "30 часов 14 минут", time3: "45 часов 22 минут", bonus: "+1 к регенерации здоровья (60 минут)" }
+          { name: "Новогоднее печенье", craft: "х2 Мука, х1 Сливочное масло, х1 Вишня, х1 Мед, х1 Апельсин", food: "100 | 0", exp1: "240 Exp", exp2: "480 Exp", exp3: "720 Exp", time1: "18 часов", time2: "30 часов 14 минут", time3: "45 часов 22 минуты", bonus: "+1 к регенерации здоровья (60 минут)" }
         ]
       }
     ];
 
     // ==========================================
-    // 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (ВРЕМЯ)
+    // 2. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (ВРЕМЯ И ИНГРЕДИЕНТЫ)
     // ==========================================
     function parseTimeToSeconds(timeStr) {
       let seconds = 0;
@@ -453,6 +428,31 @@
       return seconds;
     }
 
+    // Функция для пересчета строки ингредиентов
+    function multiplyIngredients(craftStr, multiplier) {
+      if (multiplier === 1) return craftStr; // Если 1, оставляем как есть
+      
+      return craftStr.split(',').map(part => {
+        part = part.trim();
+        // Ищем "х[цифры]" или "[цифры] гр" и т.д.
+        // Ищем число после 'х' или 'x'
+        const matchX = part.match(/^[хx](\d+)\s*(.*)/i);
+        if (matchX) {
+          const newCount = parseInt(matchX[1]) * multiplier;
+          return `х${newCount} ${matchX[2]}`;
+        }
+        
+        // Ищем просто число в начале (например, "500 гр")
+        const matchNum = part.match(/^(\d+)\s*(.*)/i);
+        if (matchNum) {
+          const newCount = parseInt(matchNum[1]) * multiplier;
+          return `${newCount} ${matchNum[2]}`;
+        }
+
+        return part; // Если нет числа (например, "Травы")
+      }).join(', ');
+    }
+
     // ==========================================
     // 3. ГЕНЕРАЦИЯ ТАБЛИЦ
     // ==========================================
@@ -461,11 +461,14 @@
       let html = '';
       categories.forEach((cat) => {
         let rowsHtml = '';
-        cat.rows.forEach(row => {
+        cat.rows.forEach((row, index) => {
+          // Уникальный ID для строки, чтобы обновлять ингредиенты
+          const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
+          
           rowsHtml += `
-            <tr>
+            <tr id="${rowId}">
               <td class="name-cell">${row.name}</td>
-              <td class="craft-cell">${row.craft}</td>
+              <td class="craft-cell" id="craft-${rowId}">${row.craft}</td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
               <td>${row.exp1}</td>
               <td>${row.exp2}</td>
@@ -474,12 +477,20 @@
               <td style="color: var(--gold); font-weight: 700;">${row.time2}</td>
               <td style="color: var(--gold); font-weight: 700;">${row.time3}</td>
               <td class="bonus-cell">${row.bonus}</td>
-              <td><button class="btn-timer-start" onclick="openPortionModal('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}')">⏱</button></td>
+              <td style="display: flex; gap: 0.3rem; align-items: center; justify-content: center;">
+                <!-- ВЫПАДАЮЩЕЕ МЕНЮ -->
+                <select class="qty-select" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
+                  <option value="1">1 шт</option>
+                  <option value="2">2 шт</option>
+                  <option value="3">3 шт</option>
+                </select>
+                <!-- КНОПКА ТАЙМЕРА -->
+                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', ${row.portions || 1})">⏱</button>
+              </td>
             </tr>
           `;
         });
         
-        // Добавляем класс event-accordion, если это ивентовое блюдо
         const accordionClass = cat.isEvent ? 'event-accordion' : '';
 
         html += `
@@ -504,7 +515,7 @@
                         <th>⏱ Время (2)</th>
                         <th>⏱ Время (3)</th>
                         <th style="min-width: 150px;">Бонус</th>
-                        <th>Действие</th>
+                        <th>Кол-во и Действие</th>
                       </tr>
                     </thead>
                     <tbody>${rowsHtml}</tbody>
@@ -518,44 +529,32 @@
       container.innerHTML = html;
     }
 
-    // ==========================================
-    // 4. ЛОГИКА МОДАЛЬНОГО ОКНА ВЫБОРА
-    // ==========================================
-    let pendingDish = null;
+    // Меняем кол-во ингредиентов при выборе в селекте
+    window.changeQty = function(rowId, originalCraft, t1, t2, t3, multiplier) {
+      const craftCell = document.getElementById(`craft-${rowId}`);
+      craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
+      
+      // Обновляем кнопку таймера, чтобы она знала, сколько порций запускать
+      const btn = document.querySelector(`#${rowId} .btn-timer-start`);
+      btn.setAttribute('onclick', `startTimerFromTable('${btn.dataset.name}', '${t1}', '${t2}', '${t3}', ${multiplier})`);
+    }
 
-    window.openPortionModal = function(dishName, t1, t2, t3) {
+    // Запуск таймера прямо из таблицы
+    window.startTimerFromTable = function(dishName, t1, t2, t3, portions) {
       if (currentTimer && Date.now() < currentTimer.endTime) {
         if (!confirm('У вас уже запущен таймер. Заменить его новым?')) return;
       }
 
-      pendingDish = { name: dishName, t1: t1, t2: t2, t3: t3 };
-      
-      document.getElementById('portionTitle').textContent = `Сколько порций "${dishName}"?`;
-      document.getElementById('time1').textContent = t1;
-      document.getElementById('time2').textContent = t2;
-      document.getElementById('time3').textContent = t3;
-      
-      document.getElementById('portionModal').classList.add('active');
-    }
-
-    window.closePortionModal = function() {
-      document.getElementById('portionModal').classList.remove('active');
-      pendingDish = null;
-    }
-
-    window.confirmPortions = function(portions) {
-      if (!pendingDish) return;
-      
       let timeStr = '';
-      if (portions === 1) timeStr = pendingDish.t1;
-      if (portions === 2) timeStr = pendingDish.t2;
-      if (portions === 3) timeStr = pendingDish.t3;
+      if (portions === 1) timeStr = t1;
+      if (portions === 2) timeStr = t2;
+      if (portions === 3) timeStr = t3;
 
       const durationSeconds = parseTimeToSeconds(timeStr);
       const endTime = Date.now() + (durationSeconds * 1000);
       
       currentTimer = { 
-        name: pendingDish.name, 
+        name: dishName, 
         emoji: '🍲', 
         duration: durationSeconds, 
         endTime: endTime,
@@ -567,13 +566,12 @@
       
       localStorage.setItem('culinary_timer', JSON.stringify(currentTimer));
       
-      closePortionModal();
       restoreTimerUI(currentTimer);
       startTimerTick();
     }
 
     // ==========================================
-    // 5. КАСТОМНАЯ ОТМЕНА ТАЙМЕРА
+    // 4. КАСТОМНАЯ ОТМЕНА ТАЙМЕРА
     // ==========================================
     window.openCancelModal = function() {
       document.getElementById('cancelConfirmModal').classList.add('active');
@@ -594,7 +592,7 @@
     }
 
     // ==========================================
-    // 6. ЛОГИКА ТАЙМЕРА И УСКОРЕНИЯ
+    // 5. ЛОГИКА ТАЙМЕРА И УСКОРЕНИЯ
     // ==========================================
     let timerInterval = null;
     let currentTimer = null;
@@ -834,7 +832,7 @@
     }
 
     // ==========================================
-    // 7. ОБЩИЕ ФУНКЦИИ И ЗАПУСК
+    // 6. ОБЩИЕ ФУНКЦИИ И ЗАПУСК
     // ==========================================
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
