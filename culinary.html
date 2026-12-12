@@ -47,28 +47,33 @@
     .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
     .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
+    /* Стили для выпадающих меню (Аккордеонов) */
     section.block { padding: 0.4rem 2rem; max-width: 1400px; margin: 0 auto; }
-    .accordion { max-width: 1300px; margin: 0 auto 0.15rem; }
-    .accordion-header { font-weight: 700; font-size: 1.1rem; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 1rem; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; cursor: pointer; transition: 0.2s; }
-    .accordion-header:hover { border-color: var(--accent); transform: translateX(4px); }
-    .accordion-header .header-left { display: flex; align-items: center; gap: 0.5rem; }
-    .accordion-header .icon { font-size: 1.25rem; }
-    .accordion-header .arrow { font-size: 0.9rem; color: var(--accent); transition: transform 0.3s ease; }
+    .accordion { max-width: 1300px; margin: 0 auto 0.8rem; }
+    .accordion-header { font-weight: 700; font-size: 1.1rem; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.8rem 1.2rem; background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; cursor: pointer; transition: 0.2s; user-select: none; }
+    .accordion-header:hover { border-color: var(--accent); transform: translateX(4px); background: rgba(192, 57, 43, 0.05); }
+    .accordion-header .header-left { display: flex; align-items: center; gap: 0.8rem; }
+    .accordion-header .icon { font-size: 1.4rem; }
+    .accordion-header .arrow { font-size: 1rem; color: var(--accent); transition: transform 0.3s ease; }
     .accordion-header.active .arrow { transform: rotate(180deg); }
-    .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease, margin-top 0.2s ease; }
-    .accordion-content.open { margin-top: 0.4rem; }
-
-    .table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
-    .cook-table { width: 100%; border-collapse: collapse; min-width: 1400px; font-size: 0.8rem; }
-    .cook-table thead { background: rgba(192, 57, 43, 0.15); border-bottom: 2px solid var(--accent); }
-    .cook-table thead th { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: var(--text); padding: 0.75rem 0.5rem; text-align: center; white-space: nowrap; border-right: 1px solid var(--border); vertical-align: middle; }
-    .cook-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
-    .cook-table tbody tr:hover { background: rgba(192, 57, 43, 0.08); }
-    .cook-table tbody td { padding: 0.5rem; vertical-align: middle; border-right: 1px solid var(--border); color: var(--text); font-size: 0.8rem; line-height: 1.4; text-align: center; }
+    .accordion-header.active { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: rgba(192, 57, 43, 0.08); }
     
-    .name-cell { font-weight: 700; color: var(--text); white-space: nowrap; text-align: left !important; }
-    .craft-cell { color: var(--muted); text-align: left !important; min-width: 150px; }
-    .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; max-width: 200px; text-align: left !important; }
+    .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease; border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; background: var(--panel); }
+    .accordion-content.open { display: block; }
+
+    .table-wrapper { overflow-x: auto; }
+    .cook-table { width: 100%; border-collapse: collapse; min-width: 1200px; font-size: 0.8rem; }
+    .cook-table thead { background: rgba(192, 57, 43, 0.1); border-bottom: 1px solid var(--border); }
+    .cook-table thead th { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); padding: 0.75rem 0.5rem; text-align: center; white-space: nowrap; border-right: 1px solid var(--border); vertical-align: middle; }
+    .cook-table thead th:last-child { border-right: none; }
+    .cook-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+    .cook-table tbody tr:hover { background: rgba(192, 57, 43, 0.05); }
+    .cook-table tbody td { padding: 0.6rem 0.5rem; vertical-align: middle; border-right: 1px solid var(--border); color: var(--text); font-size: 0.8rem; line-height: 1.4; text-align: center; }
+    .cook-table tbody td:last-child { border-right: none; }
+    
+    .name-cell { font-weight: 700; color: var(--text); text-align: left !important; min-width: 150px; }
+    .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
+    .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
     .btn-timer-start {
       background: var(--accent); color: #fff; border: none; border-radius: 4px;
@@ -134,10 +139,10 @@
 
   <section class="page-hero">
     <h1>Таблицы Кулинарии</h1>
-    <p>Полный гайд по прокачке, времени готовки и бонусам для каждой профессии.</p>
+    <p>Выберите категорию блюд, чтобы раскрыть список рецептов.</p>
   </section>
 
-  <!-- Сюда JS будет вставлять блоки -->
+  <!-- Сюда будут автоматически вставляться аккордеоны -->
   <div id="tablesContainer"></div>
 
   <!-- ПЛАВАЮЩИЙ ТАЙМЕР -->
@@ -249,7 +254,7 @@
 Мишленовский десерт "Лесная корона"|х2 Мука, х2 Мед, х1 Вишня, х1 Черника, х1 Сливочное масло|66 \| 22|280 Exp|560 Exp|840 Exp|2 дня|3 дня 8 часов 38 минут|5 дней 58 минут|+1 к регенерации здоровья (10 Минут)
     `;
 
-    // === ПАРСЕР ТЕКСТА ===
+    // === ПАРСЕР ВРЕМЕНИ ===
     function parseTimeToSeconds(timeStr) {
       let seconds = 0;
       const daysMatch = timeStr.match(/(\d+)\s*(день|дня|дней)/i);
@@ -262,14 +267,13 @@
       return seconds;
     }
 
-    // === ГЕНЕРАЦИЯ HTML ===
+    // === ГЕНЕРАЦИЯ АККОРДЕОНОВ ===
     function buildTables() {
       const container = document.getElementById('tablesContainer');
       const lines = rawData.trim().split('\n');
-      let currentCategory = '';
-      let currentIcon = '';
-      let html = '';
-      let isTableOpen = false;
+      
+      let categories = [];
+      let currentCategory = null;
 
       lines.forEach(line => {
         const parts = line.split('|');
@@ -277,87 +281,99 @@
 
         // Если это заголовок категории (2 элемента)
         if (parts.length === 2) {
-          // Закрываем предыдущую таблицу, если она была
-          if (isTableOpen) {
-            html += `</tbody></table></div></div></div></section>`;
-          }
-
-          currentCategory = parts[0];
-          currentIcon = parts[1];
-
-          html += `
-            <section class="block">
-              <div class="accordion">
-                <div class="accordion-header" onclick="toggleAccordion(this)">
-                  <div class="header-left"><span class="icon">${currentIcon}</span><span>${currentCategory}</span></div>
-                  <span class="arrow">▼</span>
-                </div>
-                <div class="accordion-content">
-                  <div class="table-wrapper">
-                    <table class="cook-table">
-                      <thead>
-                        <tr>
-                          <th style="min-width: 150px;">Название рецепта</th>
-                          <th style="min-width: 200px;">Что нужно для крафта</th>
-                          <th>🍴 Еда</th>
-                          <th>⭐ Опыт (1)</th>
-                          <th>⭐ Опыт (2)</th>
-                          <th>⭐ Опыт (3)</th>
-                          <th>⏱ Время (1)</th>
-                          <th>⏱ Время (2)</th>
-                          <th>⏱ Время (3)</th>
-                          <th style="min-width: 150px;">Бонус</th>
-                          <th>Действие</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-          `;
-          isTableOpen = true;
+          currentCategory = {
+            title: parts[0],
+            icon: parts[1],
+            rows: []
+          };
+          categories.push(currentCategory);
           return;
         }
 
-        // Если это строка с рецептом (11 элементов)
-        if (parts.length >= 11) {
-          const name = parts[0];
-          const craft = parts[1];
-          const food = parts[2].replace(/\\/g, ''); // Убираем экранирование
-          const exp1 = parts[3];
-          const exp2 = parts[4];
-          const exp3 = parts[5];
-          const time1 = parts[6];
-          const time2 = parts[7];
-          const time3 = parts[8];
-          const bonus = parts[9] !== '---' ? parts[9] : '—';
-          
-          const timeSec1 = parseTimeToSeconds(time1);
-
-          html += `
-            <tr>
-              <td class="name-cell">${name}</td>
-              <td class="craft-cell">${craft}</td>
-              <td style="color: var(--blue); font-weight: 700;">${food}</td>
-              <td>${exp1}</td>
-              <td>${exp2}</td>
-              <td>${exp3}</td>
-              <td style="color: var(--gold); font-weight: 700;">${time1}</td>
-              <td style="color: var(--gold); font-weight: 700;">${time2}</td>
-              <td style="color: var(--gold); font-weight: 700;">${time3}</td>
-              <td class="bonus-cell">${bonus}</td>
-              <td><button class="btn-timer-start" onclick="startTimer('${name.replace(/'/g, "\\'")}', ${timeSec1}, '🍲')">⏱</button></td>
-            </tr>
-          `;
+        // Если это строка с рецептом
+        if (parts.length >= 11 && currentCategory) {
+          currentCategory.rows.push({
+            name: parts[0],
+            craft: parts[1],
+            food: parts[2].replace(/\\/g, ''),
+            exp1: parts[3], exp2: parts[4], exp3: parts[5],
+            time1: parts[6], time2: parts[7], time3: parts[8],
+            bonus: parts[9] !== '---' ? parts[9] : '—',
+            timeSec1: parseTimeToSeconds(parts[6])
+          });
         }
       });
 
-      // Закрываем последнюю таблицу
-      if (isTableOpen) {
-        html += `</tbody></table></div></div></div></section>`;
-      }
+      // Генерируем HTML для каждой категории
+      let html = '';
+      categories.forEach((cat, index) => {
+        let rowsHtml = '';
+        
+        cat.rows.forEach(row => {
+          rowsHtml += `
+            <tr>
+              <td class="name-cell">${row.name}</td>
+              <td class="craft-cell">${row.craft}</td>
+              <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
+              <td>${row.exp1}</td>
+              <td>${row.exp2}</td>
+              <td>${row.exp3}</td>
+              <td style="color: var(--gold); font-weight: 700;">${row.time1}</td>
+              <td style="color: var(--gold); font-weight: 700;">${row.time2}</td>
+              <td style="color: var(--gold); font-weight: 700;">${row.time3}</td>
+              <td class="bonus-cell">${row.bonus}</td>
+              <td><button class="btn-timer-start" onclick="startTimer('${row.name.replace(/'/g, "\\'")}', ${row.timeSec1}, '🍲')">⏱</button></td>
+            </tr>
+          `;
+        });
+
+        html += `
+          <section class="block">
+            <div class="accordion">
+              <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
+                <span class="arrow">▼</span>
+              </div>
+              <div class="accordion-content">
+                <div class="table-wrapper">
+                  <table class="cook-table">
+                    <thead>
+                      <tr>
+                        <th style="min-width: 150px;">Название рецепта</th>
+                        <th style="min-width: 200px;">Что нужно для крафта</th>
+                        <th>🍴 Еда</th>
+                        <th>⭐ Опыт (1)</th>
+                        <th>⭐ Опыт (2)</th>
+                        <th>⭐ Опыт (3)</th>
+                        <th>⏱ Время (1)</th>
+                        <th>⏱ Время (2)</th>
+                        <th>⏱ Время (3)</th>
+                        <th style="min-width: 150px;">Бонус</th>
+                        <th>Действие</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rowsHtml}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      });
 
       container.innerHTML = html;
     }
 
-    buildTables();
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+      buildTables();
+      
+      // Открываем первый аккордеон по умолчанию
+      const firstHeader = document.querySelector('.accordion-header');
+      if (firstHeader) toggleAccordion(firstHeader);
+    });
 
     // === ТЕМА И АККОРДЕОН ===
     document.getElementById('themeToggle').addEventListener('click', () => {
