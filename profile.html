@@ -121,12 +121,23 @@
     .status-msg.error { color: var(--accent); }
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
+    
+    /* БАГАЖНИК */
+    .inventory-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; background: rgba(0,0,0,0.02); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); }
+    html.dark .inventory-form { background: rgba(255,255,255,0.02); }
+    .inventory-form .form-group { flex: 1; min-width: 100px; margin: 0; }
+    .inventory-form .btn-save { width: auto; margin: 0; padding: 0 1.2rem; }
+    .inventory-table-wrapper { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+    .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
+    .btn-delete-inv:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
       .quick-actions { grid-template-columns: 1fr; }
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; margin-top: 0.5rem; }
+      .inventory-form { flex-direction: column; }
     }
   </style>
 </head>
@@ -173,6 +184,7 @@
         <div class="tabs-header" id="tabsHeader">
           <button class="tab-btn active" data-tab="tab-stats" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
+          <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Багажник</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
@@ -225,6 +237,43 @@
           </div>
         </div>
 
+        <!-- БАГАЖНИК -->
+        <div id="tab-inventory" class="tab-content">
+          <div class="stats-title">Журнал багажника</div>
+          
+          <div class="inventory-form">
+            <div class="form-group">
+              <label>Дата</label>
+              <input type="date" id="invDate">
+            </div>
+            <div class="form-group">
+              <label>Время</label>
+              <input type="time" id="invTime">
+            </div>
+            <div class="form-group" style="flex: 2;">
+              <label>Что положил</label>
+              <input type="text" id="invItem" placeholder="Например: 500 гр Мясо зайца">
+            </div>
+            <button class="btn-save" onclick="addInventoryItem()">➕ Добавить</button>
+          </div>
+
+          <div class="inventory-table-wrapper">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th style="width: 120px;">Дата</th>
+                  <th style="width: 80px;">Время</th>
+                  <th>Что положил</th>
+                  <th style="width: 60px; text-align: center;">Удалить</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody">
+                <tr><td colspan="4" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div id="tab-giveaways" class="tab-content">
           <div class="stats-title">🎁 Розыгрыши</div>
           <div id="giveawayLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
@@ -259,6 +308,7 @@
             </div>
           </div>
         </div>
+
       </div>
     </div>
   </section>
@@ -283,7 +333,6 @@
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
 
-    // Тема
     (function () {
       const btn = document.getElementById('themeToggle');
       if (!btn) return;
@@ -293,7 +342,6 @@
       });
     })();
 
-    // Toast
     window.toast = function(message, type = 'success', duration = 3500) {
       const c = document.getElementById('toastContainer');
       if (!c) { console.log(`[toast] ${message}`); return; }
@@ -307,7 +355,6 @@
       el.addEventListener('click', rm);
     };
 
-    // Вкладки
     window.switchTab = function(evt, tabId) {
       if (evt) evt.preventDefault();
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -316,7 +363,9 @@
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       const tc = document.getElementById(tabId);
       if (tc) tc.classList.add('active');
+      
       if (tabId === 'tab-history') loadHistory();
+      if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
     };
@@ -360,6 +409,13 @@
         }
         if (!session) { window.location.href = 'login.html'; return; }
         currentUser = session.user;
+
+        // Инициализация даты для багажника
+        const now = new Date();
+        const dateEl = document.getElementById('invDate');
+        const timeEl = document.getElementById('invTime');
+        if (dateEl) dateEl.value = now.toISOString().split('T')[0];
+        if (timeEl) timeEl.value = now.toTimeString().slice(0, 5);
 
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
 
@@ -439,6 +495,7 @@
           document.getElementById('avatarBox').style.cursor = 'default';
           document.getElementById('tabSettingsBtn').style.display = 'none';
           document.getElementById('avatarUrlGroup').style.display = 'none';
+          document.getElementById('tab-inventory').style.display = 'none'; // Скрываем багажник при просмотре чужого профиля
         }
       } catch (err) {
         console.error('initProfile fatal:', err);
@@ -449,6 +506,83 @@
       }
     }
 
+    // ==========================================
+    // БАГАЖНИК (INVENTORY)
+    // ==========================================
+    async function loadInventory() {
+      const tbody = document.getElementById('inventoryTableBody');
+      if (!tbody || !currentUser) return;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>`;
+
+      const { data, error } = await supabase
+        .from('inventory')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('date', { ascending: false })
+        .order('time', { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--accent);">Ошибка: ${error.message}</td></tr>`;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted);">Записей пока нет.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.map(item => `
+        <tr>
+          <td>${item.date}</td>
+          <td>${item.time.slice(0, 5)}</td>
+          <td>${item.item_text}</td>
+          <td style="text-align: center;">
+            <button class="btn-delete-inv" onclick="deleteInventoryItem('${item.id}')">🗑</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    window.addInventoryItem = async function() {
+      const date = document.getElementById('invDate').value;
+      const time = document.getElementById('invTime').value;
+      const text = document.getElementById('invItem').value.trim();
+
+      if (!date || !time || !text) {
+        toast('Заполните все поля!', 'error');
+        return;
+      }
+
+      const { error } = await supabase.from('inventory').insert([{
+        user_id: currentUser.id,
+        date: date,
+        time: time,
+        item_text: text
+      }]);
+
+      if (error) {
+        toast('Ошибка: ' + error.message, 'error');
+      } else {
+        toast('Запись добавлена!', 'success');
+        document.getElementById('invItem').value = '';
+        loadInventory();
+      }
+    };
+
+    window.deleteInventoryItem = async function(id) {
+      if (!confirm('Удалить эту запись?')) return;
+      const { error } = await supabase.from('inventory').delete().eq('id', id);
+      if (error) {
+        toast('Ошибка удаления: ' + error.message, 'error');
+      } else {
+        toast('Удалено', 'success');
+        loadInventory();
+      }
+    };
+
+    // ==========================================
+    // ИСТОРИЯ, УЧАСТНИКИ, РОЗЫГРЫШИ И Т.Д.
+    // ==========================================
     async function loadHistory() {
       if (!targetUserId) return;
       const loader = document.getElementById('historyLoader');
