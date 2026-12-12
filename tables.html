@@ -140,30 +140,11 @@
     .btn-speedup:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
     .speedup-cooldown { font-size: 0.7rem; color: var(--accent); font-weight: 800; }
 
-    /* НОВАЯ КНОПКА ОТМЕНЫ (ГОРИЗОНТАЛЬНАЯ) */
     .btn-cancel-horizontal {
-      width: 100%; 
-      padding: 0.4rem; 
-      background: rgba(192, 57, 43, 0.1); 
-      border: 1px solid rgba(192, 57, 43, 0.4); 
-      color: var(--accent);
-      border-radius: 4px; 
-      font-weight: 700; 
-      font-family: inherit; 
-      font-size: 0.75rem; 
-      cursor: pointer; 
-      display: flex; 
-      justify-content: center; 
-      align-items: center; 
-      gap: 0.5rem; 
-      transition: 0.2s; 
-      margin-top: 0.5rem;
+      width: 100%; padding: 0.4rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent);
+      border-radius: 4px; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.5rem;
     }
-    .btn-cancel-horizontal:hover { 
-      background: var(--accent); 
-      color: #fff; 
-      border-color: var(--accent);
-    }
+    .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
     #timerWidget.collapsed { width: 200px; }
     #timerWidget.collapsed .timer-body { display: none; }
@@ -182,6 +163,12 @@
     .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
+
+    /* АНИМАЦИЯ ДЛЯ УВЕДОМЛЕНИЯ */
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
 
     @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } }
   </style>
@@ -285,7 +272,6 @@
           Доступно через: <span id="cdTimer">60:00</span>
         </div>
 
-        <!-- ГОРИЗОНТАЛЬНАЯ КНОПКА ОТМЕНЫ -->
         <button class="btn-cancel-horizontal" onclick="openCancelModal()">
           ✖ Отменить готовку
         </button>
@@ -583,6 +569,7 @@
     let timerInterval = null;
     let currentTimer = null;
     let cooldownInterval = null;
+    let speedupNotified = false;
 
     function loadSavedTimer() {
       const saved = localStorage.getItem('culinary_timer');
@@ -622,7 +609,7 @@
       const savedMins = Math.floor((timer.savedSeconds || 0) / 60);
       document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMins} мин`;
 
-      const cooldownMs = 60 * 60 * 1000;
+      const cooldownMs = 60 * 60 * 1000; // 1 час
       const timeSinceLast = Date.now() - (timer.lastSpeedupTime || 0);
       
       const btn = document.getElementById('btnSpeedup');
@@ -631,6 +618,7 @@
       if (timeSinceLast < cooldownMs && timer.speedups > 0) {
         btn.disabled = true;
         cdText.style.display = 'block';
+        speedupNotified = false; // Сбрасываем флаг, так как кулдаун начался
         
         if (!cooldownInterval) {
           cooldownInterval = setInterval(() => {
@@ -640,6 +628,12 @@
               cooldownInterval = null;
               document.getElementById('speedupCooldown').style.display = 'none';
               document.getElementById('btnSpeedup').disabled = false;
+              
+              // Вызываем уведомление
+              if (!speedupNotified) {
+                triggerSpeedupNotification();
+                speedupNotified = true;
+              }
             } else {
               const m = Math.floor(remaining / 60000);
               const s = Math.floor((remaining % 60000) / 1000);
@@ -654,6 +648,51 @@
           clearInterval(cooldownInterval);
           cooldownInterval = null;
         }
+      }
+    }
+
+    // === ФУНКЦИЯ УВЕДОМЛЕНИЙ ===
+    function triggerSpeedupNotification() {
+      // 1. Звук
+      try {
+        const audio = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+        audio.play();
+      } catch(e) {}
+
+      // 2. Всплывающее окно (Toast)
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed; top: 20px; right: 20px; background: var(--green); color: white;
+        padding: 15px 20px; border-radius: 8px; font-family: 'Overpass', sans-serif;
+        font-weight: bold; z-index: 9999; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        animation: slideIn 0.3s ease;
+      `;
+      toast.innerHTML = `⚡ Ускорение готово!<br><span style="font-size: 0.8rem; font-weight: normal;">Можно ускорить "${currentTimer.name}"</span>`;
+      document.body.appendChild(toast);
+
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 5000);
+
+      // 3. Мигание вкладки
+      let originalTitle = document.title;
+      let isBlinking = true;
+      let blinkInterval = setInterval(() => {
+        document.title = isBlinking ? '⚡ УСКОРЕНИЕ!' : originalTitle;
+        isBlinking = !isBlinking;
+      }, 1000);
+
+      window.addEventListener('focus', () => {
+        clearInterval(blinkInterval);
+        document.title = originalTitle;
+      }, { once: true });
+
+      // 4. Системное уведомление
+      if (Notification.permission === 'granted') {
+        new Notification('La Muerte | Кухня', {
+          body: `Ускорение для блюда "${currentTimer.name}" снова доступно!`,
+          icon: 'https://cdn-icons-png.flaticon.com/512/2621/2621040.png'
+        });
+      } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission();
       }
     }
 
@@ -767,7 +806,7 @@
 
     window.closeTimer = function(e) {
       if (e) e.stopPropagation();
-      openCancelModal(); // ТЕПЕРЬ ВЫЗЫВАЕТСЯ КАСТОМНОЕ ОКНО
+      openCancelModal();
     }
 
     // ==========================================
@@ -792,6 +831,7 @@
       }
     }
 
+    // Запуск
     buildTables();
     loadSavedTimer();
   </script>
