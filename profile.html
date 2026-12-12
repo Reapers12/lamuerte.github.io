@@ -458,6 +458,15 @@
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
 
+    // ХЕЛПЕР ДЛЯ ПОЛУЧЕНИЯ ЛОКАЛЬНОЙ ДАТЫ (без сдвигов UTC)
+    function getLocalDateString() {
+      const d = new Date();
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
     (function () {
       const btn = document.getElementById('themeToggle');
       if (!btn) return;
@@ -540,10 +549,11 @@
         if (!session) { window.location.href = 'login.html'; return; }
         currentUser = session.user;
 
+        // ИСПОЛЬЗУЕМ ЛОКАЛЬНОЕ ВРЕМЯ ВМЕСТО UTC
         const now = new Date();
         const dateEl = document.getElementById('invDate');
         const timeEl = document.getElementById('invTime');
-        if (dateEl) dateEl.value = now.toISOString().split('T')[0];
+        if (dateEl) dateEl.value = getLocalDateString();
         if (timeEl) timeEl.value = now.toTimeString().slice(0, 5);
 
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
@@ -789,7 +799,7 @@
       document.getElementById('invSpent').value = '';
 
       const now = new Date();
-      document.getElementById('invDate').value = now.toISOString().split('T')[0];
+      document.getElementById('invDate').value = getLocalDateString(); // ИСПОЛЬЗУЕМ ЛОКАЛЬНОЕ ВРЕМЯ
       document.getElementById('invTime').value = now.toTimeString().slice(0, 5);
       document.getElementById('invType').value = 'deposit';
 
@@ -812,7 +822,8 @@
         toast('Заполните дату, время и что положили!', 'error');
         return;
       }
-      if (payload.date > new Date().toISOString().slice(0, 10)) {
+      // ПРОВЕРКА НА БУДУЩЕЕ ТОЖЕ ПО ЛОКАЛЬНОМУ ВРЕМЕНИ
+      if (payload.date > getLocalDateString()) {
         toast('Дата не может быть в будущем', 'error');
         return;
       }
