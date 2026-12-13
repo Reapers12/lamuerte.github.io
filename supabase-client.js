@@ -1,5 +1,4 @@
 // supabase-client.js — единая инициализация Supabase с обработкой ошибок
-// Использование: import { supabase, safeQuery, showToast } from './supabase-client.js';
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -14,12 +13,9 @@ try {
   showToast('⚠️ Нет связи с сервером. Проверьте интернет.', 'error', 10000);
 }
 
-// === Универсальный toast (если ещё нет на странице) ===
 export function showToast(message, type = 'error', duration = 5000) {
-  // Если на странице есть свой toast — используем его
   if (window.toast) return window.toast(message, type, duration);
 
-  // Иначе — минимальный свой
   let container = document.getElementById('globalToast');
   if (!container) {
     container = document.createElement('div');
@@ -30,13 +26,13 @@ export function showToast(message, type = 'error', duration = 5000) {
     `;
     document.body.appendChild(container);
   }
-  const colors = {
-    error: '#c0392b', success: '#2e7d32', info: '#3498db'
-  };
+  const isDark = document.documentElement.classList.contains('dark');
+  const colors = { error: '#c0392b', success: '#2e7d32', info: '#3498db' };
   const icons = { error: '❌', success: '✅', info: 'ℹ️' };
   const el = document.createElement('div');
   el.style.cssText = `
-    background: #fff; color: #1a1a1a;
+    background: ${isDark ? '#222' : '#fff'}; 
+    color: ${isDark ? '#eaeaea' : '#1a1a1a'};
     padding: 0.8rem 1rem; border-radius: 8px;
     border-left: 4px solid ${colors[type] || colors.info};
     box-shadow: 0 4px 15px rgba(0,0,0,0.15);
@@ -48,7 +44,6 @@ export function showToast(message, type = 'error', duration = 5000) {
   setTimeout(() => el.remove(), duration);
 }
 
-// === Обёртка для запросов с обработкой ошибок ===
 export async function safeQuery(promise, fallbackMessage = 'Ошибка запроса') {
   try {
     const result = await promise;
