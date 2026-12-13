@@ -3,209 +3,333 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Вход / Регистрация — La Muerte</title>
-  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Вход — La Muerte</title>
+  <script>
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --bg: #0a0a0a; --panel: rgba(17,17,17,0.95); --border: #222;
-      --text: #eaeaea; --muted: #999; --accent: #c0392b; --green: #4caf50; --gold: #d4af37;
+      --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
+      --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
+      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
     }
+    html.dark {
+      --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
+      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
+      --bg-overlay: rgba(0, 0, 0, 0.85);
+    }
+    html, body { transition: background 0.4s ease, color 0.4s ease; }
     body {
-      font-family: 'Overpass', sans-serif; background: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80') center/cover fixed;
-      background-color: #050505; color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh;
+      font-family: 'Overpass', sans-serif;
+      background: var(--bg-image) center/cover no-repeat fixed;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
     }
-    body::before { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: -1; }
-    .auth-box {
-      background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent);
-      padding: 2.5rem; border-radius: 12px; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
+
+    .auth-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      border-top: 3px solid var(--accent);
     }
-    .auth-box h1 { text-align: center; margin-bottom: 1.5rem; font-size: 1.8rem; font-weight: 800; }
-    .auth-box h1 span { color: var(--accent); }
-    .tabs { display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
-    .tabs button {
-      flex: 1; padding: 0.8rem; background: transparent; border: none; color: var(--muted);
-      font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; border-bottom: 2px solid transparent;
+    .auth-logo {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
     }
-    .tabs button.active { color: #fff; border-bottom-color: var(--accent); }
-    .auth-view { display: none; }
-    .auth-view.active { display: block; }
-    .form-group { margin-bottom: 1.2rem; }
-    .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
-    .password-wrapper { position: relative; display: flex; align-items: center; }
+    .auth-logo span { color: var(--accent); }
+    .auth-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
     .form-group input {
-      width: 100%; padding: 0.8rem; padding-right: 2.5rem;
-      background: #050505; border: 1px solid #333; color: #fff;
-      border-radius: 6px; font-family: inherit; transition: border 0.2s; font-size: 1rem;
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
     }
-    .form-group input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px rgba(192,57,43,0.3); }
-    .toggle-password {
-      position: absolute; right: 0.8rem; background: transparent; border: none;
-      color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: color 0.2s; z-index: 2;
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2);
     }
-    .toggle-password:hover { color: var(--text); }
-    .toggle-password svg { width: 18px; height: 18px; }
-    .btn {
-      width: 100%; padding: 0.9rem; background: var(--accent); color: #fff; border: none;
-      border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1rem; letter-spacing: 1px;
+    .form-group input.invalid {
+      border-color: var(--accent);
     }
-    .btn:hover { background: #a93226; transform: translateY(-2px); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .msg { text-align: center; margin-top: 1rem; font-size: 0.9rem; color: var(--green); display: none; font-weight: 600; }
-    .msg.error { color: var(--accent); }
-    .back-link { display: block; text-align: center; margin-top: 1.5rem; color: #666; text-decoration: none; font-size: 0.85rem; transition: 0.2s; }
-    .back-link:hover { color: #fff; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-primary:hover:not(:disabled) { background: #a93226; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      font-size: 0.85rem;
+    }
+    .link-row a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .link-row a:hover { text-decoration: underline; }
+
+    .error-msg {
+      padding: 0.8rem 1rem;
+      background: rgba(192, 57, 43, 0.1);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .success-msg {
+      padding: 0.8rem 1rem;
+      background: rgba(46, 125, 50, 0.1);
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      color: var(--green);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .success-msg.show { display: block; }
+
+    .theme-toggle {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .theme-toggle:hover { color: var(--gold); border-color: var(--gold); }
+    .theme-toggle .icon-moon { display: none; }
+    html.dark .theme-toggle .icon-sun { display: none; }
+    html.dark .theme-toggle .icon-moon { display: block; }
+    .theme-toggle svg { width: 16px; height: 16px; }
+
+    @media (max-width: 500px) {
+      .auth-card { padding: 1.75rem 1.25rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="auth-box">
-    <h1>LA <span>MUERTE</span></h1>
-    <div class="tabs">
-      <button class="active" onclick="switchTab('login')" id="tabLogin">Вход</button>
-      <button onclick="switchTab('register')" id="tabRegister">Регистрация</button>
-    </div>
+  <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
 
-    <div class="auth-view active" id="loginForm">
-      <div class="form-group">
-        <label>Email (почта)</label>
-        <input type="email" id="loginEmail" placeholder="your@email.com">
-      </div>
-      <div class="form-group">
-        <label>Пароль</label>
-        <div class="password-wrapper">
-          <input type="password" id="loginPass" placeholder="••••••••">
-          <button type="button" class="toggle-password" onclick="togglePassword('loginPass')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </div>
-      </div>
-      <button class="btn" id="loginBtn" onclick="doLogin()">Войти</button>
-    </div>
+  <div class="auth-card">
+    <div class="auth-logo">LA <span>MUERTE</span></div>
+    <p class="auth-subtitle">Вход в личный кабинет</p>
 
-    <div class="auth-view" id="registerForm">
-      <div class="form-group">
-        <label>Ваш Никнейм (для игры)</label>
-        <input type="text" id="regNickname" placeholder="Например: Kai Muerte">
-      </div>
-      <div class="form-group">
-        <label>Email (почта)</label>
-        <input type="email" id="regEmail" placeholder="your@email.com">
-      </div>
-      <div class="form-group">
-        <label>Пароль (мин. 6 символов)</label>
-        <div class="password-wrapper">
-          <input type="password" id="regPass" placeholder="••••••••">
-          <button type="button" class="toggle-password" onclick="togglePassword('regPass')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
-        </div>
-      </div>
-      <button class="btn" id="registerBtn" onclick="doRegister()">Зарегистрироваться</button>
-    </div>
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="success-msg" id="successMsg"></div>
 
-    <div class="msg" id="authMsg"></div>
-    <a href="index.html" class="back-link">← Вернуться на главную</a>
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Пароль</label>
+        <input type="password" id="password" placeholder="Минимум 6 символов" autocomplete="current-password" required minlength="6">
+      </div>
+      <button type="submit" class="btn-primary" id="loginBtn">Войти</button>
+    </form>
+
+    <div class="link-row">
+      <a href="#" onclick="showResetPassword(event)">Забыли пароль?</a>
+      <a href="register.html">Нет аккаунта? Регистрация</a>
+    </div>
   </div>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    // Если уже залогинен — сразу в ЛК
-    (async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) window.location.href = 'profile.html';
-    })();
-
-    window.togglePassword = function(id) {
-      const input = document.getElementById(id);
-      input.type = input.type === 'password' ? 'text' : 'password';
-    };
-
-    function switchTab(tab) {
-      document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
-      document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
-      document.getElementById('loginForm').classList.toggle('active', tab === 'login');
-      document.getElementById('registerForm').classList.toggle('active', tab === 'register');
-      hideMsg();
+    // === ОБРАБОТКА ОШИБОК CDN ===
+    let supabase;
+    try {
+      const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+      supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    } catch (err) {
+      showError('⚠️ Нет связи с сервером. Проверьте интернет и обновите страницу.');
+      throw err;
     }
-    window.switchTab = switchTab;
 
-    function showMsg(text, isError = false) {
-      const msg = document.getElementById('authMsg');
-      msg.textContent = text;
-      msg.className = isError ? 'msg error' : 'msg';
-      msg.style.display = 'block';
+    function showError(text) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = text;
+      el.classList.add('show');
+      document.getElementById('successMsg').classList.remove('show');
     }
-    function hideMsg() { document.getElementById('authMsg').style.display = 'none'; }
+    function showSuccess(text) {
+      const el = document.getElementById('successMsg');
+      el.textContent = text;
+      el.classList.add('show');
+      document.getElementById('errorMsg').classList.remove('show');
+    }
+    function clearMessages() {
+      document.getElementById('errorMsg').classList.remove('show');
+      document.getElementById('successMsg').classList.remove('show');
+    }
 
-    window.doRegister = async function() {
-      const nickname = document.getElementById('regNickname').value.trim();
-      const email = document.getElementById('regEmail').value.trim();
-      const pass = document.getElementById('regPass').value;
-      const btn = document.getElementById('registerBtn');
+    // === Валидация ===
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
 
-      if (!nickname || !email || !pass) return showMsg('Заполните все поля!', true);
-      if (pass.length < 6) return showMsg('Пароль должен быть от 6 символов!', true);
+    // === Логин ===
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMessages();
 
-      btn.disabled = true;
-      btn.textContent = 'Регистрация...';
-
-      try {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password: pass,
-          options: { data: { nickname } }
-        });
-        if (error) throw error;
-
-        if (!data.session) {
-          // Подтверждение email включено
-          showMsg('Регистрация успешна. Подтвердите email и войдите.', false);
-          setTimeout(() => switchTab('login'), 2000);
-          return;
-        }
-
-        showMsg('Успешная регистрация! Переход...');
-        setTimeout(() => { window.location.href = 'profile.html'; }, 800);
-      } catch (error) {
-        console.error(error);
-        showMsg('Ошибка: ' + (error.message || 'неизвестно'), true);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Зарегистрироваться';
-      }
-    };
-
-    window.doLogin = async function() {
-      const email = document.getElementById('loginEmail').value.trim();
-      const pass = document.getElementById('loginPass').value;
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
       const btn = document.getElementById('loginBtn');
 
-      if (!email || !pass) return showMsg('Заполните все поля!', true);
+      if (!validateEmail(email)) {
+        showError('Введите корректный email.');
+        document.getElementById('email').classList.add('invalid');
+        return;
+      }
+      if (password.length < 6) {
+        showError('Пароль должен быть не короче 6 символов.');
+        document.getElementById('password').classList.add('invalid');
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = 'Вход...';
 
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password: pass });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (!data.session) throw new Error('Сессия не создана');
 
-        showMsg('Успешный вход! Переход...');
-        setTimeout(() => { window.location.href = 'profile.html'; }, 600);
-      } catch (error) {
-        console.error(error);
-        showMsg('Неверный email или пароль!', true);
-      } finally {
+        // Успешный вход — редирект в ЛК
+        window.location.href = 'profile.html';
+      } catch (err) {
+        console.error(err);
+        // Понятные сообщения для пользователя
+        let msg = 'Ошибка входа. Попробуйте ещё раз.';
+        if (err.message) {
+          if (err.message.includes('Invalid login credentials')) {
+            msg = 'Неверный email или пароль.';
+          } else if (err.message.includes('Email not confirmed')) {
+            msg = 'Email не подтверждён. Проверьте почту.';
+          } else if (err.message.includes('network')) {
+            msg = 'Нет связи с сервером. Проверьте интернет.';
+          } else {
+            msg = err.message;
+          }
+        }
+        showError(msg);
         btn.disabled = false;
         btn.textContent = 'Войти';
       }
+    });
+
+    // === Восстановление пароля ===
+    window.showResetPassword = async function(e) {
+      if (e) e.preventDefault();
+      const email = prompt('Введите email, на который зарегистрирован аккаунт:');
+      if (!email) return;
+      if (!validateEmail(email)) {
+        showError('Введите корректный email.');
+        return;
+      }
+
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/reset-password.html'
+        });
+        if (error) throw error;
+        showSuccess('✅ Письмо с инструкцией отправлено на ' + email + '. Проверьте почту.');
+      } catch (err) {
+        console.error(err);
+        showError('Не удалось отправить письмо: ' + (err.message || 'неизвестная ошибка'));
+      }
     };
+
+    // === Переключение темы ===
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // === Снятие красной обводки при вводе ===
+    document.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => inp.classList.remove('invalid'));
+    });
+
+    // === Если уже авторизован — сразу в ЛК ===
+    (async function() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) window.location.href = 'profile.html';
+      } catch (e) { /* игнорируем */ }
+    })();
   </script>
 </body>
 </html>
