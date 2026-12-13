@@ -127,40 +127,6 @@
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* ========================================== */
-    /* СТИЛИ ДЛЯ ВКЛАДКИ "МАСТЕРСКАЯ" */
-    /* ========================================== */
-    .workshop-wrapper { max-width: 1300px; margin: 0 auto; padding: 0 2rem; }
-    .ms-block { background: #1a1a1a; border-radius: 12px; margin-bottom: 1.5rem; overflow: hidden; border: 1px solid #333; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
-    .ms-header { display: flex; align-items: center; background: #222; padding: 1rem 1.5rem; border-bottom: 1px solid #333; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-    .ms-header-left { display: flex; align-items: center; gap: 1rem; }
-    .ms-icon-box { width: 50px; height: 50px; background: #2a2a2a; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #999; border: 1px solid #333; }
-    .ms-title { font-size: 1.1rem; font-weight: 700; color: #eaeaea; }
-    .ms-header-right { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .ms-qty-badge { background: #2a2a2a; padding: 0.4rem 1rem; border-radius: 6px; font-weight: 700; font-size: 0.9rem; border: 1px solid #333; color: #eaeaea; }
-    .ms-price-tag { color: #4caf50; font-weight: 800; font-size: 1.1rem; }
-    
-    .ms-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
-    .ms-item { display: flex; align-items: center; justify-content: space-between; background: #2a2a2a; padding: 0.8rem 1rem; border-radius: 8px; gap: 1rem; flex-wrap: wrap; border: 1px solid transparent; transition: 0.2s; }
-    .ms-item:hover { border-color: #444; }
-    
-    .ms-item-left { display: flex; align-items: center; gap: 1rem; flex: 1; min-width: 250px; }
-    .ms-item-icon { width: 40px; height: 40px; background: #1a1a1a; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid #333; }
-    .ms-item-name { font-weight: 600; font-size: 0.95rem; color: #eaeaea; line-height: 1.2; }
-    
-    .ms-item-right { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-    .ms-qty-group { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #999; }
-    .ms-input { width: 60px; padding: 0.4rem; background: #1a1a1a; border: 1px solid #333; border-radius: 6px; color: #eaeaea; font-family: inherit; font-weight: 700; text-align: center; outline: none; }
-    .ms-input:focus { border-color: #c0392b; }
-    .ms-needed { font-weight: 700; color: #eaeaea; }
-    
-    .ms-calc-group { display: flex; align-items: center; gap: 0.5rem; background: #1a1a1a; padding: 0.2rem 0.5rem; border-radius: 6px; border: 1px solid #333; }
-    .ms-btn { background: transparent; border: none; color: #999; font-size: 1.2rem; cursor: pointer; padding: 0 0.3rem; transition: 0.2s; }
-    .ms-btn:hover { color: #eaeaea; }
-    .ms-calc-input { width: 40px; background: transparent; border: none; color: #eaeaea; font-family: inherit; font-weight: 700; text-align: center; outline: none; font-size: 0.85rem; }
-    .ms-calc-price { color: #999; font-size: 0.8rem; border-left: 1px solid #333; padding-left: 0.5rem; }
-    .ms-calc-total { color: #f1c40f; font-size: 0.9rem; font-weight: 700; min-width: 80px; text-align: right; }
-
     /* ТАЙМЕР */
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
@@ -281,6 +247,7 @@
   <div class="tabs-container">
     <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-house', this)">🏠 Дом и Яхта</button>
+    <button class="tab-toggle" onclick="switchTableTab('tab-garage', this)">🚗 Гараж</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-craft', this)">🛠️ Мастерская</button>
   </div>
 
@@ -413,202 +380,165 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- ВКЛАДКА 3: МАСТЕРСКАЯ -->
+  <!-- ВКЛАДКА 3: ГАРАЖ -->
+  <!-- ========================================== -->
+  <div id="tab-garage" class="tab-pane">
+    <section class="block">
+      
+      <!-- Гараж 2 Уровень -->
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🚗</span><span>Гараж 10 гаражных мест, Уровень 2</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <tbody>
+                <tr><td class="cost-cell"><span class="price">1 800 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 1 800 000$</li></ul></td><td class="time-cell">—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 1 ур. — 4 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 2 ур. — 2 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 3 ур. — 1 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 1 ур. — 4 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 2 ур. — 2 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 3 ур. — 1 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Промышленные металлы — 10 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Обработанная древесина — 10 шт</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Гараж 3 Уровень -->
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🚗</span><span>Гараж 10 гаражных мест, Уровень 3</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <tbody>
+                <tr><td class="cost-cell"><span class="price">2 400 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 2 400 000$</li></ul></td><td class="time-cell">—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 1 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 2 ур. — 4 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 3 ур. — 2 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 1 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 2 ур. — 4 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 3 ур. — 2 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Промышленные металлы — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Обработанная древесина — 12 шт</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Гараж 4 Уровень -->
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🚗</span><span>Гараж 10 гаражных мест, Уровень 4</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <tbody>
+                <tr><td class="cost-cell"><span class="price">3 200 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 3 200 000$</li></ul></td><td class="time-cell">—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 1 ур. — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 2 ур. — 6 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Электронное оборудование 3 ур. — 3 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 1 ур. — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 2 ур. — 6 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 3 ур. — 3 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Промышленные металлы — 14 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Обработанная древесина — 14 шт</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- ВКЛАДКА 4: МАСТЕРСКАЯ -->
   <!-- ========================================== -->
   <div id="tab-craft" class="tab-pane">
-    <div class="workshop-wrapper">
+    <section class="block">
       
-      <!-- УРОВЕНЬ 1 -->
-      <div class="ms-block">
-        <div class="ms-header">
-          <div class="ms-header-left">
-            <div class="ms-icon-box">🔗</div>
-            <div class="ms-title">Улучшение мастерской: Уровень 1</div>
-          </div>
-          <div class="ms-header-right">
-            <div class="ms-qty-badge">1 шт</div>
-            <div class="ms-price-tag">$ 150 000</div>
-          </div>
+      <!-- Уровень 1 -->
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🛠️</span><span>Мастерская: Уровень 1</span></div>
+          <span class="arrow">▼</span>
         </div>
-        <div class="ms-body">
-          <!-- Строительные материалы 1 -->
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">📚</div>
-              <div class="ms-item-name">Строительные материалы 1 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group">
-                <span>Куплено</span>
-                <input type="number" class="ms-input" value="0">
-                <span>Нужно <span class="ms-needed">12 шт</span></span>
-              </div>
-              <div class="ms-calc-group">
-                <button class="ms-btn">−</button>
-                <input type="number" class="ms-calc-input" value="0" placeholder="0">
-                <button class="ms-btn">+</button>
-                <span class="ms-calc-price">$/шт</span>
-                <span class="ms-calc-total">0 $</span>
-              </div>
-            </div>
-          </div>
-          <!-- Строительное оборудование 1 -->
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">🏗️</div>
-              <div class="ms-item-name">Строительное оборудование 1 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group">
-                <span>Куплено</span>
-                <input type="number" class="ms-input" value="0">
-                <span>Нужно <span class="ms-needed">8 шт</span></span>
-              </div>
-              <div class="ms-calc-group">
-                <button class="ms-btn">−</button>
-                <input type="number" class="ms-calc-input" value="0" placeholder="0">
-                <button class="ms-btn">+</button>
-                <span class="ms-calc-price">$/шт</span>
-                <span class="ms-calc-total">0 $</span>
-              </div>
-            </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <tbody>
+                <tr><td class="cost-cell"><span class="price">150 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 150 000$</li></ul></td><td class="time-cell">—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 1 ур. — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительное оборудование 1 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      <!-- УРОВЕНЬ 2 -->
-      <div class="ms-block">
-        <div class="ms-header">
-          <div class="ms-header-left">
-            <div class="ms-icon-box">🔗</div>
-            <div class="ms-title">Улучшение мастерской: Уровень 2</div>
-          </div>
-          <div class="ms-header-right">
-            <div class="ms-qty-badge">1 шт</div>
-            <div class="ms-price-tag">$ 450 000</div>
-          </div>
+      <!-- Уровень 2 -->
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🛠️</span><span>Мастерская: Уровень 2</span></div>
+          <span class="arrow">▼</span>
         </div>
-        <div class="ms-body">
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">📚</div>
-              <div class="ms-item-name">Строительные материалы 1 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">24 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">📦</div>
-              <div class="ms-item-name">Строительные материалы 2 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">12 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">🏗️</div>
-              <div class="ms-item-name">Строительное оборудование 1 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">16 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">🚜</div>
-              <div class="ms-item-name">Строительное оборудование 2 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">8 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <tbody>
+                <tr><td class="cost-cell"><span class="price">450 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 450 000$</li></ul></td><td class="time-cell">—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 1 ур. — 24 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 2 ур. — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительное оборудование 1 ур. — 16 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительное оборудование 2 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-      <!-- УРОВЕНЬ 3 -->
-      <div class="ms-block">
-        <div class="ms-header">
-          <div class="ms-header-left">
-            <div class="ms-icon-box">🔗</div>
-            <div class="ms-title">Улучшение мастерской: Уровень 3</div>
-          </div>
-          <div class="ms-header-right">
-            <div class="ms-qty-badge">1 шт</div>
-            <div class="ms-price-tag">$ 1 350 000</div>
-          </div>
+      <!-- Уровень 3 -->
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🛠️</span><span>Мастерская: Уровень 3</span></div>
+          <span class="arrow">▼</span>
         </div>
-        <div class="ms-body">
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">📚</div>
-              <div class="ms-item-name">Строительные материалы 1 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">48 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">📦</div>
-              <div class="ms-item-name">Строительные материалы 2 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">24 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">📘</div>
-              <div class="ms-item-name">Строительные материалы 3 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">12 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">🏗️</div>
-              <div class="ms-item-name">Строительное оборудование 1 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">32 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-item-icon">🚜</div>
-              <div class="ms-item-name">Строительное оборудование 2 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">16 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
-          </div>
-          <div class="ms-item">
-            <div class="ms-item-left">
-              <div class="ms-icon-box">🏭</div>
-              <div class="ms-item-name">Строительное оборудование 3 уровня</div>
-            </div>
-            <div class="ms-item-right">
-              <div class="ms-qty-group"><span>Куплено</span><input type="number" class="ms-input" value="0"><span>Нужно <span class="ms-needed">8 шт</span></span></div>
-              <div class="ms-calc-group"><button class="ms-btn">−</button><input type="number" class="ms-calc-input" value="0"><button class="ms-btn">+</button><span class="ms-calc-price">$/шт</span><span class="ms-calc-total">0 $</span></div>
-            </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <tbody>
+                <tr><td class="cost-cell"><span class="price">1 350 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 1 350 000$</li></ul></td><td class="time-cell">—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 1 ур. — 48 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 2 ур. — 24 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительные материалы 3 ур. — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительное оборудование 1 ур. — 32 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительное оборудование 2 ур. — 16 шт</td><td>—</td><td>—</td></tr>
+                <tr><td class="cost-cell">Строительное оборудование 3 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
 
-    </div>
+    </section>
   </div>
 
   <!-- МОДАЛКА ОТМЕНЫ -->
