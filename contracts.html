@@ -2,23 +2,42 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Контракты — La Muerte</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  
   <script>
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    (function () {
+      var saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === null) {
+        document.documentElement.classList.add('dark');
+        if (saved === null) localStorage.setItem('theme', 'dark');
+      }
+    })();
   </script>
+  
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp">
+  
+  <style>
+    html { background-color: #0a0a0a; }
+    html:not(.dark) { background-color: #f4f4f7; }
+  </style>
+  
+  <title>Контракты — La Muerte</title>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
       --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
       --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32; --blue: #3498db;
-      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80'); --bg-overlay: rgba(255, 255, 255, 0.9);
     }
     html.dark {
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
       --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
-      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
       --bg-overlay: rgba(0, 0, 0, 0.85);
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
@@ -139,17 +158,15 @@
     .resource-group { display: none; }
     .resource-group.visible { display: block; }
 
-    /* TOAST */
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
     .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
     .toast.hide { opacity: 0; transform: translateX(30px); }
     .toast.success { border-left-color: var(--green); }
     .toast.error   { border-left-color: var(--accent); }
-    .toast.info    { border-left-color: var(--gold); }
     .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
 
-    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; } .header-right { width: 100%; justify-content: space-between; } nav { justify-content: flex-start; } }
+    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; padding: 0.8rem 1rem; } .header-right { width: 100%; justify-content: space-between; } nav { justify-content: flex-start; overflow-x: auto; width: 100%; padding-bottom: 0.5rem; } .page-hero { padding: 2rem 1rem 0.5rem; } }
     @media (max-width: 600px) { .contracts-grid { grid-template-columns: 1fr; } .contract-item { flex-direction: column; align-items: flex-start; gap: 0.4rem; } .contract-payment { align-self: flex-end; } .accordion-header { font-size: 1rem; padding: 0.4rem 0.85rem; } .modal-content { padding: 1.5rem; } .toast-container { top: auto; bottom: 1rem; right: 1rem; left: 1rem; } .toast { min-width: 0; max-width: none; } }
   </style>
 </head>
@@ -165,7 +182,6 @@
         <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
       </nav>
-
       <button class="theme-btn" id="themeToggle" title="Переключить тему">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -317,7 +333,7 @@
     </div>
   </section>
 
-  <!-- ДОПОЛНИТЕЛЬНЫЙ ЗАРАБОТОК -->
+  <!-- ДОП. ЗАРАБОТОК -->
   <section class="block">
     <div class="accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
@@ -334,7 +350,6 @@
           <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">1 час 30 минут</span></div>
           <div class="job-dishes"><span class="dishes-label">Требуются блюда:</span><ul><li>Картошка Фри — 3 шт</li><li>Смузи «Мульти-фрукт» — 3 шт</li><li>Американские Панкейки — 3 шт</li></ul></div>
         </div>
-
         <div class="job-card">
           <div class="job-title"><span class="icon">☕</span><span>Курьер кафе</span></div>
           <div class="job-row"><span class="label">💰 Активация</span><span class="value">200$</span></div>
@@ -343,7 +358,6 @@
           <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">1 час 30 минут</span></div>
           <div class="job-dishes"><span class="dishes-label">Требуются блюда:</span><ul><li>Креветки Темпура — 3 шт</li><li>Суши Роллы с Сериолой — 3 шт</li><li>Вишнёвый пирог «Твин-Пикс» — 3 шт</li></ul></div>
         </div>
-
         <div class="job-card">
           <div class="job-title"><span class="icon">🍽️</span><span>Курьер ресторана</span></div>
           <div class="job-row"><span class="label">💰 Активация</span><span class="value">300$</span></div>
@@ -352,7 +366,6 @@
           <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">1 час 30 минут</span></div>
           <div class="job-dishes"><span class="dishes-label">Требуются блюда:</span><ul><li>Биск из Лобстера — 3 шт</li><li>Токсичный Ролл — 3 шт</li><li>Стейк «Томагавк» — 3 шт</li></ul></div>
         </div>
-
         <div class="job-card">
           <div class="job-title"><span class="icon">🔧</span><span>Тюнинг V</span></div>
           <div class="job-row"><span class="label">💰 Активация</span><span class="value">500$</span></div>
@@ -360,7 +373,6 @@
           <div class="job-row"><span class="label">💎 Majestic Premium</span><span class="value premium">26.725$ – 30.475$</span></div>
           <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">2 часа</span></div>
         </div>
-
         <div class="job-card">
           <div class="job-title"><span class="icon">🏠</span><span>Оплата налога за дом</span></div>
           <div class="job-row"><span class="label">💰 Стоимость</span><span class="value">150 MC</span></div>
@@ -373,7 +385,6 @@
   <div class="back-block">
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
-
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
 
   <div class="modal-overlay" id="formModal">
@@ -387,7 +398,6 @@
           <label>Ваш Никнейм в игре</label>
           <input type="text" id="nickname" placeholder="Например: Kai Muerte" required>
         </div>
-
         <div class="form-group">
           <label>Категория</label>
           <select id="categorySelect" required onchange="updateCategories()">
@@ -401,39 +411,32 @@
             <option value="Товар с самолёта">Товар с самолёта</option>
           </select>
         </div>
-
         <div class="form-group resource-group" id="resourceGroup">
           <label>Что именно сдали?</label>
           <select id="resourceSelect" required onchange="updateReward()">
             <option value="" disabled selected>Сначала выберите категорию...</option>
           </select>
         </div>
-
         <div class="form-group qty-group" id="qtyGroup">
           <label>Количество (шт.)</label>
           <input type="number" id="quantity" min="1" value="1" oninput="calculateTotal()">
         </div>
-
         <div class="form-group">
           <label>Сумма к выплате (автоматически)</label>
           <input type="number" id="reward" placeholder="Выберите ресурс выше" readonly>
         </div>
-
         <div class="form-group">
           <label>Ссылка на скриншот</label>
           <input type="url" id="screenshot" placeholder="https://imgur.com/..." required>
         </div>
-
         <div class="form-group">
           <label>Ваш Discord ID (цифры, не ник)</label>
           <input type="text" id="discordId" placeholder="Например: 123456789012345678" required>
         </div>
-
         <div class="form-group">
           <label>Комментарий (необязательно)</label>
           <textarea id="comment" placeholder="Любая дополнительная информация..."></textarea>
         </div>
-
         <button type="submit" class="modal-submit" id="submitBtn">Отправить заявку</button>
         <p class="status-msg" id="statusMsg"></p>
       </form>
@@ -444,10 +447,7 @@
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const supabase = createClient('https://drumwcypxzwmwmtozrhd.supabase.co', 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY');
 
     const toggleBtn = document.getElementById('themeToggle');
     if (toggleBtn) {
@@ -498,12 +498,8 @@
       window.location.href = 'profile.html';
     }
 
-    window.openForm = function() {
-      document.getElementById('formModal').classList.add('active');
-    }
-    window.closeForm = function() {
-      document.getElementById('formModal').classList.remove('active');
-    }
+    window.openForm = function() { document.getElementById('formModal').classList.add('active'); }
+    window.closeForm = function() { document.getElementById('formModal').classList.remove('active'); }
 
     const RESOURCES = {
       'Металлургия': [
@@ -544,13 +540,9 @@
       const category = document.getElementById('categorySelect').value;
       const resSelect = document.getElementById('resourceSelect');
       const resGroup = document.getElementById('resourceGroup');
-      
       resSelect.innerHTML = '<option value="" disabled selected>Выберите ресурс...</option>';
-      
       if (!category) { resGroup.classList.remove('visible'); return; }
-      
       resGroup.classList.add('visible');
-      
       const items = RESOURCES[category] || [];
       items.forEach(item => {
         const opt = document.createElement('option');
@@ -560,7 +552,6 @@
         if (item.unit) opt.dataset.unit = "true";
         resSelect.appendChild(opt);
       });
-      
       document.getElementById('qtyGroup').classList.remove('visible');
       document.getElementById('reward').value = '';
       currentBasePrice = 0;
@@ -569,21 +560,12 @@
     window.updateReward = function() {
       const resSelect = document.getElementById('resourceSelect');
       const selectedOption = resSelect.options[resSelect.selectedIndex];
-      
       currentBasePrice = parseInt(selectedOption.getAttribute('data-price')) || 0;
       const isUnit = selectedOption.getAttribute('data-unit') === 'true';
-
       const qtyGroup = document.getElementById('qtyGroup');
       const qtyInput = document.getElementById('quantity');
-
-      if (isUnit) {
-        qtyGroup.classList.add('visible');
-        qtyInput.value = 1;
-      } else {
-        qtyGroup.classList.remove('visible');
-        qtyInput.value = 1;
-      }
-
+      if (isUnit) { qtyGroup.classList.add('visible'); qtyInput.value = 1; }
+      else { qtyGroup.classList.remove('visible'); qtyInput.value = 1; }
       calculateTotal();
     };
 
@@ -591,25 +573,20 @@
       const qtyInput = document.getElementById('quantity');
       let qty = parseInt(qtyInput.value) || 1;
       if (qty < 1) qty = 1;
-      
       const total = currentBasePrice * qty;
       document.getElementById('reward').value = total || '';
     };
 
     document.getElementById('payoutForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      
       const btn = document.getElementById('submitBtn');
       const statusMsg = document.getElementById('statusMsg');
-      
       const nickname = document.getElementById('nickname').value.trim();
       const category = document.getElementById('categorySelect').value;
       const resource = document.getElementById('resourceSelect').value;
       const reward = parseInt(document.getElementById('reward').value);
-      
       const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
       const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value) : 1;
-
       const screenshot = document.getElementById('screenshot').value.trim();
       const discordId = document.getElementById('discordId').value.trim();
       const comment = document.getElementById('comment').value.trim() || 'Нет';
@@ -618,11 +595,9 @@
       btn.textContent = 'Отправка...';
       statusMsg.className = 'status-msg';
       statusMsg.style.display = 'none';
-
       const displayResource = isQtyVisible ? `${resource} (${qty} шт.)` : resource;
 
       try {
-        // Получаем текущую сессию, чтобы привязать заявку к user_id
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) {
           statusMsg.textContent = '❌ Вы не авторизованы. Войдите в аккаунт.';
@@ -631,14 +606,7 @@
           btn.textContent = 'Отправить заявку';
           return;
         }
-
-        // Проверяем, что игрок не подписывается чужим ником
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('nickname')
-          .eq('id', session.user.id)
-          .single();
-
+        const { data: profile } = await supabase.from('profiles').select('nickname').eq('id', session.user.id).single();
         if (profile && profile.nickname.trim().toLowerCase() !== nickname.trim().toLowerCase()) {
           statusMsg.textContent = '❌ Ник не совпадает с вашим профилем. Введите ваш игровой ник.';
           statusMsg.className = 'status-msg error';
@@ -646,33 +614,17 @@
           btn.textContent = 'Отправить заявку';
           return;
         }
-
-        // Сохраняем заявку в Supabase
-        const { error } = await supabase
-          .from('payout_requests')
-          .insert([{
-            user_id: session.user.id,   // ← добавлено
-            nickname: nickname,
-            category: category, 
-            details: displayResource,  
-            amount: reward,
-            screenshot: screenshot,
-            discord: discordId,
-            comment: comment,
-            status: 'pending'
-          }]);
-
+        const { error } = await supabase.from('payout_requests').insert([{
+          user_id: session.user.id, nickname, category, details: displayResource, amount: reward, screenshot, discord: discordId, comment, status: 'pending'
+        }]);
         if (error) throw error;
-
         closeForm();
         toast('Заявка отправлена! Ожидайте решения админа', 'success');
-        
         document.getElementById('payoutForm').reset();
         document.getElementById('resourceGroup').classList.remove('visible');
         document.getElementById('qtyGroup').classList.remove('visible');
         document.getElementById('reward').value = '';
         currentBasePrice = 0;
-
       } catch (error) {
         console.error(error);
         statusMsg.textContent = '❌ Ошибка отправки. Попробуйте позже.';
@@ -683,6 +635,10 @@
         btn.textContent = 'Отправить заявку';
       }
     });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.error(e)));
+    }
   </script>
 </body>
 </html>
