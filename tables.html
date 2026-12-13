@@ -241,6 +241,108 @@
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
+    /* МОБИЛЬНЫЙ КАРТОЧНЫЙ ВИД */
+    .mobile-cards { display: none; }
+
+    .recipe-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      margin-bottom: 0.8rem;
+      padding: 1rem;
+      transition: 0.2s;
+    }
+    
+    .recipe-card:hover { border-color: var(--accent); }
+
+    .recipe-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .recipe-card-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .recipe-card-fav {
+      background: none;
+      border: none;
+      font-size: 1.3rem;
+      cursor: pointer;
+      padding: 0;
+      filter: grayscale(1);
+      opacity: 0.5;
+    }
+    
+    .recipe-card-fav.active { filter: grayscale(0); opacity: 1; }
+
+    .recipe-card-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+    }
+
+    .recipe-card-label { color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .recipe-card-value { color: var(--text); font-weight: 600; text-align: right; flex: 1; }
+    .recipe-card-value.gold { color: var(--gold); font-weight: 800; }
+
+    .recipe-card-craft {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 0.5rem;
+      border-radius: 6px;
+      margin: 0.5rem 0;
+      line-height: 1.4;
+    }
+
+    .recipe-card-bonus {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.7rem;
+    }
+
+    .recipe-card-controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.7rem;
+    }
+
+    .recipe-card-controls select {
+      flex: 1;
+      padding: 0.5rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+    }
+
+    .recipe-card-controls button {
+      padding: 0.5rem 0.8rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     @media (max-width: 850px) { 
       header { padding: 0.8rem 1rem; flex-direction: column; align-items: flex-start; } 
       .header-right { width: 100%; justify-content: space-between; } 
@@ -256,8 +358,9 @@
       .page-hero p { font-size: 0.85rem; }
       section.block { padding: 0 0.5rem; }
       .accordion-header { font-size: 0.85rem; padding: 0.5rem 0.8rem; }
-      .cook-table, .upgrade-table { font-size: 0.75rem; min-width: 900px; }
-      .cook-table tbody td, .upgrade-table tbody td { padding: 0.4rem; font-size: 0.75rem; }
+
+      .table-wrapper .cook-table { display: none; }
+      .mobile-cards { display: block; }
     }
   </style>
 </head>
@@ -943,11 +1046,14 @@
 
       categories.forEach((cat) => {
         let rowsHtml = '';
+        let cardsHtml = '';
+        
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
           const colorClass = row.color ? `row-color-${row.color}` : '';
           const isFav = favorites.includes(row.name) ? 'active' : '';
 
+          // === ТАБЛИЦА (ДЛЯ ПК) ===
           rowsHtml += `
             <tr id="${rowId}" class="${colorClass}" data-name="${row.name.toLowerCase()}">
               <td class="name-cell">
@@ -959,12 +1065,13 @@
                 <button class="btn-copy" onclick="copyCraft('${rowId}')">📋 Скопировать</button>
               </td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
-              
-              <!-- ОПЫТ (зависит от кол-ва порций) -->
               <td>
-                <span id="exp-${rowId}" style="font-weight: 700; color: var(--gold);">${row.exp1}</span>
+                <select class="exp-select" id="exp-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
+                  <option value="1">${row.exp1}</option>
+                  <option value="2">${row.exp2}</option>
+                  <option value="3">${row.exp3}</option>
+                </select>
               </td>
-              
               <td class="bonus-cell">${row.bonus}</td>
               <td class="time-control-cell">
                 <select class="qty-select" id="qty-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
@@ -975,6 +1082,39 @@
                 <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', document.getElementById('qty-${rowId}').value)">⏱ Запустить</button>
               </td>
             </tr>
+          `;
+
+          // === КАРТОЧКА (ДЛЯ ТЕЛЕФОНА) ===
+          cardsHtml += `
+            <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
+              <div class="recipe-card-header">
+                <div class="recipe-card-title">${row.name}</div>
+                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}'); this.classList.toggle('active')">⭐</button>
+              </div>
+              
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">🍴 Еда:</span>
+                <span class="recipe-card-value" style="color: var(--blue);">${row.food}</span>
+              </div>
+              
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">⭐ Опыт:</span>
+                <span class="recipe-card-value gold">${row.exp1}</span>
+              </div>
+              
+              <div class="recipe-card-craft">${row.craft}</div>
+              
+              ${row.bonus !== '—' ? `<div class="recipe-card-bonus">✨ ${row.bonus}</div>` : ''}
+              
+              <div class="recipe-card-controls">
+                <select onchange="this.closest('.recipe-card').querySelector('.recipe-card-value.gold').textContent = this.options[this.selectedIndex].dataset.exp">
+                  <option value="1" data-exp="${row.exp1}">1 порция</option>
+                  <option value="2" data-exp="${row.exp2}">2 порции</option>
+                  <option value="3" data-exp="${row.exp3}">3 порции</option>
+                </select>
+                <button onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '1')">⏱ Запустить</button>
+              </div>
+            </div>
           `;
         });
 
@@ -1001,6 +1141,10 @@
                     <tbody>${rowsHtml}</tbody>
                   </table>
                 </div>
+                
+                <div class="mobile-cards">
+                  ${cardsHtml}
+                </div>
               </div>
             </div>
           </section>
@@ -1018,12 +1162,9 @@
     }
 
     window.updateExperience = function(rowId, exp1, exp2, exp3, qty) {
-      const expSpan = document.getElementById(`exp-${rowId}`);
-      if (!expSpan) return;
-      
-      if (qty == 1) expSpan.textContent = exp1;
-      else if (qty == 2) expSpan.textContent = exp2;
-      else if (qty == 3) expSpan.textContent = exp3;
+      const expSelect = document.getElementById(`exp-${rowId}`);
+      if (!expSelect) return;
+      expSelect.value = qty;
     };
 
     window.copyCraft = function(rowId) {
@@ -1065,6 +1206,7 @@
 
       sections.forEach(section => {
         const rows = section.querySelectorAll('tbody tr');
+        const cards = section.querySelectorAll('.recipe-card');
         let hasVisibleRows = false;
 
         rows.forEach(row => {
@@ -1077,6 +1219,18 @@
             hasVisibleRows = true;
           } else {
             row.style.display = 'none';
+          }
+        });
+
+        cards.forEach(card => {
+          const name = card.getAttribute('data-name');
+          const isFav = favorites.includes(card.querySelector('.recipe-card-title').textContent.trim());
+          const isFavMatch = !onlyFavs || isFav;
+          
+          if (name.includes(term) && isFavMatch) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
           }
         });
 
@@ -1559,7 +1713,6 @@
       switchTableTab('tab-upgrades', btn);
     }
 
-    // Ждём загрузку Supabase и восстанавливаем таймер + подписываемся на новые
     const checkSupabase = setInterval(() => {
       if (window.supabase) {
         clearInterval(checkSupabase);
