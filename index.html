@@ -269,6 +269,54 @@
       box-shadow: 0 8px 24px rgba(192, 57, 43, 0.5);
     }
 
+    /* ===== БЛОК ПОИСКА (скрыт по умолчанию) ===== */
+    .search-section {
+      display: none; /* Скрыт, пока не авторизован */
+      max-width: 800px;
+      margin: 0 auto 3rem;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 2;
+    }
+    .search-section.visible {
+      display: block;
+    }
+    .search-form {
+      display: flex;
+      gap: 0.5rem;
+      background: var(--panel);
+      padding: 0.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    }
+    .search-input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+    .search-btn {
+      padding: 0 1.5rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-btn:hover {
+      background: #e04a3a;
+    }
+
     section.block {
       padding: 4rem 2rem;
       max-width: 960px;
@@ -496,6 +544,8 @@
     @media (max-width: 600px) {
       .modal { padding: 2rem 1.25rem; }
       .modal-overlay { padding: 1.5rem 1rem 1rem; }
+      .search-form { flex-direction: column; }
+      .search-btn { padding: 0.8rem; }
     }
   </style>
 </head>
@@ -562,6 +612,14 @@
     <p>Мы не просто команда. Мы — семья. Здесь каждый найдёт своё место!</p>
     <a onclick="openModal()" class="btn">Вступить в семью</a>
   </section>
+
+  <!-- БЛОК ПОИСКА (появится только для авторизованных) -->
+  <div class="search-section" id="searchSection">
+    <form class="search-form" onsubmit="handleSearch(event)">
+      <input type="text" id="globalSearchInput" class="search-input" placeholder="🔍 Поиск по таблицам (рецепты, улучшения, крафт)..." autocomplete="off">
+      <button type="submit" class="search-btn">Найти</button>
+    </form>
+  </div>
 
   <section class="block" id="family">
     <h2>О семье</h2>
@@ -653,20 +711,35 @@
       }
     };
 
-    /* ===== Скрываем вкладки, только если явно нет сессии ===== */
+    /* ===== Скрываем вкладки и поиск, если нет сессии ===== */
     (async function checkAuthAndShowNav() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
         const navLinks = document.querySelectorAll('.nav-link');
+        const searchSection = document.getElementById('searchSection');
+        
         if (!session) {
+          // Нет сессии — скрываем ссылки навигации (но не кнопку ЛК)
           navLinks.forEach(link => link.style.display = 'none');
+          // Поиск тоже скрыт
+          searchSection.classList.remove('visible');
+        } else {
+          // Есть сессия — показываем поиск
+          searchSection.classList.add('visible');
         }
-        // Если сессия есть — ссылки остаются видимыми (по умолчанию)
       } catch (err) {
         console.error('checkAuthAndShowNav:', err);
-        // При ошибке ничего не скрываем — лучше показать меню, чем пустоту
       }
     })();
+
+    /* ===== Обработчик поиска ===== */
+    window.handleSearch = function(e) {
+      if (e) e.preventDefault();
+      const query = document.getElementById('globalSearchInput').value.trim();
+      if (!query) return;
+      // Переходим на страницу таблиц с параметром поиска
+      window.location.href = `tables.html?search=${encodeURIComponent(query)}`;
+    };
 
     /* ===== Модальное окно ===== */
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
