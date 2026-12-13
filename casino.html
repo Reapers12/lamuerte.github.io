@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Рулетка Призов — La Muerte</title>
+  <script>
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0; padding: 0; font-family: 'Overpass', sans-serif;
+      background: #0a0a0a; color: #fff; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center;
+      background-image: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+    }
+
+    .casino-container {
+      width: 100%; max-width: 850px; margin: 2rem;
+      background: #111; border: 2px solid #d4af37; border-radius: 20px;
+      padding: 2rem; box-shadow: 0 0 40px rgba(212, 175, 55, 0.2);
+      position: relative; overflow: hidden;
+    }
+
+    .casino-container::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, transparent, #d4af37, #fff, #d4af37, transparent);
+    }
+
+    .casino-header { text-align: center; margin-bottom: 1.5rem; }
+    .casino-title { font-size: 2.5rem; font-weight: 800; color: #d4af37; text-shadow: 0 0 15px rgba(212, 175, 55, 0.6); margin: 0; letter-spacing: 2px; text-transform: uppercase; }
+    .casino-subtitle { color: #aaa; font-size: 1rem; margin-top: 0.5rem; }
+
+    /* Блок с жетоном */
+    .token-section {
+      background: rgba(212, 175, 55, 0.1); border: 1px solid #d4af37;
+      border-radius: 12px; padding: 1rem; margin-bottom: 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+    }
+    .token-info { display: flex; align-items: center; gap: 0.8rem; font-size: 1.2rem; font-weight: 700; }
+    .token-icon { font-size: 1.8rem; filter: drop-shadow(0 0 5px #d4af37); }
+    .token-count { color: #d4af37; font-size: 1.5rem; }
+    .token-timer { color: #aaa; font-size: 0.9rem; font-weight: 600; }
+
+    /* Колесо */
+    .wheel-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
+    .wheel-wrapper { position: relative; width: 380px; height: 380px; margin-bottom: 1.5rem; }
+    
+    /* 8 секторов */
+    .wheel {
+      width: 100%; height: 100%; border-radius: 50%; border: 10px solid #d4af37;
+      background: conic-gradient(
+        #2c3e50 0deg 45deg, #1a252f 45deg 90deg, 
+        #2c3e50 90deg 135deg, #1a252f 135deg 180deg,
+        #2c3e50 180deg 225deg, #1a252f 225deg 270deg, 
+        #2c3e50 270deg 315deg, #1a252f 315deg 360deg
+      );
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.5), inset 0 0 20px rgba(0,0,0,0.8);
+      position: relative; transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    /* Иконки на колесе */
+    .wheel-label-container {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .wheel-prize {
+      position: absolute; top: 50%; left: 50%; width: 90px; height: 90px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform-origin: center center;
+      background: rgba(0,0,0,0.6); border-radius: 12px; padding: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.8); border: 1px solid rgba(212, 175, 55, 0.5);
+      backdrop-filter: blur(2px);
+    }
+    .wheel-prize img { width: 50px; height: 50px; object-fit: contain; margin-bottom: 2px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); }
+    .wheel-prize span { font-size: 0.75rem; font-weight: 800; color: #fff; text-align: center; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
+
+    /* Указатель */
+    .pointer {
+      position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 20px solid transparent;
+      border-right: 20px solid transparent; border-top: 30px solid #d4af37;
+      filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.8)); z-index: 10;
+    }
+    .wheel::after { content: ''; position: absolute; inset: 20px; border-radius: 50%; border: 2px dashed rgba(212, 175, 55, 0.3); pointer-events: none; }
+    
+    .wheel-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 70px; height: 70px; background: #111; border: 4px solid #d4af37;
+      border-radius: 50%; display: flex; justify-content: center; align-items: center;
+      font-size: 1.8rem; z-index: 5; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Панель управления */
+    .controls {
+      width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center;
+      margin: 0 auto;
+    }
+
+    .spin-btn {
+      width: 100%; padding: 1.2rem; background: linear-gradient(45deg, #b8860b, #d4af37, #b8860b);
+      background-size: 200% 200%; color: #000; border: none; border-radius: 8px;
+      font-weight: 800; font-size: 1.3rem; cursor: pointer; text-transform: uppercase;
+      letter-spacing: 2px; transition: 0.3s; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+      animation: gradientShift 3s ease infinite;
+    }
+    .spin-btn:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 6px 25px rgba(212, 175, 55, 0.6); }
+    .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; animation: none; background: #333; color: #666; }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .result-msg { margin-top: 1.5rem; font-size: 1.5rem; font-weight: 800; min-height: 2rem; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+    .result-msg.win { color: #4caf50; text-shadow: 0 0 15px rgba(76, 175, 80, 0.6); }
+    .result-msg.info { color: #d4af37; }
+    .result-msg.lose { color: #e74c3c; text-shadow: 0 0 15px rgba(231, 76, 60, 0.6); }
+
+    .history { margin-top: 2rem; width: 100%; max-height: 150px; overflow-y: auto; border-top: 1px solid #333; padding-top: 1rem; }
+    .history-item { display: flex; justify-content: space-between; padding: 0.5rem; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .history-item:last-child { border-bottom: none; }
+    .history-item.win { color: #4caf50; }
+    .history-item.lose { color: #e74c3c; }
+
+    .back-btn {
+      display: block; width: fit-content; margin: 2rem auto 0; padding: 0.8rem 2rem;
+      background: transparent; border: 2px solid #d4af37; color: #d4af37;
+      border-radius: 8px; text-decoration: none; font-weight: 700; transition: 0.2s;
+    }
+    .back-btn:hover { background: #d4af37; color: #000; box-shadow: 0 0 20px rgba(212, 175, 55, 0.5); }
+
+    @media (max-width: 600px) {
+      .casino-container { margin: 1rem; padding: 1rem; }
+      .wheel-wrapper { width: 300px; height: 300px; }
+      .casino-title { font-size: 1.8rem; }
+      .token-section { flex-direction: column; text-align: center; gap: 0.5rem; }
+      .wheel-prize { width: 70px; height: 70px; }
+      .wheel-prize img { width: 35px; height: 35px; }
+      .wheel-prize span { font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="casino-container">
+    <div class="casino-header">
+      <h1 class="casino-title">Рулетка Призов</h1>
+      <p class="casino-subtitle">Испытай удачу раз в сутки</p>
+    </div>
+
+    <!-- Блок ежедневного жетона -->
+    <div class="token-section" id="tokenSection">
+      <div class="token-info">
+        <span class="token-icon">🎫</span>
+        <span>Твои жетоны: <span class="token-count" id="tokenCount">0</span></span>
+      </div>
+      <div class="token-timer" id="tokenTimer">Проверка...</div>
+    </div>
+
+    <div class="wheel-section">
+      <div class="wheel-wrapper">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel">
+          <div class="wheel-label-container" id="wheelLabels"></div>
+        </div>
+        <div class="wheel-center">🎁</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="spin-btn" id="spinBtn" onclick="spin()">Крутить (1 🎫)</button>
+      <div class="result-msg" id="resultMsg"></div>
+
+      <div class="history" id="historyList">
+        <!-- История -->
+      </div>
+    </div>
+
+    <a href="profile.html" class="back-btn">← Вернуться в ЛК</a>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let userTokens = 0;
+    let isSpinning = false;
+    let currentRotation = 0;
+
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    // ==========================================
+    // НАСТРОЙКА ПРИЗОВ
+    // ==========================================
+    const IMG_MONEY = "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/Prizes/Money.jpg";
+    const IMG_BIO   = "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/Prizes/Bio%201%20lvl.jpg";
+    const IMG_EMPTY = "https://cdn-icons-png.flaticon.com/512/179/179386.png"; 
+
+    // 8 секторов: только 2 приза, остальные пустые
+    const PRIZES = [
+      { label: "Money",       type: "money", value: 1000, image: IMG_MONEY },
+      { label: "Bio 1 lvl",   type: "item",  value: 1,    itemName: "Био 1 уровня", image: IMG_BIO },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY }
+    ];
+
+    // Отрисовка иконок на колесе
+    function drawWheelLabels() {
+      const container = document.getElementById('wheelLabels');
+      container.innerHTML = '';
+      
+      PRIZES.forEach((prize, index) => {
+        const angle = (index * 45) + 22.5; 
+        
+        const el = document.createElement('div');
+        el.className = 'wheel-prize';
+        
+        el.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-140px) rotate(-${angle}deg)`;
+        
+        el.innerHTML = `
+          <img src="${prize.image}" alt="${prize.label}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/179/179386.png'">
+          <span>${prize.label}</span>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    async function init() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { window.location.href = 'login.html'; return; }
+      currentUser = session.user;
+
+      const { data: profile } = await supabase.from('profiles')
+        .select('tokens, last_token_claim')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (profile) {
+        userTokens = profile.tokens || 0;
+        
+        const now = new Date();
+        const lastClaim = profile.last_token_claim ? new Date(profile.last_token_claim) : null;
+        
+        let canClaim = false;
+        if (!lastClaim || (now - lastClaim) >= COOLDOWN_MS) {
+          canClaim = true;
+        }
+
+        if (canClaim) {
+          userTokens += 1;
+          const { error } = await supabase.from('profiles')
+            .update({ 
+              tokens: userTokens, 
+              last_token_claim: now.toISOString() 
+            })
+            .eq('id', currentUser.id);
+            
+          if (!error) {
+            showTokenTimer("Получен новый жетон! 🎉", true);
+            profile.last_token_claim = now.toISOString(); 
+          }
+        }
+
+        updateUI();
+        startTimer(lastClaim || new Date(0));
+      }
+      
+      drawWheelLabels();
+    }
+
+    function updateUI() {
+      document.getElementById('tokenCount').textContent = userTokens;
+      updateSpinButton();
+    }
+
+    function updateSpinButton() {
+      const btn = document.getElementById('spinBtn');
+      if (userTokens >= 1) {
+        btn.disabled = false;
+        btn.textContent = `Крутить (1 🎫)`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = 'Нет жетонов';
+      }
+    }
+
+    let timerInterval = null;
+    function startTimer(lastClaimDate) {
+      if (timerInterval) clearInterval(timerInterval);
+      const timerEl = document.getElementById('tokenTimer');
+      
+      timerInterval = setInterval(() => {
+        const now = new Date();
+        const nextClaim = new Date(lastClaimDate.getTime() + COOLDOWN_MS);
+        const diff = nextClaim - now;
+
+        if (diff <= 0) {
+          timerEl.textContent = "Жетон готов к получению! Перезайдите на страницу.";
+          timerEl.style.color = '#4caf50';
+          clearInterval(timerInterval);
+        } else {
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const secs = Math.floor((diff % (1000 * 60)) / 1000);
+          timerEl.textContent = `Следующий жетон через: ${hours}ч ${mins}м ${secs}с`;
+          timerEl.style.color = '#aaa';
+        }
+      }, 1000);
+    }
+
+    function showTokenTimer(text, isSuccess = false) {
+      const timerEl = document.getElementById('tokenTimer');
+      timerEl.textContent = text;
+      timerEl.style.color = isSuccess ? '#4caf50' : '#aaa';
+    }
+
+    // Прокрутка
+    window.spin = async function() {
+      if (isSpinning) return;
+      if (userTokens < 1) {
+        showResult('У вас нет жетонов!', 'info');
+        return;
+      }
+
+      isSpinning = true;
+      const btn = document.getElementById('spinBtn');
+      const wheel = document.getElementById('wheel');
+      const msg = document.getElementById('resultMsg');
+
+      btn.disabled = true;
+      msg.className = 'result-msg';
+      msg.textContent = 'Крутим...';
+
+      // Списываем жетон
+      userTokens -= 1;
+      await supabase.from('profiles').update({ tokens: userTokens }).eq('id', currentUser.id);
+      updateUI();
+
+      // Выбираем случайный выигрышный индекс
+      const winIndex = Math.floor(Math.random() * PRIZES.length);
+      const prize = PRIZES[winIndex];
+
+      // Вычисляем угол для остановки на нужном секторе
+      const targetAngle = 360 - (winIndex * 45 + 22.5);
+      const rotation = currentRotation + (360 * 5) + targetAngle;
+      currentRotation = rotation % 360;
+      wheel.style.transform = `rotate(${rotation}deg)`;
+
+      setTimeout(async () => {
+        if (prize.type === 'money') {
+          const { data: profile } = await supabase.from('profiles').select('balance').eq('id', currentUser.id).single();
+          const newBalance = (profile?.balance || 0) + prize.value;
+          
+          await supabase.from('profiles').update({ balance: newBalance }).eq('id', currentUser.id);
+          showResult(`🎉 ВЫИГРЫШ: ${prize.value}$`, 'win');
+          addHistory(`+${prize.value}$`, 'win');
+          
+          await supabase.from('transactions').insert([{
+            user_id: currentUser.id,
+            amount: prize.value,
+            type: 'add',
+            reason: 'Рулетка призов: Деньги'
+          }]);
+        } 
+        else if (prize.type === 'item') {
+          const today = new Date().toISOString().split('T')[0];
+          const timeNow = new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
+          
+          const { error } = await supabase.from('inventory').insert([{
+            user_id: currentUser.id,
+            date: today,
+            time: timeNow,
+            type: 'deposit',
+            item_text: `${prize.value} ${prize.itemName}`,
+            source: 'roulette',
+            image_url: prize.image
+          }]);
+
+          if (error) {
+             console.error(error);
+             showResult(`🎉 ВЫИГРЫШ: ${prize.label} (Ошибка сохранения)`, 'win');
+          } else {
+             showResult(`🎉 ВЫИГРЫШ: ${prize.value} × ${prize.itemName}`, 'win');
+             addHistory(`+${prize.value} ${prize.itemName}`, 'win');
+          }
+        } 
+        else {
+          showResult(`💀 ПУСТО. Повезет в следующий раз!`, 'lose');
+          addHistory(`Пусто`, 'lose');
+        }
+
+        isSpinning = false;
+        updateSpinButton();
+
+      }, 5100);
+    };
+
+    function showResult(text, type) {
+      const msg = document.getElementById('resultMsg');
+      msg.textContent = text;
+      msg.className = `result-msg ${type}`;
+    }
+
+    function addHistory(text, type) {
+      const list = document.getElementById('historyList');
+      const item = document.createElement('div');
+      item.className = `history-item ${type}`;
+      item.innerHTML = `
+        <span>${new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'})}</span>
+        <span>${text}</span>
+      `;
+      list.prepend(item);
+    }
+
+    init();
+  </script>
+</body>
+</html>
