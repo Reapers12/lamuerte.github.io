@@ -1088,31 +1088,17 @@
 
     async function startTimer(name, totalSeconds) {
       const sb = window.supabase;
-      const { data: { session } } = await sb.auth.getSession();
+      let session = null;
       
-      if (!session) {
-        alert('Войдите в аккаунт, чтобы использовать синхронизацию таймера.');
-        return;
-      }
+      // Проверяем сессию, но не блокируем запуск
+      try {
+        const { data } = await sb.auth.getSession();
+        session = data.session;
+      } catch(e) { console.log('Нет сессии'); }
 
       if (timerInterval) clearInterval(timerInterval);
       
-      // Удаляем старый таймер из базы
-      await sb.from('active_timers').delete().eq('user_id', session.user.id);
-
-      const endTime = new Date(Date.now() + totalSeconds * 1000).toISOString();
-      const { data, error } = await sb.from('active_timers').insert([{
-        user_id: session.user.id,
-        dish_name: name,
-        end_time: endTime,
-        speedup_count: 0,
-        base_duration_sec: totalSeconds,
-        is_active: true
-      }]).select().single();
-
-      if (error) { alert('Ошибка синхронизации: ' + error.message); return; }
-
-      currentTimerId = data.id;
+      // Показываем виджет сразу
       document.getElementById('timerWidget').classList.add('active');
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerStatus').textContent = 'Готовится';
@@ -1126,7 +1112,27 @@
 
       timerInterval = setInterval(updateTimerDisplay, 1000);
       updateTimerDisplay();
-      subscribeToTimer(currentTimerId);
+
+      // Если есть сессия — синхронизируем
+      if (session) {
+        try {
+          await sb.from('active_timers').delete().eq('user_id', session.user.id);
+          const endTime = new Date(Date.now() + totalSeconds * 1000).toISOString();
+          const { data, error } = await sb.from('active_timers').insert([{
+            user_id: session.user.id,
+            dish_name: name,
+            end_time: endTime,
+            speedup_count: 0,
+            base_duration_sec: totalSeconds,
+            is_active: true
+          }]).select().single();
+
+          if (!error && data) {
+            currentTimerId = data.id;
+            subscribeToTimer(currentTimerId);
+          }
+        } catch(e) { console.log('Ошибка синхронизации', e); }
+      }
     }
 
     function subscribeToTimer(timerId) {
@@ -1159,13 +1165,6 @@
         document.getElementById('timerStatus').textContent = 'Готово!';
         document.getElementById('timerProgress').style.width = '0%';
         if (timerInterval) clearInterval(timerInterval);
-        
-        const sb = window.supabase;
-        sb.auth.getSession().then(({ data: { session } }) => {
-          if (session) {
-            sb.from('active_timers').update({ is_active: false }).eq('user_id', session.user.id);
-          }
-        });
         return;
       }
 
@@ -1193,22 +1192,23 @@
       const newRemaining = remaining * 0.85;
       timerEndTime = now + newRemaining;
       speedupCount++;
-      
-      const sb = window.supabase;
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        await sb.from('active_timers')
-          .update({
-            end_time: new Date(timerEndTime).toISOString(),
-            speedup_count: speedupCount,
-            updated_at: new Date().toISOString()
-          })
-          .eq('user_id', session.user.id);
-      }
-
       updateSpeedupUI();
       startCooldown();
       updateTimerDisplay();
+
+      const sb = window.supabase;
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) {
+          await sb.from('active_timers')
+            .update({
+              end_time: new Date(timerEndTime).toISOString(),
+              speedup_count: speedupCount,
+              updated_at: new Date().toISOString()
+            })
+            .eq('user_id', session.user.id);
+        }
+      } catch(e) { console.log('Ошибка синхронизации', e); }
     }
 
     function updateSpeedupUI() {
@@ -1256,11 +1256,13 @@
       if (cooldownInterval) clearInterval(cooldownInterval);
       
       const sb = window.supabase;
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) {
-        await sb.from('active_timers').delete().eq('user_id', session.user.id);
-      }
-      if (timerSubscription) sb.removeChannel(timerSubscription);
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) {
+          await sb.from('active_timers').delete().eq('user_id', session.user.id);
+        }
+        if (timerSubscription) sb.removeChannel(timerSubscription);
+      } catch(e) {}
     };
 
     window.toggleTimerCollapse = function() {
@@ -1285,15 +1287,17 @@
         updateTimerDisplay();
         
         const sb = window.supabase;
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          await sb.from('active_timers')
-            .update({
-              end_time: new Date(timerEndTime).toISOString(),
-              base_duration_sec: secs
-            })
-            .eq('user_id', session.user.id);
-        }
+        try {
+          const { data: { session } } = await sb.auth.getSession();
+          if (session) {
+            await sb.from('active_timers')
+              .update({
+                end_time: new Date(timerEndTime).toISOString(),
+                base_duration_sec: secs
+              })
+              .eq('user_id', session.user.id);
+          }
+        } catch(e) {}
       }
       closeAdjustModal();
     };
@@ -1301,33 +1305,37 @@
     // Восстановление таймера при загрузке
     async function restoreActiveTimer() {
       const sb = window.supabase;
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) return;
+      if (!sb) return;
+      
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) return;
 
-      const { data } = await sb
-        .from('active_timers')
-        .select('*')
-        .eq('user_id', session.user.id)
-        .eq('is_active', true)
-        .order('updated_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        const { data } = await sb
+          .from('active_timers')
+          .select('*')
+          .eq('user_id', session.user.id)
+          .eq('is_active', true)
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-      if (data && new Date(data.end_time) > new Date()) {
-        currentTimerId = data.id;
-        document.getElementById('timerWidget').classList.add('active');
-        document.getElementById('timerDishName').textContent = data.dish_name;
-        document.getElementById('timerStatus').textContent = 'Готовится';
-        
-        baseDurationSec = data.base_duration_sec;
-        timerEndTime = new Date(data.end_time).getTime();
-        speedupCount = data.speedup_count;
-        
-        updateSpeedupUI();
-        timerInterval = setInterval(updateTimerDisplay, 1000);
-        updateTimerDisplay();
-        subscribeToTimer(data.id);
-      }
+        if (data && new Date(data.end_time) > new Date()) {
+          currentTimerId = data.id;
+          document.getElementById('timerWidget').classList.add('active');
+          document.getElementById('timerDishName').textContent = data.dish_name;
+          document.getElementById('timerStatus').textContent = 'Готовится';
+          
+          baseDurationSec = data.base_duration_sec;
+          timerEndTime = new Date(data.end_time).getTime();
+          speedupCount = data.speedup_count;
+          
+          updateSpeedupUI();
+          timerInterval = setInterval(updateTimerDisplay, 1000);
+          updateTimerDisplay();
+          subscribeToTimer(data.id);
+        }
+      } catch(e) { console.log('Ошибка восстановления таймера', e); }
     }
 
     // ==========================================
@@ -1471,10 +1479,14 @@
       switchTableTab('tab-upgrades', btn);
     }
 
-    // Запуск восстановления таймера после загрузки Supabase
-    setTimeout(() => {
-      if (window.supabase) restoreActiveTimer();
-    }, 1000);
+    // Ждём загрузку Supabase и восстанавливаем таймер
+    const checkSupabase = setInterval(() => {
+      if (window.supabase) {
+        clearInterval(checkSupabase);
+        restoreActiveTimer();
+      }
+    }, 200);
+    setTimeout(() => clearInterval(checkSupabase), 5000);
   </script>
 </body>
 </html>
