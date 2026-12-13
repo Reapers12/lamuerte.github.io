@@ -98,11 +98,12 @@
       gap: 0.2rem;
     }
 
+    /* Размер шрифта 1rem как на главной */
     nav a {
       position: relative;
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.95rem;
+      font-size: 1rem; 
       font-weight: 500;
       padding: 0.35rem 0.75rem;
       border-radius: 6px;
@@ -348,7 +349,6 @@
         <div class="highlight-box">
           <ul>
             <li>Адекватность</li>
-            <!-- ИЗМЕНЕН ВОЗРАСТ НА 16 ЛЕТ -->
             <li>Возраст: от 16 лет</li>
             <li>Форма никнейма в Discord: Никнейм в игре | Имя в жизни</li>
             <li>Пример: John Majestic | Александр</li>
@@ -425,7 +425,13 @@
 
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
 
-  <script>
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
     // Кнопка темы
     const toggleBtn = document.getElementById('themeToggle');
     if (toggleBtn) {
@@ -436,10 +442,16 @@
     }
 
     // Переход в ЛК
-    function goToProfile(e) {
+    window.goToProfile = async function(e) {
       if (e) e.preventDefault();
-      window.location.href = 'profile.html';
-    }
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        window.location.href = session ? 'profile.html' : 'login.html';
+      } catch (err) {
+        console.error(err);
+        window.location.href = 'login.html';
+      }
+    };
   </script>
 </body>
 </html>
