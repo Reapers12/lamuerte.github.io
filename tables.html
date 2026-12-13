@@ -1152,11 +1152,21 @@
           { event: '*', schema: 'public', table: 'active_timers', filter: `id=eq.${timerId}` },
           (payload) => {
             console.log('🔥 Обновление с другого устройства:', payload);
+            
+            if (payload.eventType === 'DELETE') {
+              console.log('🔴 Таймер отменён с другого устройства. Закрываем виджет.');
+              closeTimerWidgetSilently();
+              return;
+            }
+
             const newData = payload.new;
             if (!newData) return;
+            
+            if (!newData.end_time || !newData.base_duration_sec) return;
+
             baseDurationSec = newData.base_duration_sec;
             timerEndTime = new Date(newData.end_time).getTime();
-            speedupCount = newData.speedup_count;
+            speedupCount = newData.speedup_count || 0;
             updateSpeedupUI();
             updateTimerDisplay();
           }
@@ -1164,6 +1174,20 @@
         .subscribe((status) => {
           console.log('📡 Статус подписки:', status);
         });
+    }
+
+    function closeTimerWidgetSilently() {
+      document.getElementById('timerWidget').classList.remove('active');
+      if (timerInterval) clearInterval(timerInterval);
+      if (cooldownInterval) clearInterval(cooldownInterval);
+      
+      const sb = window.supabase;
+      if (timerSubscription) sb.removeChannel(timerSubscription);
+      
+      currentTimerId = null;
+      timerEndTime = null;
+      baseDurationSec = 0;
+      speedupCount = 0;
     }
 
     function subscribeToNewTimers() {
@@ -1199,6 +1223,12 @@
 
     function updateTimerDisplay() {
       const now = Date.now();
+      
+      if (!timerEndTime || isNaN(timerEndTime)) {
+        document.getElementById('timerDisplay').textContent = '--:--:--';
+        return;
+      }
+
       const diff = timerEndTime - now;
 
       if (diff <= 0) {
@@ -1217,8 +1247,10 @@
       document.getElementById('timerDisplay').textContent = 
         `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 
-      const pct = Math.max(0, Math.min(100, (diff / (baseDurationSec * 1000)) * 100));
-      document.getElementById('timerProgress').style.width = pct + '%';
+      if (baseDurationSec && baseDurationSec > 0) {
+        const pct = Math.max(0, Math.min(100, (diff / (baseDurationSec * 1000)) * 100));
+        document.getElementById('timerProgress').style.width = pct + '%';
+      }
 
       const end = new Date(timerEndTime);
       document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${end.getHours()}:${String(end.getMinutes()).padStart(2,'0')}</strong>`;
@@ -1345,15 +1377,11 @@
     async function restoreActiveTimer() {
       const sb = window.supabase;
       if (!sb) return;
-      
       try {
         const { data: { session } } = await sb.auth.getSession();
-        if (!session) {
-          console.log('⚠️ Нет сессии, таймер не восстанавливаем');
-          return;
-        }
+        if (!session) return;
 
-        const { data, error } = await sb
+        const { data } = await sb
           .from('active_timers')
           .select('*')
           .eq('user_id', session.user.id)
@@ -1362,10 +1390,7 @@
           .limit(1)
           .maybeSingle();
 
-        if (error) { console.error('Ошибка загрузки таймера:', error); return; }
-
         if (data && new Date(data.end_time) > new Date()) {
-          console.log('✅ Найден активный таймер, восстанавливаем:', data);
           currentTimerId = data.id;
           document.getElementById('timerWidget').classList.add('active');
           document.getElementById('timerDishName').textContent = data.dish_name;
@@ -1380,7 +1405,7 @@
           updateTimerDisplay();
           subscribeToTimer(data.id);
         }
-      } catch(e) { console.error('Ошибка восстановления:', e); }
+      } catch(e) {}
     }
 
     // ==========================================
