@@ -158,7 +158,6 @@
       margin-top: 0.5rem;
     }
     .inventory-form .btn-save { width: 50%; max-width: 300px; margin: 0; padding: 0 1.5rem; height: 42px; }
-    /* Красная кнопка очистки */
     .inventory-form .btn-outline { width: auto; margin: 0; padding: 0 1.5rem; height: 42px; border-color: var(--accent); color: var(--accent); }
     .inventory-form .btn-outline:hover { background: var(--accent); color: #fff; }
 
@@ -212,7 +211,12 @@
     .item-option.no-results { color: var(--muted); cursor: default; font-size: 0.85rem; text-align: center; }
     .item-option.no-results:hover { background: transparent; color: var(--muted); }
 
-    .picked-items-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem; }
+    /* Вынесенный блок выбранных предметов */
+    .picked-items-section {
+      grid-column: 1 / -1;
+      margin-top: 0.5rem;
+    }
+    .picked-items-list { display: flex; flex-direction: column; gap: 0.4rem; }
     .picked-item {
       display: flex; align-items: center; justify-content: space-between;
       background: rgba(192,57,43,0.06); border: 1px solid rgba(192,57,43,0.2);
@@ -417,11 +421,8 @@
               <input type="text" id="invItemSearch" placeholder="🔍 Выберите предмет..." autocomplete="off">
               <input type="hidden" id="invItem" value="">
               <div id="invItemDropdown" class="item-dropdown" style="display:none;"></div>
-              
-              <div id="pickedItemsWrap" class="picked-items-list"></div>
-              <!-- Сводка -->
-              <div id="formSummaryText" class="form-summary-text" style="display:none;"></div>
             </div>
+            
             <div class="form-group qty-group">
               <label>Кол-во</label>
               <input type="number" id="invQty" min="1" value="1" disabled>
@@ -434,6 +435,12 @@
             <div class="form-group">
               <label>Потрачено семян</label>
               <input type="number" id="invSpent" placeholder="0" min="0">
+            </div>
+
+            <!-- Вынесенный блок с выбранными предметами и сводкой -->
+            <div class="picked-items-section" id="pickedItemsSection" style="display: none;">
+              <div id="pickedItemsWrap" class="picked-items-list"></div>
+              <div id="formSummaryText" class="form-summary-text" style="display:none;"></div>
             </div>
             
             <div class="inv-buttons-row">
@@ -1164,9 +1171,17 @@
     // Рендер плашек
     function renderPickedItems() {
       const wrap = document.getElementById('pickedItemsWrap');
-      if (!wrap) return;
-      if (!pickedItems.length) { wrap.innerHTML = ''; renderSummary(); return; }
+      const section = document.getElementById('pickedItemsSection');
+      if (!wrap || !section) return;
       
+      if (!pickedItems.length) { 
+        wrap.innerHTML = ''; 
+        section.style.display = 'none';
+        renderSummary(); 
+        return; 
+      }
+      
+      section.style.display = 'block';
       wrap.innerHTML = pickedItems.map((p, i) => `
         <div class="picked-item" id="picked-item-${i}">
           <span style="display:flex; align-items:center; gap:0.3rem;">
@@ -1404,7 +1419,6 @@
         });
         qtyInput.addEventListener('blur', () => {
             if (pendingItem) {
-                // Если ушли с поля и предмет не подтвержден — подтверждаем автоматически
                 confirmPendingItem();
             }
         });
