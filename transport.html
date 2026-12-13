@@ -25,8 +25,8 @@
     html:not(.dark) { background-color: #f4f4f7; }
   </style>
   
-  <title>Контракты — La Muerte</title>
-  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <title>О транспорте — La Muerte</title>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -37,23 +37,33 @@
     }
     html.dark {
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
-      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
+      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50; --blue: #3498db;
       --bg-overlay: rgba(0, 0, 0, 0.85);
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
-    header .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
+    header {
+      background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 1rem;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+    header .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; cursor: pointer; transition: opacity 0.2s; }
+    header .logo:hover { opacity: 0.75; }
     header .logo span { color: var(--accent); }
+
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
-    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: 0.2s; }
+    
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 1rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: color 0.2s, background 0.2s, box-shadow 0.3s; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+
     .profile-btn { color: var(--gold) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
     .profile-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+
     nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
     nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
     nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
@@ -64,382 +74,179 @@
     nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
     nav a:hover .spark.s2 { animation-delay: 0.12s; }
     nav a:hover .spark.s3 { animation-delay: 0.24s; }
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
-    .theme-btn:hover { color: var(--gold); border-color: var(--gold); transform: rotate(15deg) scale(1.05); }
+
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: all 0.3s ease; margin-left: 0.5rem; flex-shrink: 0; }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); transform: rotate(15deg) scale(1.05); }
     .theme-btn svg { width: 18px; height: 18px; transition: transform 0.4s ease; }
     .theme-btn .icon-moon { display: none; }
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
     html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
+
     @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
     @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
     @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
 
-    .page-hero { padding: 4rem 2rem 1rem; text-align: center; position: relative; }
-    .page-hero::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(192, 57, 43, 0.3), transparent 60%); pointer-events: none; }
+    .page-hero { padding: 4rem 2rem 2rem; text-align: center; position: relative; }
     .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; position: relative; }
     .page-hero h1 em { color: var(--accent); font-style: normal; }
-    .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; position: relative; }
+    .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
-    section.block { padding: 0.4rem 2rem; max-width: 960px; margin: 0 auto; }
-    .accordion { max-width: 700px; margin: 0 auto; }
-    .accordion-header { font-weight: 700; font-size: 1.05rem; color: var(--text); letter-spacing: 0.5px; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 1rem; background: var(--panel); backdrop-filter: blur(6px); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; cursor: pointer; user-select: none; position: relative; overflow: hidden; transition: 0.2s; }
-    .accordion-header:hover { border-color: var(--accent); transform: translateX(4px); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.4), 0 0 20px rgba(192, 57, 43, 0.35); }
-    .accordion-header .header-left { display: flex; align-items: center; gap: 0.5rem; position: relative; z-index: 2; }
-    .accordion-header .icon { font-size: 1.15rem; line-height: 1; }
-    .accordion-header .arrow { font-size: 0.75rem; line-height: 1; color: var(--accent); transition: transform 0.3s ease; margin-top: -1px; position: relative; z-index: 2; }
-    .accordion-header.active .arrow { transform: rotate(180deg); }
-    .accordion-header .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
-    .accordion-header .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
-    .accordion-header .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
-    .accordion-header .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
-    .accordion-header .spark { position: absolute; top: 50%; left: 0; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px rgba(255, 230, 100, 0.9), 0 0 14px 4px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
-    .accordion-header:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
-    .accordion-header:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
-    .accordion-header:hover .spark { animation: sparkFly 0.9s ease-out; }
-    .accordion-header:hover .spark.s2 { animation-delay: 0.12s; }
-    .accordion-header:hover .spark.s3 { animation-delay: 0.24s; }
-    .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease, margin-top 0.2s ease; }
-    .accordion-content.open { margin-top: 0.4rem; }
-    .contracts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-    .contracts-list { display: flex; flex-direction: column; gap: 0.5rem; }
-    .contract-item { background: var(--panel); backdrop-filter: blur(6px); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 0.5rem 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; transition: 0.2s; }
-    .contract-item:hover { transform: translateX(6px); border-color: var(--accent); box-shadow: 0 8px 24px rgba(192, 57, 43, 0.2); }
-    .contract-item.centered { grid-column: 1 / -1; justify-content: center; gap: 1rem; }
-    .contract-item.centered .contract-info { flex: 0 0 auto; justify-content: center; }
-    .contract-item.centered .contract-payment { flex: 0 0 auto; }
-    .contract-info { display: flex; align-items: center; gap: 0.6rem; flex: 1; }
-    .contract-icon { font-size: 1.35rem; line-height: 1; flex-shrink: 0; }
-    .contract-name { font-weight: 600; color: var(--text); font-size: 0.9rem; letter-spacing: 0.3px; }
-    .contract-payment { font-weight: 800; color: var(--gold); font-size: 0.9rem; letter-spacing: 0.3px; white-space: nowrap; text-shadow: 0 0 12px rgba(212, 175, 55, 0.3); }
-    .job-card { background: var(--panel); backdrop-filter: blur(6px); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 0.5rem; transition: 0.2s; }
-    .job-card:last-child { margin-bottom: 0; }
-    .job-card:hover { border-color: var(--accent); transform: translateX(4px); }
-    .job-title { font-weight: 700; color: var(--text); font-size: 1rem; letter-spacing: 0.3px; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
-    .job-title .icon { font-size: 1.25rem; }
-    .job-row { display: flex; justify-content: space-between; align-items: center; padding: 0.25rem 0; font-size: 0.9rem; }
-    .job-row .label { color: var(--muted); font-weight: 500; }
-    .job-row .value { color: var(--text); font-weight: 700; }
-    .job-row .value.gold { color: var(--gold); text-shadow: 0 0 12px rgba(212, 175, 55, 0.3); }
-    .job-row .value.premium { color: var(--green); text-shadow: 0 0 12px rgba(76, 175, 80, 0.3); }
-    .job-row .value.cd { color: var(--accent); }
-    .job-dishes { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); }
-    .job-dishes .dishes-label { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 600; margin-bottom: 0.35rem; }
-    .job-dishes ul { list-style: none; padding: 0; }
-    .job-dishes li { padding: 0.15rem 0; color: var(--text); font-size: 0.9rem; }
-    .job-dishes li::before { content: "▸ "; color: var(--accent); font-weight: 700; margin-right: 0.25rem; }
-    .back-block { text-align: center; padding: 1.5rem 2rem 3rem; }
-    .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; letter-spacing: 1px; transition: 0.2s; }
-    .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
-    footer { background: var(--panel); backdrop-filter: blur(6px); border-top: 1px solid var(--border); color: var(--muted); text-align: center; padding: 1.25rem; font-size: 0.85rem; transition: 0.4s; }
-    footer span { color: var(--accent); }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
     
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(6px); z-index: 100; justify-content: center; align-items: center; padding: 2rem; }
-    .modal-overlay.active { display: flex; }
-    .modal-content { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 12px; padding: 2.5rem; max-width: 500px; width: 100%; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
-    .modal-close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: none; color: var(--muted); font-size: 1.75rem; cursor: pointer; transition: 0.2s; }
-    .modal-close:hover { color: var(--accent); transform: rotate(90deg); }
+    .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
     
-    .form-group { margin-bottom: 1.25rem; }
+    .car-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: 0.3s; position: relative; display: flex; flex-direction: column; }
+    .car-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(192, 57, 43, 0.2); border-color: var(--accent); }
+    
+    .car-image-wrapper { position: relative; width: 100%; height: 200px; overflow: hidden; background: var(--bg); }
+    .car-image { width: 100%; height: 100%; object-fit: cover; transition: 0.4s ease; }
+    
+    .car-card:hover .car-image { transform: scale(1.05); filter: brightness(0.4); }
+
+    .car-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; padding: 1rem; text-align: center; z-index: 2; pointer-events: none; }
+    .car-card:hover .car-overlay { opacity: 1; pointer-events: auto; }
+
+    .overlay-specs { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; max-width: 200px; margin-bottom: 1rem; }
+    .overlay-row { display: flex; justify-content: space-between; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 0.3rem; }
+    .overlay-label { color: #ccc; font-weight: 600; }
+    .overlay-value { font-weight: 800; color: #fff; }
+    .overlay-value.fuel { color: var(--blue); }
+    .overlay-value.rank { color: var(--gold); }
+
+    .btn-delete-hover { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.85rem; display: none; }
+    .btn-delete-hover:hover { background: #fff; color: var(--accent); transform: scale(1.05); }
+    body.is-admin .btn-delete-hover { display: block; }
+
+    .car-info { padding: 1.25rem; display: flex; justify-content: center; align-items: center; }
+    .car-name { font-size: 1.2rem; font-weight: 800; color: var(--text); text-align: center; }
+
+    .admin-panel { display: none; background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 2rem; margin-top: 3rem; }
+    .admin-panel.active { display: block; }
+    .admin-panel h3 { margin-bottom: 1.5rem; color: var(--accent); text-align: center; font-size: 1.3rem; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    
+    .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.95rem; transition: border 0.2s; }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
-    .form-group input[readonly] { opacity: 0.7; cursor: not-allowed; }
-    .form-group textarea { resize: vertical; min-height: 80px; }
-    .modal-submit { width: 100%; padding: 0.9rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1rem; letter-spacing: 1px; }
-    .modal-submit:hover { background: #a93226; transform: translateY(-2px); }
-    .modal-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .status-msg { text-align: center; margin-top: 1rem; font-weight: 600; display: none; }
-    .status-msg.success { color: var(--green); display: block; }
-    .status-msg.error { color: var(--accent); display: block; }
+    .form-group input, .form-group select { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.95rem; }
+    .form-group select { cursor: pointer; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+    
+    .btn-upload { background: var(--green); color: #fff; border: none; padding: 0.9rem 1.5rem; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; width: 100%; margin-top: 0.5rem; font-size: 1rem; }
+    .btn-upload:hover { background: #3d8b40; transform: translateY(-2px); }
+    .btn-upload:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-    .qty-group { display: none; margin-bottom: 1.25rem; }
-    .qty-group.visible { display: block; }
-    .resource-group { display: none; }
-    .resource-group.visible { display: block; }
+    .history-panel { border-color: var(--border); border-style: solid; background: rgba(128,128,128,0.02); margin-top: 2rem; }
+    .history-panel h3 { color: var(--text); }
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .history-table th, .history-table td { padding: 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .history-table th { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 0.75rem; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-table td { color: var(--text); }
+    .history-table .h-name { color: var(--accent); font-weight: 700; }
 
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
-    .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
-    .toast.hide { opacity: 0; transform: translateX(30px); }
+    .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; }
     .toast.success { border-left-color: var(--green); }
-    .toast.error   { border-left-color: var(--accent); }
-    .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
-    @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+    .toast.error { border-left-color: var(--accent); }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
 
-    @media (max-width: 850px) { header { flex-direction: column; align-items: flex-start; padding: 0.8rem 1rem; } .header-right { width: 100%; justify-content: space-between; } nav { justify-content: flex-start; overflow-x: auto; width: 100%; padding-bottom: 0.5rem; } .page-hero { padding: 2rem 1rem 0.5rem; } }
-    @media (max-width: 600px) { .contracts-grid { grid-template-columns: 1fr; } .contract-item { flex-direction: column; align-items: flex-start; gap: 0.4rem; } .contract-payment { align-self: flex-end; } .accordion-header { font-size: 1rem; padding: 0.4rem 0.85rem; } .modal-content { padding: 1.5rem; } .toast-container { top: auto; bottom: 1rem; right: 1rem; left: 1rem; } .toast { min-width: 0; max-width: none; } }
+    @media (max-width: 900px) { .upload-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 850px) {
+      header { flex-direction: column; align-items: flex-start; padding: 0.8rem 1rem; }
+      .header-right { width: 100%; justify-content: space-between; }
+      nav { justify-content: flex-start; overflow-x: auto; width: 100%; padding-bottom: 0.5rem; }
+      .page-hero { padding: 2rem 1rem 1rem; }
+      .container { padding: 1rem; }
+    }
+    @media (max-width: 768px) {
+      .cars-grid { grid-template-columns: 1fr; }
+      .history-table th, .history-table td { padding: 0.5rem; font-size: 0.8rem; }
+    }
   </style>
 </head>
 <body>
   <header>
     <a href="index.html" class="logo">LA <span>MUERTE</span></a>
+    
     <div class="header-right">
       <nav>
         <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="contracts.html" class="active">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="transport.html" class="active">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
-        <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        
+        <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет</a>
+        <button class="theme-btn" id="themeToggle" title="Переключить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </nav>
-      <button class="theme-btn" id="themeToggle" title="Переключить тему">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
     </div>
   </header>
 
   <section class="page-hero">
-    <h1>Контракты <em>La Muerte</em></h1>
-    <p>Актуальные цены на контракты в семье!</p>
-    <button onclick="openForm()" style="display: inline-block; margin-top: 1.5rem; padding: 0.8rem 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; text-decoration: none; font-weight: 700; font-family: inherit; font-size: 1rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-      📝 Подать заявку на выплаты
-    </button>
+    <h1>Транспорт <em>La Muerte</em></h1>
+    <p>Автопарк нашей семьи. Наведите мышку на машину, чтобы увидеть характеристики.</p>
   </section>
 
-  <!-- МЕТАЛЛУРГИЯ -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">⚙️</span><span>Металлургия</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🔨</span><span class="contract-name">Олово</span></div><span class="contract-payment">33.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🔨</span><span class="contract-name">Медь</span></div><span class="contract-payment">25.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🔨</span><span class="contract-name">Серебро</span></div><span class="contract-payment">25.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🔨</span><span class="contract-name">Железо</span></div><span class="contract-payment">25.000$</span></div>
-        </div>
-      </div>
+  <div class="container">
+    <div class="cars-grid" id="carsGrid">
+      <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка...</p>
     </div>
-  </section>
 
-  <!-- ГРИБЫ -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">🍄</span><span>Грибы</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Шампиньоны</span></div><span class="contract-payment">95.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Мухоморы</span></div><span class="contract-payment">140.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Вёшенки</span></div><span class="contract-payment">110.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подболотники</span></div><span class="contract-payment">170.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Гипсизигусы</span></div><span class="contract-payment">130.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подберёзовики</span></div><span class="contract-payment">200.000$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ДЕРЕВО -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">🌳</span><span>Дерево</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Сосна</span></div><span class="contract-payment">140.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Берёза</span></div><span class="contract-payment">210.000$</span></div>
-          <div class="contract-item centered"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Дуб</span></div><span class="contract-payment">173.000$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ФЕРМА -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">🌾</span><span>Ферма</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">88.500$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">102.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">120.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">140.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">165.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">190.000$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- АТЕЛЬЕ -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">👔</span><span>Ателье</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-list">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">💰</span><span class="contract-name">💰 Активация</span></div><span class="contract-payment">12.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">👕</span><span class="contract-name">💵 Выплата за 1 форму</span></div><span class="contract-payment">1.700$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ТОВАР С САМОЛЁТА -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">✈️</span><span>Товар с самолёта</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-list">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">💰</span><span class="contract-name">💰 Активация</span></div><span class="contract-payment">16.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">📦</span><span class="contract-name">💵 Выплата</span></div><span class="contract-payment">30.000$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- РЫБА -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">🐟</span><span>Рыба</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">1 ранг</span></div><span class="contract-payment">78.300$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">5 ранг</span></div><span class="contract-payment">163.800$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">2 ранг</span></div><span class="contract-payment">102.600$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">6 ранг</span></div><span class="contract-payment">189.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">3 ранг</span></div><span class="contract-payment">121.500$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">7 ранг</span></div><span class="contract-payment">216.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">4 ранг</span></div><span class="contract-payment">144.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">8 ранг</span></div><span class="contract-payment">243.000$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ДОП. ЗАРАБОТОК -->
-  <section class="block">
-    <div class="accordion">
-      <div class="accordion-header" onclick="toggleAccordion(this)">
-        <div class="header-left"><span class="icon">💼</span><span>Дополнительный заработок</span></div>
-        <span class="arrow">▼</span>
-        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
-      </div>
-      <div class="accordion-content">
-        <div class="job-card">
-          <div class="job-title"><span class="icon">🍔</span><span>Курьер фастфуда</span></div>
-          <div class="job-row"><span class="label">💰 Активация</span><span class="value">100$</span></div>
-          <div class="job-row"><span class="label">💵 Награда</span><span class="value gold">23.900$ – 34.100$</span></div>
-          <div class="job-row"><span class="label">💎 Majestic Premium</span><span class="value premium">29.875$ – 42.625$</span></div>
-          <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">1 час 30 минут</span></div>
-          <div class="job-dishes"><span class="dishes-label">Требуются блюда:</span><ul><li>Картошка Фри — 3 шт</li><li>Смузи «Мульти-фрукт» — 3 шт</li><li>Американские Панкейки — 3 шт</li></ul></div>
-        </div>
-        <div class="job-card">
-          <div class="job-title"><span class="icon">☕</span><span>Курьер кафе</span></div>
-          <div class="job-row"><span class="label">💰 Активация</span><span class="value">200$</span></div>
-          <div class="job-row"><span class="label">💵 Награда</span><span class="value gold">34.100$ – 45.450$</span></div>
-          <div class="job-row"><span class="label">💎 Majestic Premium</span><span class="value premium">42.625$ – 56.812$</span></div>
-          <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">1 час 30 минут</span></div>
-          <div class="job-dishes"><span class="dishes-label">Требуются блюда:</span><ul><li>Креветки Темпура — 3 шт</li><li>Суши Роллы с Сериолой — 3 шт</li><li>Вишнёвый пирог «Твин-Пикс» — 3 шт</li></ul></div>
-        </div>
-        <div class="job-card">
-          <div class="job-title"><span class="icon">🍽️</span><span>Курьер ресторана</span></div>
-          <div class="job-row"><span class="label">💰 Активация</span><span class="value">300$</span></div>
-          <div class="job-row"><span class="label">💵 Награда</span><span class="value gold">45.450$ – 55.000$</span></div>
-          <div class="job-row"><span class="label">💎 Majestic Premium</span><span class="value premium">56.812$ – 68.750$</span></div>
-          <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">1 час 30 минут</span></div>
-          <div class="job-dishes"><span class="dishes-label">Требуются блюда:</span><ul><li>Биск из Лобстера — 3 шт</li><li>Токсичный Ролл — 3 шт</li><li>Стейк «Томагавк» — 3 шт</li></ul></div>
-        </div>
-        <div class="job-card">
-          <div class="job-title"><span class="icon">🔧</span><span>Тюнинг V</span></div>
-          <div class="job-row"><span class="label">💰 Активация</span><span class="value">500$</span></div>
-          <div class="job-row"><span class="label">💵 Награда</span><span class="value gold">21.380$ – 24.380$</span></div>
-          <div class="job-row"><span class="label">💎 Majestic Premium</span><span class="value premium">26.725$ – 30.475$</span></div>
-          <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">2 часа</span></div>
-        </div>
-        <div class="job-card">
-          <div class="job-title"><span class="icon">🏠</span><span>Оплата налога за дом</span></div>
-          <div class="job-row"><span class="label">💰 Стоимость</span><span class="value">150 MC</span></div>
-          <div class="job-row"><span class="label">💵 Выплата</span><span class="value gold">35.000$</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="back-block">
-    <a href="index.html" class="btn-back">← Вернуться на главную</a>
-  </div>
-  <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
-
-  <div class="modal-overlay" id="formModal">
-    <div class="modal-content">
-      <button class="modal-close" onclick="closeForm()">×</button>
-      <h2 style="text-align: center; margin-bottom: 0.5rem;">Заявка на выплаты</h2>
-      <p style="text-align: center; color: var(--muted); margin-bottom: 1.5rem; font-size: 0.9rem;">Заполни форму, и заявка улетит Админу</p>
-
-      <form id="payoutForm">
-        <div class="form-group">
-          <label>Ваш Никнейм в игре</label>
-          <input type="text" id="nickname" placeholder="Например: Kai Muerte" required>
+    <div id="adminArea" style="display: none;">
+      <div class="admin-panel active">
+        <h3>Добавить транспорт в гараж</h3>
+        <div class="upload-grid">
+          <div class="form-group">
+            <label>Название машины</label>
+            <input type="text" id="carName" placeholder="Например: BMW M5 F90">
+          </div>
+          <div class="form-group">
+            <label>Топливо</label>
+            <select id="carFuel">
+              <option value="" disabled selected>Выберите топливо...</option>
+              <option value="Regular">Regular</option>
+              <option value="Plus">Plus</option>
+              <option value="Premium">Premium</option>
+              <option value="Diesel">Diesel</option>
+              <option value="Electro">Electro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Доступно с ранга</label>
+            <select id="carRank">
+              <option value="" disabled selected>Выберите ранг...</option>
+              <option value="1">1 ранг — Новичок</option>
+              <option value="2">2 ранг — Стажер</option>
+              <option value="3">3 ранг — Кровь семьи</option>
+              <option value="4">4 ранг — Доверенный</option>
+              <option value="5">5 ранг — Глава семьи</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
-          <label>Категория</label>
-          <select id="categorySelect" required onchange="updateCategories()">
-            <option value="" disabled selected>Выберите категорию...</option>
-            <option value="Металлургия">Металлургия</option>
-            <option value="Грибы">Грибы</option>
-            <option value="Дерево">Дерево</option>
-            <option value="Ферма">Ферма</option>
-            <option value="Рыба">Рыба</option>
-            <option value="Ателье">Ателье</option>
-            <option value="Товар с самолёта">Товар с самолёта</option>
-          </select>
+          <label>Фотография машины (с компьютера)</label>
+          <input type="file" id="carImage" accept="image/*">
         </div>
-        <div class="form-group resource-group" id="resourceGroup">
-          <label>Что именно сдали?</label>
-          <select id="resourceSelect" required onchange="updateReward()">
-            <option value="" disabled selected>Сначала выберите категорию...</option>
-          </select>
+        <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
+      </div>
+
+      <div class="admin-panel history-panel active">
+        <h3>История удалений</h3>
+        <div style="overflow-x: auto;">
+          <table class="history-table">
+            <thead>
+              <tr><th>Дата</th><th>Админ</th><th>Удаленная машина</th></tr>
+            </thead>
+            <tbody id="deleteHistoryBody">
+              <tr><td colspan="3" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
+            </tbody>
+          </table>
         </div>
-        <div class="form-group qty-group" id="qtyGroup">
-          <label>Количество (шт.)</label>
-          <input type="number" id="quantity" min="1" value="1" oninput="calculateTotal()">
-        </div>
-        <div class="form-group">
-          <label>Сумма к выплате (автоматически)</label>
-          <input type="number" id="reward" placeholder="Выберите ресурс выше" readonly>
-        </div>
-        <div class="form-group">
-          <label>Ссылка на скриншот</label>
-          <input type="url" id="screenshot" placeholder="https://imgur.com/..." required>
-        </div>
-        <div class="form-group">
-          <label>Ваш Discord ID (цифры, не ник)</label>
-          <input type="text" id="discordId" placeholder="Например: 123456789012345678" required>
-        </div>
-        <div class="form-group">
-          <label>Комментарий (необязательно)</label>
-          <textarea id="comment" placeholder="Любая дополнительная информация..."></textarea>
-        </div>
-        <button type="submit" class="modal-submit" id="submitBtn">Отправить заявку</button>
-        <p class="status-msg" id="statusMsg"></p>
-      </form>
+      </div>
     </div>
   </div>
 
@@ -448,193 +255,138 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const supabase = createClient('https://drumwcypxzwmwmtozrhd.supabase.co', 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY');
+    const WEBHOOK_AUDIT = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
 
-    const toggleBtn = document.getElementById('themeToggle');
-    if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
-        document.documentElement.classList.toggle('dark');
-        localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
-      });
-    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
 
-    window.toast = function(message, type = 'success', duration = 3500) {
-      const container = document.getElementById('toastContainer');
-      if (!container) { console.log(`[toast] ${message}`); return; }
-      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
-      const el = document.createElement('div');
-      el.className = `toast ${type}`;
-      el.innerHTML = `<span class="toast-icon">${icons[type] || ''}</span><span>${message}</span>`;
-      container.appendChild(el);
-      const remove = () => { el.classList.add('hide'); setTimeout(() => el.remove(), 300); };
-      setTimeout(remove, duration);
-      el.addEventListener('click', remove);
-    };
-
-    window.toggleAccordion = function(header) {
-      header.classList.toggle('active');
-      const content = header.nextElementSibling;
-      if (content.classList.contains('open')) {
-        content.style.height = content.scrollHeight + 'px';
-        void content.offsetHeight;
-        content.style.height = '0px';
-        content.classList.remove('open');
-        content.addEventListener('transitionend', function handler(e) {
-          if (e.propertyName === 'height') { content.style.height = ''; content.removeEventListener('transitionend', handler); }
-        });
-      } else {
-        content.classList.add('open');
-        const targetHeight = content.scrollHeight;
-        content.style.height = '0px';
-        void content.offsetHeight;
-        content.style.height = targetHeight + 'px';
-        content.addEventListener('transitionend', function handler(e) {
-          if (e.propertyName === 'height') { content.style.height = 'auto'; content.removeEventListener('transitionend', handler); }
-        });
-      }
-    }
-
-    window.goToProfile = function(e) {
+    window.goToProfile = async function(e) {
       if (e) e.preventDefault();
-      window.location.href = 'profile.html';
-    }
-
-    window.openForm = function() { document.getElementById('formModal').classList.add('active'); }
-    window.closeForm = function() { document.getElementById('formModal').classList.remove('active'); }
-
-    const RESOURCES = {
-      'Металлургия': [
-        { name: 'Олово', price: 33000 }, { name: 'Медь', price: 25000 },
-        { name: 'Серебро', price: 25000 }, { name: 'Железо', price: 25000 }
-      ],
-      'Грибы': [
-        { name: 'Шампиньоны', price: 95000 }, { name: 'Мухоморы', price: 140000 },
-        { name: 'Вёшенки', price: 110000 }, { name: 'Подболотники', price: 170000 },
-        { name: 'Гипсизигусы', price: 130000 }, { name: 'Подберёзовики', price: 200000 }
-      ],
-      'Дерево': [
-        { name: 'Дуб', price: 173000 }, { name: 'Сосна', price: 140000 },
-        { name: 'Берёза', price: 210000 }
-      ],
-      'Ферма': [
-        { name: 'Апельсины', price: 88500 }, { name: 'Пшеница', price: 102000 },
-        { name: 'Картофель', price: 120000 }, { name: 'Капуста', price: 140000 },
-        { name: 'Кукуруза', price: 165000 }, { name: 'Тыква', price: 190000 }
-      ],
-      'Рыба': [
-        { name: '1 ранг', price: 78300 }, { name: '2 ранг', price: 102600 },
-        { name: '3 ранг', price: 121500 }, { name: '4 ранг', price: 144000 },
-        { name: '5 ранг', price: 163800 }, { name: '6 ранг', price: 189000 },
-        { name: '7 ранг', price: 216000 }, { name: '8 ранг', price: 243000 }
-      ],
-      'Ателье': [
-        { name: 'Активация', price: 12000 }, { name: '1 форма', price: 1700, unit: true }
-      ],
-      'Товар с самолёта': [
-        { name: 'Активация', price: 16000 }, { name: 'Выплата', price: 30000 }
-      ]
-    };
-
-    let currentBasePrice = 0;
-
-    window.updateCategories = function() {
-      const category = document.getElementById('categorySelect').value;
-      const resSelect = document.getElementById('resourceSelect');
-      const resGroup = document.getElementById('resourceGroup');
-      resSelect.innerHTML = '<option value="" disabled selected>Выберите ресурс...</option>';
-      if (!category) { resGroup.classList.remove('visible'); return; }
-      resGroup.classList.add('visible');
-      const items = RESOURCES[category] || [];
-      items.forEach(item => {
-        const opt = document.createElement('option');
-        opt.value = item.name;
-        opt.textContent = `${item.name} (${item.price.toLocaleString('ru-RU')}$)`;
-        opt.dataset.price = item.price;
-        if (item.unit) opt.dataset.unit = "true";
-        resSelect.appendChild(opt);
-      });
-      document.getElementById('qtyGroup').classList.remove('visible');
-      document.getElementById('reward').value = '';
-      currentBasePrice = 0;
-    };
-
-    window.updateReward = function() {
-      const resSelect = document.getElementById('resourceSelect');
-      const selectedOption = resSelect.options[resSelect.selectedIndex];
-      currentBasePrice = parseInt(selectedOption.getAttribute('data-price')) || 0;
-      const isUnit = selectedOption.getAttribute('data-unit') === 'true';
-      const qtyGroup = document.getElementById('qtyGroup');
-      const qtyInput = document.getElementById('quantity');
-      if (isUnit) { qtyGroup.classList.add('visible'); qtyInput.value = 1; }
-      else { qtyGroup.classList.remove('visible'); qtyInput.value = 1; }
-      calculateTotal();
-    };
-
-    window.calculateTotal = function() {
-      const qtyInput = document.getElementById('quantity');
-      let qty = parseInt(qtyInput.value) || 1;
-      if (qty < 1) qty = 1;
-      const total = currentBasePrice * qty;
-      document.getElementById('reward').value = total || '';
-    };
-
-    document.getElementById('payoutForm').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const btn = document.getElementById('submitBtn');
-      const statusMsg = document.getElementById('statusMsg');
-      const nickname = document.getElementById('nickname').value.trim();
-      const category = document.getElementById('categorySelect').value;
-      const resource = document.getElementById('resourceSelect').value;
-      const reward = parseInt(document.getElementById('reward').value);
-      const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
-      const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value) : 1;
-      const screenshot = document.getElementById('screenshot').value.trim();
-      const discordId = document.getElementById('discordId').value.trim();
-      const comment = document.getElementById('comment').value.trim() || 'Нет';
-
-      btn.disabled = true;
-      btn.textContent = 'Отправка...';
-      statusMsg.className = 'status-msg';
-      statusMsg.style.display = 'none';
-      const displayResource = isQtyVisible ? `${resource} (${qty} шт.)` : resource;
-
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
-          statusMsg.textContent = '❌ Вы не авторизованы. Войдите в аккаунт.';
-          statusMsg.className = 'status-msg error';
-          btn.disabled = false;
-          btn.textContent = 'Отправить заявку';
-          return;
+        window.location.href = session ? 'profile.html' : 'login.html';
+      } catch (err) { window.location.href = 'login.html'; }
+    };
+
+    window.toast = function(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3500);
+    };
+
+    let isAdmin = false, currentUser = null, currentNickname = '';
+
+    async function init() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        currentUser = session.user;
+        const { data: profile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).single();
+        if (profile) currentNickname = profile.nickname;
+        if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
+          isAdmin = true;
+          document.body.classList.add('is-admin');
+          document.getElementById('adminArea').style.display = 'block';
         }
-        const { data: profile } = await supabase.from('profiles').select('nickname').eq('id', session.user.id).single();
-        if (profile && profile.nickname.trim().toLowerCase() !== nickname.trim().toLowerCase()) {
-          statusMsg.textContent = '❌ Ник не совпадает с вашим профилем. Введите ваш игровой ник.';
-          statusMsg.className = 'status-msg error';
-          btn.disabled = false;
-          btn.textContent = 'Отправить заявку';
-          return;
-        }
-        const { error } = await supabase.from('payout_requests').insert([{
-          user_id: session.user.id, nickname, category, details: displayResource, amount: reward, screenshot, discord: discordId, comment, status: 'pending'
-        }]);
-        if (error) throw error;
-        closeForm();
-        toast('Заявка отправлена! Ожидайте решения админа', 'success');
-        document.getElementById('payoutForm').reset();
-        document.getElementById('resourceGroup').classList.remove('visible');
-        document.getElementById('qtyGroup').classList.remove('visible');
-        document.getElementById('reward').value = '';
-        currentBasePrice = 0;
-      } catch (error) {
-        console.error(error);
-        statusMsg.textContent = '❌ Ошибка отправки. Попробуйте позже.';
-        statusMsg.className = 'status-msg error';
-        toast('Ошибка отправки. Попробуйте позже', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Отправить заявку';
       }
-    });
+      loadCars();
+    }
+
+    async function loadCars() {
+      const grid = document.getElementById('carsGrid');
+      const { data: cars, error } = await supabase.from('cars').select('*').order('min_rank', { ascending: true });
+
+      if (error) { grid.innerHTML = '<p style="color: var(--accent); text-align: center; grid-column: 1 / -1;">Ошибка загрузки.</p>'; return; }
+      if (cars.length === 0) { grid.innerHTML = '<p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">В гараже пока нет машин.</p>'; return; }
+
+      const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Глава семьи' };
+      grid.innerHTML = '';
+      cars.forEach(car => {
+        const card = document.createElement('div');
+        card.className = 'car-card';
+        const rankText = rankTitles[car.min_rank] || car.min_rank;
+        card.innerHTML = `
+          <div class="car-image-wrapper">
+            <img src="${car.image_url}" class="car-image" alt="${car.name}">
+            <div class="car-overlay">
+              <div class="overlay-specs">
+                <div class="overlay-row"><span class="overlay-label">⛽ Топливо</span><span class="overlay-value fuel">${car.fuel || '—'}</span></div>
+                <div class="overlay-row"><span class="overlay-label">🏅 Доступ</span><span class="overlay-value rank">${car.min_rank} р. (${rankText})</span></div>
+              </div>
+              <button class="btn-delete-hover" onclick="deleteCar('${car.id}', '${car.image_url}', '${car.name}')">✖ Удалить</button>
+            </div>
+          </div>
+          <div class="car-info"><div class="car-name">${car.name}</div></div>
+        `;
+        grid.appendChild(card);
+      });
+      if (isAdmin) loadDeleteHistory();
+    }
+
+    async function loadDeleteHistory() {
+      const tbody = document.getElementById('deleteHistoryBody');
+      const { data: logs, error } = await supabase.from('admin_logs').select('*').eq('action', 'car_delete').order('created_at', { ascending: false }).limit(20);
+      if (error || !logs) { tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--accent);">Ошибка загрузки истории</td></tr>'; return; }
+      if (logs.length === 0) { tbody.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--muted);">История пуста</td></tr>'; return; }
+      tbody.innerHTML = '';
+      logs.forEach(log => {
+        const date = new Date(log.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        tbody.innerHTML += `<tr><td style="color: var(--muted); font-size: 0.85rem;">${date}</td><td>${log.admin_nick || 'Неизвестный'}</td><td class="h-name">${log.target_nick || '—'}</td></tr>`;
+      });
+    }
+
+    window.uploadCar = async function() {
+      const name = document.getElementById('carName').value.trim();
+      const fuel = document.getElementById('carFuel').value;
+      const rank = document.getElementById('carRank').value;
+      const fileInput = document.getElementById('carImage');
+      const file = fileInput.files[0];
+      const btn = document.getElementById('uploadBtn');
+
+      if (!name || !fuel || !rank || !file) { toast('Заполните все поля и выберите фото', 'error'); return; }
+
+      btn.disabled = true; btn.textContent = 'Загрузка...';
+      try {
+        const fileExt = file.name.split('.').pop();
+        const fileName = `${Date.now()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage.from('cars').upload(fileName, file);
+        if (uploadError) throw uploadError;
+        const { data } = await supabase.storage.from('cars').getPublicUrl(fileName);
+        const { error: dbError } = await supabase.from('cars').insert([{ name, fuel, min_rank: parseInt(rank), image_url: data.publicUrl }]);
+        if (dbError) throw dbError;
+        toast('Машина успешно добавлена!', 'success');
+        document.getElementById('carName').value = '';
+        document.getElementById('carFuel').value = '';
+        document.getElementById('carRank').value = '';
+        fileInput.value = '';
+        loadCars();
+      } catch (err) { console.error(err); toast('Ошибка: ' + err.message, 'error'); }
+      finally { btn.disabled = false; btn.textContent = 'Загрузить машину'; }
+    };
+
+    window.deleteCar = async function(id, imageUrl, carName) {
+      if (!confirm(`Вы уверены, что хотите удалить ${carName}?`)) return;
+      try {
+        const { error: dbError } = await supabase.from('cars').delete().eq('id', id);
+        if (dbError) throw dbError;
+        if (imageUrl) {
+          const fileName = imageUrl.split('/').pop();
+          await supabase.storage.from('cars').remove([fileName]);
+        }
+        await supabase.rpc('log_admin_action', { p_action: 'car_delete', p_target_user_id: null, p_target_nick: carName, p_details: { car_id: id, image_url: imageUrl } });
+        if (WEBHOOK_AUDIT) {
+          await fetch(WEBHOOK_AUDIT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: "La Muerte | Аудит", content: `🚗 **Удаление транспорта**\n**Админ:** ${currentNickname}\n**Удалил машину:** ${carName}`, allowed_mentions: { parse: [] } }) }).catch(() => {});
+        }
+        toast('Транспорт успешно удален', 'success');
+        loadCars();
+      } catch (err) { console.error(err); toast('Ошибка при удалении: ' + err.message, 'error'); }
+    };
+
+    init();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.error(e)));
