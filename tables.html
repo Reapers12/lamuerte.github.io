@@ -242,7 +242,7 @@
       .header-right { width: 100%; justify-content: space-between; } 
       #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } 
       #calcWidget { width: calc(100% - 2rem); bottom: 1rem; left: 1rem; right: 1rem; }
-      #timerWidget.active + #calcWidget.active { display: none; } /* Прячем калькулятор, если открыт таймер на мобилке */
+      #timerWidget.active + #calcWidget.active { display: none; } 
       .search-wrapper { flex-direction: column; } 
       .tabs-container { flex-direction: column; }
     }
@@ -315,23 +315,23 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '1 Уровень', 'Базовое значение', '50 КГ + 60 слотов, Готовка 85%', 'Базовое')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-1" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '1 Уровень', 'Базовое значение', '50 КГ + 60 слотов, Готовка 85%', 'Базовое')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">Базовое</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '2 Уровень', '150.000$, Генератор 1 ур. — 2 шт, Металлы — 2 шт', '70 КГ + 72 слота, Готовка 88%', '4 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-2" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '2 Уровень', '150.000$, Генератор 1 ур. — 2 шт, Металлы — 2 шт', '70 КГ + 72 слота, Готовка 88%', '4 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">150.000$</span>Генератор 1 ур. — 2 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '3 Уровень', '400.000$, Генератор 2 ур. — 1 шт, Металлы — 6 шт', '80 КГ + 84 слота, Мульти-готовка', '8 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-3" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '3 Уровень', '400.000$, Генератор 2 ур. — 1 шт, Металлы — 6 шт', '80 КГ + 84 слота, Мульти-готовка', '8 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">400.000$</span>Генератор 2 ур. — 1 шт<br>Металлы — 6 шт</td><td class="features-cell"><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '4 Уровень', '900.000$, Генератор 2 ур. — 3 шт, Оборудование 3 ур. — 4 шт', '90 КГ + 96 слотов, Готовка 96%', '12 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-4" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '4 Уровень', '900.000$, Генератор 2 ур. — 3 шт, Оборудование 3 ур. — 4 шт', '90 КГ + 96 слотов, Готовка 96%', '12 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 2 ур. — 3 шт<br>Оборудование 3 ур. — 4 шт</td><td class="features-cell"><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '5 Уровень', '1.100.000$, Генератор 2 ур. — 4 шт, Оборудование 3 ур. — 5 шт', '100 КГ + 108 слотов, Продукты не портятся', '16 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-5" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '5 Уровень', '1.100.000$, Генератор 2 ур. — 4 шт, Оборудование 3 ур. — 5 шт', '100 КГ + 108 слотов, Продукты не портятся', '16 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.100.000$</span>Генератор 2 ур. — 4 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td>
                 </tr>
               </tbody>
@@ -352,23 +352,23 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '1 Уровень', 'Базовое значение', 'Базовое значение', 'Базовое')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-6" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '1 Уровень', 'Базовое значение', 'Базовое значение', 'Базовое')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '2 Уровень', '1.200.000$, Материалы 1 ур. — 2 шт, Металлы — 14 шт', '750 Кг шкаф, Разгрузка из авто', '8 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-7" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '2 Уровень', '1.200.000$, Материалы 1 ур. — 2 шт, Металлы — 14 шт', '750 Кг шкаф, Разгрузка из авто', '8 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '3 Уровень', '1.200.000$, Материалы 2 ур. — 2 шт, Металлы — 20 шт', '1000 Кг шкаф', '12 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-8" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '3 Уровень', '1.200.000$, Материалы 2 ур. — 2 шт, Металлы — 20 шт', '1000 Кг шкаф', '12 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '4 Уровень', '1.500.000$, Материалы 3 ур. — 2 шт, Металлы — 26 шт', '1250 Кг шкаф', '16 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-9" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '4 Уровень', '1.500.000$, Материалы 3 ур. — 2 шт, Металлы — 26 шт', '1250 Кг шкаф', '16 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '5 Уровень', '1.700.000$, Материалы 3 ур. — 2 шт, Металлы — 34 шт', '1500 Кг шкаф', '24 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-10" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '5 Уровень', '1.700.000$, Материалы 3 ур. — 2 шт, Металлы — 34 шт', '1500 Кг шкаф', '24 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td>
                 </tr>
               </tbody>
@@ -389,23 +389,23 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '1 Уровень', '500.000$', '50 КГ + 60 слотов, Готовка 85%', '2 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-11" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '1 Уровень', '500.000$', '50 КГ + 60 слотов, Готовка 85%', '2 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">500.000$</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">2 часа</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '2 Уровень', '250.000$, Генератор 1 ур. — 1 шт, Металлы — 2 шт', '70 КГ + 72 слота, Готовка 88%', '4 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-12" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '2 Уровень', '250.000$, Генератор 1 ур. — 1 шт, Металлы — 2 шт', '70 КГ + 72 слота, Готовка 88%', '4 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">250.000$</span>Генератор 1 ур. — 1 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '3 Уровень', '500.000$, Генератор 1 ур. — 1 шт, Генератор 2 ур. — 1 шт', '80 КГ + 84 слота, Мульти-готовка', '8 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-13" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '3 Уровень', '500.000$, Генератор 1 ур. — 1 шт, Генератор 2 ур. — 1 шт', '80 КГ + 84 слота, Мульти-готовка', '8 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Генератор 1 ур. — 1 шт<br>Генератор 2 ур. — 1 шт</td><td class="features-cell"><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '4 Уровень', '700.000$, Генератор 2 ур. — 1 шт, Генератор 3 ур. — 1 шт', '90 КГ + 96 слотов, Готовка 96%', '12 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-14" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '4 Уровень', '700.000$, Генератор 2 ур. — 1 шт, Генератор 3 ур. — 1 шт', '90 КГ + 96 слотов, Готовка 96%', '12 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">700.000$</span>Генератор 2 ур. — 1 шт<br>Генератор 3 ур. — 1 шт</td><td class="features-cell"><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '5 Уровень', '900.000$, Генератор 3 ур. — 3 шт, Оборудование 3 ур. — 5 шт', '100 КГ + 108 слотов, Продукты не портятся', '16 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-15" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '5 Уровень', '900.000$, Генератор 3 ур. — 3 шт, Оборудование 3 ур. — 5 шт', '100 КГ + 108 слотов, Продукты не портятся', '16 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 3 ур. — 3 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td>
                 </tr>
               </tbody>
@@ -426,23 +426,23 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '1 Уровень', 'Базовое значение', 'Базовое значение', 'Базовое')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-16" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '1 Уровень', 'Базовое значение', 'Базовое значение', 'Базовое')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '2 Уровень', '1.200.000$, Материалы 1 ур. — 2 шт, Металлы — 14 шт', '750 Кг шкаф, Разгрузка из авто', '8 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-17" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '2 Уровень', '1.200.000$, Материалы 1 ур. — 2 шт, Металлы — 14 шт', '750 Кг шкаф, Разгрузка из авто', '8 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '3 Уровень', '1.200.000$, Материалы 2 ур. — 2 шт, Металлы — 20 шт', '1000 Кг шкаф', '12 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-18" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '3 Уровень', '1.200.000$, Материалы 2 ур. — 2 шт, Металлы — 20 шт', '1000 Кг шкаф', '12 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '4 Уровень', '1.500.000$, Материалы 3 ур. — 2 шт, Металлы — 26 шт', '1250 Кг шкаф', '16 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-19" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '4 Уровень', '1.500.000$, Материалы 3 ур. — 2 шт, Металлы — 26 шт', '1250 Кг шкаф', '16 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '5 Уровень', '1.700.000$, Материалы 3 ур. — 2 шт, Металлы — 34 шт', '1500 Кг шкаф', '24 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-20" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '5 Уровень', '1.700.000$, Материалы 3 ур. — 2 шт, Металлы — 34 шт', '1500 Кг шкаф', '24 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td>
                 </tr>
               </tbody>
@@ -463,11 +463,11 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Яхта Марина', '1 Уровень', '300.000$, Оборудование 1 ур. — 3 шт, Оборудование 2 ур. — 3 шт', 'Даёт вызвать личный водный транспорт', '4 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-21" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Яхта Марина', '1 Уровень', '300.000$, Оборудование 1 ур. — 3 шт, Оборудование 2 ур. — 3 шт', 'Даёт вызвать личный водный транспорт', '4 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">300.000$</span>Оборудование 1 ур. — 3 шт<br>Оборудование 2 ур. — 3 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный водный транспорт</li></ul></td><td class="time-cell">4 часа</td>
                 </tr>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Яхта Марина', '2 Уровень', '500.000$, Оборудование 2 ур. — 3 шт, Оборудование 3 ур. — 2 шт', 'Даёт вызвать личный вертолёт', '8 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-22" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Яхта Марина', '2 Уровень', '500.000$, Оборудование 2 ур. — 3 шт, Оборудование 3 ур. — 2 шт', 'Даёт вызвать личный вертолёт', '8 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Оборудование 2 ур. — 3 шт<br>Оборудование 3 ур. — 2 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный вертолёт</li></ul></td><td class="time-cell">8 часов</td>
                 </tr>
               </tbody>
@@ -493,7 +493,7 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '2 Уровень', '1.800.000$, Электронное оборудование 1 ур. — 4 шт, Электронное оборудование 2 ур. — 2 шт, Электронное оборудование 3 ур. — 1 шт, Строительные материалы 1 ур. — 4 шт, Строительные материалы 2 ур. — 2 шт, Строительные материалы 3 ур. — 1 шт, Промышленные металлы — 10 шт, Обработанная древесина — 10 шт', 'Улучшение гаража до 2 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-23" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '2 Уровень', '1.800.000$, Электронное оборудование 1 ур. — 4 шт, Электронное оборудование 2 ур. — 2 шт, Электронное оборудование 3 ур. — 1 шт, Строительные материалы 1 ур. — 4 шт, Строительные материалы 2 ур. — 2 шт, Строительные материалы 3 ур. — 1 шт, Промышленные металлы — 10 шт, Обработанная древесина — 10 шт', 'Улучшение гаража до 2 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td>
                   <td class="cost-cell">
                     <span class="price">1.800.000$</span>
@@ -527,7 +527,7 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '3 Уровень', '2.400.000$, Электронное оборудование 1 ур. — 8 шт, Электронное оборудование 2 ур. — 4 шт, Электронное оборудование 3 ур. — 2 шт, Строительные материалы 1 ур. — 8 шт, Строительные материалы 2 ур. — 4 шт, Строительные материалы 3 ур. — 2 шт, Промышленные металлы — 12 шт, Обработанная древесина — 12 шт', 'Улучшение гаража до 3 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-24" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '3 Уровень', '2.400.000$, Электронное оборудование 1 ур. — 8 шт, Электронное оборудование 2 ур. — 4 шт, Электронное оборудование 3 ур. — 2 шт, Строительные материалы 1 ур. — 8 шт, Строительные материалы 2 ур. — 4 шт, Строительные материалы 3 ур. — 2 шт, Промышленные металлы — 12 шт, Обработанная древесина — 12 шт', 'Улучшение гаража до 3 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td>
                   <td class="cost-cell">
                     <span class="price">2.400.000$</span>
@@ -561,7 +561,7 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '4 Уровень', '3.200.000$, Электронное оборудование 1 ур. — 12 шт, Электронное оборудование 2 ур. — 6 шт, Электронное оборудование 3 ур. — 3 шт, Строительные материалы 1 ур. — 12 шт, Строительные материалы 2 ур. — 6 шт, Строительные материалы 3 ур. — 3 шт, Промышленные металлы — 14 шт, Обработанная древесина — 14 шт', 'Улучшение гаража до 4 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-25" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '4 Уровень', '3.200.000$, Электронное оборудование 1 ур. — 12 шт, Электронное оборудование 2 ур. — 6 шт, Электронное оборудование 3 ур. — 3 шт, Строительные материалы 1 ур. — 12 шт, Строительные материалы 2 ур. — 6 шт, Строительные материалы 3 ур. — 3 шт, Промышленные металлы — 14 шт, Обработанная древесина — 14 шт', 'Улучшение гаража до 4 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">4 Уровень</td>
                   <td class="cost-cell">
                     <span class="price">3.200.000$</span>
@@ -600,7 +600,7 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '1 Уровень', '150.000$, Строительные материалы 1 ур. — 12 шт, Строительное оборудование 1 ур. — 8 шт', 'Улучшение мастерской до 1 уровня', '6 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-26" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '1 Уровень', '150.000$, Строительные материалы 1 ур. — 12 шт, Строительное оборудование 1 ур. — 8 шт', 'Улучшение мастерской до 1 уровня', '6 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td>
                   <td class="cost-cell">
                     <span class="price">150.000$</span>
@@ -628,7 +628,7 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '2 Уровень', '450.000$, Строительные материалы 1 ур. — 24 шт, Строительные материалы 2 ур. — 12 шт, Строительное оборудование 1 ур. — 16 шт, Строительное оборудование 2 ур. — 8 шт', 'Улучшение мастерской до 2 уровня', '12 часов')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-27" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '2 Уровень', '450.000$, Строительные материалы 1 ур. — 24 шт, Строительные материалы 2 ур. — 12 шт, Строительное оборудование 1 ур. — 16 шт, Строительное оборудование 2 ур. — 8 шт', 'Улучшение мастерской до 2 уровня', '12 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td>
                   <td class="cost-cell">
                     <span class="price">450.000$</span>
@@ -658,7 +658,7 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '3 Уровень', '1.350.000$, Строительные материалы 1 ур. — 48 шт, Строительные материалы 2 ур. — 24 шт, Строительные материалы 3 ур. — 12 шт, Строительное оборудование 1 ур. — 32 шт, Строительное оборудование 2 ур. — 16 шт, Строительное оборудование 3 ур. — 8 шт', 'Улучшение мастерской до 3 уровня', '24 часа')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-28" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '3 Уровень', '1.350.000$, Строительные материалы 1 ур. — 48 шт, Строительные материалы 2 ур. — 24 шт, Строительные материалы 3 ур. — 12 шт, Строительное оборудование 1 ур. — 32 шт, Строительное оборудование 2 ур. — 16 шт, Строительное оборудование 3 ур. — 8 шт', 'Улучшение мастерской до 3 уровня', '24 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td>
                   <td class="cost-cell">
                     <span class="price">1.350.000$</span>
@@ -808,13 +808,16 @@
 
   <script>
     // ==========================================
-    // 1. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+    // 1. ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК (с сохранением)
     // ==========================================
     window.switchTableTab = function(tabId, btn) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-toggle').forEach(el => el.classList.remove('active'));
+      
       document.getElementById(tabId).classList.add('active');
       if (btn) btn.classList.add('active');
+      
+      localStorage.setItem('activeTableTab', tabId);
     };
 
     // ==========================================
@@ -1196,24 +1199,53 @@
     }
 
     // ==========================================
-    // 6. ЛОГИКА КАЛЬКУЛЯТОРА ПРОКАЧКИ
+    // 6. ЛОГИКА КАЛЬКУЛЯТОРА ПРОКАЧКИ (с сохранением)
     // ==========================================
     let selectedUpgrades = [];
 
     window.updateUpgradeCalc = function(checkbox, cat, level, costStr, featuresStr, timeStr) {
+      let savedState = JSON.parse(localStorage.getItem('upgradeCalcState') || '{}');
+      
       if (checkbox.checked) {
-        selectedUpgrades.push({ id: checkbox.id, cat, level, costStr, featuresStr, timeStr });
+        savedState[checkbox.id] = { cat, level, costStr, featuresStr, timeStr };
       } else {
-        selectedUpgrades = selectedUpgrades.filter(u => u.id !== checkbox.id);
+        delete savedState[checkbox.id];
       }
+      
+      localStorage.setItem('upgradeCalcState', JSON.stringify(savedState));
+      
+      selectedUpgrades = Object.keys(savedState).map(id => ({
+        id: id,
+        ...savedState[id]
+      }));
+      
       renderCalc();
     };
 
     window.clearAllUpgrades = function() {
       selectedUpgrades = [];
+      localStorage.removeItem('upgradeCalcState');
       document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false);
       renderCalc();
     };
+
+    function restoreUpgradesState() {
+      const savedState = JSON.parse(localStorage.getItem('upgradeCalcState') || '{}');
+      selectedUpgrades = [];
+      
+      document.querySelectorAll('.upgrade-check').forEach(cb => {
+        if (savedState[cb.id]) {
+          cb.checked = true;
+          selectedUpgrades.push({ id: cb.id, ...savedState[cb.id] });
+        } else {
+          cb.checked = false;
+        }
+      });
+      
+      if (selectedUpgrades.length > 0) {
+        renderCalc();
+      }
+    }
 
     function parseResources(costStr) {
       let money = 0;
@@ -1221,26 +1253,21 @@
       
       if (!costStr || costStr === 'Базовое значение') return { money, items };
 
-      // Ищем деньги
       const moneyMatch = costStr.match(/([\d\s\.]+)\$/);
       if (moneyMatch) {
         money += parseInt(moneyMatch[1].replace(/\s/g, '').replace(/\./g, ''));
       }
 
-      // Ищем ресурсы (разделяем по запятой, т.к. в onchange мы передаем строку через запятую)
       const parts = costStr.split(',').map(s => s.trim());
       parts.forEach(p => {
-        // Пропускаем если это деньги
         if (p.includes('$')) return;
         
-        // Ищем паттерн "Название - X шт"
         const match = p.match(/(.+?)\s*[—-]\s*(\d+)\s*шт/);
         if (match) {
           let name = match[1].trim();
           let qty = parseInt(match[2]);
           items[name] = (items[name] || 0) + qty;
         } else {
-          // Если паттерн не совпал (например, "Металлы - 2 шт"), попробуем иначе
           const match2 = p.match(/(.+?)\s*[—-]\s*(\d+)/);
           if (match2) {
             let name = match2[1].trim();
@@ -1278,17 +1305,14 @@
           allItems[key] = (allItems[key] || 0) + val;
         }
 
-        // Пытаемся вытащить вес и слоты из фич
         const featMatchKg = up.featuresStr.match(/(\d+)\s*КГ/i);
         const featMatchSlots = up.featuresStr.match(/(\d+)\s*слот/i);
         if (featMatchKg) totalKg += parseInt(featMatchKg[1]);
         if (featMatchSlots) totalSlots += parseInt(featMatchSlots[1]);
         
-        // Время
         totalTimeSec += parseTimeToSeconds(up.timeStr);
       });
 
-      // Рендер денег
       let html = '';
       if (totalMoney > 0) {
         html += `
@@ -1302,7 +1326,6 @@
         `;
       }
 
-      // Рендер ресурсов
       const itemKeys = Object.keys(allItems);
       if (itemKeys.length > 0) {
         html += `<div class="calc-item-group"><div class="calc-item-header">Ресурсы</div>`;
@@ -1317,7 +1340,6 @@
         html += `</div>`;
       }
 
-      // Рендер характеристик (если есть)
       if (totalKg > 0 || totalSlots > 0) {
         html += `<div class="calc-item-group"><div class="calc-item-header">Характеристики</div>`;
         if (totalKg > 0) {
@@ -1329,7 +1351,6 @@
         html += `</div>`;
       }
 
-      // Рендер времени
       if (totalTimeSec > 0) {
         const d = Math.floor(totalTimeSec / 86400);
         const h = Math.floor((totalTimeSec % 86400) / 3600);
@@ -1721,7 +1742,15 @@
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
+    // Восстановление активной вкладки
+    const savedTab = localStorage.getItem('activeTableTab');
+    if (savedTab) {
+      const btn = document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`);
+      if (btn) switchTableTab(savedTab, btn);
+    }
+
     buildTables();
+    restoreUpgradesState(); // Восстанавливаем галочки после генерации HTML
     loadSavedTimer();
   </script>
 </body>
