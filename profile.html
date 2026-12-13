@@ -25,6 +25,61 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
+    /* ===== Шапка ===== */
+    header { 
+      background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); 
+      padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; 
+      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 1rem; 
+      transition: 0.4s; 
+    }
+    header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
+    header .logo img { height: 35px; width: auto; border-radius: 4px; }
+    header .logo span { color: var(--accent); }
+    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
+    nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
+    
+    /* Размер шрифта 1rem как на главной */
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 1rem; padding: 0.35rem 0.75rem; border-radius: 6px; transition: 0.2s; white-space: nowrap; overflow: hidden; }
+    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
+    nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+    
+    .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
+    .logout-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(192, 57, 43, 0.5); }
+
+    /* Молнии */
+    nav a .lightning {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent);
+      filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9));
+      opacity: 0; pointer-events: none; z-index: 1;
+    }
+    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
+    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
+    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
+    nav a .spark {
+      position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7);
+      opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1;
+    }
+    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
+    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
+    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
+    nav a:hover .spark.s2 { animation-delay: 0.12s; }
+    nav a:hover .spark.s3 { animation-delay: 0.24s; }
+
+    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
+    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
+    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
+
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); transform: rotate(15deg) scale(1.05); }
+    .theme-btn svg { width: 18px; height: 18px; }
+    .theme-btn .icon-moon { display: none; }
+    html.dark .theme-btn .icon-sun { display: none; }
+    html.dark .theme-btn .icon-moon { display: block; }
+    html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
+
+    /* ===== Модалка 2FA ===== */
     .mfa-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; }
     .mfa-overlay.active { display: flex; }
     .mfa-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%; text-align: center; }
@@ -32,22 +87,7 @@
     .mfa-modal input { width: 100%; padding: 0.8rem; font-size: 1.5rem; text-align: center; letter-spacing: 5px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); margin-bottom: 1rem; }
     .mfa-modal .btn-save { width: 100%; padding: 0.8rem; font-size: 1rem; }
 
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 0.8rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
-    header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.1rem; letter-spacing: 2px; color: var(--text); text-decoration: none; }
-    header .logo img { height: 35px; width: auto; border-radius: 4px; }
-    header .logo span { color: var(--accent); }
-    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
-    nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
-    nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.9rem; padding: 0.3rem 0.6rem; border-radius: 6px; transition: 0.2s; white-space: nowrap; }
-    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35); }
-    .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
-    .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
-    .theme-btn svg { width: 14px; height: 14px; }
-    .theme-btn .icon-moon { display: none; }
-    html.dark .theme-btn .icon-sun { display: none; }
-    html.dark .theme-btn .icon-moon { display: block; }
-
+    /* ===== Основной контент ===== */
     section.block { padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; }
     .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
     .profile-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; border-top: 3px solid var(--accent); height: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
@@ -58,10 +98,12 @@
     .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
     .profile-name { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.2rem; color: var(--text); word-break: break-all; }
     .profile-status { display: inline-block; padding: 0.2rem 0.8rem; background: rgba(192, 57, 43, 0.1); border: 1px solid var(--accent); border-radius: 20px; font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; margin-bottom: 1rem; }
+    
     .btn-outline { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s; text-decoration: none; font-size: 0.85rem; width: 100%; margin-bottom: 0.5rem; }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(192, 57, 43, 0.05); }
     .btn-admin { border-color: var(--accent) !important; color: #fff !important; background: var(--accent) !important; font-weight: 700 !important; }
     .btn-admin:hover { background: #a93226 !important; }
+    
     .stats-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     .tabs-header { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.5rem; }
     .tab-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem; cursor: pointer; transition: 0.2s; border-radius: 20px; white-space: nowrap; }
@@ -153,7 +195,7 @@
     .inventory-form .form-group.car-group { grid-column: span 2; }
     .inventory-form .form-group.spent-group { grid-column: span 2; }
 
-    /* БЫСТРОЕ ДОБАВЛЕНИЕ (НА ВСЮ ШИРИНУ, БЕЗ ПОЛЗУНКА) */
+    /* БЫСТРОЕ ДОБАВЛЕНИЕ (НА ВСЮ ШИРИНУ) */
     .quick-add-block {
       grid-column: 1 / -1;
       display: flex;
@@ -342,19 +384,22 @@
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
+    
     <div class="header-right">
       <nav>
-        <a href="index.html">Главная</a>
-        <a href="family.html">Правила</a>
-        <a href="transport.html">О транспорте</a>
-        <a href="contracts.html">Контракты</a>
-        <a href="tables.html">Таблицы</a>
+        <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        
         <a href="#" onclick="logout(event)" class="logout-btn">Выйти</a>
+        
+        <button class="theme-btn" id="themeToggle" title="Переключить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </nav>
-      <button class="theme-btn" id="themeToggle" title="Переключить тему">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
     </div>
   </header>
 
@@ -494,7 +539,6 @@
               <input type="number" id="invSpent" placeholder="0" min="0">
             </div>
             
-            <!-- Быстрое добавление (на всю ширину) -->
             <div class="quick-add-block">
               <div class="quick-add-title">Быстрое добавление</div>
               <div class="quick-add-btns">
