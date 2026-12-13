@@ -388,7 +388,7 @@
     }
 
     .casino-controls { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-    .token-display { font-size: 1.1rem; font-weight: 800; color: var(--gold); background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold); padding: 0.5rem 1rem; border-radius: 8px; }
+    .token-display { font-size: 1.1rem; font-weight: 800; color: var(--gold); background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold); padding: 0.5rem 1rem; border-radius: 8px; width: 100%; text-align: center; display: flex; justify-content: space-between; align-items: center;}
     .spin-btn {
       width: 100%; padding: 1rem; background: linear-gradient(45deg, #b8860b, #d4af37, #b8860b);
       background-size: 200% 200%; color: #000; border: none; border-radius: 8px;
@@ -400,6 +400,15 @@
     .casino-msg { font-size: 1.2rem; font-weight: 800; text-align: center; min-height: 1.5rem; }
     .casino-msg.win { color: var(--green); }
     .casino-msg.lose { color: var(--accent); }
+
+    /* Лента призов */
+    .history-feed { margin-top: 2rem; width: 100%; max-width: 400px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
+    .history-feed h4 { font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
+    .history-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
+    .history-item:last-child { border-bottom: none; }
+    .history-item .winner-name { font-weight: 700; color: var(--gold); }
+    .history-item .prize-name { color: var(--text); }
+    .history-item .prize-time { color: var(--muted); font-size: 0.75rem; }
 
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
@@ -690,9 +699,21 @@
             </div>
 
             <div class="casino-controls">
-              <div class="token-display" id="tokenDisplay">Жетоны: <span id="casinoTokenCount">0</span></div>
+              <!-- Блок с жетоном и таймером -->
+              <div class="token-display" id="tokenDisplay" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <span>Жетоны: <span id="casinoTokenCount">0</span></span>
+                <span id="tokenTimer" style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">--:--:--</span>
+              </div>
               <button class="spin-btn" id="spinBtn" onclick="spinCasino()">Крутить (1 🎫)</button>
               <div class="casino-msg" id="casinoResultMsg"></div>
+            </div>
+
+            <!-- Лента призов -->
+            <div class="history-feed" style="margin-top: 2rem; width: 100%; max-width: 400px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem;">
+              <h4 style="font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">Последние выигрыши</h4>
+              <div id="casinoFeedList">
+                <div style="text-align: center; color: var(--muted); font-size: 0.85rem;">Пока никто не выигрывал</div>
+              </div>
             </div>
           </div>
         </div>
@@ -838,9 +859,11 @@
     let casinoTokens = 0;
     let isSpinning = false;
     let currentRotation = 0;
+    let tokenTimerInterval = null;
 
     const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
     // Призы для рулетки
     const IMG_MONEY = "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/Prizes/Money.jpg";
@@ -1209,26 +1232,61 @@
       const { data: profile } = await supabase.from('profiles').select('tokens, last_token_claim').eq('id', currentUser.id).single();
       
       let tokens = 0;
-      let canClaim = false;
+      let lastClaimDate = null;
+      
       if (profile) {
         tokens = profile.tokens || 0;
         const now = new Date();
-        const lastClaim = profile.last_token_claim ? new Date(profile.last_token_claim) : null;
-        if (!lastClaim || (now - lastClaim) >= 24*60*60*1000) canClaim = true;
-      }
+        lastClaimDate = profile.last_token_claim ? new Date(profile.last_token_claim) : null;
+        
+        let canClaim = false;
+        if (!lastClaimDate || (now - lastClaimDate) >= COOLDOWN_MS) canClaim = true;
 
-      if (canClaim) {
-        tokens += 1;
-        await supabase.from('profiles').update({ 
-          tokens: tokens, 
-          last_token_claim: new Date().toISOString() 
-        }).eq('id', currentUser.id);
-        toast('Получен новый жетон! 🎉', 'success');
+        if (canClaim) {
+          tokens += 1;
+          await supabase.from('profiles').update({ 
+            tokens: tokens, 
+            last_token_claim: now.toISOString() 
+          }).eq('id', currentUser.id);
+          toast('Получен новый жетон! 🎉', 'success');
+          lastClaimDate = now;
+        }
       }
 
       casinoTokens = tokens;
       document.getElementById('casinoTokenCount').textContent = casinoTokens;
       drawCasinoWheel();
+      loadCasinoFeed();
+      startTokenTimer(lastClaimDate);
+    }
+
+    function startTokenTimer(lastClaimDate) {
+      const timerEl = document.getElementById('tokenTimer');
+      if (tokenTimerInterval) clearInterval(tokenTimerInterval);
+      
+      if (!lastClaimDate) {
+        timerEl.textContent = 'Доступен!';
+        timerEl.style.color = 'var(--green)';
+        return;
+      }
+
+      tokenTimerInterval = setInterval(() => {
+        const now = new Date();
+        const nextClaim = new Date(lastClaimDate.getTime() + COOLDOWN_MS);
+        const diff = nextClaim - now;
+
+        if (diff <= 0) {
+          timerEl.textContent = 'Доступен!';
+          timerEl.style.color = 'var(--green)';
+          clearInterval(tokenTimerInterval);
+        } else {
+          const hours = Math.floor(diff / (1000 * 60 * 60));
+          const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+          const secs = Math.floor((diff % (1000 * 60)) / 1000);
+          timerEl.textContent = `через ${hours}ч ${mins}м ${secs}с`;
+          timerEl.style.color = 'var(--muted)';
+        }
+      }, 1000);
     }
 
     function drawCasinoWheel() {
@@ -1247,6 +1305,26 @@
         `;
         container.appendChild(el);
       });
+    }
+
+    async function loadCasinoFeed() {
+      const feedContainer = document.getElementById('casinoFeedList');
+      const { data: logs, error } = await supabase.from('casino_history').select('*').order('created_at', { ascending: false }).limit(5);
+      
+      if (error || !logs || logs.length === 0) {
+        feedContainer.innerHTML = '<div style="text-align: center; color: var(--muted); font-size: 0.85rem;">Пока никто не выигрывал</div>';
+        return;
+      }
+
+      feedContainer.innerHTML = logs.map(log => {
+        const time = new Date(log.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="history-item" style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem;">
+            <span><span style="font-weight: 700; color: var(--gold);">${log.nickname}</span> <span style="color: var(--muted); font-size: 0.75rem;">в ${time}</span></span>
+            <span style="color: var(--text);">${log.prize_name}</span>
+          </div>
+        `;
+      }).join('');
     }
 
     window.spinCasino = async function() {
@@ -1274,13 +1352,20 @@
       wheel.style.transform = `rotate(${rotation}deg)`;
 
       setTimeout(async () => {
+        let prizeName = "Пусто";
+        let prizeValue = "0";
+        
         if (prize.type === 'money') {
+          prizeName = "Money";
+          prizeValue = prize.value + "$";
           const { data } = await supabase.from('profiles').select('balance').eq('id', currentUser.id).single();
           const newBalance = (data?.balance || 0) + prize.value;
           await supabase.from('profiles').update({ balance: newBalance }).eq('id', currentUser.id);
           msg.textContent = `🎉 ВЫИГРЫШ: ${prize.value}$`;
           msg.className = 'casino-msg win';
         } else if (prize.type === 'item') {
+          prizeName = prize.itemName;
+          prizeValue = prize.value + " шт";
           const today = new Date().toISOString().split('T')[0];
           const timeNow = new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
           await supabase.from('inventory').insert([{
@@ -1293,6 +1378,18 @@
           msg.textContent = `💀 ПУСТО. Повезет в следующий раз!`;
           msg.className = 'casino-msg lose';
         }
+
+        // Записываем в историю (только если не пусто)
+        if (prize.type !== 'none') {
+          await supabase.from('casino_history').insert([{
+            user_id: currentUser.id,
+            nickname: myNickname,
+            prize_name: prizeName,
+            prize_value: prizeValue
+          }]);
+          loadCasinoFeed(); // Обновляем ленту
+        }
+
         isSpinning = false;
         btn.disabled = false;
       }, 5100);
