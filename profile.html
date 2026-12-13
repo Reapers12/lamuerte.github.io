@@ -25,6 +25,7 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
+    /* ===== Шапка ===== */
     header { 
       background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); 
       padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; 
@@ -36,24 +37,38 @@
     header .logo span { color: var(--accent); }
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
+    
     nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 1rem; padding: 0.35rem 0.75rem; border-radius: 6px; transition: 0.2s; white-space: nowrap; overflow: hidden; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+    
     .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
     .logout-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(192, 57, 43, 0.5); }
-    nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
+
+    nav a .lightning {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent);
+      filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9));
+      opacity: 0; pointer-events: none; z-index: 1;
+    }
     nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
     nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
     nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
-    nav a .spark { position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
+    nav a .spark {
+      position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7);
+      opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1;
+    }
     nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
     nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
     nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
     nav a:hover .spark.s2 { animation-delay: 0.12s; }
     nav a:hover .spark.s3 { animation-delay: 0.24s; }
+
     @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
     @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
     @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
+
     .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); transform: rotate(15deg) scale(1.05); }
     .theme-btn svg { width: 18px; height: 18px; }
@@ -79,10 +94,12 @@
     .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
     .profile-name { font-size: 1.3rem; font-weight: 800; margin-bottom: 0.2rem; color: var(--text); word-break: break-all; }
     .profile-status { display: inline-block; padding: 0.2rem 0.8rem; background: rgba(192, 57, 43, 0.1); border: 1px solid var(--accent); border-radius: 20px; font-size: 0.75rem; color: var(--accent); font-weight: 700; text-transform: uppercase; margin-bottom: 1rem; }
+    
     .btn-outline { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s; text-decoration: none; font-size: 0.85rem; width: 100%; margin-bottom: 0.5rem; }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(192, 57, 43, 0.05); }
     .btn-admin { border-color: var(--accent) !important; color: #fff !important; background: var(--accent) !important; font-weight: 700 !important; }
     .btn-admin:hover { background: #a93226 !important; }
+    
     .stats-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     .tabs-header { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.5rem; }
     .tab-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem; cursor: pointer; transition: 0.2s; border-radius: 20px; white-space: nowrap; }
@@ -151,9 +168,20 @@
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
-    .inventory-form { display: grid; grid-template-columns: 140px 120px 150px 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; background: rgba(0,0,0,0.02); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); align-items: end; }
+    .inventory-form { 
+      display: grid; 
+      grid-template-columns: 140px 120px 150px 1fr 1fr;
+      gap: 0.8rem; 
+      margin-bottom: 1rem; 
+      background: rgba(0,0,0,0.02); 
+      padding: 1rem; 
+      border-radius: 8px; 
+      border: 1px solid var(--border); 
+      align-items: end; 
+    }
     html.dark .inventory-form { background: rgba(255,255,255,0.02); }
     .inventory-form .form-group { margin: 0; }
+    
     .inventory-form .form-group.date-group { grid-column: span 1; }
     .inventory-form .form-group.time-group { grid-column: span 1; }
     .inventory-form .form-group.type-group { grid-column: span 1; }
@@ -161,26 +189,80 @@
     .inventory-form .form-group.qty-group { grid-column: span 1; }
     .inventory-form .form-group.car-group { grid-column: span 2; }
     .inventory-form .form-group.spent-group { grid-column: span 2; }
-    .quick-add-block { grid-column: 1 / -1; display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; margin-top: 0.5rem; }
-    .quick-add-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
-    .quick-add-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; width: 100%; overflow: visible; padding: 0; }
-    .quick-btn { background: rgba(128,128,128,0.1); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem; padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; transition: 0.2s; font-family: inherit; font-weight: 600; white-space: nowrap; flex: 1 1 auto; max-width: 160px; text-align: center; }
-    .quick-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .quick-add-block {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      margin-top: 0.5rem;
+    }
+    .quick-add-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .quick-add-btns {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      overflow: visible;
+      padding: 0;
+    }
+    .quick-btn {
+      background: rgba(128,128,128,0.1);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      font-weight: 600;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      max-width: 160px;
+      text-align: center;
+    }
+    .quick-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .inventory-form input, .inventory-form select { text-align: center; }
     .inventory-form input::placeholder { text-align: center; }
-    .inv-buttons-row { display: flex; gap: 0.5rem; justify-content: center; grid-column: 1 / -1; margin-top: 0.5rem; }
+
+    .inv-buttons-row { 
+      display: flex; 
+      gap: 0.5rem; 
+      justify-content: center; 
+      grid-column: 1 / -1; 
+      margin-top: 0.5rem;
+    }
     .inventory-form .btn-save { width: 50%; max-width: 300px; margin: 0; padding: 0 1.5rem; height: 42px; }
     .inventory-form .btn-outline { width: auto; margin: 0; padding: 0 1.5rem; height: 42px; border-color: var(--accent); color: var(--accent); }
     .inventory-form .btn-outline:hover { background: var(--accent); color: #fff; }
+
     .inventory-table-wrapper { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
     .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
     .btn-delete-inv:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
     .btn-edit-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; margin-right: 0.2rem; }
     .btn-edit-inv:hover { background: var(--gold); color: #fff; border-color: var(--gold); }
+
     .op-deposit { color: var(--green); font-weight: 700; }
     .op-withdraw { color: var(--accent); font-weight: 700; }
     .inv-car { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
     .inv-spent { font-size: 0.75rem; color: var(--gold); font-weight: 700; display: block; margin-top: 2px; }
+
     .inv-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-bottom: 1rem; }
     .inv-sum-item { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.7rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
     .inv-sum-item.money { border-color: rgba(76,175,80,0.3); }
@@ -188,15 +270,17 @@
     .inv-sum-value { font-size: 1.3rem; font-weight: 800; color: var(--text); }
     .inv-sum-item.money .inv-sum-value { color: var(--green); }
     .inv-sum-sub { font-size: 0.7rem; color: var(--muted); }
+
     .inv-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
     .inv-filters { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: center; }
     .inv-filter-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.75rem; border-radius: 20px; cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .inv-filter-btn:hover { background: rgba(128,128,128,0.2); color: var(--text); }
     .inv-filter-btn.active { background: var(--accent); color: #fff; }
+
     .inv-search-input { padding: 0.35rem 0.75rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.8rem; outline: none; width: 200px; transition: 0.2s; }
     .inv-search-input:focus { border-color: var(--accent); width: 250px; }
 
-    .admin-panel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .admin-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
     .admin-panel-block { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
     .admin-panel-title { font-size: 1rem; font-weight: 800; color: var(--gold); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
     .admin-log-item { font-size: 0.8rem; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
@@ -204,43 +288,120 @@
     .admin-log-time { color: var(--muted); font-size: 0.7rem; }
     .admin-log-text { color: var(--text); }
 
-    .item-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); max-height: 280px; overflow-y: auto; z-index: 50; margin-top: 4px; }
+    .item-dropdown {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      max-height: 280px; overflow-y: auto; z-index: 50; margin-top: 4px;
+    }
     .item-category { padding: 0.4rem 0.8rem 0.2rem; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; background: var(--bg); position: sticky; top: 0; z-index: 1; }
     .item-option { padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem; transition: 0.15s; display: flex; justify-content: space-between; align-items: center; }
     .item-option:hover, .item-option.active { background: rgba(192,57,43,0.1); color: var(--accent); }
     .item-option.no-results { color: var(--muted); cursor: default; font-size: 0.85rem; text-align: center; justify-content: center; }
     .item-option.no-results:hover { background: transparent; color: var(--muted); }
+    
     .item-delete-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0 0.5rem; font-size: 1rem; }
     .item-delete-btn:hover { color: var(--accent); }
-    .picked-items-section { grid-column: 1 / -1; margin-top: 0.5rem; }
+
+    .picked-items-section {
+      grid-column: 1 / -1;
+      margin-top: 0.5rem;
+    }
     .picked-items-list { display: flex; flex-direction: column; gap: 0.4rem; }
-    .picked-item { display: flex; align-items: center; justify-content: space-between; background: rgba(192,57,43,0.06); border: 1px solid rgba(192,57,43,0.2); border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.85rem; }
+    .picked-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(192,57,43,0.06); border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.85rem;
+    }
     .picked-item .remove-picked { background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 800; font-size: 1rem; padding: 0 0.3rem; }
     .picked-item .remove-picked:hover { color: #a93226; }
-    .picked-item .edit-qty-btn { background: rgba(192,57,43,0.1); border: 1px solid transparent; color: var(--text); font-weight: 700; cursor: pointer; padding: 0 0.3rem; border-radius: 4px; font-family: inherit; font-size: 0.85rem; }
+    
+    .picked-item .edit-qty-btn {
+      background: rgba(192,57,43,0.1); border: 1px solid transparent; color: var(--text);
+      font-weight: 700; cursor: pointer; padding: 0 0.3rem; border-radius: 4px; font-family: inherit; font-size: 0.85rem;
+    }
     .picked-item .edit-qty-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .picked-item .edit-qty-input { width: 60px; padding: 0.1rem 0.3rem; text-align: center; font-size: 0.85rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--text); outline: none; }
-    .form-summary-text { font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; padding: 0.4rem 0.7rem; background: rgba(128,128,128,0.05); border-radius: 6px; border-left: 3px solid var(--gold); line-height: 1.4; word-break: break-word; }
+    .picked-item .edit-qty-input {
+      width: 60px; padding: 0.1rem 0.3rem; text-align: center; font-size: 0.85rem;
+      border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--text); outline: none;
+    }
+
+    .form-summary-text {
+      font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; padding: 0.4rem 0.7rem;
+      background: rgba(128,128,128,0.05); border-radius: 6px; border-left: 3px solid var(--gold);
+      line-height: 1.4; word-break: break-word;
+    }
 
     .casino-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; }
     .wheel-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
     .wheel-wrapper { position: relative; width: 320px; height: 320px; margin-bottom: 1.5rem; }
-    .wheel { width: 100%; height: 100%; border-radius: 50%; border: 8px solid var(--border); background: conic-gradient(#2c3e50 0deg 45deg, #1a252f 45deg 90deg, #2c3e50 90deg 135deg, #1a252f 135deg 180deg, #2c3e50 180deg 225deg, #1a252f 225deg 270deg, #2c3e50 270deg 315deg, #1a252f 315deg 360deg); box-shadow: 0 0 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.8); position: relative; transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+    
+    .wheel {
+      width: 100%; height: 100%; border-radius: 50%; border: 8px solid var(--border);
+      background: conic-gradient(
+        #2c3e50 0deg 45deg, #1a252f 45deg 90deg, 
+        #2c3e50 90deg 135deg, #1a252f 135deg 180deg,
+        #2c3e50 180deg 225deg, #1a252f 225deg 270deg, 
+        #2c3e50 270deg 315deg, #1a252f 315deg 360deg
+      );
+      box-shadow: 0 0 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0,0,0,0.8);
+      position: relative; transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+    
     .wheel-label-container { position: absolute; inset: 0; pointer-events: none; }
-    .wheel-prize { position: absolute; top: 50%; left: 50%; width: 90px; height: 90px; display: flex; flex-direction: column; align-items: center; justify-content: center; transform-origin: center center; background: rgba(0,0,0,0.6); border-radius: 12px; padding: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.8); border: 1px solid var(--border); backdrop-filter: blur(2px); }
-    .wheel-prize img { width: 55px; height: 55px; object-fit: contain; margin-bottom: 2px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translateZ(0); background: transparent; mix-blend-mode: screen; }
+    .wheel-prize {
+      position: absolute; top: 50%; left: 50%; width: 90px; height: 90px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transform-origin: center center;
+      background: rgba(0,0,0,0.6); border-radius: 12px; padding: 5px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.8); border: 1px solid var(--border);
+      backdrop-filter: blur(2px);
+    }
+    
+    .wheel-prize img { 
+      width: 55px; 
+      height: 55px; 
+      object-fit: contain; 
+      margin-bottom: 2px; 
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); 
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      transform: translateZ(0);
+      background: transparent;
+      mix-blend-mode: screen;
+    }
+    
     .wheel-prize span { font-size: 0.7rem; font-weight: 800; color: #fff; text-align: center; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-    .pointer { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 25px solid var(--gold); filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.8)); z-index: 10; }
+
+    .pointer {
+      position: absolute; top: -18px; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-left: 15px solid transparent;
+      border-right: 15px solid transparent; border-top: 25px solid var(--gold);
+      filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.8)); z-index: 10;
+    }
     .wheel::after { content: ''; position: absolute; inset: 20px; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, 0.2); pointer-events: none; }
-    .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; background: var(--bg); border: 4px solid var(--gold); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; z-index: 5; box-shadow: 0 0 15px rgba(0,0,0,0.5); }
+    
+    .wheel-center {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 60px; height: 60px; background: var(--bg); border: 4px solid var(--gold);
+      border-radius: 50%; display: flex; justify-content: center; align-items: center;
+      font-size: 1.5rem; z-index: 5; box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+
     .casino-controls { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 1rem; }
     .token-display { font-size: 1.1rem; font-weight: 800; color: var(--gold); background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold); padding: 0.5rem 1rem; border-radius: 8px; width: 100%; text-align: center; display: flex; justify-content: space-between; align-items: center;}
-    .spin-btn { width: 100%; padding: 1rem; background: linear-gradient(45deg, #b8860b, #d4af37, #b8860b); background-size: 200% 200%; color: #000; border: none; border-radius: 8px; font-weight: 800; font-size: 1.1rem; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4); }
+    .spin-btn {
+      width: 100%; padding: 1rem; background: linear-gradient(45deg, #b8860b, #d4af37, #b8860b);
+      background-size: 200% 200%; color: #000; border: none; border-radius: 8px;
+      font-weight: 800; font-size: 1.1rem; cursor: pointer; text-transform: uppercase;
+      letter-spacing: 1px; transition: 0.3s; box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+    }
     .spin-btn:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 6px 25px rgba(212, 175, 55, 0.6); }
     .spin-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #333; color: #666; }
     .casino-msg { font-size: 1.2rem; font-weight: 800; text-align: center; min-height: 1.5rem; }
     .casino-msg.win { color: var(--green); }
     .casino-msg.lose { color: var(--accent); }
+
     .history-feed { margin-top: 2rem; width: 100%; max-width: 400px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
     .history-feed h4 { font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
     .history-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
@@ -255,23 +416,29 @@
       .quick-actions { grid-template-columns: 1fr; }
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; margin-top: 0.5rem; }
+      
       .inventory-form { grid-template-columns: 1fr 1fr; }
       .inventory-form .form-group.item-group { grid-column: span 2; }
       .inventory-form .form-group.car-group { grid-column: span 2; }
       .inventory-form .form-group.spent-group { grid-column: span 1; }
       .quick-add-block { grid-column: span 1; }
+      
       .inventory-form .btn-save { width: 100%; max-width: none; }
       .inventory-form .btn-outline { width: 100%; }
       .inv-buttons-row { flex-direction: column; }
+      
       .inv-summary { grid-template-columns: 1fr 1fr; }
       .inv-sum-item.money { grid-column: 1 / -1; }
+      
       .inv-search-input { width: 100%; }
       .inv-search-input:focus { width: 100%; }
+
       .admin-panel-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <!-- Модалка 2FA -->
   <div class="mfa-overlay" id="mfaOverlay">
     <div class="mfa-modal">
       <h2>🔒 Требуется 2FA</h2>
@@ -287,6 +454,7 @@
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
+    
     <div class="header-right">
       <nav>
         <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
@@ -294,7 +462,9 @@
         <a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
         <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        
         <a href="#" onclick="logout(event)" class="logout-btn">Выйти с личного кабинета</a>
+        
         <button class="theme-btn" id="themeToggle" title="Переключить тему">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -381,29 +551,66 @@
 
         <div id="tab-inventory" class="tab-content">
           <div class="stats-title">Журнал инвентаря</div>
+
           <div id="invSummary" class="inv-summary" style="display: none;">
-            <div class="inv-sum-item"><span class="inv-sum-label">📥 Положил</span><span class="inv-sum-value" id="sumDepositCount">0</span><span class="inv-sum-sub">позиций</span></div>
-            <div class="inv-sum-item"><span class="inv-sum-label">📤 Выложил/Продал</span><span class="inv-sum-value" id="sumWithdrawCount">0</span><span class="inv-sum-sub">позиций</span></div>
-            <div class="inv-sum-item money"><span class="inv-sum-label">💸 Потрачено семян</span><span class="inv-sum-value" id="sumSpent">0</span></div>
+            <div class="inv-sum-item">
+              <span class="inv-sum-label">📥 Положил</span>
+              <span class="inv-sum-value" id="sumDepositCount">0</span>
+              <span class="inv-sum-sub">позиций</span>
+            </div>
+            <div class="inv-sum-item">
+              <span class="inv-sum-label">📤 Выложил/Продал</span>
+              <span class="inv-sum-value" id="sumWithdrawCount">0</span>
+              <span class="inv-sum-sub">позиций</span>
+            </div>
+            <div class="inv-sum-item money">
+              <span class="inv-sum-label">💸 Потрачено семян</span>
+              <span class="inv-sum-value" id="sumSpent">0</span>
+            </div>
           </div>
+
           <div class="inventory-form">
             <input type="hidden" id="invEditId" value="">
-            <div class="form-group date-group"><label>Дата</label><input type="date" id="invDate"></div>
-            <div class="form-group time-group"><label>Время</label><input type="time" id="invTime"></div>
-            <div class="form-group type-group"><label>Тип</label><select id="invType"><option value="deposit">📥 Положил</option><option value="withdraw">📤 Выложил/Продал</option></select></div>
+            
+            <div class="form-group date-group">
+              <label>Дата</label>
+              <input type="date" id="invDate">
+            </div>
+            <div class="form-group time-group">
+              <label>Время</label>
+              <input type="time" id="invTime">
+            </div>
+            <div class="form-group type-group">
+              <label>Тип</label>
+              <select id="invType">
+                <option value="deposit">📥 Положил</option>
+                <option value="withdraw">📤 Выложил/Продал</option>
+              </select>
+            </div>
+            
             <div class="form-group item-group" style="position: relative;">
               <label>Что (название и кол-во)</label>
               <input type="text" id="invItemSearch" placeholder="🔍 Выберите предмет..." autocomplete="off">
               <input type="hidden" id="invItem" value="">
               <div id="invItemDropdown" class="item-dropdown" style="display:none;"></div>
             </div>
-            <div class="form-group qty-group"><label>Кол-во</label><input type="number" id="invQty" min="1" value="1" disabled></div>
+            
+            <div class="form-group qty-group">
+              <label>Кол-во</label>
+              <input type="number" id="invQty" min="1" value="1" disabled>
+            </div>
+
             <div class="form-group car-group" style="position: relative;">
               <label>Машина (кастом)</label>
               <input type="text" id="invCar" placeholder="Например: Attar Sixteen" autocomplete="off">
               <div id="carDropdown" class="item-dropdown" style="display:none;"></div>
             </div>
-            <div class="form-group spent-group"><label>Потрачено семян</label><input type="number" id="invSpent" placeholder="0" min="0"></div>
+            
+            <div class="form-group spent-group">
+              <label>Потрачено семян</label>
+              <input type="number" id="invSpent" placeholder="0" min="0">
+            </div>
+            
             <div class="quick-add-block">
               <div class="quick-add-title">Быстрое добавление</div>
               <div class="quick-add-btns">
@@ -412,15 +619,18 @@
                 <button type="button" class="quick-btn" onclick="quickAdd('Куст конопли')">Конопля</button>
               </div>
             </div>
+
             <div class="picked-items-section" id="pickedItemsSection" style="display: none;">
               <div id="pickedItemsWrap" class="picked-items-list"></div>
               <div id="formSummaryText" class="form-summary-text" style="display:none;"></div>
             </div>
+            
             <div class="inv-buttons-row">
               <button class="btn-outline" id="invCancelBtn" style="display: none;" onclick="clearForm()">Очистить всё</button>
               <button class="btn-save" id="invSubmitBtn" onclick="submitInventoryForm()">➕ Добавить</button>
             </div>
           </div>
+
           <div class="inv-toolbar">
             <div class="inv-filters">
               <button class="inv-filter-btn active" data-filter="all" onclick="setInvFilter('all', this)">Все</button>
@@ -431,13 +641,31 @@
             </div>
             <button class="btn-outline" style="width: auto; margin: 0; padding: 0.4rem 0.8rem; font-size: 0.8rem;" onclick="exportInventoryCsv()">⬇ CSV</button>
           </div>
+
           <div class="inventory-table-wrapper" id="invTableWrapper">
             <table class="history-table" id="invHistoryTable">
-              <thead><tr><th style="width: 110px;">Дата</th><th style="width: 70px;">Время</th><th style="width: 110px;">Тип</th><th>Что</th><th style="width: 90px; text-align: center;">Действия</th></tr></thead>
-              <tbody id="inventoryTableBody"><tr><td colspan="5" style="text-align: center; color: var(--muted);">Загрузка...</td></tr></tbody>
+              <thead>
+                <tr>
+                  <th style="width: 110px;">Дата</th>
+                  <th style="width: 70px;">Время</th>
+                  <th style="width: 110px;">Тип</th>
+                  <th>Что</th>
+                  <th style="width: 90px; text-align: center;">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTableBody">
+                <tr><td colspan="5" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
+              </tbody>
             </table>
+
             <table class="history-table" id="invAccountingTable" style="display: none;">
-              <thead><tr><th>Предмет</th><th style="width: 150px; text-align: right;">Тотальное кол-во</th><th style="width: 90px; text-align: center;">Действия</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Предмет</th>
+                  <th style="width: 150px; text-align: right;">Тотальное кол-во</th>
+                  <th style="width: 90px; text-align: center;">Действия</th>
+                </tr>
+              </thead>
               <tbody id="accountingTableBody"></tbody>
             </table>
           </div>
@@ -452,14 +680,18 @@
 
         <div id="tab-casino" class="tab-content">
           <div class="stats-title" style="text-align: center;">Рулетка Призов</div>
+          
           <div class="casino-wrapper">
             <div class="wheel-section">
               <div class="wheel-wrapper">
                 <div class="pointer"></div>
-                <div class="wheel" id="wheel"><div class="wheel-label-container" id="wheelLabels"></div></div>
+                <div class="wheel" id="wheel">
+                  <div class="wheel-label-container" id="wheelLabels"></div>
+                </div>
                 <div class="wheel-center">🎁</div>
               </div>
             </div>
+
             <div class="casino-controls">
               <div class="token-display" id="tokenDisplay" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <span>Жетоны: <span id="casinoTokenCount">0</span></span>
@@ -468,9 +700,12 @@
               <button class="spin-btn" id="spinBtn" onclick="spinCasino()">Крутить (1 🎫)</button>
               <div class="casino-msg" id="casinoResultMsg"></div>
             </div>
+
             <div class="history-feed" style="margin-top: 2rem; width: 100%; max-width: 400px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem;">
               <h4 style="font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">Последние выигрыши</h4>
-              <div id="casinoFeedList"><div style="text-align: center; color: var(--muted); font-size: 0.85rem;">Пока никто не выигрывал</div></div>
+              <div id="casinoFeedList">
+                <div style="text-align: center; color: var(--muted); font-size: 0.85rem;">Пока никто не выигрывал</div>
+              </div>
             </div>
           </div>
         </div>
@@ -483,6 +718,7 @@
 
         <div id="tab-admin" class="tab-content">
           <div class="stats-title" style="color: var(--gold);">🛡️ Панель управления</div>
+          
           <div class="admin-panel-grid">
             <div class="admin-panel-block">
               <div class="admin-panel-title">💰 Управление балансом</div>
@@ -523,22 +759,6 @@
               </div>
               <button class="btn-save" style="margin-top: 1rem;" onclick="adminChangeRole()">Изменить роль</button>
             </div>
-
-            <div class="admin-panel-block">
-              <div class="admin-panel-title">🎫 Управление жетонами</div>
-              <div class="form-group">
-                <label>Выберите игрока</label>
-                <select id="adminSelectUserTokens"></select>
-              </div>
-              <div class="form-group">
-                <label>Количество жетонов (1–100)</label>
-                <input type="number" id="adminTokensAmount" placeholder="1–100" min="1" max="100" value="1">
-              </div>
-              <div style="display: flex; gap: 0.5rem;">
-                <button class="btn-save" style="background: var(--green); flex: 1;" onclick="adminChangeTokens(1)">Выдать</button>
-                <button class="btn-save" style="background: var(--accent); flex: 1;" onclick="adminChangeTokens(-1)">Забрать</button>
-              </div>
-            </div>
           </div>
 
           <div class="admin-panel-block" style="margin-top: 1.5rem;">
@@ -556,25 +776,37 @@
             </div>
             <div class="settings-body">
               <form id="changePasswordForm" style="padding-top: 1rem;">
-                <div class="form-group"><label>Новый пароль</label><input type="password" id="newPassword" placeholder="Минимум 6 символов" required minlength="6"></div>
-                <div class="form-group"><label>Повторите пароль</label><input type="password" id="confirmPassword" placeholder="Еще раз" required minlength="6"></div>
+                <div class="form-group">
+                  <label>Новый пароль</label>
+                  <input type="password" id="newPassword" placeholder="Минимум 6 символов" required minlength="6">
+                </div>
+                <div class="form-group">
+                  <label>Повторите пароль</label>
+                  <input type="password" id="confirmPassword" placeholder="Еще раз" required minlength="6">
+                </div>
                 <button type="submit" class="btn-save" id="savePassBtn">Обновить пароль</button>
                 <p class="status-msg" id="passStatusMsg"></p>
               </form>
             </div>
           </div>
+
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)">
               <span>🛡️ Двухфакторная аутентификация (2FA)</span><span class="arrow">▼</span>
             </div>
             <div class="settings-body">
               <div id="mfaStatusContainer" style="padding-top: 1rem;">
-                <p style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--muted);">Защитите аккаунт дополнительным кодом из приложения (Google Authenticator, Authy и т.д.).</p>
+                <p style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--muted);">
+                  Защитите аккаунт дополнительным кодом из приложения (Google Authenticator, Authy и т.д.).
+                </p>
                 <div id="mfaEnabledState" style="display: none;">
                   <p style="color: var(--green); font-weight: 700; margin-bottom: 1rem;">✅ 2FA включена</p>
                   <button class="btn-outline" style="border-color: var(--accent); color: var(--accent);" onclick="disableMFA()">Отключить 2FA</button>
                 </div>
-                <div id="mfaDisabledState"><button class="btn-save" onclick="startMFAEnrollment()">Включить 2FA</button></div>
+                <div id="mfaDisabledState">
+                  <button class="btn-save" onclick="startMFAEnrollment()">Включить 2FA</button>
+                </div>
+
                 <div id="mfaEnrollContainer" style="display: none; margin-top: 1rem; text-align: center;">
                   <p style="font-size: 0.85rem; margin-bottom: 0.5rem;">1. Отсканируйте QR-код в приложении</p>
                   <img id="mfaQrCode" style="max-width: 200px; margin: 0 auto 1rem; display: block; background: #fff; padding: 0.5rem; border-radius: 8px;" />
@@ -628,14 +860,14 @@
     const IMG_EMPTY = "https://cdn-icons-png.flaticon.com/512/179/179386.png"; 
     
     const CASINO_PRIZES = [
-      { label: "Money", type: "money", value: 1000, image: IMG_MONEY },
-      { label: "Bio 1 lvl", type: "item", value: 1, itemName: "Био 1 уровня", image: IMG_BIO },
-      { label: "Пусто", type: "none", value: 0, image: IMG_EMPTY },
-      { label: "Пусто", type: "none", value: 0, image: IMG_EMPTY },
-      { label: "Пусто", type: "none", value: 0, image: IMG_EMPTY },
-      { label: "Пусто", type: "none", value: 0, image: IMG_EMPTY },
-      { label: "Пусто", type: "none", value: 0, image: IMG_EMPTY },
-      { label: "Пусто", type: "none", value: 0, image: IMG_EMPTY }
+      { label: "Money",       type: "money", value: 1000, image: IMG_MONEY },
+      { label: "Bio 1 lvl",   type: "item",  value: 1,    itemName: "Био 1 уровня", image: IMG_BIO },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY },
+      { label: "Пусто",       type: "none",  value: 0,    image: IMG_EMPTY }
     ];
 
     function getLocalDateString() {
@@ -755,8 +987,14 @@
         if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
         const btn = document.getElementById('mfaVerifyBtn');
         btn.disabled = true; btn.textContent = 'Проверка...';
-        const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: currentMfaFactorId, code: code });
+
+        const { error } = await supabase.auth.mfa.challengeAndVerify({
+            factorId: currentMfaFactorId,
+            code: code
+        });
+
         btn.disabled = false; btn.textContent = 'Подтвердить';
+
         if (error) {
             toast('Неверный код. Попробуйте снова.', 'error');
             document.getElementById('mfaCodeInput').value = '';
@@ -784,7 +1022,12 @@
         const btn = document.getElementById('mfaConfirmBtn');
         const msg = document.getElementById('mfaEnrollMsg');
         btn.disabled = true; msg.textContent = 'Проверка...'; msg.className = 'status-msg';
-        const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: pendingMfaFactorId, code: code });
+
+        const { error } = await supabase.auth.mfa.challengeAndVerify({
+            factorId: pendingMfaFactorId,
+            code: code
+        });
+
         if (error) {
             msg.textContent = '❌ Ошибка: ' + error.message;
             msg.className = 'status-msg error';
@@ -845,23 +1088,33 @@
           return;
         }
         if (!session) { window.location.href = 'login.html'; return; }
+        
         const canProceed = await checkMFAOnLogin();
         if (!canProceed) return; 
+
         currentUser = session.user;
+
         startRealtimeClock();
+
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
-        const { data: myProfile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).maybeSingle();
+
+        const { data: myProfile } = await supabase
+          .from('profiles').select('role, nickname').eq('id', currentUser.id).maybeSingle();
         myRole = myProfile?.role || 'Стажер';
         myNickname = myProfile?.nickname || 'Игрок';
+
         const urlParams = new URLSearchParams(window.location.search);
         const viewId = urlParams.get('view_id');
         targetUserId = currentUser.id;
+
         if (viewId && viewId !== currentUser.id && ADMIN_ROLES.includes(myRole)) {
           targetUserId = viewId;
           isViewingOther = true;
         }
+
         const { data, error } = await supabase.from('profiles').select('*').eq('id', targetUserId).maybeSingle();
         removeSkeletons();
+
         if (error) {
           console.error(error);
           document.getElementById('displayName').textContent = 'Ошибка загрузки';
@@ -875,24 +1128,29 @@
           toast('Профиль не найден. Обратитесь к администратору.', 'error', 6000);
           return;
         }
+
         currentUserRole = data.role;
         document.getElementById('displayName').textContent = data.nickname;
         document.getElementById('inputName').value = data.nickname;
         document.getElementById('userRoleDisplay').textContent = data.role;
         document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
         document.getElementById('statContracts').textContent = data.contracts || 0;
+
         if (isViewingOther && ADMIN_ROLES.includes(myRole) && data.admin_notes) {
           document.getElementById('adminNoteText').textContent = data.admin_notes;
           document.getElementById('adminNoteView').style.display = 'block';
         }
+
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
           document.getElementById('tabAdminBtn').style.display = 'block';
         }
+
         const avatarLetter = document.getElementById('avatarLetter');
         const avatarImg = document.getElementById('avatarImg');
         const urlInput = document.getElementById('avatarUrlInput');
+
         if (data.avatar) {
           avatarImg.src = data.avatar;
           avatarImg.style.display = 'block';
@@ -902,6 +1160,7 @@
           avatarLetter.textContent = (data.nickname || '?').charAt(0).toUpperCase();
           avatarLetter.style.display = 'block';
         }
+
         if (isViewingOther) {
           document.getElementById('mainProfileCard').style.borderTopColor = 'var(--gold)';
           const lp = document.getElementById('logoutProfileBtn');
@@ -919,13 +1178,16 @@
           document.getElementById('avatarUrlGroup').style.display = 'none';
           document.getElementById('tab-inventory').style.display = 'none';
         }
+
         if (!isViewingOther) {
             updateMFAStatusUI();
         }
+
         if (ADMIN_ROLES.includes(myRole) && !isViewingOther) {
             const { data: allProfiles } = await supabase.from('profiles').select('*').order('nickname');
             if (allProfiles) allUsers = allProfiles;
         }
+
         const savedTab = localStorage.getItem('activeProfileTab');
         if (savedTab && document.getElementById(savedTab)) {
           if (savedTab === 'tab-members' && !ADMIN_ROLES.includes(myRole)) {
@@ -950,24 +1212,36 @@
       }
     }
 
+    // ==========================================
+    // РУЛЕТКА
+    // ==========================================
     async function initCasino() {
       if (!currentUser) return;
+      
       const { data: profile } = await supabase.from('profiles').select('tokens, last_token_claim').eq('id', currentUser.id).single();
+      
       let tokens = 0;
       let lastClaimDate = null;
+      
       if (profile) {
         tokens = profile.tokens || 0;
         const now = new Date();
         lastClaimDate = profile.last_token_claim ? new Date(profile.last_token_claim) : null;
+        
         let canClaim = false;
         if (!lastClaimDate || (now - lastClaimDate) >= COOLDOWN_MS) canClaim = true;
+
         if (canClaim) {
           tokens += 1;
-          await supabase.from('profiles').update({ tokens: tokens, last_token_claim: now.toISOString() }).eq('id', currentUser.id);
+          await supabase.from('profiles').update({ 
+            tokens: tokens, 
+            last_token_claim: now.toISOString() 
+          }).eq('id', currentUser.id);
           toast('Получен новый жетон! 🎉', 'success');
           lastClaimDate = now;
         }
       }
+
       casinoTokens = tokens;
       document.getElementById('casinoTokenCount').textContent = casinoTokens;
       drawCasinoWheel();
@@ -978,15 +1252,18 @@
     function startTokenTimer(lastClaimDate) {
       const timerEl = document.getElementById('tokenTimer');
       if (tokenTimerInterval) clearInterval(tokenTimerInterval);
+      
       if (!lastClaimDate) {
         timerEl.textContent = 'Доступен!';
         timerEl.style.color = 'var(--green)';
         return;
       }
+
       tokenTimerInterval = setInterval(() => {
         const now = new Date();
         const nextClaim = new Date(lastClaimDate.getTime() + COOLDOWN_MS);
         const diff = nextClaim - now;
+
         if (diff <= 0) {
           timerEl.textContent = 'Доступен!';
           timerEl.style.color = 'var(--green)';
@@ -1005,12 +1282,16 @@
       const container = document.getElementById('wheelLabels');
       if (!container) return;
       container.innerHTML = '';
+      
       CASINO_PRIZES.forEach((prize, index) => {
         const angle = (index * 45) + 22.5; 
         const el = document.createElement('div');
         el.className = 'wheel-prize';
         el.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translateY(-120px) rotate(-${angle}deg)`;
-        el.innerHTML = `<img src="${prize.image}" alt="${prize.label}" onerror="this.src='${IMG_EMPTY}'"><span>${prize.label}</span>`;
+        el.innerHTML = `
+          <img src="${prize.image}" alt="${prize.label}" onerror="this.src='${IMG_EMPTY}'">
+          <span>${prize.label}</span>
+        `;
         container.appendChild(el);
       });
     }
@@ -1018,38 +1299,51 @@
     async function loadCasinoFeed() {
       const feedContainer = document.getElementById('casinoFeedList');
       const { data: logs, error } = await supabase.from('casino_history').select('*').order('created_at', { ascending: false }).limit(5);
+      
       if (error || !logs || logs.length === 0) {
         feedContainer.innerHTML = '<div style="text-align: center; color: var(--muted); font-size: 0.85rem;">Пока никто не выигрывал</div>';
         return;
       }
+
       feedContainer.innerHTML = logs.map(log => {
         const time = new Date(log.created_at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        return `<div class="history-item" style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem;"><span><span style="font-weight: 700; color: var(--gold);">${log.nickname}</span> <span style="color: var(--muted); font-size: 0.75rem;">в ${time}</span></span><span style="color: var(--text);">${log.prize_name}</span></div>`;
+        return `
+          <div class="history-item" style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem;">
+            <span><span style="font-weight: 700; color: var(--gold);">${log.nickname}</span> <span style="color: var(--muted); font-size: 0.75rem;">в ${time}</span></span>
+            <span style="color: var(--text);">${log.prize_name}</span>
+          </div>
+        `;
       }).join('');
     }
 
     window.spinCasino = async function() {
       if (isSpinning || !currentUser) return;
       if (casinoTokens < 1) { toast('Нет жетонов!', 'error'); return; }
+
       isSpinning = true;
       const btn = document.getElementById('spinBtn');
       const wheel = document.getElementById('wheel');
       const msg = document.getElementById('casinoResultMsg');
+
       btn.disabled = true;
       msg.textContent = 'Крутим...';
       msg.className = 'casino-msg';
+
       casinoTokens -= 1;
       await supabase.from('profiles').update({ tokens: casinoTokens }).eq('id', currentUser.id);
       document.getElementById('casinoTokenCount').textContent = casinoTokens;
+
       const winIndex = Math.floor(Math.random() * CASINO_PRIZES.length);
       const prize = CASINO_PRIZES[winIndex];
       const targetAngle = 360 - (winIndex * 45 + 22.5);
       const rotation = currentRotation + (360 * 5) + targetAngle;
       currentRotation = rotation % 360;
       wheel.style.transform = `rotate(${rotation}deg)`;
+
       setTimeout(async () => {
         let prizeName = "Пусто";
         let prizeValue = "0";
+        
         if (prize.type === 'money') {
           prizeName = "Money";
           prizeValue = prize.value + "$";
@@ -1063,17 +1357,27 @@
           prizeValue = prize.value + " шт";
           const today = new Date().toISOString().split('T')[0];
           const timeNow = new Date().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'});
-          await supabase.from('inventory').insert([{ user_id: currentUser.id, date: today, time: timeNow, type: 'deposit', item_text: `${prize.value} ${prize.itemName}`, source: 'roulette' }]);
+          await supabase.from('inventory').insert([{
+            user_id: currentUser.id, date: today, time: timeNow,
+            type: 'deposit', item_text: `${prize.value} ${prize.itemName}`, source: 'roulette'
+          }]);
           msg.textContent = `🎉 ВЫИГРЫШ: ${prize.value} × ${prize.itemName}`;
           msg.className = 'casino-msg win';
         } else {
           msg.textContent = `💀 ПУСТО. Повезет в следующий раз!`;
           msg.className = 'casino-msg lose';
         }
+
         if (prize.type !== 'none') {
-          await supabase.from('casino_history').insert([{ user_id: currentUser.id, nickname: myNickname, prize_name: prizeName, prize_value: prizeValue }]);
+          await supabase.from('casino_history').insert([{
+            user_id: currentUser.id,
+            nickname: myNickname,
+            prize_name: prizeName,
+            prize_value: prizeValue
+          }]);
           loadCasinoFeed();
         }
+
         isSpinning = false;
         btn.disabled = false;
       }, 5100);
@@ -1083,16 +1387,19 @@
         try {
             const selectBalance = document.getElementById('adminSelectUserBalance');
             const selectRole = document.getElementById('adminSelectUserRole');
-            const selectTokens = document.getElementById('adminSelectUserTokens');
             
-            if (selectBalance && selectRole && selectTokens && (selectBalance.options.length === 0 || selectRole.options.length === 0 || selectTokens.options.length === 0)) {
+            if (selectBalance && selectRole && (selectBalance.options.length === 0 || selectRole.options.length === 0)) {
                 const options = allUsers.map(u => `<option value="${u.id}">${u.nickname} (${u.role})</option>`).join('');
                 selectBalance.innerHTML = options;
                 selectRole.innerHTML = options;
-                selectTokens.innerHTML = options;
             }
 
-            const { data: logs, error } = await supabase.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(20);
+            const { data: logs, error } = await supabase
+                .from('admin_logs')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(20);
+
             const container = document.getElementById('adminLogsContainer');
             if (!container) return;
 
@@ -1108,7 +1415,15 @@
 
             container.innerHTML = logs.map(log => {
                 const date = log.created_at ? new Date(log.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
-                return `<div class="admin-log-item"><div class="admin-log-time">${date}</div><div class="admin-log-text"><strong>${log.admin_nick || 'Админ'}</strong>: ${log.details || 'Действие'}${log.target_nick ? ` (для <strong>${log.target_nick}</strong>)` : ''}</div></div>`;
+                return `
+                    <div class="admin-log-item">
+                        <div class="admin-log-time">${date}</div>
+                        <div class="admin-log-text">
+                            <strong>${log.admin_nick || 'Админ'}</strong>: ${log.details || 'Действие'}
+                            ${log.target_nick ? `(для <strong>${log.target_nick}</strong>)` : ''}
+                        </div>
+                    </div>
+                `;
             }).join('');
         } catch(e) {
             console.error('Ошибка в loadAdminPanel:', e);
@@ -1121,22 +1436,47 @@
         const targetId = document.getElementById('adminSelectUserBalance').value;
         const amount = parseFloat(document.getElementById('adminAmount').value);
         const reason = document.getElementById('adminReason').value.trim() || 'Без указания причины';
+
         if (!targetId || isNaN(amount) || amount <= 0) {
             toast('Выберите игрока и введите сумму больше 0', 'error');
             return;
         }
+
         const targetUser = allUsers.find(u => u.id === targetId);
         if (!targetUser) return;
+
         const finalAmount = amount * multiplier;
         const newBalance = (targetUser.balance || 0) + finalAmount;
-        const { error: updateErr } = await supabase.from('profiles').update({ balance: newBalance }).eq('id', targetId);
+        
+        const { error: updateErr } = await supabase
+            .from('profiles')
+            .update({ balance: newBalance })
+            .eq('id', targetId);
+
         if (updateErr) {
             toast('Ошибка обновления баланса: ' + updateErr.message, 'error');
             return;
         }
-        await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: targetId, amount: Math.abs(finalAmount), type: multiplier > 0 ? 'add' : 'remove', reason: reason }]);
-        await supabase.from('admin_logs').insert([{ admin_id: currentUser.id, admin_nick: myNickname, target_user_id: targetId, target_nick: targetUser.nickname, action: multiplier > 0 ? 'add_balance' : 'remove_balance', details: `${multiplier > 0 ? 'Начислено' : 'Списано'} ${amount}$ (${reason})` }]);
+
+        await supabase.from('transactions').insert([{
+            admin_id: currentUser.id,
+            user_id: targetId,
+            amount: Math.abs(finalAmount),
+            type: multiplier > 0 ? 'add' : 'remove',
+            reason: reason
+        }]);
+
+        await supabase.from('admin_logs').insert([{
+            admin_id: currentUser.id,
+            admin_nick: myNickname,
+            target_user_id: targetId,
+            target_nick: targetUser.nickname,
+            action: multiplier > 0 ? 'add_balance' : 'remove_balance',
+            details: `${multiplier > 0 ? 'Начислено' : 'Списано'} ${amount}$ (${reason})`
+        }]);
+
         toast(`Баланс ${targetUser.nickname} изменен на ${finalAmount > 0 ? '+' : ''}${finalAmount}$`, 'success');
+        
         targetUser.balance = newBalance;
         document.getElementById('adminAmount').value = '';
         document.getElementById('adminReason').value = '';
@@ -1146,53 +1486,24 @@
     window.adminChangeRole = async function() {
         const targetId = document.getElementById('adminSelectUserRole').value;
         const newRole = document.getElementById('adminNewRole').value;
+
         if (!targetId || !newRole) return;
+
         const targetUser = allUsers.find(u => u.id === targetId);
         if (!targetUser) return;
+
         if (targetUser.role === newRole) {
             toast('У игрока уже эта роль', 'info');
             return;
         }
-        const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', targetId);
+
+        const { error } = await supabase
+            .from('profiles')
+            .update({ role: newRole })
+            .eq('id', targetId);
+
         if (error) {
             toast('Ошибка изменения роли: ' + error.message, 'error');
-            return;
-        }
-        await supabase.from('admin_logs').insert([{ admin_id: currentUser.id, admin_nick: myNickname, target_user_id: targetId, target_nick: targetUser.nickname, action: 'change_role', details: `Роль изменена с ${targetUser.role} на ${newRole}` }]);
-        toast(`Роль ${targetUser.nickname} изменена на ${newRole}`, 'success');
-        targetUser.role = newRole;
-        loadAdminPanel();
-    };
-
-    window.adminChangeTokens = async function(multiplier) {
-        const targetId = document.getElementById('adminSelectUserTokens').value;
-        let amount = parseInt(document.getElementById('adminTokensAmount').value, 10);
-
-        if (!targetId || isNaN(amount) || amount < 1) {
-            toast('Выберите игрока и укажите количество от 1 до 100', 'error');
-            return;
-        }
-        if (amount > 100) {
-            amount = 100;
-            document.getElementById('adminTokensAmount').value = 100;
-        }
-
-        const targetUser = allUsers.find(u => u.id === targetId);
-        if (!targetUser) return;
-
-        const { data: profile, error: fetchErr } = await supabase.from('profiles').select('tokens').eq('id', targetId).single();
-        if (fetchErr) {
-            toast('Ошибка чтения жетонов: ' + fetchErr.message, 'error');
-            return;
-        }
-
-        const currentTokens = profile?.tokens || 0;
-        const finalDelta = amount * multiplier;
-        const newTokens = Math.max(0, currentTokens + finalDelta);
-
-        const { error: updateErr } = await supabase.from('profiles').update({ tokens: newTokens }).eq('id', targetId);
-        if (updateErr) {
-            toast('Ошибка обновления жетонов: ' + updateErr.message, 'error');
             return;
         }
 
@@ -1201,12 +1512,13 @@
             admin_nick: myNickname,
             target_user_id: targetId,
             target_nick: targetUser.nickname,
-            action: multiplier > 0 ? 'add_tokens' : 'remove_tokens',
-            details: `${multiplier > 0 ? 'Выдано' : 'Списано'} ${amount} жетон(ов). Было: ${currentTokens}, стало: ${newTokens}`
+            action: 'change_role',
+            details: `Роль изменена с ${targetUser.role} на ${newRole}`
         }]);
 
-        toast(`Жетоны ${targetUser.nickname}: ${multiplier > 0 ? '+' : '-'}${amount} (теперь ${newTokens})`, 'success');
-        document.getElementById('adminTokensAmount').value = 1;
+        toast(`Роль ${targetUser.nickname} изменена на ${newRole}`, 'success');
+        
+        targetUser.role = newRole;
         loadAdminPanel();
     };
 
@@ -1215,15 +1527,28 @@
     let realtimeSubscription = null; 
 
     const ITEM_CATALOG = {
-      'Ферма': ['Апельсин', 'Пшеница', 'Картофель', 'Капуста', 'Кукуруза', 'Тыква', 'Бананы'],
-      'Карьер': ['Железная руда', 'Оловянная руда', 'Серебрянная руда', 'Медная руда', 'Золотая руда', 'Марганцевая руда', 'Никелевая руда', 'Кремниевая руда', 'Хромовая руда'],
-      'Охота': ['Мясо Зайца', 'Мясо Дикой Свиньи', 'Мясо Кабана', 'Мясо Макаки', 'Мясо Койота', 'Мясо Баклана', 'Мясо Оленя', 'Мясо Шимпанзе', 'Мясо Пантеры', 'Мясо Ястреба', 'Мясо Оленя-Альбиноса'],
-      'Нелегальное': ['Семечко Green', 'Куст конопли']
+      'Ферма': [
+        'Апельсин', 'Пшеница', 'Картофель', 'Капуста', 'Кукуруза', 'Тыква', 'Бананы'
+      ],
+      'Карьер': [
+        'Железная руда', 'Оловянная руда', 'Серебрянная руда', 'Медная руда',
+        'Золотая руда', 'Марганцевая руда', 'Никелевая руда', 'Кремниевая руда', 'Хромовая руда'
+      ],
+      'Охота': [
+        'Мясо Зайца', 'Мясо Дикой Свиньи', 'Мясо Кабана', 'Мясо Макаки', 
+        'Мясо Койота', 'Мясо Баклана', 'Мясо Оленя', 'Мясо Шимпанзе', 
+        'Мясо Пантеры', 'Мясо Ястреба', 'Мясо Оленя-Альбиноса'
+      ],
+      'Нелегальное': [
+        'Семечко Green', 'Куст конопли'
+      ]
     };
+
     const ITEM_FLAT = [];
     for (const [cat, names] of Object.entries(ITEM_CATALOG)) {
       names.forEach(n => ITEM_FLAT.push({ name: n, category: cat }));
     }
+
     const itemSynonyms = {
         'картошки': 'Картофель', 'картошка': 'Картофель', 'картофеля': 'Картофель', 'картофель': 'Картофель',
         'куста': 'Куст конопли', 'куст': 'Куст конопли', 'кустов': 'Куст конопли',
@@ -1231,6 +1556,7 @@
         'семена green': 'Семечко Green', 'семечки green': 'Семечко Green',
         'вертолет': 'Вертолет', 'вертолета': 'Вертолет', 'вертолёта': 'Вертолет', 'вертолёты': 'Вертолет', 'вертолеты': 'Вертолет'
     };
+
     function normalizeItemName(name) {
         const lowerName = name.toLowerCase().trim();
         if (itemSynonyms[lowerName]) return itemSynonyms[lowerName];
@@ -1244,12 +1570,14 @@
       const wrap = document.getElementById('pickedItemsWrap');
       const section = document.getElementById('pickedItemsSection');
       if (!wrap || !section) return;
+      
       if (!pickedItems.length) { 
         wrap.innerHTML = ''; 
         section.style.display = 'none';
         renderSummary(); 
         return; 
       }
+      
       section.style.display = 'block';
       wrap.innerHTML = pickedItems.map((p, i) => `
         <div class="picked-item" id="picked-item-${i}">
@@ -1282,6 +1610,7 @@
         if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
         if (e.key === 'Escape') { input.value = currentQty; input.blur(); }
       };
+      
       span.replaceWith(input);
       input.focus();
       input.select();
@@ -1302,6 +1631,7 @@
       pendingItem = null;
       renderPickedItems();
       checkClearBtn();
+      
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invQty').value = 1;
       document.getElementById('invQty').disabled = true;
@@ -1323,18 +1653,24 @@
       const dd = document.getElementById('invItemDropdown');
       if (!dd) return;
       const q = query.toLowerCase().trim();
+
       let html = '';
       let foundAny = false;
+
       for (const [cat, names] of Object.entries(ITEM_CATALOG)) {
         const filtered = names.filter(n => n.toLowerCase().includes(q));
         if (!filtered.length) continue;
         foundAny = true;
         html += `<div class="item-category">${cat}</div>`;
-        html += filtered.map(n => `<div class="item-option" onclick="selectCatalogItem('${n.replace(/'/g, "\\'")}')">${n}</div>`).join('');
+        html += filtered.map(n =>
+          `<div class="item-option" onclick="selectCatalogItem('${n.replace(/'/g, "\\'")}')">${n}</div>`
+        ).join('');
       }
+
       if (!foundAny) {
         html = `<div class="item-option no-results">Ничего не найдено</div>`;
       }
+
       dd.innerHTML = html;
       dd.style.display = 'block';
     }
@@ -1343,23 +1679,28 @@
       pendingItem = name;
       document.getElementById('invItemSearch').value = name;
       document.getElementById('invItemDropdown').style.display = 'none';
+      
       const qtyInput = document.getElementById('invQty');
       qtyInput.disabled = false;
       qtyInput.focus();
       qtyInput.select();
+      
       checkClearBtn();
     };
 
     let userCars = [];
+
     function loadUserCars() {
       try {
         const saved = JSON.parse(localStorage.getItem('user_cars') || '[]');
         userCars = Array.isArray(saved) ? saved : [];
       } catch { userCars = []; }
     }
+
     function saveUserCars() {
       localStorage.setItem('user_cars', JSON.stringify(userCars));
     }
+
     function addCarToHistory(carName) {
       const name = carName.trim();
       if (!name || name.length < 2) return;
@@ -1368,31 +1709,38 @@
         saveUserCars();
       }
     }
+
     function removeCarFromHistory(carName) {
       userCars = userCars.filter(c => c !== carName);
       saveUserCars();
       renderCarDropdown(document.getElementById('invCar').value);
     }
+
     function renderCarDropdown(query = '') {
       const dd = document.getElementById('carDropdown');
       if (!dd) return;
       const q = query.toLowerCase().trim();
+      
       if (!userCars.length) {
         dd.style.display = 'none';
         return;
       }
+
       let filtered = userCars.filter(c => c.toLowerCase().includes(q));
+      
       if (!filtered.length) {
         dd.innerHTML = `<div class="item-option no-results">Нет совпадений</div>`;
         dd.style.display = 'block';
         return;
       }
+
       dd.innerHTML = filtered.map(c => `
         <div class="item-option" onclick="selectCar('${c.replace(/'/g, "\\'")}')">
           <span>${c}</span>
           <button class="item-delete-btn" onclick="event.stopPropagation(); removeCarFromHistory('${c.replace(/'/g, "\\'")}')" title="Удалить">✕</button>
         </div>
       `).join('');
+      
       dd.style.display = 'block';
     }
 
@@ -1410,6 +1758,7 @@
       if (val) addCarToHistory(val);
       checkClearBtn();
     });
+
     document.addEventListener('click', (e) => {
       const carGroup = document.querySelector('.car-group');
       if (carGroup && !carGroup.contains(e.target)) {
@@ -1426,10 +1775,12 @@
             prev = cleanText;
             cleanText = cleanText.replace(/(\d)\s+(\d{3})(?!\d)/g, '$1$2');
         } while (cleanText !== prev);
+        
         const tokens = cleanText.trim().split(/\s+/);
         const items = [];
         let currentQty = null;
         let currentName = [];
+
         for (let i = 0; i < tokens.length; i++) {
             const token = tokens[i];
             if (/^\d+(\.\d+)?$/.test(token)) {
@@ -1459,11 +1810,13 @@
     function renderSummary() {
       const sumDiv = document.getElementById('formSummaryText');
       if (!sumDiv) return;
+      
       if (pickedItems.length === 0) {
         sumDiv.style.display = 'none';
         sumDiv.innerHTML = '';
         return;
       }
+      
       const text = pickedItems.map(p => `${p.qty} × ${p.name}`).join(', ');
       sumDiv.style.display = 'block';
       sumDiv.innerHTML = `📝 <b>В этой записи:</b> ${text}`;
@@ -1475,7 +1828,9 @@
       const hasItems = pickedItems.length > 0;
       const hasCar = document.getElementById('invCar').value.trim().length > 0;
       const hasSpent = document.getElementById('invSpent').value.length > 0 && document.getElementById('invSpent').value !== '0';
+      
       const isEditing = document.getElementById('invEditId').value !== '';
+      
       if (hasItems || hasCar || hasSpent || isEditing || pendingItem) {
         btn.style.display = 'block';
         btn.textContent = isEditing ? 'Отмена' : 'Очистить всё';
@@ -1508,7 +1863,9 @@
       const dropdown = document.getElementById('invItemDropdown');
       const qtyInput = document.getElementById('invQty');
       if (!searchInput || !dropdown) return;
+
       searchInput.addEventListener('focus', () => renderItemDropdown(searchInput.value));
+      
       searchInput.addEventListener('input', () => {
         if (pendingItem && searchInput.value !== pendingItem) {
           pendingItem = null;
@@ -1518,6 +1875,7 @@
         }
         renderItemDropdown(searchInput.value);
       });
+
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -1530,6 +1888,7 @@
         }
         if (e.key === 'Escape') dropdown.style.display = 'none';
       });
+
       if (qtyInput) {
         qtyInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -1547,6 +1906,7 @@
             }
         });
       }
+
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.item-group')) dropdown.style.display = 'none';
       });
@@ -1556,32 +1916,50 @@
       const tbody = document.getElementById('inventoryTableBody');
       if (!tbody || !currentUser) return;
       tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>`;
-      const { data, error } = await supabase.from('inventory').select('*').eq('user_id', currentUser.id).order('date', { ascending: false }).order('time', { ascending: false });
+
+      const { data, error } = await supabase
+        .from('inventory')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('date', { ascending: false })
+        .order('time', { ascending: false });
+
       if (error) {
         tbody.innerHTML = `<tr><td colspan="5" style="color: var(--accent);">Ошибка: ${error.message}</td></tr>`;
         return;
       }
+
       invCache = data || [];
       renderInventory();
+
       if (!realtimeSubscription && currentUser) {
         setupRealtime();
       }
     }
 
     function setupRealtime() {
-        realtimeSubscription = supabase.channel('inventory_changes').on('postgres_changes', { event: '*', schema: 'public', table: 'inventory', filter: `user_id=eq.${currentUser.id}` }, (payload) => {
-            loadInventory();
-            toast('Данные инвентаря обновлены в реальном времени', 'info', 2000);
-        }).subscribe();
+        realtimeSubscription = supabase
+            .channel('inventory_changes')
+            .on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table: 'inventory', filter: `user_id=eq.${currentUser.id}` },
+                (payload) => {
+                    loadInventory();
+                    toast('Данные инвентаря обновлены в реальном времени', 'info', 2000);
+                }
+            )
+            .subscribe();
     }
 
     function renderInventory() {
       const tbody = document.getElementById('inventoryTableBody');
       const summary = document.getElementById('invSummary');
       const searchQuery = document.getElementById('invSearch').value.toLowerCase().trim();
+
       const deposits = invCache.filter(i => i.type !== 'withdraw');
       const withdraws = invCache.filter(i => i.type === 'withdraw');
       const totalSpent = invCache.reduce((s, i) => s + (Number(i.spent) || 0), 0);
+
       if (invCache.length) {
         summary.style.display = 'grid';
         document.getElementById('sumDepositCount').textContent = deposits.length;
@@ -1590,6 +1968,7 @@
       } else {
         summary.style.display = 'none';
       }
+
       if (invFilter === 'accounting') {
         document.getElementById('invHistoryTable').style.display = 'none';
         document.getElementById('invAccountingTable').style.display = 'table';
@@ -1599,22 +1978,46 @@
         document.getElementById('invHistoryTable').style.display = 'table';
         document.getElementById('invAccountingTable').style.display = 'none';
       }
-      let rows = invFilter === 'all' ? invCache : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
+
+      let rows = invFilter === 'all'
+        ? invCache
+        : invCache.filter(i => (invFilter === 'withdraw' ? i.type === 'withdraw' : i.type !== 'withdraw'));
+
       if (searchQuery) {
-        rows = rows.filter(i => (i.item_text && i.item_text.toLowerCase().includes(searchQuery)) || (i.car_name && i.car_name.toLowerCase().includes(searchQuery)));
+        rows = rows.filter(i => 
+            (i.item_text && i.item_text.toLowerCase().includes(searchQuery)) || 
+            (i.car_name && i.car_name.toLowerCase().includes(searchQuery))
+        );
       }
+
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">${invCache.length ? 'Нет записей по фильтру/поиску.' : 'Записей пока нет.'}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--muted);">${
+          invCache.length ? 'Нет записей по фильтру/поиску.' : 'Записей пока нет.'
+        }</td></tr>`;
         return;
       }
+
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
       tbody.innerHTML = rows.map(item => {
         const isDeposit = item.type !== 'withdraw';
         const typeText = isDeposit ? '📥 Положил' : '📤 Выложил/Продал';
         const typeClass = isDeposit ? 'op-deposit' : 'op-withdraw';
         const carHtml = item.car_name ? `<span class="inv-car">🚗 ${esc(item.car_name)}</span>` : '';
-        const spentHtml = (item.spent && item.spent > 0) ? `<span class="inv-spent">💸 Потрачено семян: ${Number(item.spent).toLocaleString('ru-RU')}</span>` : '';
-        return `<tr><td>${esc(item.date) || '—'}</td><td>${esc((item.time || '—').slice(0, 5))}</td><td class="${typeClass}">${typeText}</td><td>${esc(item.item_text)}${carHtml}${spentHtml}</td><td style="text-align: center; white-space: nowrap;"><button class="btn-edit-inv" onclick="editInventoryItem('${item.id}')" title="Редактировать">✏️</button><button class="btn-delete-inv" onclick="deleteInventoryItem('${item.id}')" title="Удалить">🗑</button></td></tr>`;
+        const spentHtml = (item.spent && item.spent > 0)
+          ? `<span class="inv-spent">💸 Потрачено семян: ${Number(item.spent).toLocaleString('ru-RU')}</span>` : '';
+
+        return `
+        <tr>
+          <td>${esc(item.date) || '—'}</td>
+          <td>${esc((item.time || '—').slice(0, 5))}</td>
+          <td class="${typeClass}">${typeText}</td>
+          <td>${esc(item.item_text)}${carHtml}${spentHtml}</td>
+          <td style="text-align: center; white-space: nowrap;">
+            <button class="btn-edit-inv" onclick="editInventoryItem('${item.id}')" title="Редактировать">✏️</button>
+            <button class="btn-delete-inv" onclick="deleteInventoryItem('${item.id}')" title="Удалить">🗑</button>
+          </td>
+        </tr>`;
       }).join('');
     }
 
@@ -1622,28 +2025,42 @@
       const tbody = document.getElementById('accountingTableBody');
       const totals = {};
       const searchQuery = document.getElementById('invSearch').value.toLowerCase().trim();
+
       invCache.forEach(item => {
         const parsed = parseItems(item.item_text);
         const isWithdraw = item.type === 'withdraw';
+
         parsed.forEach(p => {
             const name = normalizeItemName(p.name);
             if (!totals[name]) totals[name] = { qty: 0, ids: [] };
+            
             if (isWithdraw) totals[name].qty -= p.qty;
             else totals[name].qty += p.qty;
+            
             if (!totals[name].ids.includes(item.id)) {
                 totals[name].ids.push(item.id);
             }
         });
       });
-      let items = Object.keys(totals).map(name => ({ name: name, rawName: name, qty: totals[name].qty, ids: totals[name].ids })).filter(i => i.qty !== 0);
+
+      let items = Object.keys(totals).map(name => ({
+        name: name,
+        rawName: name,
+        qty: totals[name].qty,
+        ids: totals[name].ids
+      })).filter(i => i.qty !== 0);
+
       if (searchQuery) {
         items = items.filter(i => i.name.toLowerCase().includes(searchQuery));
       }
+
       items.sort((a, b) => b.qty - a.qty);
+
       if (!items.length) {
         tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--muted); padding: 1.5rem;">Нет предметов в наличии.</td></tr>`;
         return;
       }
+
       tbody.innerHTML = items.map(item => `
         <tr>
           <td style="font-weight: 700; font-size: 1rem;">${item.name}</td>
@@ -1659,9 +2076,11 @@
     window.editAccountingItem = async function(oldName, idsStr) {
         const newName = prompt(`Введите новое название для предмета "${oldName}":`, oldName);
         if (!newName || newName.trim() === '' || newName.toLowerCase() === oldName) return;
+
         const ids = idsStr.split(',');
         const { data: itemsToUpdate, error: fetchErr } = await supabase.from('inventory').select('*').in('id', ids);
         if (fetchErr) { toast('Ошибка получения данных: ' + fetchErr.message, 'error'); return; }
+
         let hasError = false;
         for (const item of itemsToUpdate) {
             const regex = new RegExp(oldName, 'gi');
@@ -1669,6 +2088,7 @@
             const { error } = await supabase.from('inventory').update({ item_text: newText }).eq('id', item.id);
             if (error) { hasError = true; console.error(error); }
         }
+
         if (hasError) toast('Некоторые записи не удалось обновить', 'error');
         else toast('Название предмета обновлено', 'success');
         loadInventory();
@@ -1715,12 +2135,14 @@
       document.getElementById('invType').value = item.type === 'withdraw' ? 'withdraw' : 'deposit';
       document.getElementById('invCar').value = item.car_name || '';
       document.getElementById('invSpent').value = item.spent || '';
+
       pickedItems = parseItems(item.item_text).map(p => ({ name: p.name, qty: p.qty }));
       pendingItem = null;
       document.getElementById('invQty').value = 1;
       document.getElementById('invQty').disabled = true;
       renderPickedItems();
       checkClearBtn();
+
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invSubmitBtn').textContent = '💾 Сохранить';
       document.getElementById('invItemSearch').focus();
@@ -1729,11 +2151,14 @@
 
     window.submitInventoryForm = async function () {
       const editId = document.getElementById('invEditId').value;
+
       if (pendingItem) {
          confirmPendingItem();
       }
+
       const itemText = pickedItems.map(p => `${p.qty} ${p.name}`).join(', ').trim();
       if (!itemText) { toast('Добавьте хотя бы один предмет!', 'error'); return; }
+
       const payload = {
         date: document.getElementById('invDate').value,
         time: document.getElementById('invTime').value,
@@ -1744,10 +2169,13 @@
       };
       if (!payload.date || !payload.time) { toast('Заполните дату и время!', 'error'); return; }
       if (payload.date > getLocalDateString()) { toast('Дата не может быть в будущем', 'error'); return; }
+      
       if (payload.car_name) addCarToHistory(payload.car_name);
+
       const btn = document.getElementById('invSubmitBtn');
       btn.disabled = true; 
       btn.textContent = 'Сохранение...';
+
       let error;
       if (editId) {
         const response = await supabase.from('inventory').update(payload).eq('id', editId).eq('user_id', currentUser.id);
@@ -1756,14 +2184,18 @@
         const response = await supabase.from('inventory').insert([{ ...payload, user_id: currentUser.id }]);
         error = response.error;
       }
+
       btn.disabled = false;
       btn.textContent = editId ? '💾 Сохранить' : '➕ Добавить';
+
       if (error) { 
         console.error('Ошибка БД:', error);
         toast('Ошибка: ' + error.message, 'error'); 
         return; 
       }
+
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
+      
       clearForm();
       await loadInventory(); 
     };
@@ -1897,6 +2329,7 @@
       const winner = parts[Math.floor(Math.random() * parts.length)];
       const { error } = await supabase.from('giveaways').update({ status: 'finished', winner_id: winner.user_id, winner_nickname: winner.nickname }).eq('id', gwId);
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+      await supabase.from('profiles').update({ balance: (winner.balance || 0) + 0 }).eq('id', winner.user_id);
       toast(`Победитель: ${winner.nickname}`, 'success');
       loadGiveaways();
     };
