@@ -2,10 +2,17 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>Регистрация — La Muerte</title>
   <script>
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    // Фикс темы: если ключа нет — ставим dark по умолчанию
+    (function() {
+      var saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === null) {
+        document.documentElement.classList.add('dark');
+        if (saved === null) localStorage.setItem('theme', 'dark');
+      }
+    })();
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -13,50 +20,22 @@
     :root {
       --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
       --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
-      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80'); --bg-overlay: rgba(255, 255, 255, 0.9);
     }
     html.dark {
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
       --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
-      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
       --bg-overlay: rgba(0, 0, 0, 0.85);
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
-    .auth-container {
-      width: 100%;
-      max-width: 400px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      position: relative;
-    }
-    
-    .auth-logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.6rem;
-      font-weight: 800;
-      font-size: 1.5rem;
-      letter-spacing: 3px;
-      color: var(--text);
-      text-decoration: none;
-      margin-bottom: 2rem;
-    }
+    .auth-container { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; }
+    .auth-logo { display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-weight: 800; font-size: 1.5rem; letter-spacing: 3px; color: var(--text); text-decoration: none; margin-bottom: 2rem; }
     .auth-logo img { height: 40px; border-radius: 4px; }
     .auth-logo span { color: var(--accent); }
-
-    .auth-title {
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-bottom: 1.5rem;
-      text-align: center;
-    }
+    .auth-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 1.5rem; text-align: center; }
 
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
@@ -67,29 +46,15 @@
     .btn-save:hover { background: #a93226; }
     .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .auth-links {
-      margin-top: 1.5rem;
-      text-align: center;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .auth-links a {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 700;
-    }
+    .auth-links { margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--muted); }
+    .auth-links a { color: var(--accent); text-decoration: none; font-weight: 700; }
     .auth-links a:hover { text-decoration: underline; }
 
     .status-msg { font-size: 0.85rem; margin-top: 1rem; text-align: center; display: none; padding: 0.5rem; border-radius: 6px; }
     .status-msg.error { display: block; color: var(--accent); background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.3); }
     .status-msg.success { display: block; color: var(--green); background: rgba(76, 175, 80, 0.1); border: 1px solid rgba(76, 175, 80, 0.3); }
 
-    .theme-toggle {
-      position: absolute; top: 1rem; right: 1rem;
-      background: transparent; border: 1px solid var(--border); border-radius: 50%;
-      width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-      cursor: pointer; color: var(--muted); transition: 0.3s;
-    }
+    .theme-toggle { position: absolute; top: 1rem; right: 1rem; background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; }
     .theme-toggle:hover { color: var(--gold); border-color: var(--gold); }
     .theme-toggle svg { width: 16px; height: 16px; }
     .theme-toggle .icon-moon { display: none; }
@@ -141,16 +106,13 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Тема
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
-    // Обработка формы
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPassword').value;
       const confirmPassword = document.getElementById('regConfirmPassword').value;
@@ -174,22 +136,11 @@
       msg.textContent = '';
 
       try {
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
-        });
-
+        const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
-
         msg.textContent = '✅ Успешно! Проверьте почту для подтверждения.';
         msg.className = 'status-msg success';
-        
-        // Опционально: очистка полей
         document.getElementById('registerForm').reset();
-
-        // Если включено авто-подтверждение, можно сразу редиректить:
-        // setTimeout(() => window.location.href = 'login.html', 2000);
-
       } catch (err) {
         console.error(err);
         msg.textContent = '❌ ' + (err.message || 'Ошибка регистрации');
