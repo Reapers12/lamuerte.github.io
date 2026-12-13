@@ -1085,6 +1085,7 @@
     let isCooldown = false;
     let currentTimerId = null;
     let timerSubscription = null;
+    let newTimerSubscription = null;
 
     window.startTimerFromTable = function(name, t1, t2, t3, qty) {
       const timeStr = qty == 1 ? t1 : qty == 2 ? t2 : t3;
@@ -1131,9 +1132,10 @@
 
           if (data) {
             currentTimerId = data.id;
+            console.log('✅ Таймер сохранён в БД:', currentTimerId);
             subscribeToTimer(currentTimerId);
           }
-        } catch(e) {}
+        } catch(e) { console.error('Ошибка:', e); }
       }
     }
 
@@ -1142,17 +1144,54 @@
       if (!sb || !timerId) return;
       if (timerSubscription) sb.removeChannel(timerSubscription);
       
+      console.log('📡 Подписываемся на таймер:', timerId);
+      
       timerSubscription = sb
         .channel('timer_changes_' + timerId)
         .on('postgres_changes', 
-          { event: 'UPDATE', schema: 'public', table: 'active_timers', filter: `id=eq.${timerId}` },
+          { event: '*', schema: 'public', table: 'active_timers', filter: `id=eq.${timerId}` },
           (payload) => {
+            console.log('🔥 Обновление с другого устройства:', payload);
             const newData = payload.new;
+            if (!newData) return;
             baseDurationSec = newData.base_duration_sec;
             timerEndTime = new Date(newData.end_time).getTime();
             speedupCount = newData.speedup_count;
             updateSpeedupUI();
             updateTimerDisplay();
+          }
+        )
+        .subscribe((status) => {
+          console.log('📡 Статус подписки:', status);
+        });
+    }
+
+    function subscribeToNewTimers() {
+      const sb = window.supabase;
+      if (!sb) return;
+      if (newTimerSubscription) sb.removeChannel(newTimerSubscription);
+      
+      newTimerSubscription = sb
+        .channel('new_timers')
+        .on('postgres_changes', 
+          { event: 'INSERT', schema: 'public', table: 'active_timers' },
+          (payload) => {
+            console.log('🔥 Новый таймер с другого устройства:', payload.new);
+            const newData = payload.new;
+            if (newData.is_active && new Date(newData.end_time) > new Date()) {
+              currentTimerId = newData.id;
+              document.getElementById('timerWidget').classList.add('active');
+              document.getElementById('timerDishName').textContent = newData.dish_name;
+              document.getElementById('timerStatus').textContent = 'Готовится';
+              baseDurationSec = newData.base_duration_sec;
+              timerEndTime = new Date(newData.end_time).getTime();
+              speedupCount = newData.speedup_count;
+              updateSpeedupUI();
+              if (timerInterval) clearInterval(timerInterval);
+              timerInterval = setInterval(updateTimerDisplay, 1000);
+              updateTimerDisplay();
+              subscribeToTimer(newData.id);
+            }
           }
         )
         .subscribe();
@@ -1210,8 +1249,9 @@
               updated_at: new Date().toISOString()
             })
             .eq('user_id', session.user.id);
+          console.log('⚡ Ускорение отправлено в БД');
         }
-      } catch(e) {}
+      } catch(e) { console.error('Ошибка синхронизации ускорения:', e); }
     }
 
     function updateSpeedupUI() {
@@ -1305,11 +1345,15 @@
     async function restoreActiveTimer() {
       const sb = window.supabase;
       if (!sb) return;
+      
       try {
         const { data: { session } } = await sb.auth.getSession();
-        if (!session) return;
+        if (!session) {
+          console.log('⚠️ Нет сессии, таймер не восстанавливаем');
+          return;
+        }
 
-        const { data } = await sb
+        const { data, error } = await sb
           .from('active_timers')
           .select('*')
           .eq('user_id', session.user.id)
@@ -1318,7 +1362,10 @@
           .limit(1)
           .maybeSingle();
 
+        if (error) { console.error('Ошибка загрузки таймера:', error); return; }
+
         if (data && new Date(data.end_time) > new Date()) {
+          console.log('✅ Найден активный таймер, восстанавливаем:', data);
           currentTimerId = data.id;
           document.getElementById('timerWidget').classList.add('active');
           document.getElementById('timerDishName').textContent = data.dish_name;
@@ -1333,7 +1380,7 @@
           updateTimerDisplay();
           subscribeToTimer(data.id);
         }
-      } catch(e) {}
+      } catch(e) { console.error('Ошибка восстановления:', e); }
     }
 
     // ==========================================
@@ -1477,11 +1524,12 @@
       switchTableTab('tab-upgrades', btn);
     }
 
-    // Ждём загрузку Supabase и восстанавливаем таймер
+    // Ждём загрузку Supabase и восстанавливаем таймер + подписываемся на новые
     const checkSupabase = setInterval(() => {
       if (window.supabase) {
         clearInterval(checkSupabase);
         restoreActiveTimer();
+        subscribeToNewTimers();
       }
     }, 200);
     setTimeout(() => clearInterval(checkSupabase), 5000);
