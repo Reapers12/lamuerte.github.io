@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет — La Muerte</title>
   <script>
-    /* ФИКС ФОНА: если ключа theme нет — ставим dark по умолчанию (как на главной) */
+    /* ФИКС ФОНА */
     (function () {
       var saved = localStorage.getItem('theme');
       if (saved === 'dark' || saved === null) {
@@ -177,10 +177,10 @@
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
-    /* Кастомная модалка подтверждения */
+    /* ===== Универсальное модальное окно ===== */
     .custom-modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7); 
-      backdrop-filter: blur(4px); z-index: 10000;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); 
+      backdrop-filter: blur(5px); z-index: 10000;
       display: none; align-items: center; justify-content: center;
       animation: fadeIn 0.2s ease;
     }
@@ -188,36 +188,36 @@
     
     .custom-modal {
       background: var(--panel); border: 1px solid var(--border);
-      border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%;
-      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-      border-top: 4px solid var(--gold);
-      transform: translateY(20px); animation: slideUp 0.3s forwards;
+      border-radius: 12px; padding: 2rem; max-width: 420px; width: 90%;
+      text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+      transform: translateY(20px) scale(0.95); animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
+    html.dark .custom-modal { background: #111; }
     
-    .custom-modal h3 { font-size: 1.3rem; color: var(--text); margin-bottom: 0.8rem; }
-    .custom-modal p { font-size: 0.95rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.4; }
+    .custom-modal h3 { font-size: 1.4rem; color: var(--text); margin-bottom: 0.8rem; font-weight: 800; }
+    .custom-modal p { font-size: 0.95rem; color: var(--muted); margin-bottom: 1.8rem; line-height: 1.5; }
     
     .custom-modal-btns { display: flex; gap: 0.8rem; }
     .custom-modal-btn { 
-      flex: 1; padding: 0.8rem; border-radius: 6px; font-weight: 700; 
-      font-size: 0.9rem; cursor: pointer; border: none; transition: 0.2s; 
+      flex: 1; padding: 0.8rem; border-radius: 8px; font-weight: 700; 
+      font-size: 0.95rem; cursor: pointer; border: 1px solid transparent; transition: 0.2s; 
     }
+    
     .custom-modal-btn.cancel { 
-      background: transparent; color: var(--text); border: 1px solid var(--border); 
+      background: var(--bg); color: var(--text); border-color: var(--border); 
     }
-    .custom-modal-btn.cancel:hover { background: rgba(128,128,128,0.1); }
+    .custom-modal-btn.cancel:hover { background: rgba(128,128,128,0.15); }
+    
     .custom-modal-btn.confirm { 
       background: var(--accent); color: #fff; 
     }
     .custom-modal-btn.confirm:hover { background: #a93226; }
     .custom-modal-btn.confirm.approve { background: var(--green); }
     .custom-modal-btn.confirm.approve:hover { background: #2e7d32; }
-    .custom-modal-btn.confirm.reject { background: var(--accent); }
-    .custom-modal-btn.confirm.reject:hover { background: #a93226; }
-    
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .inventory-form { 
@@ -420,18 +420,6 @@
       <input type="text" id="mfaCodeInput" maxlength="6" placeholder="000000" inputmode="numeric">
       <button class="btn-save" id="mfaVerifyBtn">Подтвердить</button>
       <button class="btn-outline" style="margin-top: 0.5rem;" onclick="logout(event)">Выйти</button>
-    </div>
-  </div>
-
-  <!-- Кастомная модалка подтверждения -->
-  <div class="custom-modal-overlay" id="confirmModal">
-    <div class="custom-modal">
-      <h3 id="confirmModalTitle">Подтверждение</h3>
-      <p id="confirmModalText">Вы уверены?</p>
-      <div class="custom-modal-btns">
-        <button class="custom-modal-btn cancel" onclick="closeConfirmModal()">Отмена</button>
-        <button class="custom-modal-btn confirm" id="confirmModalBtn">Подтвердить</button>
-      </div>
     </div>
   </div>
 
@@ -789,6 +777,18 @@
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
   <div class="toast-container" id="toastContainer"></div>
 
+  <!-- Универсальное окно подтверждения -->
+  <div class="custom-modal-overlay" id="confirmModal">
+    <div class="custom-modal">
+      <h3 id="confirmModalTitle">Подтверждение</h3>
+      <p id="confirmModalText">Вы уверены?</p>
+      <div class="custom-modal-btns">
+        <button class="custom-modal-btn cancel" id="confirmModalCancelBtn">Нет, оставить</button>
+        <button class="custom-modal-btn confirm" id="confirmModalBtn">Да, подтвердить</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -905,6 +905,55 @@
       document.querySelectorAll('.skeleton').forEach(el => el.classList.remove('skeleton'));
     }
 
+    // ==========================================
+    // УНИВЕРСАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ
+    // ==========================================
+    let modalConfirmCallback = null;
+
+    window.showCustomConfirm = function(title, text, type, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalText').textContent = text;
+        
+        const btnConfirm = document.getElementById('confirmModalBtn');
+        const btnCancel = document.getElementById('confirmModalCancelBtn');
+        
+        // Настраиваем вид кнопок
+        if (type === 'approve') {
+            btnConfirm.textContent = 'Да, одобрить';
+            btnConfirm.className = 'custom-modal-btn confirm approve';
+        } else if (type === 'reject' || type === 'danger') {
+            btnConfirm.textContent = 'Да, отменить'; // Как на вашем скрине
+            btnConfirm.className = 'custom-modal-btn confirm';
+        } else {
+            btnConfirm.textContent = 'Да, подтвердить';
+            btnConfirm.className = 'custom-modal-btn confirm';
+        }
+        
+        modalConfirmCallback = onConfirm;
+        
+        // Обработчики кнопок
+        btnConfirm.onclick = () => {
+            closeConfirmModal();
+            if (modalConfirmCallback) modalConfirmCallback();
+        };
+        btnCancel.onclick = closeConfirmModal;
+        
+        document.getElementById('confirmModal').classList.add('active');
+    };
+
+    window.closeConfirmModal = function() {
+        document.getElementById('confirmModal').classList.remove('active');
+        modalConfirmCallback = null;
+    };
+
+    // Закрытие по клику вне окна
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+    });
+
+    // ==========================================
+    // 2FA
+    // ==========================================
     async function checkMFAOnLogin() {
         const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (error) { return true; }
@@ -992,17 +1041,18 @@
     };
 
     window.disableMFA = async function() {
-        if (!confirm('Вы уверены, что хотите отключить 2FA? Это снизит безопасность аккаунта.')) return;
-        const { data: factors } = await supabase.auth.mfa.listFactors();
-        const totpFactor = factors?.totp?.find(f => f.status === 'verified');
-        if (!totpFactor) return;
-        const { error } = await supabase.auth.mfa.unenroll({ factorId: totpFactor.id });
-        if (error) { toast('Ошибка: ' + error.message, 'error'); }
-        else {
-            toast('2FA отключена', 'success');
-            document.getElementById('mfaEnabledState').style.display = 'none';
-            document.getElementById('mfaDisabledState').style.display = 'block';
-        }
+        showCustomConfirm('Отключить 2FA?', 'Это снизит безопасность вашего аккаунта. Вы уверены?', 'danger', async () => {
+            const { data: factors } = await supabase.auth.mfa.listFactors();
+            const totpFactor = factors?.totp?.find(f => f.status === 'verified');
+            if (!totpFactor) return;
+            const { error } = await supabase.auth.mfa.unenroll({ factorId: totpFactor.id });
+            if (error) { toast('Ошибка: ' + error.message, 'error'); }
+            else {
+                toast('2FA отключена', 'success');
+                document.getElementById('mfaEnabledState').style.display = 'none';
+                document.getElementById('mfaDisabledState').style.display = 'block';
+            }
+        });
     };
 
     async function updateMFAStatusUI() {
@@ -1863,11 +1913,12 @@
     };
 
     window.deleteAccountingItem = async function(itemName, idsStr) {
-        if (!confirm(`Удалить все записи из истории, связанные с предметом "${itemName}"?`)) return;
-        const ids = idsStr.split(',');
-        const { error } = await supabase.from('inventory').delete().in('id', ids);
-        if (error) toast('Ошибка удаления: ' + error.message, 'error');
-        else { toast(`Удалены все записи для "${itemName}"`, 'success'); loadInventory(); }
+        showCustomConfirm('Удалить все записи?', `Вы уверены, что хотите удалить все записи предмета "${itemName}"?`, 'danger', async () => {
+            const ids = idsStr.split(',');
+            const { error } = await supabase.from('inventory').delete().in('id', ids);
+            if (error) toast('Ошибка удаления: ' + error.message, 'error');
+            else { toast(`Удалены все записи для "${itemName}"`, 'success'); loadInventory(); }
+        });
     };
 
     window.setInvFilter = function (filter, btn) {
@@ -1969,10 +2020,11 @@
     };
 
     window.deleteInventoryItem = async function (id) {
-      if (!confirm('Удалить эту запись?')) return;
-      const { error } = await supabase.from('inventory').delete().eq('id', id).eq('user_id', currentUser.id);
-      if (error) { toast('Ошибка удаления: ' + error.message, 'error'); }
-      else { toast('Удалено', 'success'); loadInventory(); }
+      showCustomConfirm('Удалить запись?', 'Вы уверены, что хотите удалить эту запись из инвентаря?', 'danger', async () => {
+          const { error } = await supabase.from('inventory').delete().eq('id', id).eq('user_id', currentUser.id);
+          if (error) { toast('Ошибка удаления: ' + error.message, 'error'); }
+          else { toast('Удалено', 'success'); loadInventory(); }
+      });
     };
 
     async function loadHistory() {
@@ -2031,34 +2083,15 @@
       }
     }
 
-    window.showCustomConfirm = function(title, text, isApprove, onConfirm) {
-        document.getElementById('confirmModalTitle').textContent = title;
-        document.getElementById('confirmModalText').textContent = text;
-        
-        const btn = document.getElementById('confirmModalBtn');
-        btn.className = 'custom-modal-btn confirm ' + (isApprove ? 'approve' : 'reject');
-        btn.textContent = isApprove ? 'Одобрить' : 'Отклонить';
-        
-        btn.onclick = async () => {
-            closeConfirmModal();
-            await onConfirm();
-        };
-        
-        document.getElementById('confirmModal').classList.add('active');
-    };
-
-    window.closeConfirmModal = function() {
-        document.getElementById('confirmModal').classList.remove('active');
-    };
-
     window.handleRequest = async function(reqId, action, userId, amount) {
         const isApprove = action === 'approve';
-        const title = isApprove ? '✅ Одобрение заявки' : '❌ Отклонение заявки';
+        const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
         const text = isApprove 
             ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?` 
             : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
+        const type = isApprove ? 'approve' : 'danger';
 
-        showCustomConfirm(title, text, isApprove, async () => {
+        showCustomConfirm(title, text, type, async () => {
             const newStatus = isApprove ? 'approved' : 'rejected';
 
             const { error: reqErr } = await supabase
