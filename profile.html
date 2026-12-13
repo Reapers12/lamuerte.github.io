@@ -219,6 +219,18 @@
     .picked-item .remove-picked { background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 800; font-size: 1rem; padding: 0 0.3rem; }
     .picked-item .remove-picked:hover { color: #a93226; }
 
+    /* Стили для выбранного предмета, ожидающего кол-ва */
+    .selected-pending {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--gold);
+      border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.85rem; margin-top: 0.6rem;
+    }
+    .selected-pending button {
+      background: var(--green); color: #fff; border: none; padding: 0.2rem 0.6rem;
+      border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.8rem;
+    }
+    .selected-pending button:hover { background: #1b5e20; }
+
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
@@ -397,11 +409,12 @@
               <input type="text" id="invItemSearch" placeholder="🔍 Выберите предмет..." autocomplete="off">
               <input type="hidden" id="invItem" value="">
               <div id="invItemDropdown" class="item-dropdown" style="display:none;"></div>
+              <div id="selectedPendingWrap"></div>
               <div id="pickedItemsWrap" class="picked-items-list"></div>
             </div>
             <div class="form-group qty-group">
               <label>Кол-во</label>
-              <input type="number" id="invQty" min="1" value="1">
+              <input type="number" id="invQty" min="1" value="1" disabled>
             </div>
 
             <div class="form-group car-group">
@@ -1088,7 +1101,7 @@
     let invFilter = 'all';
     let realtimeSubscription = null; 
 
-    // ===== КАТАЛОГ ПРЕДМЕТОВ (включая Нелегальное) =====
+    // ===== КАТАЛОГ ПРЕДМЕТОВ =====
     const ITEM_CATALOG = {
       'Ферма': [
         'Апельсин', 'Пшеница', 'Картофель', 'Капуста', 'Кукуруза', 'Тыква', 'Бананы'
@@ -1107,7 +1120,6 @@
       names.forEach(n => ITEM_FLAT.push({ name: n, category: cat }));
     }
 
-    // Синонимы для учёта (старые записи)
     const itemSynonyms = {
         'картошки': 'Картофель', 'картошка': 'Картофель', 'картофеля': 'Картофель', 'картофель': 'Картофель',
         'куста': 'Куст конопли', 'куст': 'Куст конопли', 'кустов': 'Куст конопли',
@@ -1124,6 +1136,7 @@
 
     // ===== СОСТОЯНИЕ ВЫБОРА =====
     let pickedItems = [];
+    let pendingItem = null; // Выбранный предмет, ждет кол-ва
 
     function renderPickedItems() {
       const wrap = document.getElementById('pickedItemsWrap');
@@ -1140,6 +1153,44 @@
     window.removePickedItem = function(idx) {
       pickedItems.splice(idx, 1);
       renderPickedItems();
+    };
+
+    function renderPendingItem() {
+      const wrap = document.getElementById('selectedPendingWrap');
+      const qtyInput = document.getElementById('invQty');
+      if (!wrap) return;
+      
+      if (!pendingItem) {
+        wrap.innerHTML = '';
+        if (qtyInput) qtyInput.disabled = true;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <div class="selected-pending">
+          <span>Выбрано: <b>${pendingItem}</b></span>
+          <button type="button" onclick="confirmPendingItem()">✓ Подтвердить</button>
+        </div>
+      `;
+      if (qtyInput) {
+        qtyInput.disabled = false;
+        qtyInput.focus();
+        qtyInput.select();
+      }
+    }
+
+    window.confirmPendingItem = function() {
+      if (!pendingItem) return;
+      const qty = parseInt(document.getElementById('invQty').value) || 1;
+      pickedItems.push({ name: pendingItem, qty });
+      pendingItem = null;
+      renderPendingItem();
+      renderPickedItems();
+      
+      // Сброс полей
+      document.getElementById('invItemSearch').value = '';
+      document.getElementById('invQty').value = 1;
+      document.getElementById('invItemSearch').focus();
     };
 
     function renderItemDropdown(query = '') {
@@ -1169,13 +1220,10 @@
     }
 
     window.selectCatalogItem = function(name) {
-      const qty = parseInt(document.getElementById('invQty').value) || 1;
-      pickedItems.push({ name, qty });
-      renderPickedItems();
-      document.getElementById('invItemSearch').value = '';
-      document.getElementById('invQty').value = 1;
+      pendingItem = name;
+      renderPendingItem();
+      document.getElementById('invItemSearch').value = name; // Отображаем в поиске
       document.getElementById('invItemDropdown').style.display = 'none';
-      document.getElementById('invItemSearch').focus();
     };
 
     // ===== ПАРСЕР =====
@@ -1224,19 +1272,40 @@
     (function initItemSelector() {
       const searchInput = document.getElementById('invItemSearch');
       const dropdown = document.getElementById('invItemDropdown');
+      const qtyInput = document.getElementById('invQty');
       if (!searchInput || !dropdown) return;
 
       searchInput.addEventListener('focus', () => renderItemDropdown(searchInput.value));
-      searchInput.addEventListener('input', () => renderItemDropdown(searchInput.value));
+      searchInput.addEventListener('input', () => {
+        // Если начинаем печатать, сбрасываем pending
+        if (pendingItem && searchInput.value !== pendingItem) {
+          pendingItem = null;
+          renderPendingItem();
+        }
+        renderItemDropdown(searchInput.value);
+      });
 
       searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          const first = dropdown.querySelector('.item-option:not(.no-results)');
-          if (first) first.click();
+          if (pendingItem) {
+             confirmPendingItem();
+          } else {
+             const first = dropdown.querySelector('.item-option:not(.no-results)');
+             if (first) first.click();
+          }
         }
         if (e.key === 'Escape') dropdown.style.display = 'none';
       });
+
+      if (qtyInput) {
+        qtyInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (pendingItem) confirmPendingItem();
+          }
+        });
+      }
 
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.item-group')) dropdown.style.display = 'none';
@@ -1469,6 +1538,8 @@
       document.getElementById('invSpent').value = item.spent || '';
 
       pickedItems = parseItems(item.item_text).map(p => ({ name: p.name, qty: p.qty }));
+      pendingItem = null;
+      renderPendingItem();
       renderPickedItems();
 
       document.getElementById('invItemSearch').value = '';
@@ -1483,6 +1554,8 @@
     window.cancelInventoryEdit = function () {
       document.getElementById('invEditId').value = '';
       pickedItems = [];
+      pendingItem = null;
+      renderPendingItem();
       renderPickedItems();
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invQty').value = 1;
@@ -1497,6 +1570,11 @@
 
     window.submitInventoryForm = async function () {
       const editId = document.getElementById('invEditId').value;
+
+      // Если есть pendingItem, но не подтвержден, добавляем его
+      if (pendingItem) {
+         confirmPendingItem();
+      }
 
       const itemText = pickedItems.map(p => `${p.qty} ${p.name}`).join(', ').trim();
       if (!itemText) { toast('Добавьте хотя бы один предмет!', 'error'); return; }
@@ -1538,6 +1616,8 @@
       
       document.getElementById('invEditId').value = '';
       pickedItems = [];
+      pendingItem = null;
+      renderPendingItem();
       renderPickedItems();
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invQty').value = 1;
