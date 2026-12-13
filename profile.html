@@ -849,7 +849,7 @@
         }
 
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
-          document.getElementById('adminPanelBtn').style.display = 'flex'; // Это кнопка из старого интерфейса, оставим или уберем
+          document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
           document.getElementById('tabAdminBtn').style.display = 'block'; // Новая кнопка
         }
@@ -981,7 +981,7 @@
 
         const finalAmount = amount * multiplier;
 
-        // Обновляем баланс в БД (можно использовать RPC для атомарности, но для простоты пока так)
+        // Обновляем баланс в БД
         const newBalance = (targetUser.balance || 0) + finalAmount;
         
         const { error: updateErr } = await supabase
@@ -994,7 +994,7 @@
             return;
         }
 
-        // Записываем транзакцию (чтобы у игрока в истории было)
+        // Записываем транзакцию
         await supabase.from('transactions').insert([{
             admin_id: currentUser.id,
             user_id: targetId,
@@ -1015,11 +1015,10 @@
 
         toast(`Баланс ${targetUser.nickname} изменен на ${finalAmount > 0 ? '+' : ''}${finalAmount}$`, 'success');
         
-        // Обновляем локальные данные
         targetUser.balance = newBalance;
         document.getElementById('adminAmount').value = '';
         document.getElementById('adminReason').value = '';
-        loadAdminPanel(); // Перезагружаем логи
+        loadAdminPanel();
     };
 
     window.adminChangeRole = async function() {
@@ -1059,7 +1058,7 @@
         toast(`Роль ${targetUser.nickname} изменена на ${newRole}`, 'success');
         
         targetUser.role = newRole;
-        loadAdminPanel(); // Перезагружаем логи
+        loadAdminPanel();
     };
 
     // ==========================================
@@ -1082,9 +1081,15 @@
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
+    // ИСПРАВЛЕННЫЙ ПАРСЕР (учитывает запятые и пробелы)
     function parseItems(text) {
         if (!text) return [];
-        const cleanText = text.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, ' ');
+        
+        // Убираем запятые в числах
+        let cleanText = text.replace(/(\d),(\d)/g, '$1$2');
+        // Убираем единицы измерения
+        cleanText = cleanText.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, ' ');
+        
         const tokens = cleanText.trim().split(/\s+/);
         const items = [];
         let currentQty = null;
@@ -1092,15 +1097,18 @@
 
         for (let i = 0; i < tokens.length; i++) {
             const token = tokens[i];
-            if (/^\d+$/.test(token)) {
+            // Если это число (целое или дробное)
+            if (/^\d+(\.\d+)?$/.test(token)) {
+                // Если до этого уже было число и слово — сохраняем
                 if (currentQty !== null && currentName.length > 0) {
                     items.push({ qty: currentQty, name: currentName.join(' ') });
                     currentName = [];
                 }
-                currentQty = parseInt(token, 10);
+                currentQty = parseFloat(token);
             } else {
                 currentName.push(token);
-                if (i === tokens.length - 1 || /^\d+$/.test(tokens[i+1])) {
+                // Если следующее слово — число или конец строки, сохраняем
+                if (i === tokens.length - 1 || /^\d+(\.\d+)?$/.test(tokens[i+1])) {
                     if (currentQty !== null) {
                         items.push({ qty: currentQty, name: currentName.join(' ') });
                         currentQty = null;
@@ -1109,9 +1117,10 @@
                 }
             }
         }
-        if (items.length === 0) {
+        // Если ничего не нашли — пробуем найти число в конце/начале
+        if (items.length === 0 && text.trim().length > 0) {
             const numMatch = text.match(/\d+/);
-            items.push({ qty: numMatch ? parseInt(numMatch[0]) : 0, name: text });
+            items.push({ qty: numMatch ? parseInt(numMatch[0]) : 1, name: text });
         }
         return items;
     }
