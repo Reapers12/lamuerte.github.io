@@ -959,12 +959,15 @@
                 <button class="btn-copy" onclick="copyCraft('${rowId}')">📋 Скопировать</button>
               </td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
-              <td>${row.exp1}</td>
-              <td>${row.exp2}</td>
-              <td>${row.exp3}</td>
+              
+              <!-- ОПЫТ (зависит от кол-ва порций) -->
+              <td>
+                <span id="exp-${rowId}" style="font-weight: 700; color: var(--gold);">${row.exp1}</span>
+              </td>
+              
               <td class="bonus-cell">${row.bonus}</td>
               <td class="time-control-cell">
-                <select class="qty-select" id="qty-${rowId}" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', this.value)">
+                <select class="qty-select" id="qty-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
                   <option value="1">1 порция (${row.time1})</option>
                   <option value="2">2 порции (${row.time2})</option>
                   <option value="3">3 порции (${row.time3})</option>
@@ -990,9 +993,7 @@
                         <th style="min-width: 150px;">Название рецепта</th>
                         <th style="min-width: 200px;">Что нужно для крафта</th>
                         <th>🍴 Еда</th>
-                        <th>⭐ Опыт (1)</th>
-                        <th>⭐ Опыт (2)</th>
-                        <th>⭐ Опыт (3)</th>
+                        <th>⭐ Опыт</th>
                         <th style="min-width: 150px;">Бонус</th>
                         <th style="min-width: 180px;">Время и Действие</th>
                       </tr>
@@ -1011,10 +1012,19 @@
     // ==========================================
     // 5. ИНТЕРФЕЙС
     // ==========================================
-    window.changeQty = function(rowId, originalCraft, t1, t2, t3, multiplier) {
+    window.changeQty = function(rowId, originalCraft, multiplier) {
       const craftCell = document.getElementById(`craft-${rowId}`);
       craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
     }
+
+    window.updateExperience = function(rowId, exp1, exp2, exp3, qty) {
+      const expSpan = document.getElementById(`exp-${rowId}`);
+      if (!expSpan) return;
+      
+      if (qty == 1) expSpan.textContent = exp1;
+      else if (qty == 2) expSpan.textContent = exp2;
+      else if (qty == 3) expSpan.textContent = exp3;
+    };
 
     window.copyCraft = function(rowId) {
       const text = document.getElementById(`craft-${rowId}`).textContent;
