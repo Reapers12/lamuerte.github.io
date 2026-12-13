@@ -13,6 +13,15 @@
       }
     })();
   </script>
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp">
+  <style>
+    html { background-color: #0a0a0a; }
+    html:not(.dark) { background-color: #f4f4f7; }
+  </style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -232,8 +241,6 @@
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
-    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    
     @media (max-width: 850px) { 
       header { padding: 0.8rem 1rem; flex-direction: column; align-items: flex-start; } 
       .header-right { width: 100%; justify-content: space-between; } 
@@ -721,7 +728,6 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <!-- Подключение Supabase -->
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
@@ -762,7 +768,7 @@
     };
 
     // ==========================================
-    // 2. ДАННЫЕ РЕЦЕПТОВ (ВСЕ)
+    // 2. ДАННЫЕ РЕЦЕПТОВ
     // ==========================================
     const categories = [
       {
@@ -1069,7 +1075,7 @@
     }
 
     // ==========================================
-    // 6. ТАЙМЕР (СИНХРОНИЗАЦИЯ С SUPABASE)
+    // 6. ТАЙМЕР (СИНХРОНИЗАЦИЯ)
     // ==========================================
     let timerInterval = null;
     let timerEndTime = null;
@@ -1089,16 +1095,13 @@
     async function startTimer(name, totalSeconds) {
       const sb = window.supabase;
       let session = null;
-      
-      // Проверяем сессию, но не блокируем запуск
       try {
         const { data } = await sb.auth.getSession();
         session = data.session;
-      } catch(e) { console.log('Нет сессии'); }
+      } catch(e) {}
 
       if (timerInterval) clearInterval(timerInterval);
       
-      // Показываем виджет сразу
       document.getElementById('timerWidget').classList.add('active');
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerStatus').textContent = 'Готовится';
@@ -1113,12 +1116,11 @@
       timerInterval = setInterval(updateTimerDisplay, 1000);
       updateTimerDisplay();
 
-      // Если есть сессия — синхронизируем
       if (session) {
         try {
           await sb.from('active_timers').delete().eq('user_id', session.user.id);
           const endTime = new Date(Date.now() + totalSeconds * 1000).toISOString();
-          const { data, error } = await sb.from('active_timers').insert([{
+          const { data } = await sb.from('active_timers').insert([{
             user_id: session.user.id,
             dish_name: name,
             end_time: endTime,
@@ -1127,16 +1129,17 @@
             is_active: true
           }]).select().single();
 
-          if (!error && data) {
+          if (data) {
             currentTimerId = data.id;
             subscribeToTimer(currentTimerId);
           }
-        } catch(e) { console.log('Ошибка синхронизации', e); }
+        } catch(e) {}
       }
     }
 
     function subscribeToTimer(timerId) {
       const sb = window.supabase;
+      if (!sb || !timerId) return;
       if (timerSubscription) sb.removeChannel(timerSubscription);
       
       timerSubscription = sb
@@ -1208,7 +1211,7 @@
             })
             .eq('user_id', session.user.id);
         }
-      } catch(e) { console.log('Ошибка синхронизации', e); }
+      } catch(e) {}
     }
 
     function updateSpeedupUI() {
@@ -1291,10 +1294,7 @@
           const { data: { session } } = await sb.auth.getSession();
           if (session) {
             await sb.from('active_timers')
-              .update({
-                end_time: new Date(timerEndTime).toISOString(),
-                base_duration_sec: secs
-              })
+              .update({ end_time: new Date(timerEndTime).toISOString(), base_duration_sec: secs })
               .eq('user_id', session.user.id);
           }
         } catch(e) {}
@@ -1302,11 +1302,9 @@
       closeAdjustModal();
     };
 
-    // Восстановление таймера при загрузке
     async function restoreActiveTimer() {
       const sb = window.supabase;
       if (!sb) return;
-      
       try {
         const { data: { session } } = await sb.auth.getSession();
         if (!session) return;
@@ -1335,7 +1333,7 @@
           updateTimerDisplay();
           subscribeToTimer(data.id);
         }
-      } catch(e) { console.log('Ошибка восстановления таймера', e); }
+      } catch(e) {}
     }
 
     // ==========================================
@@ -1487,6 +1485,10 @@
       }
     }, 200);
     setTimeout(() => clearInterval(checkSupabase), 5000);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.error(e)));
+    }
   </script>
 </body>
 </html>
