@@ -1081,14 +1081,22 @@
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
-    // ИСПРАВЛЕННЫЙ ПАРСЕР (учитывает запятые и пробелы)
+    // ===== ИСПРАВЛЕННЫЙ ПАРСЕР (склейка чисел через пробел) =====
     function parseItems(text) {
         if (!text) return [];
         
-        // Убираем запятые в числах
+        // 1. Убираем запятые в числах: "2,863" -> "2863"
         let cleanText = text.replace(/(\d),(\d)/g, '$1$2');
-        // Убираем единицы измерения
+        // 2. Убираем единицы измерения
         cleanText = cleanText.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, ' ');
+        
+        // 3. Склеиваем числа, разделённые пробелом (разделитель тысяч): "2 863" -> "2863"
+        //    Повторяем в цикле, чтобы обработать "1 234 567"
+        let prev;
+        do {
+            prev = cleanText;
+            cleanText = cleanText.replace(/(\d)\s+(\d{3})(?!\d)/g, '$1$2');
+        } while (cleanText !== prev);
         
         const tokens = cleanText.trim().split(/\s+/);
         const items = [];
