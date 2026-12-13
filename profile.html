@@ -130,9 +130,10 @@
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
+    /* НОВАЯ СЕТКА ФОРМЫ */
     .inventory-form { 
       display: grid; 
-      grid-template-columns: 140px 120px 150px 1fr; 
+      grid-template-columns: 140px 120px 150px 1fr 1fr; /* 5 колонок для равномерного заполнения */
       gap: 0.8rem; 
       margin-bottom: 1rem; 
       background: rgba(0,0,0,0.02); 
@@ -144,9 +145,59 @@
     html.dark .inventory-form { background: rgba(255,255,255,0.02); }
     .inventory-form .form-group { margin: 0; }
     
-    .inventory-form .form-group.item-group { grid-column: span 2; }
-    .inventory-form .form-group.car-group { grid-column: span 2; }
+    /* Распределение колонок */
+    .inventory-form .form-group.date-group { grid-column: span 1; }
+    .inventory-form .form-group.time-group { grid-column: span 1; }
+    .inventory-form .form-group.type-group { grid-column: span 1; }
     
+    .inventory-form .form-group.item-group { grid-column: span 2; } /* Выбор предмета на 2 колонки */
+    
+    .inventory-form .form-group.qty-group { grid-column: span 1; } /* Кол-во узкое */
+    
+    .inventory-form .form-group.car-group { grid-column: span 2; } /* Машина шире */
+    .inventory-form .form-group.spent-group { grid-column: span 2; } /* Семена шире */
+
+    /* НОВЫЙ БЛОК: Быстрое добавление */
+    .quick-add-block {
+      grid-column: span 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      height: 100%;
+      padding-bottom: 2px;
+    }
+    .quick-add-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .quick-add-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .quick-btn {
+      background: rgba(128,128,128,0.1);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.75rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .quick-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
     .inventory-form input, .inventory-form select { text-align: center; }
     .inventory-form input::placeholder { text-align: center; }
 
@@ -252,7 +303,10 @@
       
       .inventory-form { grid-template-columns: 1fr 1fr; }
       .inventory-form .form-group.item-group { grid-column: span 2; }
-      .inventory-form .form-group.car-group { grid-column: span 1; }
+      .inventory-form .form-group.car-group { grid-column: span 2; }
+      .inventory-form .form-group.spent-group { grid-column: span 1; }
+      .quick-add-block { grid-column: span 1; }
+      
       .inventory-form .btn-save { width: 100%; max-width: none; }
       .inventory-form .btn-outline { width: 100%; }
       .inv-buttons-row { flex-direction: column; }
@@ -399,23 +453,23 @@
           <div class="inventory-form">
             <input type="hidden" id="invEditId" value="">
             
-            <div class="form-group">
+            <!-- Строка 1 -->
+            <div class="form-group date-group">
               <label>Дата</label>
               <input type="date" id="invDate">
             </div>
-            <div class="form-group">
+            <div class="form-group time-group">
               <label>Время</label>
               <input type="time" id="invTime">
             </div>
-            <div class="form-group">
+            <div class="form-group type-group">
               <label>Тип</label>
               <select id="invType">
                 <option value="deposit">📥 Положил</option>
                 <option value="withdraw">📤 Выложил/Продал</option>
               </select>
             </div>
-
-            <!-- ВЫБОР ПРЕДМЕТА -->
+            
             <div class="form-group item-group" style="position: relative;">
               <label>Что (название и кол-во)</label>
               <input type="text" id="invItemSearch" placeholder="🔍 Выберите предмет..." autocomplete="off">
@@ -428,13 +482,24 @@
               <input type="number" id="invQty" min="1" value="1" disabled>
             </div>
 
+            <!-- Строка 2 -->
             <div class="form-group car-group">
               <label>Машина (кастом)</label>
               <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
             </div>
-            <div class="form-group">
+            <div class="form-group spent-group">
               <label>Потрачено семян</label>
               <input type="number" id="invSpent" placeholder="0" min="0">
+            </div>
+            
+            <!-- Блок быстрого добавления -->
+            <div class="quick-add-block">
+              <div class="quick-add-title">Быстрое добавление</div>
+              <div class="quick-add-btns">
+                <button type="button" class="quick-btn" onclick="quickAdd('Картофель')">Картофель</button>
+                <button type="button" class="quick-btn" onclick="quickAdd('Пшеница')">Пшеница</button>
+                <button type="button" class="quick-btn" onclick="quickAdd('Куст конопли')">Конопля</button>
+              </div>
             </div>
 
             <!-- Вынесенный блок с выбранными предметами и сводкой -->
@@ -1243,6 +1308,18 @@
       document.getElementById('invItemSearch').focus();
     };
 
+    // БЫСТРОЕ ДОБАВЛЕНИЕ
+    window.quickAdd = function(name) {
+      if (pendingItem) confirmPendingItem();
+      pendingItem = name;
+      document.getElementById('invItemSearch').value = name;
+      const qtyInput = document.getElementById('invQty');
+      qtyInput.disabled = false;
+      qtyInput.focus();
+      qtyInput.select();
+      checkClearBtn();
+    };
+
     function renderItemDropdown(query = '') {
       const dd = document.getElementById('invItemDropdown');
       if (!dd) return;
@@ -1349,7 +1426,7 @@
       
       const isEditing = document.getElementById('invEditId').value !== '';
       
-      if (hasItems || hasCar || hasSpent || isEditing) {
+      if (hasItems || hasCar || hasSpent || isEditing || pendingItem) {
         btn.style.display = 'block';
         btn.textContent = isEditing ? 'Отмена' : 'Очистить всё';
       } else {
