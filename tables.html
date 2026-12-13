@@ -721,6 +721,15 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
+  <!-- Подключение Supabase -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.supabase = supabase;
+  </script>
+
   <script>
     // ==========================================
     // 1. БАЗОВАЯ ЛОГИКА
@@ -1060,7 +1069,7 @@
     }
 
     // ==========================================
-    // 6. ТАЙМЕР
+    // 6. ТАЙМЕР (СИНХРОНИЗАЦИЯ С SUPABASE)
     // ==========================================
     let timerInterval = null;
     let timerEndTime = null;
@@ -1068,6 +1077,8 @@
     let speedupCount = 0;
     let cooldownInterval = null;
     let isCooldown = false;
+    let currentTimerId = null;
+    let timerSubscription = null;
 
     window.startTimerFromTable = function(name, t1, t2, t3, qty) {
       const timeStr = qty == 1 ? t1 : qty == 2 ? t2 : t3;
@@ -1075,21 +1086,67 @@
       startTimer(name, secs);
     }
 
-    function startTimer(name, totalSeconds) {
+    async function startTimer(name, totalSeconds) {
+      const sb = window.supabase;
+      const { data: { session } } = await sb.auth.getSession();
+      
+      if (!session) {
+        alert('Войдите в аккаунт, чтобы использовать синхронизацию таймера.');
+        return;
+      }
+
+      if (timerInterval) clearInterval(timerInterval);
+      
+      // Удаляем старый таймер из базы
+      await sb.from('active_timers').delete().eq('user_id', session.user.id);
+
+      const endTime = new Date(Date.now() + totalSeconds * 1000).toISOString();
+      const { data, error } = await sb.from('active_timers').insert([{
+        user_id: session.user.id,
+        dish_name: name,
+        end_time: endTime,
+        speedup_count: 0,
+        base_duration_sec: totalSeconds,
+        is_active: true
+      }]).select().single();
+
+      if (error) { alert('Ошибка синхронизации: ' + error.message); return; }
+
+      currentTimerId = data.id;
       document.getElementById('timerWidget').classList.add('active');
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerStatus').textContent = 'Готовится';
       document.getElementById('timerDisplay').classList.remove('finished');
-      
+
       baseDurationSec = totalSeconds;
       timerEndTime = Date.now() + totalSeconds * 1000;
       speedupCount = 0;
       updateSpeedupUI();
       resetCooldown();
 
-      if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(updateTimerDisplay, 1000);
       updateTimerDisplay();
+      subscribeToTimer(currentTimerId);
+    }
+
+    function subscribeToTimer(timerId) {
+      const sb = window.supabase;
+      if (timerSubscription) sb.removeChannel(timerSubscription);
+      
+      timerSubscription = sb
+        .channel('timer_changes_' + timerId)
+        .on('postgres_changes', 
+          { event: 'UPDATE', schema: 'public', table: 'active_timers', filter: `id=eq.${timerId}` },
+          (payload) => {
+            const newData = payload.new;
+            baseDurationSec = newData.base_duration_sec;
+            timerEndTime = new Date(newData.end_time).getTime();
+            speedupCount = newData.speedup_count;
+            updateSpeedupUI();
+            updateTimerDisplay();
+          }
+        )
+        .subscribe();
     }
 
     function updateTimerDisplay() {
@@ -1101,7 +1158,14 @@
         document.getElementById('timerDisplay').classList.add('finished');
         document.getElementById('timerStatus').textContent = 'Готово!';
         document.getElementById('timerProgress').style.width = '0%';
-        clearInterval(timerInterval);
+        if (timerInterval) clearInterval(timerInterval);
+        
+        const sb = window.supabase;
+        sb.auth.getSession().then(({ data: { session } }) => {
+          if (session) {
+            sb.from('active_timers').update({ is_active: false }).eq('user_id', session.user.id);
+          }
+        });
         return;
       }
 
@@ -1119,7 +1183,7 @@
       document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${end.getHours()}:${String(end.getMinutes()).padStart(2,'0')}</strong>`;
     }
 
-    window.applySpeedup = function() {
+    window.applySpeedup = async function() {
       if (isCooldown) return;
       
       const now = Date.now();
@@ -1129,6 +1193,19 @@
       const newRemaining = remaining * 0.85;
       timerEndTime = now + newRemaining;
       speedupCount++;
+      
+      const sb = window.supabase;
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        await sb.from('active_timers')
+          .update({
+            end_time: new Date(timerEndTime).toISOString(),
+            speedup_count: speedupCount,
+            updated_at: new Date().toISOString()
+          })
+          .eq('user_id', session.user.id);
+      }
+
       updateSpeedupUI();
       startCooldown();
       updateTimerDisplay();
@@ -1172,11 +1249,18 @@
       if (cd) cd.style.display = 'none';
     }
 
-    window.closeTimer = function(e) {
+    window.closeTimer = async function(e) {
       if (e) e.stopPropagation();
       document.getElementById('timerWidget').classList.remove('active');
       if (timerInterval) clearInterval(timerInterval);
       if (cooldownInterval) clearInterval(cooldownInterval);
+      
+      const sb = window.supabase;
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        await sb.from('active_timers').delete().eq('user_id', session.user.id);
+      }
+      if (timerSubscription) sb.removeChannel(timerSubscription);
     };
 
     window.toggleTimerCollapse = function() {
@@ -1189,7 +1273,7 @@
 
     window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
-    window.saveAdjustedTime = function() {
+    window.saveAdjustedTime = async function() {
       const h = parseInt(document.getElementById('adjustHours').value) || 0;
       const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
       const secs = h * 3600 + m * 60;
@@ -1199,9 +1283,52 @@
         if (timerInterval) clearInterval(timerInterval);
         timerInterval = setInterval(updateTimerDisplay, 1000);
         updateTimerDisplay();
+        
+        const sb = window.supabase;
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) {
+          await sb.from('active_timers')
+            .update({
+              end_time: new Date(timerEndTime).toISOString(),
+              base_duration_sec: secs
+            })
+            .eq('user_id', session.user.id);
+        }
       }
       closeAdjustModal();
     };
+
+    // Восстановление таймера при загрузке
+    async function restoreActiveTimer() {
+      const sb = window.supabase;
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+
+      const { data } = await sb
+        .from('active_timers')
+        .select('*')
+        .eq('user_id', session.user.id)
+        .eq('is_active', true)
+        .order('updated_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (data && new Date(data.end_time) > new Date()) {
+        currentTimerId = data.id;
+        document.getElementById('timerWidget').classList.add('active');
+        document.getElementById('timerDishName').textContent = data.dish_name;
+        document.getElementById('timerStatus').textContent = 'Готовится';
+        
+        baseDurationSec = data.base_duration_sec;
+        timerEndTime = new Date(data.end_time).getTime();
+        speedupCount = data.speedup_count;
+        
+        updateSpeedupUI();
+        timerInterval = setInterval(updateTimerDisplay, 1000);
+        updateTimerDisplay();
+        subscribeToTimer(data.id);
+      }
+    }
 
     // ==========================================
     // 7. КАЛЬКУЛЯТОР ПРОКАЧКИ
@@ -1343,6 +1470,11 @@
       const btn = document.querySelectorAll('.tab-toggle')[1];
       switchTableTab('tab-upgrades', btn);
     }
+
+    // Запуск восстановления таймера после загрузки Supabase
+    setTimeout(() => {
+      if (window.supabase) restoreActiveTimer();
+    }, 1000);
   </script>
 </body>
 </html>
