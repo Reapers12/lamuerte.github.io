@@ -21,7 +21,6 @@
       --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
       --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
       --blue: #3498db;
-      /* ФИКС ФОНА: картинка есть в ОБЕИХ темах — фон больше не слетает */
       --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
       --bg-overlay: rgba(255, 255, 255, 0.9);
     }
@@ -177,6 +176,49 @@
     .status-msg.error { color: var(--accent); }
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
+
+    /* Кастомная модалка подтверждения */
+    .custom-modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); 
+      backdrop-filter: blur(4px); z-index: 10000;
+      display: none; align-items: center; justify-content: center;
+      animation: fadeIn 0.2s ease;
+    }
+    .custom-modal-overlay.active { display: flex; }
+    
+    .custom-modal {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%;
+      text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      border-top: 4px solid var(--gold);
+      transform: translateY(20px); animation: slideUp 0.3s forwards;
+    }
+    
+    .custom-modal h3 { font-size: 1.3rem; color: var(--text); margin-bottom: 0.8rem; }
+    .custom-modal p { font-size: 0.95rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.4; }
+    
+    .custom-modal-btns { display: flex; gap: 0.8rem; }
+    .custom-modal-btn { 
+      flex: 1; padding: 0.8rem; border-radius: 6px; font-weight: 700; 
+      font-size: 0.9rem; cursor: pointer; border: none; transition: 0.2s; 
+    }
+    .custom-modal-btn.cancel { 
+      background: transparent; color: var(--text); border: 1px solid var(--border); 
+    }
+    .custom-modal-btn.cancel:hover { background: rgba(128,128,128,0.1); }
+    .custom-modal-btn.confirm { 
+      background: var(--accent); color: #fff; 
+    }
+    .custom-modal-btn.confirm:hover { background: #a93226; }
+    .custom-modal-btn.confirm.approve { background: var(--green); }
+    .custom-modal-btn.confirm.approve:hover { background: #2e7d32; }
+    .custom-modal-btn.confirm.reject { background: var(--accent); }
+    .custom-modal-btn.confirm.reject:hover { background: #a93226; }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .inventory-form { 
       display: grid; 
@@ -459,6 +501,18 @@
     </div>
   </div>
 
+  <!-- Кастомная модалка подтверждения -->
+  <div class="custom-modal-overlay" id="confirmModal">
+    <div class="custom-modal">
+      <h3 id="confirmModalTitle">Подтверждение</h3>
+      <p id="confirmModalText">Вы уверены?</p>
+      <div class="custom-modal-btns">
+        <button class="custom-modal-btn cancel" onclick="closeConfirmModal()">Отмена</button>
+        <button class="custom-modal-btn confirm" id="confirmModalBtn">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
   <header>
     <a href="index.html" class="logo">
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
@@ -555,7 +609,7 @@
                   <th>Ресурс</th>
                   <th>Сумма</th>
                   <th>Статус</th>
-                  <th style="text-align:center;">Действия</th> <!-- ДОБАВЛЕНО -->
+                  <th style="text-align:center;">Действия</th>
                 </tr>
               </thead>
               <tbody id="historyTableBody"></tbody>
@@ -2244,23 +2298,24 @@
         content.style.display = 'block';
         tbody.innerHTML = '';
         
-        // Проверяем, является ли текущий пользователь админом
         const isAdmin = ADMIN_ROLES.includes(myRole);
 
         data.forEach(req => {
           const tr = document.createElement('tr');
           const date = new Date(req.created_at).toLocaleDateString('ru-RU');
+          
           let sc = 'status-pending', st = 'В ожидании';
           if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
-          if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
-          
-          // Если это админ и заявка в ожидании — показываем кнопки
+          else if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
+
           let actionsHtml = '—';
-          if (isAdmin && req.status === 'pending') {
+          const isProcessed = req.status === 'approved' || req.status === 'rejected';
+          
+          if (isAdmin && !isProcessed) {
             actionsHtml = `
-              <div style="display:flex; gap:0.3rem;">
-                <button onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.5rem; font-size:0.75rem; background:var(--green); margin:0;">✅</button>
-                <button onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.5rem; font-size:0.75rem; background:var(--accent); margin:0;">❌</button>
+              <div style="display:flex; gap:0.3rem; justify-content:center;">
+                <button onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--green); margin:0;" title="Одобрить">✅</button>
+                <button onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--accent); margin:0;" title="Отклонить">❌</button>
               </div>
             `;
           }
@@ -2280,55 +2335,69 @@
       }
     }
 
-    // Функция обработки заявки (одобрение/отклонение)
+    window.showCustomConfirm = function(title, text, isApprove, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalText').textContent = text;
+        
+        const btn = document.getElementById('confirmModalBtn');
+        btn.className = 'custom-modal-btn confirm ' + (isApprove ? 'approve' : 'reject');
+        btn.textContent = isApprove ? 'Одобрить' : 'Отклонить';
+        
+        btn.onclick = async () => {
+            closeConfirmModal();
+            await onConfirm();
+        };
+        
+        document.getElementById('confirmModal').classList.add('active');
+    };
+
+    window.closeConfirmModal = function() {
+        document.getElementById('confirmModal').classList.remove('active');
+    };
+
     window.handleRequest = async function(reqId, action, userId, amount) {
-        const confirmMsg = action === 'approve' 
-            ? `Одобрить заявку и начислить ${amount}$?` 
-            : `Отклонить заявку на ${amount}$?`;
-            
-        if (!confirm(confirmMsg)) return;
+        const isApprove = action === 'approve';
+        const title = isApprove ? '✅ Одобрение заявки' : '❌ Отклонение заявки';
+        const text = isApprove 
+            ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?` 
+            : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
 
-        const newStatus = action === 'approve' ? 'approved' : 'rejected';
+        showCustomConfirm(title, text, isApprove, async () => {
+            const newStatus = isApprove ? 'approved' : 'rejected';
 
-        // 1. Обновляем статус заявки
-        const { error: reqErr } = await supabase
-            .from('payout_requests')
-            .update({ status: newStatus })
-            .eq('id', reqId);
+            const { error: reqErr } = await supabase
+                .from('payout_requests')
+                .update({ status: newStatus })
+                .eq('id', reqId);
 
-        if (reqErr) { toast('Ошибка обновления статуса: ' + reqErr.message, 'error'); return; }
+            if (reqErr) { toast('Ошибка: ' + reqErr.message, 'error'); return; }
 
-        // 2. Если одобрено — начисляем деньги и +1 контракт
-        if (action === 'approve') {
-            // Получаем текущий баланс и контракты
-            const { data: profile } = await supabase
-                .from('profiles')
-                .select('balance, contracts')
-                .eq('id', userId)
-                .single();
+            if (isApprove) {
+                const { data: profile } = await supabase
+                    .from('profiles').select('balance, contracts').eq('id', userId).single();
 
-            if (profile) {
-                const newBalance = (profile.balance || 0) + amount;
-                const newContracts = (profile.contracts || 0) + 1;
+                if (profile) {
+                    const newBalance = (profile.balance || 0) + amount;
+                    const newContracts = (profile.contracts || 0) + 1;
 
-                await supabase.from('profiles')
-                    .update({ balance: newBalance, contracts: newContracts })
-                    .eq('id', userId);
+                    await supabase.from('profiles')
+                        .update({ balance: newBalance, contracts: newContracts })
+                        .eq('id', userId);
+                }
+
+                await supabase.from('admin_logs').insert([{
+                    admin_id: currentUser.id,
+                    admin_nick: myNickname,
+                    target_user_id: userId,
+                    target_nick: 'Игрок',
+                    action: 'approve_contract',
+                    details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.`
+                }]);
             }
 
-            // Логируем действие
-            await supabase.from('admin_logs').insert([{
-                admin_id: currentUser.id,
-                admin_nick: myNickname,
-                target_user_id: userId,
-                target_nick: 'Игрок', // Можно подтянуть ник, если нужно
-                action: 'approve_contract',
-                details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.`
-            }]);
-        }
-
-        toast(action === 'approve' ? 'Заявка одобрена!' : 'Заявка отклонена', 'success');
-        loadHistory(); // Перезагружаем таблицу
+            toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
+            loadHistory();
+        });
     };
 
     async function loadMembers() {
