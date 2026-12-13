@@ -38,7 +38,6 @@
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
     
-    /* Размер шрифта 1rem как на главной */
     nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 1rem; padding: 0.35rem 0.75rem; border-radius: 6px; transition: 0.2s; white-space: nowrap; overflow: hidden; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
@@ -46,7 +45,6 @@
     .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
     .logout-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(192, 57, 43, 0.5); }
 
-    /* Молнии */
     nav a .lightning {
       position: absolute; top: 0; bottom: 0; width: 2px;
       background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent);
@@ -79,7 +77,6 @@
     html.dark .theme-btn .icon-moon { display: block; }
     html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
 
-    /* ===== Модалка 2FA ===== */
     .mfa-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; }
     .mfa-overlay.active { display: flex; }
     .mfa-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%; text-align: center; }
@@ -87,7 +84,6 @@
     .mfa-modal input { width: 100%; padding: 0.8rem; font-size: 1.5rem; text-align: center; letter-spacing: 5px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); margin-bottom: 1rem; }
     .mfa-modal .btn-save { width: 100%; padding: 0.8rem; font-size: 1rem; }
 
-    /* ===== Основной контент ===== */
     section.block { padding: 2rem 1.5rem; max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; }
     .profile-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; }
     .profile-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; border-top: 3px solid var(--accent); height: fit-content; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
@@ -172,7 +168,6 @@
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
-    /* НОВАЯ СЕТКА ФОРМЫ */
     .inventory-form { 
       display: grid; 
       grid-template-columns: 140px 120px 150px 1fr 1fr;
@@ -195,7 +190,6 @@
     .inventory-form .form-group.car-group { grid-column: span 2; }
     .inventory-form .form-group.spent-group { grid-column: span 2; }
 
-    /* БЫСТРОЕ ДОБАВЛЕНИЕ (НА ВСЮ ШИРИНУ) */
     .quick-add-block {
       grid-column: 1 / -1;
       display: flex;
@@ -286,7 +280,6 @@
     .inv-search-input { padding: 0.35rem 0.75rem; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.8rem; outline: none; width: 200px; transition: 0.2s; }
     .inv-search-input:focus { border-color: var(--accent); width: 250px; }
 
-    /* Админ-панель */
     .admin-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
     .admin-panel-block { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
     .admin-panel-title { font-size: 1rem; font-weight: 800; color: var(--gold); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
@@ -295,7 +288,6 @@
     .admin-log-time { color: var(--muted); font-size: 0.7rem; }
     .admin-log-text { color: var(--text); }
 
-    /* НОВЫЙ СЕЛЕКТОР ПРЕДМЕТОВ */
     .item-dropdown {
       position: absolute; top: 100%; left: 0; right: 0;
       background: var(--panel); border: 1px solid var(--border);
@@ -311,7 +303,6 @@
     .item-delete-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0 0.5rem; font-size: 1rem; }
     .item-delete-btn:hover { color: var(--accent); }
 
-    /* Вынесенный блок выбранных предметов */
     .picked-items-section {
       grid-column: 1 / -1;
       margin-top: 0.5rem;
@@ -325,7 +316,6 @@
     .picked-item .remove-picked { background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 800; font-size: 1rem; padding: 0 0.3rem; }
     .picked-item .remove-picked:hover { color: #a93226; }
     
-    /* Инлайн редактирование количества */
     .picked-item .edit-qty-btn {
       background: rgba(192,57,43,0.1); border: 1px solid transparent; color: var(--text);
       font-weight: 700; cursor: pointer; padding: 0 0.3rem; border-radius: 4px; font-family: inherit; font-size: 0.85rem;
@@ -336,14 +326,12 @@
       border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--text); outline: none;
     }
 
-    /* Сводка под формой */
     .form-summary-text {
       font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; padding: 0.4rem 0.7rem;
       background: rgba(128,128,128,0.05); border-radius: 6px; border-left: 3px solid var(--gold);
       line-height: 1.4; word-break: break-word;
     }
 
-    /* Стили для рулетки */
     .casino-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; }
     .wheel-section { display: flex; flex-direction: column; align-items: center; margin-bottom: 2rem; }
     .wheel-wrapper { position: relative; width: 320px; height: 320px; margin-bottom: 1.5rem; }
@@ -362,7 +350,7 @@
     
     .wheel-label-container { position: absolute; inset: 0; pointer-events: none; }
     .wheel-prize {
-      position: absolute; top: 50%; left: 50%; width: 80px; height: 80px;
+      position: absolute; top: 50%; left: 50%; width: 90px; height: 90px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transform-origin: center center;
       background: rgba(0,0,0,0.6); border-radius: 12px; padding: 5px;
@@ -371,14 +359,16 @@
     }
     
     .wheel-prize img { 
-      width: 40px; 
-      height: 40px; 
+      width: 55px; 
+      height: 55px; 
       object-fit: contain; 
       margin-bottom: 2px; 
       filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); 
       -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
       transform: translateZ(0);
+      background: transparent;
+      mix-blend-mode: screen;
     }
     
     .wheel-prize span { font-size: 0.7rem; font-weight: 800; color: #fff; text-align: center; line-height: 1.1; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
@@ -412,7 +402,6 @@
     .casino-msg.win { color: var(--green); }
     .casino-msg.lose { color: var(--accent); }
 
-    /* Лента призов */
     .history-feed { margin-top: 2rem; width: 100%; max-width: 400px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; }
     .history-feed h4 { font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center; }
     .history-item { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px dashed var(--border); font-size: 0.85rem; }
@@ -507,10 +496,7 @@
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
-          
-          <!-- НОВАЯ ВКЛАДКА РУЛЕТКА -->
           <button class="tab-btn" data-tab="tab-casino" onclick="switchTab(event, 'tab-casino')">🎲 Рулетка</button>
-          
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
           <button class="tab-btn" id="tabAdminBtn" data-tab="tab-admin" onclick="switchTab(event, 'tab-admin')" style="display: none; color: var(--gold);">🛡️ Админ-панель</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
@@ -563,7 +549,6 @@
           </div>
         </div>
 
-        <!-- ИНВЕНТАРЬ -->
         <div id="tab-inventory" class="tab-content">
           <div class="stats-title">Журнал инвентаря</div>
 
@@ -615,7 +600,6 @@
               <input type="number" id="invQty" min="1" value="1" disabled>
             </div>
 
-            <!-- Машина с автодополнением -->
             <div class="form-group car-group" style="position: relative;">
               <label>Машина (кастом)</label>
               <input type="text" id="invCar" placeholder="Например: Attar Sixteen" autocomplete="off">
@@ -694,7 +678,6 @@
           <div id="giveawayEmpty" class="empty-state" style="display: none; font-size: 0.9rem;">Нет активных розыгрышей.</div>
         </div>
 
-        <!-- НОВАЯ ВКЛАДКА: РУЛЕТКА -->
         <div id="tab-casino" class="tab-content">
           <div class="stats-title" style="text-align: center;">Рулетка Призов</div>
           
@@ -710,7 +693,6 @@
             </div>
 
             <div class="casino-controls">
-              <!-- Блок с жетоном и таймером -->
               <div class="token-display" id="tokenDisplay" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                 <span>Жетоны: <span id="casinoTokenCount">0</span></span>
                 <span id="tokenTimer" style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">--:--:--</span>
@@ -719,7 +701,6 @@
               <div class="casino-msg" id="casinoResultMsg"></div>
             </div>
 
-            <!-- Лента призов -->
             <div class="history-feed" style="margin-top: 2rem; width: 100%; max-width: 400px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 1rem;">
               <h4 style="font-size: 0.9rem; margin-bottom: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center;">Последние выигрыши</h4>
               <div id="casinoFeedList">
@@ -735,7 +716,6 @@
           <div id="membersList" class="members-list" style="display: none;"></div>
         </div>
 
-        <!-- АДМИН-ПАНЕЛЬ -->
         <div id="tab-admin" class="tab-content">
           <div class="stats-title" style="color: var(--gold);">🛡️ Панель управления</div>
           
@@ -866,7 +846,6 @@
     let pendingMfaFactorId = null; 
     let currentMfaFactorId = null; 
 
-    // Рулетка
     let casinoTokens = 0;
     let isSpinning = false;
     let currentRotation = 0;
@@ -876,7 +855,6 @@
     const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
     const COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
-    // Призы для рулетки
     const IMG_MONEY = "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/Prizes/Money.jpg";
     const IMG_BIO   = "https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/Prizes/Bio%201%20lvl.png";
     const IMG_EMPTY = "https://cdn-icons-png.flaticon.com/512/179/179386.png"; 
@@ -1390,7 +1368,6 @@
           msg.className = 'casino-msg lose';
         }
 
-        // Записываем в историю (только если не пусто)
         if (prize.type !== 'none') {
           await supabase.from('casino_history').insert([{
             user_id: currentUser.id,
@@ -1398,7 +1375,7 @@
             prize_name: prizeName,
             prize_value: prizeValue
           }]);
-          loadCasinoFeed(); // Обновляем ленту
+          loadCasinoFeed();
         }
 
         isSpinning = false;
@@ -1406,9 +1383,6 @@
       }, 5100);
     };
 
-    // ==========================================
-    // АДМИН-ПАНЕЛЬ ЛОГИКА
-    // ==========================================
     async function loadAdminPanel() {
         try {
             const selectBalance = document.getElementById('adminSelectUserBalance');
@@ -1548,14 +1522,10 @@
         loadAdminPanel();
     };
 
-    // ==========================================
-    // ИНВЕНТАРЬ
-    // ==========================================
     let invCache = [];
     let invFilter = 'all';
     let realtimeSubscription = null; 
 
-    // ===== КАТАЛОГ ПРЕДМЕТОВ =====
     const ITEM_CATALOG = {
       'Ферма': [
         'Апельсин', 'Пшеница', 'Картофель', 'Капуста', 'Кукуруза', 'Тыква', 'Бананы'
@@ -1593,11 +1563,9 @@
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
-    // ===== СОСТОЯНИЕ ВЫБОРА =====
     let pickedItems = [];
     let pendingItem = null; 
 
-    // Рендер плашек
     function renderPickedItems() {
       const wrap = document.getElementById('pickedItemsWrap');
       const section = document.getElementById('pickedItemsSection');
@@ -1629,7 +1597,6 @@
       checkClearBtn();
     };
 
-    // Инлайн редактирование кол-ва
     window.startEditQty = function(idx) {
       const span = document.getElementById(`qty-display-${idx}`);
       const currentQty = pickedItems[idx].qty;
@@ -1721,7 +1688,6 @@
       checkClearBtn();
     };
 
-    // ===== МАШИНЫ (АВТОДОПОЛНЕНИЕ) =====
     let userCars = [];
 
     function loadUserCars() {
@@ -1784,7 +1750,6 @@
       checkClearBtn();
     };
 
-    // Слушатели для поля машины
     document.getElementById('invCar').addEventListener('focus', (e) => renderCarDropdown(e.target.value));
     document.getElementById('invCar').addEventListener('input', (e) => renderCarDropdown(e.target.value));
     document.getElementById('invCar').addEventListener('blur', () => {
@@ -1794,7 +1759,6 @@
       checkClearBtn();
     });
 
-    // Закрытие выпадающего списка машин по клику вне
     document.addEventListener('click', (e) => {
       const carGroup = document.querySelector('.car-group');
       if (carGroup && !carGroup.contains(e.target)) {
@@ -1802,7 +1766,6 @@
       }
     });
 
-    // ===== ПАРСЕР =====
     function parseItems(text) {
         if (!text) return [];
         let cleanText = text.replace(/(\d),(\d)/g, '$1$2');
@@ -1844,7 +1807,6 @@
         return items;
     }
 
-    // ===== ФУНКЦИИ СВОДКИ И ОЧИСТКИ =====
     function renderSummary() {
       const sumDiv = document.getElementById('formSummaryText');
       if (!sumDiv) return;
@@ -1896,7 +1858,6 @@
 
     document.getElementById('invSpent').addEventListener('input', checkClearBtn);
 
-    // ===== СЕЛЕКТОР ПРЕДМЕТОВ =====
     (function initItemSelector() {
       const searchInput = document.getElementById('invItemSearch');
       const dropdown = document.getElementById('invItemDropdown');
@@ -1936,7 +1897,6 @@
           }
         });
         qtyInput.addEventListener('blur', () => {
-            const related = e.relatedTarget;
             if (pendingItem) {
                 setTimeout(() => {
                     if (pendingItem && document.activeElement !== searchInput) {
@@ -1952,7 +1912,6 @@
       });
     })();
 
-    // ===== ЗАГРУЗКА =====
     async function loadInventory() {
       const tbody = document.getElementById('inventoryTableBody');
       if (!tbody || !currentUser) return;
@@ -2329,116 +2288,95 @@
         if (parts) { pc = parts.length; hasJoined = parts.some(p => p.user_id === currentUser.id); }
         let html = '';
         if (isAdmin && gw.status === 'active') {
-          html += `<div class="admin-form" style="display: flex; justify-content: space-between; align-items: center;"><span style="color: var(--accent); font-weight: 700; font-size: 0.85rem;">Управление</span><button class="btn-save" style="width: auto; margin: 0; background: var(--accent); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="finishGiveaway('${gw.id}')">Остановить</button></div>`;
+          html += `<div class="admin-form" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem;"><div><b>Розыгрыш активен</b><br><small>Участников: ${pc}</small></div><button class="btn-save" style="width: auto; margin: 0; background: var(--accent);" onclick="finishGiveaway('${gw.id}')">🏁 Завершить</button></div>`;
         }
-        html += `<div class="giveaway-card"><div class="giveaway-title">${gw.title || 'Розыгрыш'}</div><div class="giveaway-prize">${(gw.prize_amount || 0).toLocaleString('ru-RU')} $</div><div style="color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem;">Участников: ${pc}</div>`;
-        if (gw.status === 'active') {
-          html += hasJoined ? `<button class="btn-join" disabled style="background: var(--green); opacity: 0.7;">✅ Вы участвуете</button>` : `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎲 Участвовать</button>`;
-        } else if (gw.status === 'finished') {
-          html += `<div class="winner-box">🏆 Победитель: ${gw.winner_nick || '—'}</div>`;
+        html += `<div class="giveaway-card"><div class="giveaway-title">${gw.title || 'Розыгрыш'}</div><div class="giveaway-prize">${(gw.prize || 0).toLocaleString('ru-RU')} $</div><div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.8rem;">Участников: ${pc}</div>`;
+        if (gw.status === 'finished') {
+          html += `<div class="winner-box">🏆 Победитель: ${gw.winner_nickname || '—'}</div>`;
+        } else if (hasJoined) {
+          html += `<button class="btn-join" disabled style="opacity:0.6; cursor:default;">✅ Вы участвуете</button>`;
+        } else {
+          html += `<button class="btn-join" onclick="joinGiveaway('${gw.id}')">🎉 Участвовать</button>`;
         }
         html += `</div>`;
-        if (isAdmin && gw.status === 'finished') {
-          html += `<div class="admin-form"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;"><h3 style="color: var(--accent); margin: 0; font-size: 1rem;">Новый розыгрыш</h3><button class="btn-save" style="width: auto; margin: 0; background: transparent; border: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.3rem 0.6rem;" onclick="clearWinner()">Очистить</button></div><div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div><div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div><button class="btn-save" onclick="createGiveaway()">🎁 Начать</button></div>`;
-        }
         content.innerHTML = html;
       } catch (err) {
         console.error(err);
-        loader.style.display = 'none';
-        empty.style.display = 'block';
-        empty.textContent = 'Ошибка загрузки: ' + (err.message || '');
+        loader.textContent = '❌ Ошибка: ' + (err.message || '');
       }
     }
 
-    window.clearWinner = function() {
-      document.getElementById('giveawayContent').style.display = 'none';
-      document.getElementById('giveawayEmpty').style.display = 'none';
-      if (['Глава', 'Администратор'].includes(myRole)) renderGiveawayAdminForm();
-      else document.getElementById('giveawayEmpty').style.display = 'block';
-    };
-
-    window.createGiveaway = async function() {
-      const t = document.getElementById('gwTitle'), p = document.getElementById('gwPrize');
-      if (!t || !p) return;
-      const title = t.value.trim(), prize = parseInt(p.value);
-      if (!title || isNaN(prize) || prize <= 0) { toast('Заполните поля', 'error'); return; }
-      const { error } = await supabase.from('giveaways').insert([{ title, prize_amount: prize, status: 'active' }]);
+    window.joinGiveaway = async function (gwId) {
+      const { error } = await supabase.from('giveaway_participants').insert([{ giveaway_id: gwId, user_id: currentUser.id, nickname: myNickname }]);
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-      toast('Розыгрыш создан', 'success'); loadGiveaways();
+      toast('Вы участвуете!', 'success');
+      loadGiveaways();
     };
 
-    window.joinGiveaway = async function(id) {
-      const { error } = await supabase.from('giveaway_participants').insert([{ giveaway_id: id, user_id: currentUser.id, nickname: myNickname }]);
-      if (error) toast('Ошибка: ' + error.message, 'error');
-      else { toast('Вы участвуете!', 'success'); loadGiveaways(); }
+    window.createGiveaway = async function () {
+      const title = document.getElementById('gwTitle').value.trim() || 'Розыгрыш';
+      const prize = parseFloat(document.getElementById('gwPrize').value);
+      if (!prize || prize <= 0) { toast('Введите сумму', 'error'); return; }
+      const { error } = await supabase.from('giveaways').insert([{ title, prize, status: 'active', created_by: currentUser.id }]);
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+      toast('Розыгрыш создан', 'success');
+      loadGiveaways();
     };
 
-    window.finishGiveaway = async function(id) {
-      const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', id);
+    window.finishGiveaway = async function (gwId) {
+      const { data: parts } = await supabase.from('giveaway_participants').select('*').eq('giveaway_id', gwId);
       if (!parts || !parts.length) { toast('Нет участников', 'error'); return; }
-      const w = parts[Math.floor(Math.random() * parts.length)];
-      const { data: gw } = await supabase.from('giveaways').select('prize_amount').eq('id', id).single();
-      if (!gw) { toast('Розыгрыш не найден', 'error'); return; }
-      const { data: ub } = await supabase.from('profiles').select('balance').eq('id', w.user_id).single();
-      const nb = (ub?.balance || 0) + gw.prize_amount;
-      await supabase.from('profiles').update({ balance: nb }).eq('id', w.user_id);
-      await supabase.from('transactions').insert([{ admin_id: currentUser.id, user_id: w.user_id, amount: gw.prize_amount, type: 'add', reason: 'Выигрыш в розыгрыше' }]);
-      await supabase.from('giveaways').update({ status: 'finished', winner_id: w.user_id, winner_nick: w.nickname, finished_at: new Date().toISOString() }).eq('id', id);
-      toast(`Победитель: ${w.nickname}!`, 'success'); loadGiveaways();
+      const winner = parts[Math.floor(Math.random() * parts.length)];
+      const { error } = await supabase.from('giveaways').update({ status: 'finished', winner_id: winner.user_id, winner_nickname: winner.nickname }).eq('id', gwId);
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+      await supabase.from('profiles').update({ balance: (winner.balance || 0) + 0 }).eq('id', winner.user_id);
+      toast(`Победитель: ${winner.nickname}`, 'success');
+      loadGiveaways();
     };
 
-    document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const np = document.getElementById('newPassword').value;
       const cp = document.getElementById('confirmPassword').value;
-      const btn = document.getElementById('savePassBtn');
       const msg = document.getElementById('passStatusMsg');
-      if (np !== cp) { msg.textContent = '❌ Пароли не совпадают'; msg.className = 'status-msg error'; return; }
-      if (np.length < 6) { msg.textContent = '❌ Пароль короткий'; msg.className = 'status-msg error'; return; }
-      btn.disabled = true; btn.textContent = 'Сохранение...';
+      if (np !== cp) { msg.textContent = 'Пароли не совпадают'; msg.className = 'status-msg error'; return; }
+      const btn = document.getElementById('savePassBtn');
+      btn.disabled = true; btn.textContent = 'Обновление...';
       const { error } = await supabase.auth.updateUser({ password: np });
-      if (error) { msg.textContent = '❌ ' + error.message; msg.className = 'status-msg error'; }
-      else { msg.textContent = '✅ Пароль изменён'; msg.className = 'status-msg success'; toast('Пароль обновлён', 'success'); document.getElementById('changePasswordForm').reset(); }
       btn.disabled = false; btn.textContent = 'Обновить пароль';
+      if (error) { msg.textContent = 'Ошибка: ' + error.message; msg.className = 'status-msg error'; }
+      else { msg.textContent = '✅ Пароль обновлен'; msg.className = 'status-msg success'; document.getElementById('changePasswordForm').reset(); }
     });
+
+    window.saveAvatarUrl = async function() {
+      const url = document.getElementById('avatarUrlInput').value.trim();
+      const { error } = await supabase.from('profiles').update({ avatar: url || null }).eq('id', currentUser.id);
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+      toast('Аватар обновлен', 'success');
+      const img = document.getElementById('avatarImg');
+      const letter = document.getElementById('avatarLetter');
+      if (url) { img.src = url; img.style.display = 'block'; letter.style.display = 'none'; }
+      else { img.style.display = 'none'; letter.style.display = 'block'; }
+    };
 
     window.uploadAvatar = async function(event) {
       const file = event.target.files[0];
       if (!file) return;
-      if (!currentUser) { toast('Сессия не найдена', 'error'); return; }
-      if (!file.type.startsWith('image/')) { toast('Можно загружать только изображения', 'error'); return; }
-      if (file.size > 5 * 1024 * 1024) { toast('Файл > 5 МБ', 'error'); return; }
       const ext = file.name.split('.').pop();
-      const fileName = `${currentUser.id}-${Date.now()}.${ext}`;
-      const { error: upErr } = await supabase.storage.from('avatars').upload(fileName, file, { upsert: true });
+      const path = `${currentUser.id}_${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
       if (upErr) { toast('Ошибка загрузки: ' + upErr.message, 'error'); return; }
-      const { data } = supabase.storage.from('avatars').getPublicUrl(fileName);
-      const url = data.publicUrl;
-      const { error: dbErr } = await supabase.from('profiles').update({ avatar: url }).eq('id', currentUser.id);
-      if (dbErr) toast('Ошибка базы: ' + dbErr.message, 'error');
-      else {
-        document.getElementById('avatarImg').src = url;
-        document.getElementById('avatarImg').style.display = 'block';
-        document.getElementById('avatarLetter').style.display = 'none';
-        document.getElementById('avatarUrlInput').value = url;
-        toast('Аватар обновлён', 'success');
-      }
-    };
-
-    window.saveAvatarUrl = async function() {
-      const url = document.getElementById('avatarUrlInput').value.trim();
-      if (!url || !currentUser) return;
+      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
+      const url = urlData.publicUrl;
       const { error } = await supabase.from('profiles').update({ avatar: url }).eq('id', currentUser.id);
-      if (error) toast('Ошибка: ' + error.message, 'error');
-      else {
-        document.getElementById('avatarImg').src = url;
-        document.getElementById('avatarImg').style.display = 'block';
-        document.getElementById('avatarLetter').style.display = 'none';
-        toast('Ссылка сохранена', 'success');
-      }
+      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+      toast('Аватар обновлен', 'success');
+      const img = document.getElementById('avatarImg');
+      const letter = document.getElementById('avatarLetter');
+      img.src = url; img.style.display = 'block'; letter.style.display = 'none';
+      document.getElementById('avatarUrlInput').value = url;
     };
 
-    // Запуск при инициализации
     loadUserCars();
     initProfile();
   </script>
