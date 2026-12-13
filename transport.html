@@ -23,25 +23,70 @@
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; }
-    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
+    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; transition: 0.4s; }
-    header .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
+    /* ===== Шапка ===== */
+    header {
+      background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 1rem;
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+    header .logo { font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; cursor: pointer; transition: opacity 0.2s; }
+    header .logo:hover { opacity: 0.75; }
     header .logo span { color: var(--accent); }
+
     .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
     nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
-    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: 0.2s; }
-    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
+    
+    /* Размер шрифта 1rem как на главной */
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 1rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: color 0.2s, background 0.2s, box-shadow 0.3s; }
+    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
+    nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
+
     .profile-btn { color: var(--gold) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
-    .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
-    .theme-btn svg { width: 18px; height: 18px; }
+    .profile-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(212, 175, 55, 0.5); }
+
+    /* Молнии */
+    nav a .lightning {
+      position: absolute; top: 0; bottom: 0; width: 2px;
+      background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent);
+      filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9));
+      opacity: 0; pointer-events: none; z-index: 1;
+    }
+    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
+    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
+    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
+    nav a .spark {
+      position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7);
+      opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1;
+    }
+    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
+    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
+    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
+    nav a:hover .spark.s2 { animation-delay: 0.12s; }
+    nav a:hover .spark.s3 { animation-delay: 0.24s; }
+
+    /* Кнопка темы */
+    .theme-btn {
+      background: transparent; border: 1px solid var(--border); border-radius: 50%;
+      width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--muted); transition: all 0.3s ease; margin-left: 0.5rem; flex-shrink: 0;
+    }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); transform: rotate(15deg) scale(1.05); }
+    .theme-btn svg { width: 18px; height: 18px; transition: transform 0.4s ease; }
     .theme-btn .icon-moon { display: none; }
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
+    html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
 
-    .page-hero { padding: 4rem 2rem 2rem; text-align: center; }
-    .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; }
+    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
+    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
+    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
+
+    .page-hero { padding: 4rem 2rem 2rem; text-align: center; position: relative; }
+    .page-hero h1 { font-size: clamp(1.75rem, 4.5vw, 2.5rem); font-weight: 800; color: var(--text); margin-bottom: 0.75rem; position: relative; }
     .page-hero h1 em { color: var(--accent); font-style: normal; }
     .page-hero p { color: var(--muted); font-size: 0.95rem; max-width: 640px; margin: 0 auto; }
 
@@ -118,9 +163,12 @@
     .toast.error { border-left-color: var(--accent); }
 
     @media (max-width: 900px) { .upload-grid { grid-template-columns: 1fr; } }
-    @media (max-width: 768px) {
+    @media (max-width: 850px) {
       header { flex-direction: column; align-items: flex-start; }
       .header-right { width: 100%; justify-content: space-between; }
+      nav { justify-content: flex-start; }
+    }
+    @media (max-width: 768px) {
       .cars-grid { grid-template-columns: 1fr; }
       .history-table th, .history-table td { padding: 0.5rem; font-size: 0.8rem; }
     }
@@ -129,19 +177,21 @@
 <body>
   <header>
     <a href="index.html" class="logo">LA <span>MUERTE</span></a>
+    
     <div class="header-right">
       <nav>
-        <a href="index.html">Главная</a>
-        <a href="family.html">Правила</a>
-        <a href="transport.html" style="color: var(--text); background: rgba(192, 57, 43, 0.14);">О транспорте</a>
-        <a href="contracts.html">Контракты</a>
-        <a href="tables.html">Таблицы</a>
-        <a href="profile.html" class="profile-btn">👤 Личный кабинет</a>
+        <a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="transport.html" class="active">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        <a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a>
+        
+        <a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет</a>
+        <button class="theme-btn" id="themeToggle" title="Переключить тему">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
       </nav>
-      <button class="theme-btn" id="themeToggle">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
     </div>
   </header>
 
@@ -234,6 +284,18 @@
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
+
+    // Переход в ЛК
+    window.goToProfile = async function(e) {
+      if (e) e.preventDefault();
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        window.location.href = session ? 'profile.html' : 'login.html';
+      } catch (err) {
+        console.error(err);
+        window.location.href = 'login.html';
+      }
+    };
 
     // Уведомления
     window.toast = function(message, type = 'success') {
