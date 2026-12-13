@@ -303,10 +303,13 @@
       max-height: 280px; overflow-y: auto; z-index: 50; margin-top: 4px;
     }
     .item-category { padding: 0.4rem 0.8rem 0.2rem; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; background: var(--bg); position: sticky; top: 0; z-index: 1; }
-    .item-option { padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+    .item-option { padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem; transition: 0.15s; display: flex; justify-content: space-between; align-items: center; }
     .item-option:hover, .item-option.active { background: rgba(192,57,43,0.1); color: var(--accent); }
-    .item-option.no-results { color: var(--muted); cursor: default; font-size: 0.85rem; text-align: center; }
+    .item-option.no-results { color: var(--muted); cursor: default; font-size: 0.85rem; text-align: center; justify-content: center; }
     .item-option.no-results:hover { background: transparent; color: var(--muted); }
+    
+    .item-delete-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 0 0.5rem; font-size: 1rem; }
+    .item-delete-btn:hover { color: var(--accent); }
 
     /* Вынесенный блок выбранных предметов */
     .picked-items-section {
@@ -530,10 +533,13 @@
               <input type="number" id="invQty" min="1" value="1" disabled>
             </div>
 
-            <div class="form-group car-group">
+            <!-- Машина с автодополнением -->
+            <div class="form-group car-group" style="position: relative;">
               <label>Машина (кастом)</label>
-              <input type="text" id="invCar" placeholder="Например: Attar Sixteen">
+              <input type="text" id="invCar" placeholder="Например: Attar Sixteen" autocomplete="off">
+              <div id="carDropdown" class="item-dropdown" style="display:none;"></div>
             </div>
+            
             <div class="form-group spent-group">
               <label>Потрачено семян</label>
               <input type="number" id="invSpent" placeholder="0" min="0">
@@ -1346,14 +1352,12 @@
       renderPickedItems();
       checkClearBtn();
       
-      // Сброс полей
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invQty').value = 1;
-      document.getElementById('invQty').disabled = true; // Блокируем обратно
+      document.getElementById('invQty').disabled = true;
       document.getElementById('invItemSearch').focus();
     };
 
-    // БЫСТРОЕ ДОБАВЛЕНИЕ
     window.quickAdd = function(name) {
       if (pendingItem) confirmPendingItem();
       pendingItem = name;
@@ -1393,7 +1397,7 @@
 
     window.selectCatalogItem = function(name) {
       pendingItem = name;
-      document.getElementById('invItemSearch').value = name; // Отображаем в поиске
+      document.getElementById('invItemSearch').value = name;
       document.getElementById('invItemDropdown').style.display = 'none';
       
       const qtyInput = document.getElementById('invQty');
@@ -1403,6 +1407,87 @@
       
       checkClearBtn();
     };
+
+    // ===== МАШИНЫ (АВТОДОПОЛНЕНИЕ) =====
+    let userCars = [];
+
+    function loadUserCars() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('user_cars') || '[]');
+        userCars = Array.isArray(saved) ? saved : [];
+      } catch { userCars = []; }
+    }
+
+    function saveUserCars() {
+      localStorage.setItem('user_cars', JSON.stringify(userCars));
+    }
+
+    function addCarToHistory(carName) {
+      const name = carName.trim();
+      if (!name || name.length < 2) return;
+      if (!userCars.includes(name)) {
+        userCars.push(name);
+        saveUserCars();
+      }
+    }
+
+    function removeCarFromHistory(carName) {
+      userCars = userCars.filter(c => c !== carName);
+      saveUserCars();
+      renderCarDropdown(document.getElementById('invCar').value);
+    }
+
+    function renderCarDropdown(query = '') {
+      const dd = document.getElementById('carDropdown');
+      if (!dd) return;
+      const q = query.toLowerCase().trim();
+      
+      if (!userCars.length) {
+        dd.style.display = 'none';
+        return;
+      }
+
+      let filtered = userCars.filter(c => c.toLowerCase().includes(q));
+      
+      if (!filtered.length) {
+        dd.innerHTML = `<div class="item-option no-results">Нет совпадений</div>`;
+        dd.style.display = 'block';
+        return;
+      }
+
+      dd.innerHTML = filtered.map(c => `
+        <div class="item-option" onclick="selectCar('${c.replace(/'/g, "\\'")}')">
+          <span>${c}</span>
+          <button class="item-delete-btn" onclick="event.stopPropagation(); removeCarFromHistory('${c.replace(/'/g, "\\'")}')" title="Удалить">✕</button>
+        </div>
+      `).join('');
+      
+      dd.style.display = 'block';
+    }
+
+    window.selectCar = function(name) {
+      document.getElementById('invCar').value = name;
+      document.getElementById('carDropdown').style.display = 'none';
+      checkClearBtn();
+    };
+
+    // Слушатели для поля машины
+    document.getElementById('invCar').addEventListener('focus', (e) => renderCarDropdown(e.target.value));
+    document.getElementById('invCar').addEventListener('input', (e) => renderCarDropdown(e.target.value));
+    document.getElementById('invCar').addEventListener('blur', () => {
+      setTimeout(() => { document.getElementById('carDropdown').style.display = 'none'; }, 150);
+      const val = document.getElementById('invCar').value.trim();
+      if (val) addCarToHistory(val);
+      checkClearBtn();
+    });
+
+    // Закрытие выпадающего списка машин по клику вне
+    document.addEventListener('click', (e) => {
+      const carGroup = document.querySelector('.car-group');
+      if (carGroup && !carGroup.contains(e.target)) {
+        document.getElementById('carDropdown').style.display = 'none';
+      }
+    });
 
     // ===== ПАРСЕР =====
     function parseItems(text) {
@@ -1446,7 +1531,7 @@
         return items;
     }
 
-    // ===== НОВЫЕ ФУНКЦИИ (Сводка, Очистка) =====
+    // ===== ФУНКЦИИ СВОДКИ И ОЧИСТКИ =====
     function renderSummary() {
       const sumDiv = document.getElementById('formSummaryText');
       if (!sumDiv) return;
@@ -1496,12 +1581,9 @@
        checkClearBtn();
     };
 
-    // Слушатели для кнопки очистки
-    document.getElementById('invCar').addEventListener('input', checkClearBtn);
     document.getElementById('invSpent').addEventListener('input', checkClearBtn);
 
-
-    // ===== СЕЛЕКТОР ИНИЦИАЛИЗАЦИЯ =====
+    // ===== СЕЛЕКТОР ПРЕДМЕТОВ =====
     (function initItemSelector() {
       const searchInput = document.getElementById('invItemSearch');
       const dropdown = document.getElementById('invItemDropdown');
@@ -1540,7 +1622,7 @@
             if (pendingItem) confirmPendingItem();
           }
         });
-        qtyInput.addEventListener('blur', (e) => {
+        qtyInput.addEventListener('blur', () => {
             const related = e.relatedTarget;
             if (pendingItem) {
                 setTimeout(() => {
@@ -1816,6 +1898,8 @@
       if (!payload.date || !payload.time) { toast('Заполните дату и время!', 'error'); return; }
       if (payload.date > getLocalDateString()) { toast('Дата не может быть в будущем', 'error'); return; }
       
+      if (payload.car_name) addCarToHistory(payload.car_name);
+
       const btn = document.getElementById('invSubmitBtn');
       btn.disabled = true; 
       btn.textContent = 'Сохранение...';
@@ -2041,6 +2125,8 @@
       }
     };
 
+    // Запуск при инициализации
+    loadUserCars();
     initProfile();
   </script>
 </body>
