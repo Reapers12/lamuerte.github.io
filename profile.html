@@ -197,6 +197,28 @@
     .admin-log-time { color: var(--muted); font-size: 0.7rem; }
     .admin-log-text { color: var(--text); }
 
+    /* НОВЫЙ СЕЛЕКТОР ПРЕДМЕТОВ */
+    .item-dropdown {
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+      max-height: 280px; overflow-y: auto; z-index: 50; margin-top: 4px;
+    }
+    .item-category { padding: 0.4rem 0.8rem 0.2rem; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; background: var(--bg); position: sticky; top: 0; z-index: 1; }
+    .item-option { padding: 0.5rem 1rem; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+    .item-option:hover, .item-option.active { background: rgba(192,57,43,0.1); color: var(--accent); }
+    .item-option.no-results { color: var(--muted); cursor: default; font-size: 0.85rem; text-align: center; }
+    .item-option.no-results:hover { background: transparent; color: var(--muted); }
+
+    .picked-items-list { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 0.6rem; }
+    .picked-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(192,57,43,0.06); border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.85rem;
+    }
+    .picked-item .remove-picked { background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 800; font-size: 1rem; padding: 0 0.3rem; }
+    .picked-item .remove-picked:hover { color: #a93226; }
+
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
       .stats-grid { grid-template-columns: 1fr; }
@@ -368,9 +390,18 @@
                 <option value="withdraw">📤 Выложил/Продал</option>
               </select>
             </div>
-            <div class="form-group item-group">
+
+            <!-- ВЫБОР ПРЕДМЕТА -->
+            <div class="form-group item-group" style="position: relative;">
               <label>Что (название и кол-во)</label>
-              <input type="text" id="invItem" placeholder="Например: 80 картошки 2 куста">
+              <input type="text" id="invItemSearch" placeholder="🔍 Выберите предмет..." autocomplete="off">
+              <input type="hidden" id="invItem" value="">
+              <div id="invItemDropdown" class="item-dropdown" style="display:none;"></div>
+              <div id="pickedItemsWrap" class="picked-items-list"></div>
+            </div>
+            <div class="form-group qty-group">
+              <label>Кол-во</label>
+              <input type="number" id="invQty" min="1" value="1">
             </div>
 
             <div class="form-group car-group">
@@ -446,7 +477,6 @@
           <div class="stats-title" style="color: var(--gold);">🛡️ Панель управления</div>
           
           <div class="admin-panel-grid">
-            <!-- Блок 1: Баланс -->
             <div class="admin-panel-block">
               <div class="admin-panel-title">💰 Управление балансом</div>
               <div class="form-group">
@@ -467,7 +497,6 @@
               </div>
             </div>
 
-            <!-- Блок 2: Роли -->
             <div class="admin-panel-block">
               <div class="admin-panel-title">👑 Управление ролями</div>
               <div class="form-group">
@@ -489,7 +518,6 @@
             </div>
           </div>
 
-          <!-- Блок 3: Логи -->
           <div class="admin-panel-block" style="margin-top: 1.5rem;">
             <div class="admin-panel-title">📋 Последние действия администрации</div>
             <div id="adminLogsContainer" style="max-height: 250px; overflow-y: auto; padding-right: 0.5rem;">
@@ -570,7 +598,7 @@
     let currentUserRole = '';
     let myNickname = '';
     let myRole = '';
-    let allUsers = []; // Для админ-панели
+    let allUsers = [];
 
     let pendingMfaFactorId = null; 
     let currentMfaFactorId = null; 
@@ -851,7 +879,7 @@
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
-          document.getElementById('tabAdminBtn').style.display = 'block'; // Новая кнопка
+          document.getElementById('tabAdminBtn').style.display = 'block';
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
@@ -881,7 +909,7 @@
           if (ov) ov.style.display = 'none';
           document.getElementById('avatarBox').style.cursor = 'default';
           document.getElementById('tabSettingsBtn').style.display = 'none';
-          document.getElementById('tabAdminBtn').style.display = 'none'; // Скрываем админку при просмотре чужого профиля
+          document.getElementById('tabAdminBtn').style.display = 'none';
           document.getElementById('avatarUrlGroup').style.display = 'none';
           document.getElementById('tab-inventory').style.display = 'none';
         }
@@ -890,7 +918,6 @@
             updateMFAStatusUI();
         }
 
-        // Загружаем всех пользователей для админки, если мы админ
         if (ADMIN_ROLES.includes(myRole) && !isViewingOther) {
             const { data: allProfiles } = await supabase.from('profiles').select('*').order('nickname');
             if (allProfiles) allUsers = allProfiles;
@@ -924,7 +951,6 @@
     // АДМИН-ПАНЕЛЬ ЛОГИКА
     // ==========================================
     async function loadAdminPanel() {
-        // Заполняем выпадающие списки
         const selectBalance = document.getElementById('adminSelectUserBalance');
         const selectRole = document.getElementById('adminSelectUserRole');
         
@@ -934,7 +960,6 @@
             selectRole.innerHTML = options;
         }
 
-        // Загружаем логи
         const { data: logs, error } = await supabase
             .from('admin_logs')
             .select('*')
@@ -980,8 +1005,6 @@
         if (!targetUser) return;
 
         const finalAmount = amount * multiplier;
-
-        // Обновляем баланс в БД
         const newBalance = (targetUser.balance || 0) + finalAmount;
         
         const { error: updateErr } = await supabase
@@ -994,7 +1017,6 @@
             return;
         }
 
-        // Записываем транзакцию
         await supabase.from('transactions').insert([{
             admin_id: currentUser.id,
             user_id: targetId,
@@ -1003,7 +1025,6 @@
             reason: reason
         }]);
 
-        // Записываем в админ-лог
         await supabase.from('admin_logs').insert([{
             admin_id: currentUser.id,
             admin_nick: myNickname,
@@ -1045,7 +1066,6 @@
             return;
         }
 
-        // Записываем в админ-лог
         await supabase.from('admin_logs').insert([{
             admin_id: currentUser.id,
             admin_nick: myNickname,
@@ -1062,16 +1082,37 @@
     };
 
     // ==========================================
-    // ИНВЕНТАРЬ (ОСНОВНОЙ КОД)
+    // ИНВЕНТАРЬ
     // ==========================================
     let invCache = [];
     let invFilter = 'all';
     let realtimeSubscription = null; 
 
+    // ===== КАТАЛОГ ПРЕДМЕТОВ (включая Нелегальное) =====
+    const ITEM_CATALOG = {
+      'Ферма': [
+        'Апельсин', 'Пшеница', 'Картофель', 'Капуста', 'Кукуруза', 'Тыква', 'Бананы'
+      ],
+      'Карьер': [
+        'Железная руда', 'Оловянная руда', 'Серебрянная руда', 'Медная руда',
+        'Золотая руда', 'Марганцевая руда', 'Никелевая руда', 'Кремниевая руда', 'Хромовая руда'
+      ],
+      'Нелегальное': [
+        'Семечко Green', 'Куст конопли'
+      ]
+    };
+
+    const ITEM_FLAT = [];
+    for (const [cat, names] of Object.entries(ITEM_CATALOG)) {
+      names.forEach(n => ITEM_FLAT.push({ name: n, category: cat }));
+    }
+
+    // Синонимы для учёта (старые записи)
     const itemSynonyms = {
         'картошки': 'Картофель', 'картошка': 'Картофель', 'картофеля': 'Картофель', 'картофель': 'Картофель',
         'куста': 'Куст конопли', 'куст': 'Куст конопли', 'кустов': 'Куст конопли',
-        'семечка': 'Семечко', 'семечко': 'Семечко', 'семян': 'Семечко', 'семя': 'Семечко',
+        'семечка': 'Семечко Green', 'семечко': 'Семечко Green', 'семян': 'Семечко Green', 'семя': 'Семечко Green',
+        'семена green': 'Семечко Green', 'семечки green': 'Семечко Green',
         'вертолет': 'Вертолет', 'вертолета': 'Вертолет', 'вертолёта': 'Вертолет', 'вертолёты': 'Вертолет', 'вертолеты': 'Вертолет'
     };
 
@@ -1081,17 +1122,67 @@
         return name.charAt(0).toUpperCase() + name.slice(1);
     }
 
-    // ===== ИСПРАВЛЕННЫЙ ПАРСЕР (склейка чисел через пробел) =====
+    // ===== СОСТОЯНИЕ ВЫБОРА =====
+    let pickedItems = [];
+
+    function renderPickedItems() {
+      const wrap = document.getElementById('pickedItemsWrap');
+      if (!wrap) return;
+      if (!pickedItems.length) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML = pickedItems.map((p, i) => `
+        <div class="picked-item">
+          <span><b>${p.qty}</b> × ${p.name}</span>
+          <button type="button" class="remove-picked" onclick="removePickedItem(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.removePickedItem = function(idx) {
+      pickedItems.splice(idx, 1);
+      renderPickedItems();
+    };
+
+    function renderItemDropdown(query = '') {
+      const dd = document.getElementById('invItemDropdown');
+      if (!dd) return;
+      const q = query.toLowerCase().trim();
+
+      let html = '';
+      let foundAny = false;
+
+      for (const [cat, names] of Object.entries(ITEM_CATALOG)) {
+        const filtered = names.filter(n => n.toLowerCase().includes(q));
+        if (!filtered.length) continue;
+        foundAny = true;
+        html += `<div class="item-category">${cat}</div>`;
+        html += filtered.map(n =>
+          `<div class="item-option" onclick="selectCatalogItem('${n.replace(/'/g, "\\'")}')">${n}</div>`
+        ).join('');
+      }
+
+      if (!foundAny) {
+        html = `<div class="item-option no-results">Ничего не найдено</div>`;
+      }
+
+      dd.innerHTML = html;
+      dd.style.display = 'block';
+    }
+
+    window.selectCatalogItem = function(name) {
+      const qty = parseInt(document.getElementById('invQty').value) || 1;
+      pickedItems.push({ name, qty });
+      renderPickedItems();
+      document.getElementById('invItemSearch').value = '';
+      document.getElementById('invQty').value = 1;
+      document.getElementById('invItemDropdown').style.display = 'none';
+      document.getElementById('invItemSearch').focus();
+    };
+
+    // ===== ПАРСЕР =====
     function parseItems(text) {
         if (!text) return [];
-        
-        // 1. Убираем запятые в числах: "2,863" -> "2863"
         let cleanText = text.replace(/(\d),(\d)/g, '$1$2');
-        // 2. Убираем единицы измерения
         cleanText = cleanText.replace(/(гр|г|кг|шт|л|мл|уп|пач)\.?\b/gi, ' ');
-        
-        // 3. Склеиваем числа, разделённые пробелом (разделитель тысяч): "2 863" -> "2863"
-        //    Повторяем в цикле, чтобы обработать "1 234 567"
         let prev;
         do {
             prev = cleanText;
@@ -1105,9 +1196,7 @@
 
         for (let i = 0; i < tokens.length; i++) {
             const token = tokens[i];
-            // Если это число (целое или дробное)
             if (/^\d+(\.\d+)?$/.test(token)) {
-                // Если до этого уже было число и слово — сохраняем
                 if (currentQty !== null && currentName.length > 0) {
                     items.push({ qty: currentQty, name: currentName.join(' ') });
                     currentName = [];
@@ -1115,7 +1204,6 @@
                 currentQty = parseFloat(token);
             } else {
                 currentName.push(token);
-                // Если следующее слово — число или конец строки, сохраняем
                 if (i === tokens.length - 1 || /^\d+(\.\d+)?$/.test(tokens[i+1])) {
                     if (currentQty !== null) {
                         items.push({ qty: currentQty, name: currentName.join(' ') });
@@ -1125,7 +1213,6 @@
                 }
             }
         }
-        // Если ничего не нашли — пробуем найти число в конце/начале
         if (items.length === 0 && text.trim().length > 0) {
             const numMatch = text.match(/\d+/);
             items.push({ qty: numMatch ? parseInt(numMatch[0]) : 1, name: text });
@@ -1133,6 +1220,30 @@
         return items;
     }
 
+    // ===== СЕЛЕКТОР ИНИЦИАЛИЗАЦИЯ =====
+    (function initItemSelector() {
+      const searchInput = document.getElementById('invItemSearch');
+      const dropdown = document.getElementById('invItemDropdown');
+      if (!searchInput || !dropdown) return;
+
+      searchInput.addEventListener('focus', () => renderItemDropdown(searchInput.value));
+      searchInput.addEventListener('input', () => renderItemDropdown(searchInput.value));
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const first = dropdown.querySelector('.item-option:not(.no-results)');
+          if (first) first.click();
+        }
+        if (e.key === 'Escape') dropdown.style.display = 'none';
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.item-group')) dropdown.style.display = 'none';
+      });
+    })();
+
+    // ===== ЗАГРУЗКА =====
     async function loadInventory() {
       const tbody = document.getElementById('inventoryTableBody');
       if (!tbody || !currentUser) return;
@@ -1299,7 +1410,6 @@
         if (!newName || newName.trim() === '' || newName.toLowerCase() === oldName) return;
 
         const ids = idsStr.split(',');
-        
         const { data: itemsToUpdate, error: fetchErr } = await supabase.from('inventory').select('*').in('id', ids);
         if (fetchErr) { toast('Ошибка получения данных: ' + fetchErr.message, 'error'); return; }
 
@@ -1307,31 +1417,21 @@
         for (const item of itemsToUpdate) {
             const regex = new RegExp(oldName, 'gi');
             const newText = item.item_text.replace(regex, newName.trim());
-            
             const { error } = await supabase.from('inventory').update({ item_text: newText }).eq('id', item.id);
             if (error) { hasError = true; console.error(error); }
         }
 
-        if (hasError) {
-            toast('Некоторые записи не удалось обновить', 'error');
-        } else {
-            toast('Название предмета обновлено', 'success');
-        }
+        if (hasError) toast('Некоторые записи не удалось обновить', 'error');
+        else toast('Название предмета обновлено', 'success');
         loadInventory();
     };
 
     window.deleteAccountingItem = async function(itemName, idsStr) {
         if (!confirm(`Удалить все записи из истории, связанные с предметом "${itemName}"?`)) return;
-        
         const ids = idsStr.split(',');
         const { error } = await supabase.from('inventory').delete().in('id', ids);
-        
-        if (error) {
-            toast('Ошибка удаления: ' + error.message, 'error');
-        } else {
-            toast(`Удалены все записи для "${itemName}"`, 'success');
-            loadInventory();
-        }
+        if (error) toast('Ошибка удаления: ' + error.message, 'error');
+        else { toast(`Удалены все записи для "${itemName}"`, 'success'); loadInventory(); }
     };
 
     window.setInvFilter = function (filter, btn) {
@@ -1366,17 +1466,26 @@
       document.getElementById('invTime').value = (item.time || '').slice(0, 5);
       document.getElementById('invType').value = item.type === 'withdraw' ? 'withdraw' : 'deposit';
       document.getElementById('invCar').value = item.car_name || '';
-      document.getElementById('invItem').value = item.item_text || '';
       document.getElementById('invSpent').value = item.spent || '';
+
+      pickedItems = parseItems(item.item_text).map(p => ({ name: p.name, qty: p.qty }));
+      renderPickedItems();
+
+      document.getElementById('invItemSearch').value = '';
+      document.getElementById('invQty').value = 1;
+
       document.getElementById('invSubmitBtn').textContent = '💾 Сохранить';
       document.getElementById('invCancelBtn').style.display = 'block';
-      document.getElementById('invItem').focus();
+      document.getElementById('invItemSearch').focus();
       document.querySelector('.inventory-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     };
 
     window.cancelInventoryEdit = function () {
       document.getElementById('invEditId').value = '';
-      document.getElementById('invItem').value = '';
+      pickedItems = [];
+      renderPickedItems();
+      document.getElementById('invItemSearch').value = '';
+      document.getElementById('invQty').value = 1;
       document.getElementById('invCar').value = '';
       document.getElementById('invSpent').value = '';
       document.getElementById('invDate').value = getLocalDateString();
@@ -1388,15 +1497,19 @@
 
     window.submitInventoryForm = async function () {
       const editId = document.getElementById('invEditId').value;
+
+      const itemText = pickedItems.map(p => `${p.qty} ${p.name}`).join(', ').trim();
+      if (!itemText) { toast('Добавьте хотя бы один предмет!', 'error'); return; }
+
       const payload = {
         date: document.getElementById('invDate').value,
         time: document.getElementById('invTime').value,
         type: document.getElementById('invType').value,
         car_name: document.getElementById('invCar').value.trim() || null,
-        item_text: document.getElementById('invItem').value.trim(),
+        item_text: itemText,
         spent: parseFloat(document.getElementById('invSpent').value) || 0,
       };
-      if (!payload.date || !payload.time || !payload.item_text) { toast('Заполните дату, время и что положили!', 'error'); return; }
+      if (!payload.date || !payload.time) { toast('Заполните дату и время!', 'error'); return; }
       if (payload.date > getLocalDateString()) { toast('Дата не может быть в будущем', 'error'); return; }
       
       const btn = document.getElementById('invSubmitBtn');
@@ -1424,7 +1537,10 @@
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
       
       document.getElementById('invEditId').value = '';
-      document.getElementById('invItem').value = '';
+      pickedItems = [];
+      renderPickedItems();
+      document.getElementById('invItemSearch').value = '';
+      document.getElementById('invQty').value = 1;
       document.getElementById('invCar').value = '';
       document.getElementById('invSpent').value = '';
       document.getElementById('invDate').value = getLocalDateString();
