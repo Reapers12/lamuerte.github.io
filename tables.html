@@ -92,7 +92,7 @@
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
 
-    /* Стили для таблиц прокачки */
+    /* Стили для таблиц прокачки (Дом, Гараж, Мастерская) */
     .level-cell { font-weight: 800; font-size: 0.9rem; color: var(--accent); white-space: nowrap; text-align: center; width: 110px; }
     .cost-cell { font-weight: 500; text-align: left !important; }
     .cost-cell .price { display: block; font-weight: 800; font-size: 0.9rem; color: var(--gold); margin-bottom: 0.3rem; }
@@ -211,8 +211,6 @@
       #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } 
       .search-wrapper { flex-direction: column; } 
       .tabs-container { flex-direction: column; }
-      .ms-item { flex-direction: column; align-items: flex-start; }
-      .ms-item-right { width: 100%; justify-content: space-between; margin-top: 0.5rem; }
     }
   </style>
 </head>
@@ -394,17 +392,24 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr><td class="cost-cell"><span class="price">1 800 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 1 800 000$</li></ul></td><td class="time-cell">—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 1 ур. — 4 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 2 ур. — 2 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 3 ур. — 1 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 1 ур. — 4 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 2 ур. — 2 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 3 ур. — 1 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Промышленные металлы — 10 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Обработанная древесина — 10 шт</td><td>—</td><td>—</td></tr>
+                <tr>
+                  <td class="level-cell">2 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">1.800.000$</span>
+                    Электронное оборудование 1 ур. — 4 шт<br>
+                    Электронное оборудование 2 ур. — 2 шт<br>
+                    Электронное оборудование 3 ур. — 1 шт<br>
+                    Строительные материалы 1 ур. — 4 шт<br>
+                    Строительные материалы 2 ур. — 2 шт<br>
+                    Строительные материалы 3 ур. — 1 шт<br>
+                    Промышленные металлы — 10 шт<br>
+                    Обработанная древесина — 10 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 2 уровня</li></ul></td>
+                  <td class="time-cell">—</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -420,17 +425,24 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr><td class="cost-cell"><span class="price">2 400 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 2 400 000$</li></ul></td><td class="time-cell">—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 1 ур. — 8 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 2 ур. — 4 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 3 ур. — 2 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 1 ур. — 8 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 2 ур. — 4 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 3 ур. — 2 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Промышленные металлы — 12 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Обработанная древесина — 12 шт</td><td>—</td><td>—</td></tr>
+                <tr>
+                  <td class="level-cell">3 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">2.400.000$</span>
+                    Электронное оборудование 1 ур. — 8 шт<br>
+                    Электронное оборудование 2 ур. — 4 шт<br>
+                    Электронное оборудование 3 ур. — 2 шт<br>
+                    Строительные материалы 1 ур. — 8 шт<br>
+                    Строительные материалы 2 ур. — 4 шт<br>
+                    Строительные материалы 3 ур. — 2 шт<br>
+                    Промышленные металлы — 12 шт<br>
+                    Обработанная древесина — 12 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 3 уровня</li></ul></td>
+                  <td class="time-cell">—</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -446,17 +458,24 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr><td class="cost-cell"><span class="price">3 200 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 3 200 000$</li></ul></td><td class="time-cell">—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 1 ур. — 12 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 2 ур. — 6 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Электронное оборудование 3 ур. — 3 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 1 ур. — 12 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 2 ур. — 6 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 3 ур. — 3 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Промышленные металлы — 14 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Обработанная древесина — 14 шт</td><td>—</td><td>—</td></tr>
+                <tr>
+                  <td class="level-cell">4 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">3.200.000$</span>
+                    Электронное оборудование 1 ур. — 12 шт<br>
+                    Электронное оборудование 2 ур. — 6 шт<br>
+                    Электронное оборудование 3 ур. — 3 шт<br>
+                    Строительные материалы 1 ур. — 12 шт<br>
+                    Строительные материалы 2 ур. — 6 шт<br>
+                    Строительные материалы 3 ур. — 3 шт<br>
+                    Промышленные металлы — 14 шт<br>
+                    Обработанная древесина — 14 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 4 уровня</li></ul></td>
+                  <td class="time-cell">—</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -472,7 +491,7 @@
   <div id="tab-craft" class="tab-pane">
     <section class="block">
       
-      <!-- Уровень 1 -->
+      <!-- Мастерская 1 Уровень -->
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="header-left"><span class="icon">🛠️</span><span>Мастерская: Уровень 1</span></div>
@@ -481,18 +500,25 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr><td class="cost-cell"><span class="price">150 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 150 000$</li></ul></td><td class="time-cell">—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 1 ур. — 12 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительное оборудование 1 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+                <tr>
+                  <td class="level-cell">1 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">150.000$</span>
+                    Строительные материалы 1 ур. — 12 шт<br>
+                    Строительное оборудование 1 ур. — 8 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 1 уровня</li></ul></td>
+                  <td class="time-cell">—</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- Уровень 2 -->
+      <!-- Мастерская 2 Уровень -->
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="header-left"><span class="icon">🛠️</span><span>Мастерская: Уровень 2</span></div>
@@ -501,20 +527,27 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr><td class="cost-cell"><span class="price">450 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 450 000$</li></ul></td><td class="time-cell">—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 1 ур. — 24 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 2 ур. — 12 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительное оборудование 1 ур. — 16 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительное оборудование 2 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+                <tr>
+                  <td class="level-cell">2 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">450.000$</span>
+                    Строительные материалы 1 ур. — 24 шт<br>
+                    Строительные материалы 2 ур. — 12 шт<br>
+                    Строительное оборудование 1 ур. — 16 шт<br>
+                    Строительное оборудование 2 ур. — 8 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 2 уровня</li></ul></td>
+                  <td class="time-cell">—</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- Уровень 3 -->
+      <!-- Мастерская 3 Уровень -->
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="header-left"><span class="icon">🛠️</span><span>Мастерская: Уровень 3</span></div>
@@ -523,15 +556,22 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Что нужно</th><th>Особенности</th><th>Стоимость</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr><td class="cost-cell"><span class="price">1 350 000 $</span></td><td class="features-cell"><ul><li>Стоимость улучшения: 1 350 000$</li></ul></td><td class="time-cell">—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 1 ур. — 48 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 2 ур. — 24 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительные материалы 3 ур. — 12 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительное оборудование 1 ур. — 32 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительное оборудование 2 ур. — 16 шт</td><td>—</td><td>—</td></tr>
-                <tr><td class="cost-cell">Строительное оборудование 3 ур. — 8 шт</td><td>—</td><td>—</td></tr>
+                <tr>
+                  <td class="level-cell">3 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">1.350.000$</span>
+                    Строительные материалы 1 ур. — 48 шт<br>
+                    Строительные материалы 2 ур. — 24 шт<br>
+                    Строительные материалы 3 ур. — 12 шт<br>
+                    Строительное оборудование 1 ур. — 32 шт<br>
+                    Строительное оборудование 2 ур. — 16 шт<br>
+                    Строительное оборудование 3 ур. — 8 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 3 уровня</li></ul></td>
+                  <td class="time-cell">—</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -665,7 +705,6 @@
     // ==========================================
     // 2. ДАННЫЕ РЕЦЕПТОВ
     // ==========================================
-    // (ОГРОМНЫЙ МАССИВ ДАННЫХ КУЛИНАРИИ ИЗ ОРИГИНАЛЬНОГО ФАЙЛА)
     const categories = [
       {
         title: "Простые Блюда",
