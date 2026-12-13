@@ -230,18 +230,6 @@
       border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--text); outline: none;
     }
 
-    /* Стили для выбранного предмета, ожидающего кол-ва */
-    .selected-pending {
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--gold);
-      border-radius: 6px; padding: 0.4rem 0.7rem; font-size: 0.85rem; margin-top: 0.6rem;
-    }
-    .selected-pending button {
-      background: var(--green); color: #fff; border: none; padding: 0.2rem 0.6rem;
-      border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.8rem;
-    }
-    .selected-pending button:hover { background: #1b5e20; }
-
     /* Сводка под формой */
     .form-summary-text {
       font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; padding: 0.4rem 0.7rem;
@@ -427,7 +415,7 @@
               <input type="text" id="invItemSearch" placeholder="🔍 Выберите предмет..." autocomplete="off">
               <input type="hidden" id="invItem" value="">
               <div id="invItemDropdown" class="item-dropdown" style="display:none;"></div>
-              <div id="selectedPendingWrap"></div>
+              
               <div id="pickedItemsWrap" class="picked-items-list"></div>
               <!-- Сводка -->
               <div id="formSummaryText" class="form-summary-text" style="display:none;"></div>
@@ -1130,6 +1118,11 @@
         'Железная руда', 'Оловянная руда', 'Серебрянная руда', 'Медная руда',
         'Золотая руда', 'Марганцевая руда', 'Никелевая руда', 'Кремниевая руда', 'Хромовая руда'
       ],
+      'Охота': [
+        'Мясо Зайца', 'Мясо Дикой Свиньи', 'Мясо Кабана', 'Мясо Макаки', 
+        'Мясо Койота', 'Мясо Баклана', 'Мясо Оленя', 'Мясо Шимпанзе', 
+        'Мясо Пантеры', 'Мясо Ястреба', 'Мясо Оленя-Альбиноса'
+      ],
       'Нелегальное': [
         'Семечко Green', 'Куст конопли'
       ]
@@ -1210,43 +1203,18 @@
       renderPickedItems();
     };
 
-    // Рендер pending блока
-    function renderPendingItem() {
-      const wrap = document.getElementById('selectedPendingWrap');
-      const qtyInput = document.getElementById('invQty');
-      if (!wrap) return;
-      
-      if (!pendingItem) {
-        wrap.innerHTML = '';
-        if (qtyInput) qtyInput.disabled = true;
-        return;
-      }
-
-      wrap.innerHTML = `
-        <div class="selected-pending">
-          <span>Выбрано: <b>${pendingItem}</b></span>
-          <button type="button" onclick="confirmPendingItem()">✓ Подтвердить</button>
-        </div>
-      `;
-      if (qtyInput) {
-        qtyInput.disabled = false;
-        qtyInput.focus();
-        qtyInput.select();
-      }
-    }
-
     window.confirmPendingItem = function() {
       if (!pendingItem) return;
       const qty = parseInt(document.getElementById('invQty').value) || 1;
       pickedItems.push({ name: pendingItem, qty });
       pendingItem = null;
-      renderPendingItem();
       renderPickedItems();
       checkClearBtn();
       
       // Сброс полей
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invQty').value = 1;
+      document.getElementById('invQty').disabled = true; // Блокируем обратно
       document.getElementById('invItemSearch').focus();
     };
 
@@ -1278,9 +1246,14 @@
 
     window.selectCatalogItem = function(name) {
       pendingItem = name;
-      renderPendingItem();
       document.getElementById('invItemSearch').value = name; // Отображаем в поиске
       document.getElementById('invItemDropdown').style.display = 'none';
+      
+      const qtyInput = document.getElementById('invQty');
+      qtyInput.disabled = false;
+      qtyInput.focus();
+      qtyInput.select();
+      
       checkClearBtn();
     };
 
@@ -1345,11 +1318,10 @@
     window.checkClearBtn = function() {
       const btn = document.getElementById('invCancelBtn');
       if (!btn) return;
-      const hasItems = pickedItems.length > 0 || pendingItem;
+      const hasItems = pickedItems.length > 0;
       const hasCar = document.getElementById('invCar').value.trim().length > 0;
       const hasSpent = document.getElementById('invSpent').value.length > 0 && document.getElementById('invSpent').value !== '0';
       
-      // Показываем кнопку только если мы не в режиме редактирования ИЛИ если что-то введено
       const isEditing = document.getElementById('invEditId').value !== '';
       
       if (hasItems || hasCar || hasSpent || isEditing) {
@@ -1360,22 +1332,21 @@
       }
     };
 
-    // Переопределяем очистку (вызывается из кнопки)
     window.clearForm = function() {
        document.getElementById('invEditId').value = '';
        pickedItems = [];
        pendingItem = null;
-       renderPendingItem();
-       renderPickedItems();
        document.getElementById('invItemSearch').value = '';
        document.getElementById('invQty').value = 1;
+       document.getElementById('invQty').disabled = true;
        document.getElementById('invCar').value = '';
        document.getElementById('invSpent').value = '';
        document.getElementById('invDate').value = getLocalDateString();
        document.getElementById('invTime').value = getLocalTimeString();
        document.getElementById('invType').value = 'deposit';
        document.getElementById('invSubmitBtn').textContent = '➕ Добавить';
-       checkClearBtn(); // Скрыть кнопку
+       renderPickedItems();
+       checkClearBtn();
     };
 
     // Слушатели для кнопки очистки
@@ -1394,7 +1365,8 @@
       searchInput.addEventListener('input', () => {
         if (pendingItem && searchInput.value !== pendingItem) {
           pendingItem = null;
-          renderPendingItem();
+          qtyInput.value = 1;
+          qtyInput.disabled = true;
           checkClearBtn();
         }
         renderItemDropdown(searchInput.value);
@@ -1419,6 +1391,12 @@
             e.preventDefault();
             if (pendingItem) confirmPendingItem();
           }
+        });
+        qtyInput.addEventListener('blur', () => {
+            if (pendingItem) {
+                // Если ушли с поля и предмет не подтвержден — подтверждаем автоматически
+                confirmPendingItem();
+            }
         });
       }
 
@@ -1654,20 +1632,15 @@
 
       pickedItems = parseItems(item.item_text).map(p => ({ name: p.name, qty: p.qty }));
       pendingItem = null;
-      renderPendingItem();
+      document.getElementById('invQty').value = 1;
+      document.getElementById('invQty').disabled = true;
       renderPickedItems();
       checkClearBtn();
 
       document.getElementById('invItemSearch').value = '';
-      document.getElementById('invQty').value = 1;
-
       document.getElementById('invSubmitBtn').textContent = '💾 Сохранить';
       document.getElementById('invItemSearch').focus();
       document.querySelector('.inventory-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-    };
-
-    window.cancelInventoryEdit = function () {
-      clearForm();
     };
 
     window.submitInventoryForm = async function () {
