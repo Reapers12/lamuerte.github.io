@@ -218,6 +218,17 @@
     }
     .picked-item .remove-picked { background: none; border: none; color: var(--accent); cursor: pointer; font-weight: 800; font-size: 1rem; padding: 0 0.3rem; }
     .picked-item .remove-picked:hover { color: #a93226; }
+    
+    /* Инлайн редактирование количества */
+    .picked-item .edit-qty-btn {
+      background: rgba(192,57,43,0.1); border: 1px solid transparent; color: var(--text);
+      font-weight: 700; cursor: pointer; padding: 0 0.3rem; border-radius: 4px; font-family: inherit; font-size: 0.85rem;
+    }
+    .picked-item .edit-qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .picked-item .edit-qty-input {
+      width: 60px; padding: 0.1rem 0.3rem; text-align: center; font-size: 0.85rem;
+      border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--text); outline: none;
+    }
 
     /* Стили для выбранного предмета, ожидающего кол-ва */
     .selected-pending {
@@ -230,6 +241,13 @@
       border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.8rem;
     }
     .selected-pending button:hover { background: #1b5e20; }
+
+    /* Сводка под формой */
+    .form-summary-text {
+      font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; padding: 0.4rem 0.7rem;
+      background: rgba(128,128,128,0.05); border-radius: 6px; border-left: 3px solid var(--gold);
+      line-height: 1.4; word-break: break-word;
+    }
 
     @media (max-width: 850px) {
       .profile-grid { grid-template-columns: 1fr; }
@@ -411,6 +429,8 @@
               <div id="invItemDropdown" class="item-dropdown" style="display:none;"></div>
               <div id="selectedPendingWrap"></div>
               <div id="pickedItemsWrap" class="picked-items-list"></div>
+              <!-- Сводка -->
+              <div id="formSummaryText" class="form-summary-text" style="display:none;"></div>
             </div>
             <div class="form-group qty-group">
               <label>Кол-во</label>
@@ -427,7 +447,7 @@
             </div>
             
             <div class="inv-buttons-row">
-              <button class="btn-outline" id="invCancelBtn" style="display: none;" onclick="cancelInventoryEdit()">Отмена</button>
+              <button class="btn-outline" id="invCancelBtn" style="display: none;" onclick="clearForm()">Очистить всё</button>
               <button class="btn-save" id="invSubmitBtn" onclick="submitInventoryForm()">➕ Добавить</button>
             </div>
           </div>
@@ -1136,25 +1156,61 @@
 
     // ===== СОСТОЯНИЕ ВЫБОРА =====
     let pickedItems = [];
-    let pendingItem = null; // Выбранный предмет, ждет кол-ва
+    let pendingItem = null; 
 
+    // Рендер плашек
     function renderPickedItems() {
       const wrap = document.getElementById('pickedItemsWrap');
       if (!wrap) return;
-      if (!pickedItems.length) { wrap.innerHTML = ''; return; }
+      if (!pickedItems.length) { wrap.innerHTML = ''; renderSummary(); return; }
+      
       wrap.innerHTML = pickedItems.map((p, i) => `
-        <div class="picked-item">
-          <span><b>${p.qty}</b> × ${p.name}</span>
+        <div class="picked-item" id="picked-item-${i}">
+          <span style="display:flex; align-items:center; gap:0.3rem;">
+            <b style="cursor:pointer;" class="edit-qty-btn" id="qty-display-${i}" onclick="startEditQty(${i})">${p.qty}</b> 
+            <span>× ${p.name}</span>
+          </span>
           <button type="button" class="remove-picked" onclick="removePickedItem(${i})">✕</button>
         </div>
       `).join('');
+      renderSummary();
     }
 
     window.removePickedItem = function(idx) {
       pickedItems.splice(idx, 1);
       renderPickedItems();
+      checkClearBtn();
     };
 
+    // Инлайн редактирование кол-ва
+    window.startEditQty = function(idx) {
+      const span = document.getElementById(`qty-display-${idx}`);
+      const currentQty = pickedItems[idx].qty;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = 1;
+      input.value = currentQty;
+      input.className = 'edit-qty-input';
+      input.onblur = () => finishEditQty(idx, input.value);
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+        if (e.key === 'Escape') { input.value = currentQty; input.blur(); }
+      };
+      
+      span.replaceWith(input);
+      input.focus();
+      input.select();
+    };
+
+    window.finishEditQty = function(idx, newVal) {
+      const val = parseInt(newVal);
+      if (!isNaN(val) && val > 0) {
+        pickedItems[idx].qty = val;
+      }
+      renderPickedItems();
+    };
+
+    // Рендер pending блока
     function renderPendingItem() {
       const wrap = document.getElementById('selectedPendingWrap');
       const qtyInput = document.getElementById('invQty');
@@ -1186,6 +1242,7 @@
       pendingItem = null;
       renderPendingItem();
       renderPickedItems();
+      checkClearBtn();
       
       // Сброс полей
       document.getElementById('invItemSearch').value = '';
@@ -1224,6 +1281,7 @@
       renderPendingItem();
       document.getElementById('invItemSearch').value = name; // Отображаем в поиске
       document.getElementById('invItemDropdown').style.display = 'none';
+      checkClearBtn();
     };
 
     // ===== ПАРСЕР =====
@@ -1268,6 +1326,63 @@
         return items;
     }
 
+    // ===== НОВЫЕ ФУНКЦИИ (Сводка, Очистка) =====
+    function renderSummary() {
+      const sumDiv = document.getElementById('formSummaryText');
+      if (!sumDiv) return;
+      
+      if (pickedItems.length === 0) {
+        sumDiv.style.display = 'none';
+        sumDiv.innerHTML = '';
+        return;
+      }
+      
+      const text = pickedItems.map(p => `${p.qty} × ${p.name}`).join(', ');
+      sumDiv.style.display = 'block';
+      sumDiv.innerHTML = `📝 <b>В этой записи:</b> ${text}`;
+    }
+
+    window.checkClearBtn = function() {
+      const btn = document.getElementById('invCancelBtn');
+      if (!btn) return;
+      const hasItems = pickedItems.length > 0 || pendingItem;
+      const hasCar = document.getElementById('invCar').value.trim().length > 0;
+      const hasSpent = document.getElementById('invSpent').value.length > 0 && document.getElementById('invSpent').value !== '0';
+      
+      // Показываем кнопку только если мы не в режиме редактирования ИЛИ если что-то введено
+      const isEditing = document.getElementById('invEditId').value !== '';
+      
+      if (hasItems || hasCar || hasSpent || isEditing) {
+        btn.style.display = 'block';
+        btn.textContent = isEditing ? 'Отмена' : 'Очистить всё';
+      } else {
+        btn.style.display = 'none';
+      }
+    };
+
+    // Переопределяем очистку (вызывается из кнопки)
+    window.clearForm = function() {
+       document.getElementById('invEditId').value = '';
+       pickedItems = [];
+       pendingItem = null;
+       renderPendingItem();
+       renderPickedItems();
+       document.getElementById('invItemSearch').value = '';
+       document.getElementById('invQty').value = 1;
+       document.getElementById('invCar').value = '';
+       document.getElementById('invSpent').value = '';
+       document.getElementById('invDate').value = getLocalDateString();
+       document.getElementById('invTime').value = getLocalTimeString();
+       document.getElementById('invType').value = 'deposit';
+       document.getElementById('invSubmitBtn').textContent = '➕ Добавить';
+       checkClearBtn(); // Скрыть кнопку
+    };
+
+    // Слушатели для кнопки очистки
+    document.getElementById('invCar').addEventListener('input', checkClearBtn);
+    document.getElementById('invSpent').addEventListener('input', checkClearBtn);
+
+
     // ===== СЕЛЕКТОР ИНИЦИАЛИЗАЦИЯ =====
     (function initItemSelector() {
       const searchInput = document.getElementById('invItemSearch');
@@ -1277,10 +1392,10 @@
 
       searchInput.addEventListener('focus', () => renderItemDropdown(searchInput.value));
       searchInput.addEventListener('input', () => {
-        // Если начинаем печатать, сбрасываем pending
         if (pendingItem && searchInput.value !== pendingItem) {
           pendingItem = null;
           renderPendingItem();
+          checkClearBtn();
         }
         renderItemDropdown(searchInput.value);
       });
@@ -1541,37 +1656,23 @@
       pendingItem = null;
       renderPendingItem();
       renderPickedItems();
+      checkClearBtn();
 
       document.getElementById('invItemSearch').value = '';
       document.getElementById('invQty').value = 1;
 
       document.getElementById('invSubmitBtn').textContent = '💾 Сохранить';
-      document.getElementById('invCancelBtn').style.display = 'block';
       document.getElementById('invItemSearch').focus();
       document.querySelector('.inventory-form')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     };
 
     window.cancelInventoryEdit = function () {
-      document.getElementById('invEditId').value = '';
-      pickedItems = [];
-      pendingItem = null;
-      renderPendingItem();
-      renderPickedItems();
-      document.getElementById('invItemSearch').value = '';
-      document.getElementById('invQty').value = 1;
-      document.getElementById('invCar').value = '';
-      document.getElementById('invSpent').value = '';
-      document.getElementById('invDate').value = getLocalDateString();
-      document.getElementById('invTime').value = getLocalTimeString();
-      document.getElementById('invType').value = 'deposit';
-      document.getElementById('invSubmitBtn').textContent = '➕ Добавить';
-      document.getElementById('invCancelBtn').style.display = 'none';
+      clearForm();
     };
 
     window.submitInventoryForm = async function () {
       const editId = document.getElementById('invEditId').value;
 
-      // Если есть pendingItem, но не подтвержден, добавляем его
       if (pendingItem) {
          confirmPendingItem();
       }
@@ -1614,20 +1715,7 @@
 
       toast(editId ? 'Запись обновлена' : 'Запись добавлена', 'success');
       
-      document.getElementById('invEditId').value = '';
-      pickedItems = [];
-      pendingItem = null;
-      renderPendingItem();
-      renderPickedItems();
-      document.getElementById('invItemSearch').value = '';
-      document.getElementById('invQty').value = 1;
-      document.getElementById('invCar').value = '';
-      document.getElementById('invSpent').value = '';
-      document.getElementById('invDate').value = getLocalDateString();
-      document.getElementById('invTime').value = getLocalTimeString();
-      document.getElementById('invType').value = 'deposit';
-      document.getElementById('invCancelBtn').style.display = 'none';
-      
+      clearForm();
       await loadInventory(); 
     };
 
