@@ -158,7 +158,9 @@
       margin-top: 0.5rem;
     }
     .inventory-form .btn-save { width: 50%; max-width: 300px; margin: 0; padding: 0 1.5rem; height: 42px; }
-    .inventory-form .btn-outline { width: auto; margin: 0; padding: 0 1.5rem; height: 42px; }
+    /* Красная кнопка очистки */
+    .inventory-form .btn-outline { width: auto; margin: 0; padding: 0 1.5rem; height: 42px; border-color: var(--accent); color: var(--accent); }
+    .inventory-form .btn-outline:hover { background: var(--accent); color: #fff; }
 
     .inventory-table-wrapper { max-height: 350px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
     .btn-delete-inv { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 0.2rem 0.5rem; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 0.75rem; }
@@ -972,44 +974,52 @@
     // АДМИН-ПАНЕЛЬ ЛОГИКА
     // ==========================================
     async function loadAdminPanel() {
-        const selectBalance = document.getElementById('adminSelectUserBalance');
-        const selectRole = document.getElementById('adminSelectUserRole');
-        
-        if (selectBalance.options.length === 0 || selectRole.options.length === 0) {
-            const options = allUsers.map(u => `<option value="${u.id}">${u.nickname} (${u.role})</option>`).join('');
-            selectBalance.innerHTML = options;
-            selectRole.innerHTML = options;
-        }
+        try {
+            const selectBalance = document.getElementById('adminSelectUserBalance');
+            const selectRole = document.getElementById('adminSelectUserRole');
+            
+            if (selectBalance && selectRole && (selectBalance.options.length === 0 || selectRole.options.length === 0)) {
+                const options = allUsers.map(u => `<option value="${u.id}">${u.nickname} (${u.role})</option>`).join('');
+                selectBalance.innerHTML = options;
+                selectRole.innerHTML = options;
+            }
 
-        const { data: logs, error } = await supabase
-            .from('admin_logs')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(20);
+            const { data: logs, error } = await supabase
+                .from('admin_logs')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(20);
 
-        const container = document.getElementById('adminLogsContainer');
-        if (error) {
-            container.innerHTML = `<p style="color: var(--accent); font-size: 0.85rem;">Ошибка загрузки логов (возможно, таблица не создана): ${error.message}</p>`;
-            return;
-        }
+            const container = document.getElementById('adminLogsContainer');
+            if (!container) return;
 
-        if (!logs || logs.length === 0) {
-            container.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem; text-align: center;">Логов пока нет.</p>`;
-            return;
-        }
+            if (error) {
+                container.innerHTML = `<p style="color: var(--accent); font-size: 0.85rem; padding: 1rem;">Ошибка загрузки логов (возможно, таблица не создана): ${error.message}</p>`;
+                return;
+            }
 
-        container.innerHTML = logs.map(log => {
-            const date = new Date(log.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-            return `
-                <div class="admin-log-item">
-                    <div class="admin-log-time">${date}</div>
-                    <div class="admin-log-text">
-                        <strong>${log.admin_nick}</strong>: ${log.details} 
-                        ${log.target_nick ? `(для <strong>${log.target_nick}</strong>)` : ''}
+            if (!logs || logs.length === 0) {
+                container.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem; text-align: center; padding: 1rem;">Логов пока нет.</p>`;
+                return;
+            }
+
+            container.innerHTML = logs.map(log => {
+                const date = log.created_at ? new Date(log.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+                return `
+                    <div class="admin-log-item">
+                        <div class="admin-log-time">${date}</div>
+                        <div class="admin-log-text">
+                            <strong>${log.admin_nick || 'Админ'}</strong>: ${log.details || 'Действие'}
+                            ${log.target_nick ? `(для <strong>${log.target_nick}</strong>)` : ''}
+                        </div>
                     </div>
-                </div>
-            `;
-        }).join('');
+                `;
+            }).join('');
+        } catch(e) {
+            console.error('Ошибка в loadAdminPanel:', e);
+            const container = document.getElementById('adminLogsContainer');
+            if (container) container.innerHTML = `<p style="color: var(--accent); font-size: 0.85rem;">Системная ошибка: ${e.message}</p>`;
+        }
     }
 
     window.adminChangeBalance = async function(multiplier) {
