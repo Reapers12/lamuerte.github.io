@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет — La Muerte</title>
   <script>
-    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    /* ФИКС ФОНА: если ключа theme нет — ставим dark по умолчанию (как на главной) */
+    (function () {
+      var saved = localStorage.getItem('theme');
+      if (saved === 'dark' || saved === null) {
+        document.documentElement.classList.add('dark');
+        if (saved === null) localStorage.setItem('theme', 'dark');
+      }
+    })();
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -13,7 +20,10 @@
     :root {
       --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
       --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
-      --blue: #3498db; --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
+      --blue: #3498db;
+      /* ФИКС ФОНА: картинка есть в ОБЕИХ темах — фон больше не слетает */
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
+      --bg-overlay: rgba(255, 255, 255, 0.9);
     }
     html.dark {
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
@@ -539,7 +549,15 @@
           <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
           <div id="historyContent" style="display: none; overflow-x: auto;">
             <table class="history-table">
-              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>Дата</th>
+                  <th>Ресурс</th>
+                  <th>Сумма</th>
+                  <th>Статус</th>
+                  <th style="text-align:center;">Действия</th> <!-- ДОБАВЛЕНО -->
+                </tr>
+              </thead>
               <tbody id="historyTableBody"></tbody>
             </table>
           </div>
@@ -2213,21 +2231,47 @@
       const content = document.getElementById('historyContent');
       const empty = document.getElementById('historyEmpty');
       const tbody = document.getElementById('historyTableBody');
+      
       loader.style.display = 'block'; content.style.display = 'none'; empty.style.display = 'none';
+      
       try {
         const { data, error } = await supabase.from('payout_requests').select('*').eq('user_id', targetUserId).order('created_at', { ascending: false });
         if (error) throw error;
+        
         loader.style.display = 'none';
         if (!data || data.length === 0) { empty.style.display = 'block'; return; }
+        
         content.style.display = 'block';
         tbody.innerHTML = '';
+        
+        // Проверяем, является ли текущий пользователь админом
+        const isAdmin = ADMIN_ROLES.includes(myRole);
+
         data.forEach(req => {
           const tr = document.createElement('tr');
           const date = new Date(req.created_at).toLocaleDateString('ru-RU');
           let sc = 'status-pending', st = 'В ожидании';
           if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
           if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
-          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td>`;
+          
+          // Если это админ и заявка в ожидании — показываем кнопки
+          let actionsHtml = '—';
+          if (isAdmin && req.status === 'pending') {
+            actionsHtml = `
+              <div style="display:flex; gap:0.3rem;">
+                <button onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.5rem; font-size:0.75rem; background:var(--green); margin:0;">✅</button>
+                <button onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.5rem; font-size:0.75rem; background:var(--accent); margin:0;">❌</button>
+              </div>
+            `;
+          }
+
+          tr.innerHTML = `
+            <td>${date}</td>
+            <td>${req.details || req.category || '—'}</td>
+            <td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td>
+            <td><span class="status-badge ${sc}">${st}</span></td>
+            <td style="text-align:center;">${actionsHtml}</td>
+          `;
           tbody.appendChild(tr);
         });
       } catch (err) {
@@ -2235,6 +2279,57 @@
         loader.textContent = '❌ Ошибка: ' + (err.message || '');
       }
     }
+
+    // Функция обработки заявки (одобрение/отклонение)
+    window.handleRequest = async function(reqId, action, userId, amount) {
+        const confirmMsg = action === 'approve' 
+            ? `Одобрить заявку и начислить ${amount}$?` 
+            : `Отклонить заявку на ${amount}$?`;
+            
+        if (!confirm(confirmMsg)) return;
+
+        const newStatus = action === 'approve' ? 'approved' : 'rejected';
+
+        // 1. Обновляем статус заявки
+        const { error: reqErr } = await supabase
+            .from('payout_requests')
+            .update({ status: newStatus })
+            .eq('id', reqId);
+
+        if (reqErr) { toast('Ошибка обновления статуса: ' + reqErr.message, 'error'); return; }
+
+        // 2. Если одобрено — начисляем деньги и +1 контракт
+        if (action === 'approve') {
+            // Получаем текущий баланс и контракты
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('balance, contracts')
+                .eq('id', userId)
+                .single();
+
+            if (profile) {
+                const newBalance = (profile.balance || 0) + amount;
+                const newContracts = (profile.contracts || 0) + 1;
+
+                await supabase.from('profiles')
+                    .update({ balance: newBalance, contracts: newContracts })
+                    .eq('id', userId);
+            }
+
+            // Логируем действие
+            await supabase.from('admin_logs').insert([{
+                admin_id: currentUser.id,
+                admin_nick: myNickname,
+                target_user_id: userId,
+                target_nick: 'Игрок', // Можно подтянуть ник, если нужно
+                action: 'approve_contract',
+                details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.`
+            }]);
+        }
+
+        toast(action === 'approve' ? 'Заявка одобрена!' : 'Заявка отклонена', 'success');
+        loadHistory(); // Перезагружаем таблицу
+    };
 
     async function loadMembers() {
       const loader = document.getElementById('membersLoader');
@@ -2319,7 +2414,7 @@
       if (!prize || prize <= 0) { toast('Введите сумму', 'error'); return; }
       const { error } = await supabase.from('giveaways').insert([{ title, prize, status: 'active', created_by: currentUser.id }]);
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-      toast('Розыгрыш создан', 'success');
+      toast('Розыгрыш создан!', 'success');
       loadGiveaways();
     };
 
@@ -2327,57 +2422,58 @@
       const { data: parts } = await supabase.from('giveaway_participants').select('*').eq('giveaway_id', gwId);
       if (!parts || !parts.length) { toast('Нет участников', 'error'); return; }
       const winner = parts[Math.floor(Math.random() * parts.length)];
-      const { error } = await supabase.from('giveaways').update({ status: 'finished', winner_id: winner.user_id, winner_nickname: winner.nickname }).eq('id', gwId);
-      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-      await supabase.from('profiles').update({ balance: (winner.balance || 0) + 0 }).eq('id', winner.user_id);
-      toast(`Победитель: ${winner.nickname}`, 'success');
+      const { data: gw } = await supabase.from('giveaways').select('prize').eq('id', gwId).single();
+      if (!gw) return;
+      await supabase.from('giveaways').update({ status: 'finished', winner_nickname: winner.nickname, winner_id: winner.user_id }).eq('id', gwId);
+      const { data: wProfile } = await supabase.from('profiles').select('balance').eq('id', winner.user_id).single();
+      if (wProfile) {
+        await supabase.from('profiles').update({ balance: (wProfile.balance || 0) + gw.prize }).eq('id', winner.user_id);
+      }
+      toast(`Победитель: ${winner.nickname}!`, 'success');
       loadGiveaways();
     };
 
     document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const np = document.getElementById('newPassword').value;
-      const cp = document.getElementById('confirmPassword').value;
+      const newPass = document.getElementById('newPassword').value;
+      const confirmPass = document.getElementById('confirmPassword').value;
       const msg = document.getElementById('passStatusMsg');
-      if (np !== cp) { msg.textContent = 'Пароли не совпадают'; msg.className = 'status-msg error'; return; }
-      const btn = document.getElementById('savePassBtn');
-      btn.disabled = true; btn.textContent = 'Обновление...';
-      const { error } = await supabase.auth.updateUser({ password: np });
-      btn.disabled = false; btn.textContent = 'Обновить пароль';
-      if (error) { msg.textContent = 'Ошибка: ' + error.message; msg.className = 'status-msg error'; }
-      else { msg.textContent = '✅ Пароль обновлен'; msg.className = 'status-msg success'; document.getElementById('changePasswordForm').reset(); }
+      if (newPass !== confirmPass) { msg.textContent = '❌ Пароли не совпадают'; msg.className = 'status-msg error'; return; }
+      if (newPass.length < 6) { msg.textContent = '❌ Минимум 6 символов'; msg.className = 'status-msg error'; return; }
+      msg.textContent = 'Обновление...'; msg.className = 'status-msg';
+      const { error } = await supabase.auth.updateUser({ password: newPass });
+      if (error) { msg.textContent = '❌ ' + error.message; msg.className = 'status-msg error'; }
+      else { msg.textContent = '✅ Пароль обновлён!'; msg.className = 'status-msg success'; document.getElementById('changePasswordForm').reset(); }
     });
 
-    window.saveAvatarUrl = async function() {
+    window.saveAvatarUrl = async function () {
+      if (!currentUser) return;
       const url = document.getElementById('avatarUrlInput').value.trim();
       const { error } = await supabase.from('profiles').update({ avatar: url || null }).eq('id', currentUser.id);
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-      toast('Аватар обновлен', 'success');
+      toast('Аватар обновлён', 'success');
       const img = document.getElementById('avatarImg');
       const letter = document.getElementById('avatarLetter');
       if (url) { img.src = url; img.style.display = 'block'; letter.style.display = 'none'; }
       else { img.style.display = 'none'; letter.style.display = 'block'; }
     };
 
-    window.uploadAvatar = async function(event) {
+    window.uploadAvatar = async function (event) {
       const file = event.target.files[0];
-      if (!file) return;
+      if (!file || !currentUser) return;
       const ext = file.name.split('.').pop();
-      const path = `${currentUser.id}_${Date.now()}.${ext}`;
+      const path = `${currentUser.id}/avatar.${ext}`;
       const { error: upErr } = await supabase.storage.from('avatars').upload(path, file, { upsert: true });
       if (upErr) { toast('Ошибка загрузки: ' + upErr.message, 'error'); return; }
-      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
-      const url = urlData.publicUrl;
-      const { error } = await supabase.from('profiles').update({ avatar: url }).eq('id', currentUser.id);
+      const { data } = supabase.storage.from('avatars').getPublicUrl(path);
+      const { error } = await supabase.from('profiles').update({ avatar: data.publicUrl }).eq('id', currentUser.id);
       if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
-      toast('Аватар обновлен', 'success');
+      toast('Аватар загружен', 'success');
       const img = document.getElementById('avatarImg');
-      const letter = document.getElementById('avatarLetter');
-      img.src = url; img.style.display = 'block'; letter.style.display = 'none';
-      document.getElementById('avatarUrlInput').value = url;
+      img.src = data.publicUrl; img.style.display = 'block';
+      document.getElementById('avatarLetter').style.display = 'none';
     };
 
-    loadUserCars();
     initProfile();
   </script>
 </body>
