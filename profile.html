@@ -1283,7 +1283,7 @@
           const hours = Math.floor(diff / (1000 * 60 * 60));
           const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
           const secs = Math.floor((diff % (1000 * 60)) / 1000);
-          timerEl.textContent = `через ${hours}ч ${mins}м ${secs}с`;
+          timerEl.textContent = `Следующий жетон через ${hours}ч ${mins}м ${secs}с`;
           timerEl.style.color = 'var(--muted)';
         }
       }, 1000);
