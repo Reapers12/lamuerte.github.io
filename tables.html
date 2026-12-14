@@ -1057,27 +1057,15 @@
       });
     };
 
-    // === SUPABASE (синхронизация таймера между устройствами) ===
-    // SQL для таблицы (выполнить один раз в Supabase → SQL Editor):
-    // create table if not exists active_timers (
-    //   id text primary key,
-    //   name text not null,
-    //   duration bigint not null,
-    //   end_time bigint not null,
-    //   start_time bigint not null,
-    //   updated_at timestamptz default now()
-    // );
-    // alter table active_timers enable row level security;
-    // create policy "public read" on active_timers for select using (true);
-    // create policy "public write" on active_timers for all using (true) with check (true);
+    // === SUPABASE (синхронизация + Realtime) ===
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE'; // ← вставьте anon key из Supabase → Settings → API
+    const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE'; // ← вставь anon key из Supabase → Settings → API
     let supabaseClient = null;
     if (window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== 'PASTE_YOUR_ANON_KEY_HERE') {
       try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
       catch (e) { console.warn('Supabase init failed', e); }
     }
-    const TIMER_ROW_ID = 'global'; // одна общая строка для всех устройств
+    const TIMER_ROW_ID = 'global';
 
     async function pushTimerToCloud(timer) {
       if (!supabaseClient) return;
@@ -1117,6 +1105,62 @@
           startTime: data.start_time
         };
       } catch (e) { console.warn('pullTimerFromCloud failed', e); return null; }
+    }
+
+    // === REALTIME ПОДПИСКА: телефон нажал → ПК сразу увидел ===
+    let realtimeChannel = null;
+    function subscribeTimerRealtime() {
+      if (!supabaseClient || realtimeChannel) return;
+
+      realtimeChannel = supabaseClient
+        .channel('active-timers-sync')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'active_timers', filter: 'id=eq.global' },
+          (payload) => {
+            console.log('Realtime payload:', payload);
+
+            // DELETE — таймер отменён на другом устройстве
+            if (payload.eventType === 'DELETE') {
+              if (currentTimer) {
+                clearInterval(timerInterval);
+                currentTimer = null;
+                localStorage.removeItem('lm_active_timer');
+                document.getElementById('timerWidget').classList.remove('active');
+              }
+              return;
+            }
+
+            // INSERT / UPDATE — таймер запущен или изменён
+            const row = payload.new;
+            if (!row) return;
+
+            const cloudTimer = {
+              name: row.name,
+              duration: row.duration,
+              endTime: row.end_time,
+              startTime: row.start_time
+            };
+
+            // Если это наш собственный push — игнорируем, чтобы не перерисовывать дважды
+            if (currentTimer && currentTimer.endTime === cloudTimer.endTime && currentTimer.name === cloudTimer.name) {
+              return;
+            }
+
+            currentTimer = cloudTimer;
+            localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+
+            if (currentTimer.endTime <= Date.now()) {
+              showFinishedState(currentTimer.name);
+            } else {
+              restoreTimerUI(currentTimer);
+              startTimerTick();
+            }
+          }
+        )
+        .subscribe((status, err) => {
+          console.log('Realtime status:', status, err);
+        });
     }
 
     // === ТАЙМЕР ===
@@ -1164,7 +1208,6 @@
       if (!saved) return;
       try {
         const t = JSON.parse(saved);
-        // если таймер просрочен больше чем на 5 минут — считаем мусором
         if (t.endTime <= Date.now() - 5 * 60 * 1000) {
           localStorage.removeItem('lm_active_timer');
           return;
@@ -1280,14 +1323,37 @@
       closeAdjustModal();
     };
 
-    // === УСКОРЕНИЕ (заглушка, чтобы кнопка не падала) ===
-    window.applySpeedup = function() { /* логика ускорения — по желанию */ };
+    // === УСКОРЕНИЕ: -15% времени + синхронизация на оба устройства ===
+    window.applySpeedup = function() {
+      if (!currentTimer) return;
+      const remaining = currentTimer.endTime - Date.now();
+      if (remaining <= 0) return;
+
+      const savedMs = Math.round(remaining * 0.15);
+      currentTimer.endTime -= savedMs;
+      currentTimer.duration = Math.max(1000, currentTimer.duration - savedMs);
+      localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+      pushTimerToCloud(currentTimer); // ПК сразу получит новое endTime через Realtime
+
+      // обновить визуал
+      const countEl = document.getElementById('speedupCount');
+      const savedEl = document.getElementById('speedupSaved');
+      if (countEl) {
+        const n = (parseInt(countEl.textContent) || 0) + 1;
+        countEl.textContent = n + ' раз';
+      }
+      if (savedEl) {
+        const totalMin = Math.round(savedMs / 60000);
+        savedEl.textContent = `Сэкономлено: ${totalMin} мин`;
+      }
+
+      updateTimerDisplay();
+    };
 
     // === СИНХРОНИЗАЦИЯ С ОБЛАКОМ ПРИ ЗАГРУЗКЕ ===
     async function syncFromCloud() {
       const cloud = await pullTimerFromCloud();
       if (!cloud) return;
-      // если в облаке более свежий таймер, берём его
       if (!currentTimer || cloud.endTime > currentTimer.endTime) {
         currentTimer = cloud;
         localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
@@ -1305,8 +1371,7 @@
     restoreAccordions();
     loadSavedTimer();
     syncFromCloud();
-    // периодически подтягиваем облако (каждые 15 сек), чтобы телефон/ПК видели изменения
-    setInterval(syncFromCloud, 15000);
+    subscribeTimerRealtime();
   </script>
 </body>
 </html>
