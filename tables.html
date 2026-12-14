@@ -40,42 +40,17 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    /* ===== ИСПРАВЛЕННАЯ ШАПКА ===== */
-    header { 
-      background: var(--panel); 
-      backdrop-filter: blur(8px); 
-      border-bottom: 1px solid var(--border); 
-      padding: 1rem 2rem; 
-      position: sticky; 
-      top: 0; 
-      z-index: 100; 
-      display: flex; 
-      align-items: center; 
-      justify-content: space-between; 
-      gap: 1rem; 
-    }
+    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
     header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
-    
-    .nav-container { 
-      display: flex; 
-      flex-direction: row; 
-      align-items: center; 
-      justify-content: flex-end; 
-      gap: 1rem; 
-      margin-left: auto; 
-      margin-right: 1.5rem; 
-    }
+    .nav-container { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 1rem; margin-left: auto; margin-right: 1.5rem; }
     .nav-row { display: flex; align-items: center; gap: 0.5rem; }
-    
     nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 6px; white-space: nowrap; transition: 0.2s; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
-    
     .profile-btn { color: var(--gold) !important; font-weight: 700 !important; border: 1px solid var(--gold); border-radius: 20px; padding: 0.4rem 1.5rem !important; margin-top: 0; transition: 0.2s; }
     .profile-btn:hover { background: var(--gold); color: #000 !important; }
-
     nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
     nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
     nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
@@ -200,17 +175,14 @@
 
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
-    
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header-title { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
     .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 14px; }
     .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
     .timer-header .icon-btn svg { width: 14px; height: 14px; }
-    
     .timer-header .collapse-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 12px; margin-right: 8px; }
     .timer-header .collapse-btn:hover { background: rgba(0,0,0,0.4); }
-    
     .collapse-btn svg { transition: transform 0.3s ease; }
     #timerWidget.collapsed .collapse-btn svg { transform: rotate(180deg); }
 
@@ -241,11 +213,9 @@
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
     .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    
     #timerWidget.collapsed { width: 280px; }
     #timerWidget.collapsed .timer-body { display: none; }
     #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; }
-    
     .timer-mini-progress { display: none; width: 100%; height: 4px; background: var(--border); border-radius: 0 0 12px 12px; overflow: hidden; }
     #timerWidget.collapsed .timer-mini-progress { display: block; }
     .timer-mini-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
@@ -731,7 +701,7 @@
     };
 
     const categories = [
-      /* ... массив с рецептами (как в предыдущем коде) ... */
+      /* ... массив с рецептами ... */
     ];
 
     function buildTables() {
@@ -913,14 +883,10 @@
         return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
       }
 
-      // НОВАЯ ФУНКЦИЯ: Создание напоминания
       async function scheduleReminder(dishName, finishTimeMs) {
         if (!currentUserId) return;
         
-        // Напоминание за 5 минут до конца
         const notifyTime = new Date(finishTimeMs - 5 * 60 * 1000);
-        
-        // Если время уже прошло (например, готовка 3 минуты), ставим на текущее время
         const finalNotifyTime = notifyTime < new Date() ? new Date() : notifyTime;
 
         try {
@@ -931,18 +897,12 @@
             send_at: finalNotifyTime.toISOString(),
             sent: false
           });
-          console.log('Напоминание создано:', finalNotifyTime);
-        } catch (e) {
-          console.error('Ошибка создания напоминания:', e);
-        }
+        } catch (e) { console.error('Ошибка создания напоминания:', e); }
       }
 
       async function init() {
         const { data: { user } } = await window.supabase.auth.getUser();
-        if (!user) {
-          console.warn('[CookingSync] Нет пользователя. Войди в аккаунт.');
-          return;
-        }
+        if (!user) return;
         currentUserId = user.id;
         await loadActiveSession();
         subscribeRealtime();
@@ -1024,7 +984,7 @@
         finishing = false;
         render();
 
-        // Создаем напоминание при старте
+        // Создаем напоминание
         const finishTimeMs = Date.now() + duration;
         await scheduleReminder(dishName, finishTimeMs);
       }
@@ -1060,7 +1020,7 @@
         activeSession = data;
         render();
 
-        // При ускорении удаляем старое напоминание и создаем новое (на новое время)
+        // Обновляем напоминание
         try {
           await window.supabase.from('push_reminders').delete()
             .eq('user_id', currentUserId)
@@ -1070,10 +1030,6 @@
           const newFinishMs = new Date(newFinish).getTime();
           await scheduleReminder(activeSession.dish_name, newFinishMs);
         } catch (e) { console.error('Ошибка обновления напоминания:', e); }
-
-        if (window.requestNotificationPermission && Notification.permission === 'granted') {
-          new Notification('Готовка ускорена', { body: `Экономия: ${Math.round(saved / 60000)} мин` });
-        }
       }
 
       async function cancel() {
@@ -1085,7 +1041,6 @@
         activeSession = null;
         closeTimer();
         
-        // Удаляем напоминание при отмене
         try {
           await window.supabase.from('push_reminders').delete()
             .eq('user_id', currentUserId)
@@ -1118,7 +1073,6 @@
         closeAdjustModal();
         render();
 
-        // Обновляем напоминание при ручной корректировке
         try {
           await window.supabase.from('push_reminders').delete()
             .eq('user_id', currentUserId)
