@@ -172,6 +172,10 @@
     
     .timer-header .collapse-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 12px; margin-right: 8px; }
     .timer-header .collapse-btn:hover { background: rgba(0,0,0,0.4); }
+    
+    /* Анимация стрелочки */
+    .collapse-btn svg { transition: transform 0.3s ease; }
+    #timerWidget.collapsed .collapse-btn svg { transform: rotate(180deg); }
 
     .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
@@ -268,8 +272,22 @@
       header { padding: 0.8rem 1rem; flex-direction: column; align-items: flex-start; } 
       .header-right { width: 100%; justify-content: space-between; } 
       nav { overflow-x: auto; width: 100%; padding-bottom: 0.5rem; }
-      #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } 
-      #calcWidget { width: calc(100% - 2rem); bottom: 1rem; left: 1rem; right: 1rem; }
+      
+      /* НОВЫЕ ПРАВИЛА ДЛЯ МОБИЛЬНОГО ТАЙМЕРА (НА ВСЮ ШИРИНУ) */
+      #timerWidget { 
+        width: calc(100% - 1rem); 
+        bottom: 0.5rem; 
+        right: 0.5rem; 
+        left: 0.5rem; 
+      }
+      #timerWidget.collapsed { 
+        width: calc(100% - 1rem); 
+        bottom: 0.5rem;
+        right: 0.5rem;
+        left: 0.5rem;
+      }
+
+      #calcWidget { width: calc(100% - 1rem); bottom: 0.5rem; left: 0.5rem; right: 0.5rem; }
       #timerWidget.active + #calcWidget.active { display: none; } 
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
       .tabs-container { flex-direction: column; padding: 0 1rem; }
@@ -977,12 +995,6 @@
     window.toggleTimerCollapse = function() { 
       const w = document.getElementById('timerWidget');
       w.classList.toggle('collapsed'); 
-      const btn = w.querySelector('.collapse-btn');
-      if (w.classList.contains('collapsed')) {
-        btn.textContent = '▲';
-      } else {
-        btn.textContent = '▼';
-      }
     };
 
     // ==========================================
@@ -1149,7 +1161,6 @@
         activeSession = data;
         render();
 
-        // Запись напоминания в БД (за 5 минут до конца кулдауна)
         if (window.requestNotificationPermission && Notification.permission === "granted") {
           const notifyTime = new Date(Date.now() + (55 * 60 * 1000)).toISOString();
           await window.supabase.from('push_reminders').insert({
