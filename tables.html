@@ -314,7 +314,6 @@
       margin-bottom: 0.7rem;
     }
 
-    /* ИЗМЕНЕНО ЗДЕСЬ: элементы управления теперь в колонку на телефоне */
     .recipe-card-controls {
       display: flex;
       flex-direction: column;
@@ -1415,9 +1414,13 @@
         speedupCount++;
         updateSpeedupUI();
         updateTimerDisplay();
+        
+        // ЗАПУСКАЕМ КД ЗДЕСЬ (сразу после успешного обновления)
         startCooldown();
+        
       } catch (err) {
-        alert('Ошибка: ' + err.message);
+        console.error(err);
+        alert('Ошибка при ускорении: ' + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = '⚡ Ускорить готовку';
