@@ -1273,6 +1273,62 @@
         });
     }
 
+
+    // === РЕЗЕРВНАЯ СИНХРОНИЗАЦИЯ (если Realtime не работает в браузере ПК) ===
+    let lastCloudTimerSignature = '';
+    let cloudPollBusy = false;
+
+    async function pollCloudState() {
+      if (!supabaseClient || cloudPollBusy) return;
+      cloudPollBusy = true;
+      try {
+        const cloud = await pullTimerFromCloud();
+        if (cloud && Number.isFinite(cloud.endTime)) {
+          const signature = [cloud.name, cloud.endTime, cloud.startTime, cloud.duration].join('|');
+          if (signature !== lastCloudTimerSignature) {
+            lastCloudTimerSignature = signature;
+            const localIsDifferent = !currentTimer ||
+              currentTimer.name !== cloud.name ||
+              currentTimer.endTime !== cloud.endTime ||
+              currentTimer.startTime !== cloud.startTime;
+
+            if (localIsDifferent) {
+              currentTimer = cloud;
+              localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+              if (currentTimer.endTime <= Date.now()) {
+                clearInterval(timerInterval);
+                showFinishedState(currentTimer.name);
+              } else {
+                restoreTimerUI(currentTimer);
+                startTimerTick();
+              }
+              console.log('[SYNC] Таймер обновлён резервной проверкой из облака.');
+            }
+          }
+        }
+
+        // Отдельно проверяем общий КД: это работает даже без Realtime-подписки.
+        const { data, error } = await supabaseClient
+          .from('site_speedup_cooldown')
+          .select('cooldown_until')
+          .eq('id', COOLDOWN_ROW_ID)
+          .maybeSingle();
+
+        if (!error && data && data.cooldown_until) {
+          const cloudUntil = Date.parse(data.cooldown_until) || 0;
+          if (cloudUntil !== speedupCooldownUntil) {
+            speedupCooldownUntil = cloudUntil;
+            localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+            updateSpeedupCooldownUI();
+          }
+        }
+      } catch (e) {
+        console.warn('[SYNC] Резервная проверка не удалась:', e);
+      } finally {
+        cloudPollBusy = false;
+      }
+    }
+
     // === ТАЙМЕР ===
     let timerInterval = null;
     let currentTimer = null;
@@ -1491,6 +1547,9 @@
     pullSpeedupCooldownFromCloud();
     updateSpeedupCooldownUI();
     subscribeTimerRealtime();
+    // Realtime остаётся основным каналом; опрос раз в 2.5 секунды — запасной канал для ПК.
+    setTimeout(pollCloudState, 1200);
+    setInterval(pollCloudState, 2500);
   </script>
 </body>
 </html>
