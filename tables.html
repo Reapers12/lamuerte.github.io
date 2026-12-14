@@ -80,8 +80,8 @@
 
     section.block { padding: 0.2rem 2rem; max-width: 1400px; margin: 0 auto; }
     
-    .accordion { max-width: 1300px; margin: 0 auto 0.4rem; }
-    .accordion-header { font-weight: 700; font-size: 0.95rem; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.4rem 1rem; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; cursor: pointer; transition: 0.2s; user-select: none; }
+    .accordion { max-width: 1300px; margin: 0 auto 0.6rem; }
+    .accordion-header { font-weight: 700; font-size: 0.95rem; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 1rem; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 6px; cursor: pointer; transition: 0.2s; user-select: none; }
     .accordion-header:hover { border-color: var(--accent); transform: translateX(4px); background: rgba(192, 57, 43, 0.05); }
     .accordion-header .header-left { display: flex; align-items: center; gap: 0.6rem; }
     .accordion-header .icon { font-size: 1.1rem; }
@@ -153,13 +153,6 @@
     #calcWidget.active { display: flex; }
     .calc-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
     .calc-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; max-height: 60vh; overflow-y: auto; }
-    .calc-item-group { display: flex; flex-direction: column; gap: 0.3rem; padding-bottom: 0.8rem; border-bottom: 1px dashed var(--border); }
-    .calc-item-group:last-child { border-bottom: none; padding-bottom: 0; }
-    .calc-item-header { font-size: 0.8rem; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.2rem; }
-    .calc-item-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; }
-    .calc-item-name { color: var(--text); }
-    .calc-item-value { font-weight: 800; color: var(--gold); }
-    .calc-item-value.money { color: var(--green); }
     .calc-total-footer { padding: 0.8rem 1rem; background: rgba(192, 57, 43, 0.05); border-top: 1px solid var(--border); }
     .btn-calc-copy { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
     .btn-calc-copy:hover { background: var(--accent); color: #fff; }
@@ -252,97 +245,20 @@
       padding: 1rem;
       transition: 0.2s;
     }
-    
     .recipe-card:hover { border-color: var(--accent); }
-
-    .recipe-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.5rem;
-      margin-bottom: 0.7rem;
-      padding-bottom: 0.7rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .recipe-card-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--text);
-      flex: 1;
-    }
-
-    .recipe-card-fav {
-      background: none;
-      border: none;
-      font-size: 1.3rem;
-      cursor: pointer;
-      padding: 0;
-      filter: grayscale(1);
-      opacity: 0.5;
-    }
-    
+    .recipe-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.7rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
+    .recipe-card-title { font-weight: 800; font-size: 1.05rem; color: var(--text); flex: 1; }
+    .recipe-card-fav { background: none; border: none; font-size: 1.3rem; cursor: pointer; padding: 0; filter: grayscale(1); opacity: 0.5; }
     .recipe-card-fav.active { filter: grayscale(0); opacity: 1; }
-
-    .recipe-card-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.5rem;
-      margin-bottom: 0.5rem;
-      font-size: 0.85rem;
-    }
-
+    .recipe-card-row { display: flex; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; font-size: 0.85rem; }
     .recipe-card-label { color: var(--muted); font-weight: 600; white-space: nowrap; }
     .recipe-card-value { color: var(--text); font-weight: 600; text-align: right; flex: 1; }
     .recipe-card-value.gold { color: var(--gold); font-weight: 800; }
-
-    .recipe-card-craft {
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: var(--bg);
-      padding: 0.5rem;
-      border-radius: 6px;
-      margin: 0.5rem 0;
-      line-height: 1.4;
-    }
-
-    .recipe-card-bonus {
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 700;
-      margin-bottom: 0.7rem;
-    }
-
-    .recipe-card-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 0.7rem;
-    }
-
-    .recipe-card-controls select {
-      width: 100%;
-      padding: 0.6rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.85rem;
-    }
-
-    .recipe-card-controls button {
-      width: 100%;
-      padding: 0.6rem;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .recipe-card-craft { font-size: 0.8rem; color: var(--muted); background: var(--bg); padding: 0.5rem; border-radius: 6px; margin: 0.5rem 0; line-height: 1.4; }
+    .recipe-card-bonus { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 0.7rem; }
+    .recipe-card-controls { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.7rem; }
+    .recipe-card-controls select { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.85rem; }
+    .recipe-card-controls button { width: 100%; padding: 0.6rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
 
     @media (max-width: 850px) { 
       header { padding: 0.8rem 1rem; flex-direction: column; align-items: flex-start; } 
@@ -592,125 +508,11 @@
               <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-23" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '2 Уровень', '1.800.000$, Электронное оборудование 1 ур. — 4 шт, Электронное оборудование 2 ур. — 2 шт, Электронное оборудование 3 ур. — 1 шт, Строительные материалы 1 ур. — 4 шт, Строительные материалы 2 ур. — 2 шт, Строительные материалы 3 ур. — 1 шт, Промышленные металлы — 10 шт, Обработанная древесина — 10 шт', 'Улучшение гаража до 2 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
+                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-23" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '2 Уровень', '1.800.000$', 'Улучшение гаража до 2 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td>
-                  <td class="cost-cell"><span class="price">1.800.000$</span>Электронное оборудование 1 ур. — 4 шт<br>Электронное оборудование 2 ур. — 2 шт<br>Электронное оборудование 3 ур. — 1 шт<br>Строительные материалы 1 ур. — 4 шт<br>Строительные материалы 2 ур. — 2 шт<br>Строительные материалы 3 ур. — 1 шт<br>Промышленные металлы — 10 шт<br>Обработанная древесина — 10 шт</td>
+                  <td class="cost-cell"><span class="price">1.800.000$</span></td>
                   <td class="features-cell"><ul><li>Улучшение гаража до 2 уровня</li></ul></td>
                   <td class="time-cell">Зависит от дома</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🚗</span><span>3й Уровень Гаража</span></div>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-24" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '3 Уровень', '2.400.000$, Электронное оборудование 1 ур. — 8 шт, Электронное оборудование 2 ур. — 4 шт, Электронное оборудование 3 ур. — 2 шт, Строительные материалы 1 ур. — 8 шт, Строительные материалы 2 ур. — 4 шт, Строительные материалы 3 ур. — 2 шт, Промышленные металлы — 12 шт, Обработанная древесина — 12 шт', 'Улучшение гаража до 3 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">3 Уровень</td>
-                  <td class="cost-cell"><span class="price">2.400.000$</span>Электронное оборудование 1 ур. — 8 шт<br>Электронное оборудование 2 ур. — 4 шт<br>Электронное оборудование 3 ур. — 2 шт<br>Строительные материалы 1 ур. — 8 шт<br>Строительные материалы 2 ур. — 4 шт<br>Строительные материалы 3 ур. — 2 шт<br>Промышленные металлы — 12 шт<br>Обработанная древесина — 12 шт</td>
-                  <td class="features-cell"><ul><li>Улучшение гаража до 3 уровня</li></ul></td>
-                  <td class="time-cell">Зависит от дома</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🚗</span><span>4й Уровень Гаража</span></div>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-25" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '4 Уровень', '3.200.000$, Электронное оборудование 1 ур. — 12 шт, Электронное оборудование 2 ур. — 6 шт, Электронное оборудование 3 ур. — 3 шт, Строительные материалы 1 ур. — 12 шт, Строительные материалы 2 ур. — 6 шт, Строительные материалы 3 ур. — 3 шт, Промышленные металлы — 14 шт, Обработанная древесина — 14 шт', 'Улучшение гаража до 4 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">4 Уровень</td>
-                  <td class="cost-cell"><span class="price">3.200.000$</span>Электронное оборудование 1 ур. — 12 шт<br>Электронное оборудование 2 ур. — 6 шт<br>Электронное оборудование 3 ур. — 3 шт<br>Строительные материалы 1 ур. — 12 шт<br>Строительные материалы 2 ур. — 6 шт<br>Строительные материалы 3 ур. — 3 шт<br>Промышленные металлы — 14 шт<br>Обработанная древесина — 14 шт</td>
-                  <td class="features-cell"><ul><li>Улучшение гаража до 4 уровня</li></ul></td>
-                  <td class="time-cell">Зависит от дома</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="section-divider"><span>🛠️ Мастерская</span></div>
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🛠️</span><span>1й Уровень Мастерской</span></div>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-26" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '1 Уровень', '150.000$, Строительные материалы 1 ур. — 12 шт, Строительное оборудование 1 ур. — 8 шт', 'Улучшение мастерской до 1 уровня', '6 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">1 Уровень</td>
-                  <td class="cost-cell"><span class="price">150.000$</span>Строительные материалы 1 ур. — 12 шт<br>Строительное оборудование 1 ур. — 8 шт</td>
-                  <td class="features-cell"><ul><li>Улучшение мастерской до 1 уровня</li></ul></td>
-                  <td class="time-cell">6 часов</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🛠️</span><span>2й Уровень Мастерской</span></div>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-27" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '2 Уровень', '450.000$, Строительные материалы 1 ур. — 24 шт, Строительные материалы 2 ур. — 12 шт, Строительное оборудование 1 ур. — 16 шт, Строительное оборудование 2 ур. — 8 шт', 'Улучшение мастерской до 2 уровня', '12 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">2 Уровень</td>
-                  <td class="cost-cell"><span class="price">450.000$</span>Строительные материалы 1 ур. — 24 шт<br>Строительные материалы 2 ур. — 12 шт<br>Строительное оборудование 1 ур. — 16 шт<br>Строительное оборудование 2 ур. — 8 шт</td>
-                  <td class="features-cell"><ul><li>Улучшение мастерской до 2 уровня</li></ul></td>
-                  <td class="time-cell">12 часов</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🛠️</span><span>3й Уровень Мастерской</span></div>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-28" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '3 Уровень', '1.350.000$, Строительные материалы 1 ур. — 48 шт, Строительные материалы 2 ур. — 24 шт, Строительные материалы 3 ур. — 12 шт, Строительное оборудование 1 ур. — 32 шт, Строительное оборудование 2 ур. — 16 шт, Строительное оборудование 3 ур. — 8 шт', 'Улучшение мастерской до 3 уровня', '24 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">3 Уровень</td>
-                  <td class="cost-cell"><span class="price">1.350.000$</span>Строительные материалы 1 ур. — 48 шт<br>Строительные материалы 2 ур. — 24 шт<br>Строительные материалы 3 ур. — 12 шт<br>Строительное оборудование 1 ур. — 32 шт<br>Строительное оборудование 2 ур. — 16 шт<br>Строительное оборудование 3 ур. — 8 шт</td>
-                  <td class="features-cell"><ul><li>Улучшение мастерской до 3 уровня</li></ul></td>
-                  <td class="time-cell">24 часа</td>
                 </tr>
               </tbody>
             </table>
@@ -788,7 +590,7 @@
       </div>
       <div class="timer-time-section">
         <div class="timer-footer">Осталось времени</div>
-        <div class="timer-time-display" id="timerDisplay">00:00:00</div>
+        <div class="timer-time-display" id="timerDisplay">00:00</div>
         <div class="timer-footer" id="timerFooter">Окончание в --:--</div>
         <div class="timer-progress-bar">
           <div class="timer-progress-fill" id="timerProgress"></div>
@@ -838,7 +640,6 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     window.supabase = supabase;
-    // Триггерим событие, чтобы основной скрипт понял: supabase готов
     window.dispatchEvent(new Event('supabase-ready'));
   </script>
 
@@ -1013,7 +814,7 @@
     ];
 
     // ==========================================
-    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ (упрощённая — без дублирования логики таймера)
+    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ (без дубля заголовков, аккордеоны закрыты)
     // ==========================================
     function buildTables() {
       const container = document.getElementById('tablesContainer');
@@ -1080,28 +881,25 @@
         });
 
         html += `
-          <section class="block">
-            <div class="section-divider"><span>${cat.icon} ${cat.title}</span></div>
-            <div class="accordion">
-              <div class="accordion-header" onclick="toggleAccordion(this)">
-                <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
-                <span class="arrow">▼</span>
-              </div>
-              <div class="accordion-content open" style="height:auto;">
-                <div class="table-wrapper">
-                  <table class="cook-table">
-                    <thead>
-                      <tr>
-                        <th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Время и опыт</th>
-                      </tr>
-                    </thead>
-                    <tbody>${rowsHtml}</tbody>
-                  </table>
-                </div>
-                <div class="mobile-cards">${cardsHtml}</div>
-              </div>
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
+              <span class="arrow">▼</span>
             </div>
-          </section>
+            <div class="accordion-content">
+              <div class="table-wrapper">
+                <table class="cook-table">
+                  <thead>
+                    <tr>
+                      <th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Время и опыт</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+              <div class="mobile-cards">${cardsHtml}</div>
+            </div>
+          </div>
         `;
       });
 
@@ -1167,7 +965,7 @@
     window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
 
     // ==========================================
-    // 6. КАЛЬКУЛЯТОР ПРОКАЧКИ (упрощён — не ломает страницу)
+    // 6. КАЛЬКУЛЯТОР ПРОКАЧКИ (заглушки)
     // ==========================================
     window.updateUpgradeCalc = function() {};
     window.copyCalcList = function() {};
@@ -1191,22 +989,28 @@
 
       function parseDurationToMs(str) {
         let ms = 0;
-        const days = str.match(/(\d+)\s*д(ень|ня|ней)/i);
+        const days  = str.match(/(\d+)\s*д(?:ень|ня|ней)/i);
         const hours = str.match(/(\d+)\s*час/i);
-        const mins = str.match(/(\d+)\s*мин/i);
-        if (days) ms += parseInt(days[1]) * 86400000;
-        if (hours) ms += parseInt(hours[1]) * 3600000;
-        if (mins) ms += parseInt(mins[1]) * 60000;
+        const mins  = str.match(/(\d+)\s*мин/i);
+        const secs  = str.match(/(\d+)\s*сек/i);
+        if (days)  ms += parseInt(days[1], 10)  * 86400000;
+        if (hours) ms += parseInt(hours[1], 10) * 3600000;
+        if (mins)  ms += parseInt(mins[1], 10)  * 60000;
+        if (secs)  ms += parseInt(secs[1], 10)  * 1000;
         return ms;
       }
 
+      // ЧЧ:ММ если >= минуты, иначе ММ:СС
       function fmtHMS(ms) {
         if (ms < 0) ms = 0;
         const total = Math.floor(ms / 1000);
         const h = Math.floor(total / 3600);
         const m = Math.floor((total % 3600) / 60);
         const s = total % 60;
-        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if (total >= 60) {
+          return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+        }
+        return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
       }
 
       async function init() {
@@ -1267,7 +1071,7 @@
             }
           })
           .subscribe((status) => {
-            console.log('[CookingSync] realtime status:', status);
+            console.log('[CookingSync] realtime:', status);
           });
       }
 
@@ -1282,13 +1086,10 @@
             .eq('id', activeSession.id);
         }
 
-        const finishAt = new Date(Date.now() + duration).toISOString();
-
         const { data, error } = await window.supabase.from('cooking_sessions').insert({
           user_id: currentUserId,
           dish_name: dishName,
           base_duration_ms: duration,
-          finish_at: finishAt,
           status: 'active',
           speedup_count: 0,
           saved_ms: 0
@@ -1313,18 +1114,11 @@
         if (remaining <= 0) return;
 
         const saved = Math.round(remaining * SPEEDUP_PERCENT);
-        const newFinish = new Date(finishMs - saved).toISOString();
 
-        const { data, error } = await window.supabase.from('cooking_sessions')
-          .update({
-            finish_at: newFinish,
-            speedup_used_at: new Date().toISOString(),
-            speedup_count: (activeSession.speedup_count || 0) + 1,
-            saved_ms: (activeSession.saved_ms || 0) + saved
-          })
-          .eq('id', activeSession.id)
-          .select()
-          .single();
+        const { data, error } = await window.supabase.rpc('speedup_cooking', {
+          p_session_id: activeSession.id,
+          p_saved_ms: saved
+        });
 
         if (error) { console.error(error); alert('Ошибка ускорения: ' + error.message); return; }
         activeSession = data;
@@ -1443,7 +1237,7 @@
           btn.disabled = true;
           cdBox.style.display = 'block';
           const m = Math.floor(left / 60000);
-          const s = Math.floor((left % 60000) / 1000);
+          const s = Math.ceil((left % 60000) / 1000);
           cdTimer.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
         } else {
           btn.disabled = false;
