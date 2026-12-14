@@ -1116,10 +1116,19 @@
         } catch (e) { console.error('Ошибка создания напоминания:', e); }
       }
 
+      // ИСПРАВЛЕННАЯ ФУНКЦИЯ INIT
       async function init() {
-        const { data: { user } } = await window.supabase.auth.getUser();
-        if (!user) return;
-        currentUserId = user.id;
+        // Ждем, пока Supabase загрузит сессию
+        const { data: { session } } = await window.supabase.auth.getSession();
+        
+        if (!session) {
+          console.log('Пользователь не авторизован');
+          return;
+        }
+        
+        currentUserId = session.user.id;
+        console.log('Пользователь авторизован, ID:', currentUserId);
+        
         await loadActiveSession();
         subscribeRealtime();
         startTicking();
@@ -1176,7 +1185,11 @@
       }
 
       async function start(dishName, timeStr) {
-        if (!currentUserId) { alert('Войди в аккаунт, чтобы запускать таймер'); return; }
+        if (!currentUserId) { 
+          alert('Ошибка: ты не вошел в аккаунт или сессия не загрузилась. Обнови страницу и попробуй снова.'); 
+          return; 
+        }
+        
         const duration = parseDurationToMs(timeStr);
         if (duration <= 0) { alert('Не удалось распознать время: ' + timeStr); return; }
 
