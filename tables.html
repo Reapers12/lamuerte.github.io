@@ -270,8 +270,20 @@
 
     @media (max-width: 850px) { 
       header { padding: 0.8rem 1rem; flex-direction: column; align-items: flex-start; } 
-      .header-right { width: 100%; justify-content: space-between; } 
-      nav { overflow-x: auto; width: 100%; padding-bottom: 0.5rem; }
+      .header-right { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
+      
+      /* ИСПРАВЛЕННАЯ ШАПКА НАВИГАЦИИ */
+      nav { 
+        overflow-x: auto; 
+        width: 100%; 
+        padding-bottom: 0.5rem; 
+        flex-wrap: nowrap; 
+        white-space: nowrap; 
+        -webkit-overflow-scrolling: touch;
+      }
+      nav::-webkit-scrollbar { display: none; }
+      nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
+      .profile-btn { margin-left: 0.2rem; padding-left: 0.5rem !important; border-left: none; }
       
       /* НОВЫЕ ПРАВИЛА ДЛЯ МОБИЛЬНОГО ТАЙМЕРА (НА ВСЮ ШИРИНУ) */
       #timerWidget { 
