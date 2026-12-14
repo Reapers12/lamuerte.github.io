@@ -559,6 +559,8 @@
     <div class="timer-header">
       <span onclick="toggleTimerCollapse()">⏱ <span id="timerWidgetTitle">Готовка</span></span>
       <div class="header-actions">
+        <!-- НОВАЯ КНОПКА УВЕДОМЛЕНИЙ -->
+        <button class="icon-btn" id="btnNotify" onclick="requestNotificationPermission()" title="Включить уведомления">🔔</button>
         <button class="icon-btn" onclick="openAdjustModal()" title="Корректировка времени">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -1118,6 +1120,17 @@
         if (error) { console.error(error); alert('Ошибка ускорения: ' + error.message); return; }
         activeSession = data;
         render();
+
+        // Запись напоминания в БД
+        if (window.requestNotificationPermission && Notification.permission === "granted") {
+          const notifyTime = new Date(Date.now() + (55 * 60 * 1000)).toISOString(); // через 55 минут
+          await window.supabase.from('push_reminders').insert({
+            user_id: currentUserId,
+            send_at: notifyTime,
+            title: '⚡ Ускорение готово!',
+            body: 'Через 5 минут ты снова сможешь ускорить блюдо'
+          });
+        }
       }
 
       async function cancel() {
@@ -1260,6 +1273,75 @@
       CookingSync.adjustTime(h, m, resetCd);
     };
     window.closeTimer = function(e) { if (e) e.stopPropagation(); CookingSync.closeTimer(); };
+
+    // ==========================================
+    // 8. ПУШ-УВЕДОМЛЕНИЯ (Web Push)
+    // ==========================================
+    
+    // Регистрация Service Worker и запрос разрешения
+    async function requestNotificationPermission() {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        alert('Твой браузер не поддерживает push-уведомления.');
+        return;
+      }
+
+      try {
+        const reg = await navigator.serviceWorker.register('./sw.js');
+        console.log('[Push] SW registered', reg);
+
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          alert('Ты отклонил уведомления.');
+          return;
+        }
+
+        // Подписка на пуши
+        const sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array('BFo5gT-qi9R_YZ8LW9vCh_Gkbnjv26XQLnR81mFOPUT5__q-s1ksWBwllskZpLlp9WDL1xMucIbdVCWbyuhhr8s')
+        });
+
+        const subJson = sub.toJSON();
+        
+        // Получаем user.id (если залогинен)
+        const { data: { user } } = await window.supabase.auth.getUser();
+        if (!user) {
+          alert('Войди в аккаунт, чтобы получать уведомления.');
+          return;
+        }
+
+        // Сохраняем в БД
+        const { error } = await window.supabase.from('push_subscriptions').upsert({
+          user_id: user.id,
+          endpoint: subJson.endpoint,
+          p256dh: subJson.keys.p256dh,
+          auth: subJson.keys.auth
+        }, { onConflict: 'user_id,endpoint' });
+
+        if (error) {
+          console.error('[Push] Ошибка сохранения', error);
+          alert('Ошибка сохранения подписки: ' + error.message);
+        } else {
+          alert('Уведомления включены!');
+          document.getElementById('btnNotify').style.color = 'var(--green)';
+        }
+      } catch (err) {
+        console.error('[Push] Ошибка', err);
+        alert('Ошибка: ' + err.message);
+      }
+    }
+
+    // Вспомогательная функция для VAPID ключа
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
 
     // ==========================================
     // 9. СТАРТ
