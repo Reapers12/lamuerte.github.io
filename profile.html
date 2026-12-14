@@ -1235,23 +1235,39 @@
       const q = String(query || '').toLocaleLowerCase('ru').trim();
       const selectedElsewhere = [...document.querySelectorAll('.quick-pick-input')]
         .filter(el => el !== trigger).map(el => el.dataset.selected).filter(Boolean);
-      dropdown.innerHTML = '';
-      const noneOption = document.createElement('div');
-      noneOption.className = 'quick-pick-option';
-      noneOption.textContent = '— Не выбрано —';
-      noneOption.addEventListener('click', () => {
-        trigger.dataset.selected = '';
-        trigger.textContent = '— Не выбрано —';
-        dropdown.style.display = 'none';
+
+      // Не пересоздаём поле поиска при каждом вводе символа: иначе браузер
+      // теряет фокус после первой буквы на мобильных устройствах.
+      let search = searchInput || dropdown.querySelector('.quick-pick-search');
+      if (!search) {
+        search = document.createElement('input');
+        search.type = 'search';
+        search.className = 'quick-pick-search';
+        search.placeholder = '🔍 Поиск товара...';
+        search.autocomplete = 'off';
+        dropdown.appendChild(search);
+        search.addEventListener('input', () => renderQuickPickDropdown(trigger, dropdown, search.value, search));
+      }
+
+      // Оставляем в DOM «Не выбрано» и само поле поиска, удаляем только результаты.
+      [...dropdown.children].forEach(child => {
+        if (child !== search && !child.dataset.keepQuickNone) child.remove();
       });
-      dropdown.appendChild(noneOption);
-      const search = searchInput || document.createElement('input');
-      search.type = 'search';
-      search.className = 'quick-pick-search';
-      search.placeholder = '🔍 Поиск товара...';
-      search.autocomplete = 'off';
-      search.value = query || '';
-      dropdown.appendChild(search);
+
+      let noneOption = dropdown.querySelector('[data-keep-quick-none]');
+      if (!noneOption) {
+        noneOption = document.createElement('div');
+        noneOption.className = 'quick-pick-option';
+        noneOption.textContent = '— Не выбрано —';
+        noneOption.dataset.keepQuickNone = '1';
+        noneOption.addEventListener('click', () => {
+          trigger.dataset.selected = '';
+          trigger.textContent = '— Не выбрано —';
+          dropdown.style.display = 'none';
+        });
+        dropdown.insertBefore(noneOption, search);
+      }
+
       let count = 0;
       for (const [category, names] of Object.entries(ITEM_CATALOG)) {
         const matches = names.filter(name =>
