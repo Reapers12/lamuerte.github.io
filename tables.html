@@ -1219,7 +1219,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'cooking_timers', filter: `user_id=eq.${currentUserId}` }, payload => {
           const newData = payload.new;
           
-          // Если запись удалена (payload.eventType === 'DELETE')
+          // Если запись удалена
           if (payload.eventType === 'DELETE') {
              document.getElementById('timerWidget').classList.remove('active');
              if (timerInterval) clearInterval(timerInterval);
@@ -1237,7 +1237,10 @@
               baseDurationSec = newData.base_duration;
               speedupCount = newData.speedup_count;
               updateTimerUI(newData.dish_name);
-              if (!timerInterval) startTimerTick();
+              
+              // Принудительно перезапускаем тик, чтобы синхронизировать время на всех устройствах
+              if (timerInterval) clearInterval(timerInterval);
+              startTimerTick();
             }
           }
         })
@@ -1285,6 +1288,8 @@
       // Принудительно сбрасываем кулдаун при новом запуске
       resetCooldown();
       updateTimerUI(name);
+      
+      if (timerInterval) clearInterval(timerInterval);
       startTimerTick();
     }
 
@@ -1440,8 +1445,7 @@
 
     function startCooldown() {
       isCooldown = true;
-      // ИСПРАВЛЕНИЕ: 60 минут = 60 * 60 = 3600 секунд
-      let cooldownLeft = 3600;
+      let cooldownLeft = 3600; // 60 минут
       
       const btn = document.getElementById('btnSpeedup');
       const cdBlock = document.getElementById('speedupCooldown');
@@ -1454,7 +1458,6 @@
       cooldownInterval = setInterval(() => {
         cooldownLeft--;
         
-        // Форматируем как ММ:СС или ЧЧ:ММ
         const h = Math.floor(cooldownLeft / 3600);
         const m = Math.floor((cooldownLeft % 3600) / 60);
         const s = cooldownLeft % 60;
