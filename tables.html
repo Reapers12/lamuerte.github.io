@@ -236,15 +236,7 @@
 
     .mobile-cards { display: none; }
 
-    .recipe-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 8px;
-      margin-bottom: 0.8rem;
-      padding: 1rem;
-      transition: 0.2s;
-    }
+    .recipe-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; margin-bottom: 0.8rem; padding: 1rem; transition: 0.2s; }
     .recipe-card:hover { border-color: var(--accent); }
     .recipe-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.7rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
     .recipe-card-title { font-weight: 800; font-size: 1.05rem; color: var(--text); flex: 1; }
@@ -254,7 +246,6 @@
     .recipe-card-label { color: var(--muted); font-weight: 600; white-space: nowrap; }
     .recipe-card-value { color: var(--text); font-weight: 600; text-align: right; flex: 1; }
     .recipe-card-value.gold { color: var(--gold); font-weight: 800; }
-    .recipe-card-craft { font-size: 0.8rem; color: var(--muted); background: var(--bg); padding: 0.5rem; border-radius: 6px; margin: 0.5rem 0; line-height: 1.4; }
     .recipe-card-bonus { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 0.7rem; }
     .recipe-card-controls { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.7rem; }
     .recipe-card-controls select { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.85rem; }
@@ -590,7 +581,7 @@
       </div>
       <div class="timer-time-section">
         <div class="timer-footer">Осталось времени</div>
-        <div class="timer-time-display" id="timerDisplay">00:00</div>
+        <div class="timer-time-display" id="timerDisplay">00:00:00</div>
         <div class="timer-footer" id="timerFooter">Окончание в --:--</div>
         <div class="timer-progress-bar">
           <div class="timer-progress-fill" id="timerProgress"></div>
@@ -814,7 +805,7 @@
     ];
 
     // ==========================================
-    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ (без дубля заголовков, аккордеоны закрыты)
+    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ
     // ==========================================
     function buildTables() {
       const container = document.getElementById('tablesContainer');
@@ -974,7 +965,7 @@
     };
 
     // ==========================================
-    // 7. СИНХРОНИЗАЦИЯ ТАЙМЕРА ГОТОВКИ ЧЕРЕЗ SUPABASE REALTIME
+    // 7. СИНХРОНИЗАЦИЯ ТАЙМЕРА
     // ==========================================
     const CookingSync = (() => {
       let currentUserId = null;
@@ -1000,23 +991,19 @@
         return ms;
       }
 
-      // ЧЧ:ММ если >= минуты, иначе ММ:СС
       function fmtHMS(ms) {
         if (ms < 0) ms = 0;
         const total = Math.floor(ms / 1000);
         const h = Math.floor(total / 3600);
         const m = Math.floor((total % 3600) / 60);
         const s = total % 60;
-        if (total >= 60) {
-          return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
-        }
-        return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
       }
 
       async function init() {
         const { data: { user } } = await window.supabase.auth.getUser();
         if (!user) {
-          console.warn('[CookingSync] Нет пользователя — синхронизация выключена. Войди в аккаунт.');
+          console.warn('[CookingSync] Нет пользователя. Войди в аккаунт.');
           return;
         }
         currentUserId = user.id;
@@ -1035,7 +1022,7 @@
           .limit(1)
           .maybeSingle();
 
-        if (error) { console.error('[CookingSync] load error', error); return; }
+        if (error) { console.error('[CookingSync]', error); return; }
         activeSession = data || null;
         render();
       }
@@ -1114,11 +1101,19 @@
         if (remaining <= 0) return;
 
         const saved = Math.round(remaining * SPEEDUP_PERCENT);
+        const newFinish = new Date(finishMs - saved).toISOString();
 
-        const { data, error } = await window.supabase.rpc('speedup_cooking', {
-          p_session_id: activeSession.id,
-          p_saved_ms: saved
-        });
+        const { data, error } = await window.supabase.from('cooking_sessions')
+          .update({
+            finish_at: newFinish,
+            speedup_used_at: new Date().toISOString(),
+            speedup_count: (activeSession.speedup_count || 0) + 1,
+            saved_ms: (activeSession.saved_ms || 0) + saved,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', activeSession.id)
+          .select()
+          .single();
 
         if (error) { console.error(error); alert('Ошибка ускорения: ' + error.message); return; }
         activeSession = data;
@@ -1252,9 +1247,6 @@
       return { init, start, applySpeedup, cancel, adjustTime, closeTimer };
     })();
 
-    // ==========================================
-    // 8. ПРОКСИ-ФУНКЦИИ ДЛЯ HTML-КНОПОК
-    // ==========================================
     window.startTimerFromTable = function(dish, t1, t2, t3, qty) {
       const timeStr = String(qty) === '1' ? t1 : String(qty) === '2' ? t2 : t3;
       CookingSync.start(dish, timeStr);
