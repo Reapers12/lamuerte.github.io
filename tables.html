@@ -40,31 +40,65 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    /* НОВАЯ ШАПКА */
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    /* ===== ИСПРАВЛЕННАЯ ШАПКА ===== */
+    header { 
+      background: var(--panel); 
+      backdrop-filter: blur(8px); 
+      border-bottom: 1px solid var(--border); 
+      padding: 1rem 2rem; 
+      position: sticky; 
+      top: 0; 
+      z-index: 100; 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      gap: 1rem; 
+    }
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
     header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
     
-    .nav-container { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; flex: 1; }
-    .nav-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    /* На ПК в одну линию и прижимаем вправо */
+    .nav-container { 
+      display: flex; 
+      flex-direction: row; 
+      align-items: center; 
+      justify-content: flex-end; 
+      gap: 1rem; 
+      margin-left: auto; 
+      margin-right: 1.5rem; 
+    }
+    .nav-row { 
+      display: flex; 
+      align-items: center; 
+      gap: 0.5rem; 
+    }
     
     nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 6px; white-space: nowrap; transition: 0.2s; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
     
-    .profile-btn { color: var(--gold) !important; font-weight: 700 !important; border: 1px solid var(--gold); border-radius: 20px; padding: 0.4rem 1.5rem !important; margin-top: 0.2rem; transition: 0.2s; }
+    .profile-btn { color: var(--gold) !important; font-weight: 700 !important; border: 1px solid var(--gold); border-radius: 20px; padding: 0.4rem 1.5rem !important; margin-top: 0; transition: 0.2s; }
     .profile-btn:hover { background: var(--gold); color: #000 !important; }
+
+    /* Анимации для навигации */
+    nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
+    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
+    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
+    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
+    nav a .spark { position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
+    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
+    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
+    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
+    nav a:hover .spark.s2 { animation-delay: 0.12s; }
+    nav a:hover .spark.s3 { animation-delay: 0.24s; }
+    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
+    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
+    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
 
     .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
-    
-    /* ИСПРАВЛЕНИЕ: Золотая подсветка луны в тёмной теме */
-    html.dark .theme-btn { 
-      color: var(--gold); 
-      border-color: var(--gold); 
-    }
-    
+    html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
     .theme-btn svg { width: 18px; height: 18px; }
     .theme-btn .icon-moon { display: none; }
     html.dark .theme-btn .icon-sun { display: none; }
@@ -171,7 +205,6 @@
     .btn-calc-clear { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
     .btn-calc-clear:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* ОБНОВЛЕННЫЙ ВИДЖЕТ ТАЙМЕРА */
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
     
@@ -185,7 +218,6 @@
     .timer-header .collapse-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 12px; margin-right: 8px; }
     .timer-header .collapse-btn:hover { background: rgba(0,0,0,0.4); }
     
-    /* Анимация стрелочки */
     .collapse-btn svg { transition: transform 0.3s ease; }
     #timerWidget.collapsed .collapse-btn svg { transform: rotate(180deg); }
 
@@ -217,7 +249,6 @@
     .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
     
-    /* СВЁРНУТЫЙ ВИД */
     #timerWidget.collapsed { width: 280px; }
     #timerWidget.collapsed .timer-body { display: none; }
     #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; }
@@ -280,11 +311,20 @@
     .recipe-card-controls select { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.85rem; }
     .recipe-card-controls button { width: 100%; padding: 0.6rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
 
+    /* ===== АДАПТИВ (МОБИЛЬНАЯ ВЕРСИЯ) ===== */
     @media (max-width: 850px) { 
       header { flex-direction: column; padding: 1rem; }
       header .logo { margin-bottom: 0.5rem; }
-      .nav-container { width: 100%; }
-      .nav-row { gap: 0.2rem; }
+      
+      .nav-container { 
+        flex-direction: column; 
+        width: 100%; 
+        gap: 0.5rem;
+        margin-left: 0; 
+        margin-right: 0;
+      }
+      .nav-row { justify-content: center; flex-wrap: wrap; }
+      
       nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
       .theme-btn { position: absolute; top: 1rem; right: 1rem; }
       
@@ -314,13 +354,13 @@
     
     <div class="nav-container">
       <div class="nav-row">
-        <nav><a href="index.html">Главная</a></nav>
-        <nav><a href="family.html">Правила</a></nav>
-        <nav><a href="transport.html">О транспорте</a></nav>
+        <nav><a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
       </div>
       <div class="nav-row">
-        <nav><a href="contracts.html">Контракты</a></nav>
-        <nav><a href="tables.html" class="active">Таблицы</a></nav>
+        <nav><a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="tables.html" class="active">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
       </div>
       <div class="nav-row">
         <nav><a href="profile.html" class="profile-btn">👤 Личный кабинет</a></nav>
@@ -1141,227 +1181,180 @@
         activeSession = data;
         render();
 
-        if (window.requestNotificationPermission && Notification.permission === "granted") {
-          const notifyTime = new Date(Date.now() + (55 * 60 * 1000)).toISOString();
-          await window.supabase.from('push_reminders').insert({
-            user_id: currentUserId,
-            send_at: notifyTime,
-            title: '⚡ Ускорение готово!',
-            body: 'Через 5 минут ты снова сможешь ускорить блюдо'
-          });
+        if (window.requestNotificationPermission && Notification.permission === 'granted') {
+          new Notification('Готовка ускорена', { body: `Экономия: ${Math.round(saved / 60000)} мин` });
         }
       }
 
       async function cancel() {
         if (!activeSession) return;
-        await window.supabase.from('cooking_sessions')
+        const { error } = await window.supabase.from('cooking_sessions')
           .update({ status: 'cancelled' })
           .eq('id', activeSession.id);
+        if (error) { console.error(error); alert('Ошибка отмены: ' + error.message); return; }
         activeSession = null;
         closeTimer();
       }
 
-      async function adjustTime(hours, minutes, resetCooldown) {
+      async function saveAdjustedTime() {
         if (!activeSession) return;
-        const ms = (hours * 3600 + minutes * 60) * 1000;
-        const patch = { finish_at: new Date(Date.now() + ms).toISOString() };
-        if (resetCooldown) patch.speedup_used_at = new Date().toISOString();
+        const h = parseInt(document.getElementById('adjustHours').value) || 0;
+        const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
+        const newMs = (h * 3600 + m * 60) * 1000;
+        const newFinish = new Date(Date.now() + newMs).toISOString();
+        const isCooldownNow = document.getElementById('adjustCooldown').checked;
+
+        const updateData = { finish_at: newFinish, updated_at: new Date().toISOString() };
+        if (isCooldownNow) {
+          updateData.speedup_used_at = new Date().toISOString();
+        }
 
         const { data, error } = await window.supabase.from('cooking_sessions')
-          .update(patch).eq('id', activeSession.id).select().single();
-        if (error) { console.error(error); return; }
+          .update(updateData)
+          .eq('id', activeSession.id)
+          .select()
+          .single();
+
+        if (error) { console.error(error); alert('Ошибка корректировки: ' + error.message); return; }
         activeSession = data;
-        render();
         closeAdjustModal();
+        render();
+      }
+
+      async function confirmCancelTimer() {
+        await cancel();
+        closeCancelModal();
+      }
+
+      function closeTimer() {
+        document.getElementById('timerWidget').classList.remove('active');
+        if (tickInterval) clearInterval(tickInterval);
+        if (cooldownInterval) clearInterval(cooldownInterval);
       }
 
       function startTicking() {
         if (tickInterval) clearInterval(tickInterval);
-        if (cooldownInterval) clearInterval(cooldownInterval);
+        tickInterval = setInterval(updateDisplay, 1000);
+        updateDisplay();
+      }
 
-        tickInterval = setInterval(() => {
-          if (!activeSession) return;
-          const remaining = new Date(activeSession.finish_at).getTime() - Date.now();
-          if (remaining <= 0 && activeSession.status === 'active' && !finishing) {
-            finishing = true;
-            window.supabase.from('cooking_sessions')
-              .update({ status: 'finished' })
-              .eq('id', activeSession.id)
-              .then(() => {});
-          }
-          renderClock(remaining);
-        }, 1000);
+      function updateDisplay() {
+        if (!activeSession) return;
+        const now = Date.now();
+        const finishMs = new Date(activeSession.finish_at).getTime();
+        const remaining = finishMs - now;
 
-        cooldownInterval = setInterval(renderCooldown, 1000);
+        document.getElementById('timerDisplay').textContent = fmtHMS(remaining);
+        const endDate = new Date(finishMs);
+        document.getElementById('timerFooter').textContent = `Окончание в ${String(endDate.getHours()).padStart(2,'0')}:${String(endDate.getMinutes()).padStart(2,'0')}`;
+
+        if (remaining <= 0 && !finishing) {
+          finishing = true;
+          markFinished();
+        }
+
+        const total = activeSession.base_duration_ms || 1;
+        const percent = Math.max(0, Math.min(100, (remaining / total) * 100));
+        document.getElementById('timerProgress').style.width = percent + '%';
+        document.getElementById('timerMiniProgress').style.width = percent + '%';
+
+        updateCooldown();
+      }
+
+      function updateCooldown() {
+        if (!activeSession || !activeSession.speedup_used_at) {
+          document.getElementById('speedupCooldown').style.display = 'none';
+          document.getElementById('btnSpeedup').disabled = false;
+          return;
+        }
+        const elapsed = Date.now() - new Date(activeSession.speedup_used_at).getTime();
+        const left = SPEEDUP_COOLDOWN_MS - elapsed;
+        if (left > 0) {
+          document.getElementById('speedupCooldown').style.display = 'block';
+          document.getElementById('cdTimer').textContent = fmtHMS(left).slice(3);
+          document.getElementById('btnSpeedup').disabled = true;
+        } else {
+          document.getElementById('speedupCooldown').style.display = 'none';
+          document.getElementById('btnSpeedup').disabled = false;
+        }
+      }
+
+      async function markFinished() {
+        if (!activeSession) return;
+        document.getElementById('timerDisplay').classList.add('finished');
+        document.getElementById('timerStatus').textContent = 'Готово!';
+        document.getElementById('timerStatus').style.background = 'rgba(76, 175, 80, 0.2)';
+        document.getElementById('timerStatus').style.color = 'var(--green)';
+        document.getElementById('timerStatus').style.borderColor = 'var(--green)';
+        
+        const { error } = await window.supabase.from('cooking_sessions')
+          .update({ status: 'finished' })
+          .eq('id', activeSession.id);
+        if (error) console.error(error);
+
+        if (window.requestNotificationPermission && Notification.permission === 'granted') {
+          new Notification('Готовка завершена!', { body: `${activeSession.dish_name} готово!` });
+        }
       }
 
       function render() {
         const widget = document.getElementById('timerWidget');
-        if (!widget) return;
-        if (!activeSession) { widget.classList.remove('active'); return; }
+        if (!activeSession) { closeTimer(); return; }
         widget.classList.add('active');
-
-        document.getElementById('timerDishName').textContent = activeSession.dish_name;
         document.getElementById('timerWidgetTitle').textContent = activeSession.dish_name;
-
-        const count = activeSession.speedup_count || 0;
-        document.getElementById('speedupCount').textContent = count + ' раз';
+        document.getElementById('timerDishName').textContent = activeSession.dish_name;
+        document.getElementById('timerDishSub').textContent = 'Кухня';
+        document.getElementById('timerStatus').textContent = activeSession.status === 'finished' ? 'Готово!' : 'Активен';
+        document.getElementById('timerStatus').style.background = '';
+        document.getElementById('timerStatus').style.color = '';
+        document.getElementById('timerStatus').style.borderColor = '';
+        document.getElementById('timerDisplay').classList.remove('finished');
+        
+        document.getElementById('speedupCount').textContent = `${activeSession.speedup_count || 0} раз`;
         const savedMin = Math.round((activeSession.saved_ms || 0) / 60000);
         document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMin} мин`;
 
-        const remaining = new Date(activeSession.finish_at).getTime() - Date.now();
-        renderClock(remaining);
-        renderCooldown();
+        updateDisplay();
       }
 
-      function renderClock(remaining) {
-        const display = document.getElementById('timerDisplay');
-        const status = document.getElementById('timerStatus');
-        const progress = document.getElementById('timerProgress');
-        const miniProgress = document.getElementById('timerMiniProgress');
-        const footer = document.getElementById('timerFooter');
-        if (!display || !activeSession) return;
-
-        display.textContent = fmtHMS(remaining);
-        display.classList.toggle('finished', remaining <= 0);
-
-        if (remaining <= 0) {
-          status.textContent = 'Готово!';
-          status.style.background = 'rgba(76,175,80,.15)';
-          status.style.color = 'var(--green)';
-          status.style.borderColor = 'var(--green)';
-          progress.style.width = '100%';
-          if (miniProgress) miniProgress.style.width = '100%';
-          footer.textContent = 'Блюдо готово!';
-        } else {
-          status.textContent = 'Активен';
-          status.style.background = '';
-          status.style.color = '';
-          status.style.borderColor = '';
-          const total = activeSession.base_duration_ms || 1;
-          const pct = Math.max(0, Math.min(100, (1 - remaining / total) * 100));
-          progress.style.width = pct + '%';
-          if (miniProgress) miniProgress.style.width = pct + '%';
-          const end = new Date(activeSession.finish_at);
-          footer.textContent = 'Окончание в ' +
-            end.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        }
-      }
-
-      function renderCooldown() {
-        const btn = document.getElementById('btnSpeedup');
-        const cdBox = document.getElementById('speedupCooldown');
-        const cdTimer = document.getElementById('cdTimer');
-        if (!btn || !activeSession) return;
-
-        if (!activeSession.speedup_used_at) {
-          btn.disabled = false;
-          cdBox.style.display = 'none';
-          return;
-        }
-
-        const elapsed = Date.now() - new Date(activeSession.speedup_used_at).getTime();
-        const left = SPEEDUP_COOLDOWN_MS - elapsed;
-
-        if (left > 0) {
-          btn.disabled = true;
-          cdBox.style.display = 'block';
-          const m = Math.floor(left / 60000);
-          const s = Math.ceil((left % 60000) / 1000);
-          cdTimer.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-        } else {
-          btn.disabled = false;
-          cdBox.style.display = 'none';
-        }
-      }
-
-      function closeTimer() {
-        document.getElementById('timerWidget')?.classList.remove('active');
-      }
-
-      return { init, start, applySpeedup, cancel, adjustTime, closeTimer };
+      return { init, start, applySpeedup, cancel, saveAdjustedTime, confirmCancelTimer };
     })();
 
-    window.startTimerFromTable = function(dish, t1, t2, t3, qty) {
-      const timeStr = String(qty) === '1' ? t1 : String(qty) === '2' ? t2 : t3;
-      CookingSync.start(dish, timeStr);
+    window.startTimerFromTable = async function(name, t1, t2, t3, qty) {
+      const timeStr = qty === '1' ? t1 : qty === '2' ? t2 : t3;
+      await CookingSync.start(name, timeStr);
     };
-    window.applySpeedup = function() { CookingSync.applySpeedup(); };
-    window.confirmCancelTimer = function() { closeCancelModal(); CookingSync.cancel(); };
-    window.saveAdjustedTime = function() {
-      const h = parseInt(document.getElementById('adjustHours').value) || 0;
-      const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
-      const resetCd = document.getElementById('adjustCooldown').checked;
-      CookingSync.adjustTime(h, m, resetCd);
-    };
-    window.closeTimer = function(e) { if (e) e.stopPropagation(); CookingSync.closeTimer(); };
 
-    async function requestNotificationPermission() {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        alert('Твой браузер не поддерживает push-уведомления.');
-        return;
-      }
-
-      try {
-        const reg = await navigator.serviceWorker.register('./sw.js');
-        console.log('[Push] SW registered', reg);
-
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') {
-          alert('Ты отклонил уведомления.');
-          return;
-        }
-
-        const sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array('BFo5gT-qi9R_YZ8LW9vCh_Gkbnjv26XQLnR81mFOPUT5__q-s1ksWBwllskZpLlp9WDL1xMucIbdVCWbyuhhr8s')
-        });
-
-        const subJson = sub.toJSON();
-        
-        const { data: { user } } = await window.supabase.auth.getUser();
-        if (!user) {
-          alert('Войди в аккаунт, чтобы получать уведомления.');
-          return;
-        }
-
-        const { error } = await window.supabase.from('push_subscriptions').upsert({
-          user_id: user.id,
-          endpoint: subJson.endpoint,
-          p256dh: subJson.keys.p256dh,
-          auth: subJson.keys.auth
-        }, { onConflict: 'user_id,endpoint' });
-
-        if (error) {
-          console.error('[Push] Ошибка сохранения', error);
-          alert('Ошибка сохранения подписки: ' + error.message);
-        } else {
-          alert('Уведомления включены!');
-          document.getElementById('btnNotify').style.color = 'var(--green)';
-        }
-      } catch (err) {
-        console.error('[Push] Ошибка', err);
-        alert('Ошибка: ' + err.message);
-      }
-    }
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - base64String.length % 4) % 4);
-      const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-      const rawData = window.atob(base64);
-      const outputArray = new Uint8Array(rawData.length);
-      for (let i = 0; i < rawData.length; ++i) {
-        outputArray[i] = rawData.charCodeAt(i);
-      }
-      return outputArray;
-    }
-
-    buildTables();
-
-    (async function waitForSupabase() {
-      while (!window.supabase) await new Promise(r => setTimeout(r, 50));
+    document.addEventListener('supabase-ready', () => {
       CookingSync.init();
-    })();
+    });
+
+    if (window.supabase) {
+      CookingSync.init();
+    }
+
+    function requestNotificationPermission() {
+      if ('Notification' in window) {
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') {
+            alert('Уведомления включены!');
+          }
+        });
+      }
+    }
+
+    window.requestNotificationPermission = requestNotificationPermission;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildTables();
+      if (localStorage.getItem('activeTableTab')) {
+        const tabId = localStorage.getItem('activeTableTab');
+        const btn = document.querySelector(`.tab-toggle[onclick*="${tabId}"]`);
+        if (btn) switchTableTab(tabId, btn);
+      }
+    });
+
+    window.closeTimer = function() { document.getElementById('timerWidget').classList.remove('active'); };
   </script>
 </body>
 </html>
