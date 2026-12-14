@@ -1081,6 +1081,65 @@
       }
     }
     const TIMER_ROW_ID = 'global';
+    const COOLDOWN_ROW_ID = 'global';
+    const COOLDOWN_STORAGE_KEY = 'lm_speedup_cooldown_until';
+    let speedupCooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
+
+    async function pushSpeedupCooldownToCloud() {
+      if (!supabaseClient || !speedupCooldownUntil) return;
+      const { error } = await supabaseClient.from('site_speedup_cooldown').upsert({
+        id: COOLDOWN_ROW_ID,
+        cooldown_until: new Date(speedupCooldownUntil).toISOString(),
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (error) {
+        console.error('Ошибка сохранения КД ускорения:', error);
+        syncDiag('ОШИБКА СОХРАНЕНИЯ КД: ' + error.message);
+      }
+    }
+
+    async function pullSpeedupCooldownFromCloud() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient.from('site_speedup_cooldown')
+        .select('cooldown_until').eq('id', COOLDOWN_ROW_ID).maybeSingle();
+      if (error) {
+        console.warn('Не удалось загрузить КД ускорения:', error);
+        return;
+      }
+      if (data && data.cooldown_until) {
+        const cloudUntil = Date.parse(data.cooldown_until) || 0;
+        // Берём более поздний срок, чтобы локальное состояние не отменило общий КД.
+        speedupCooldownUntil = Math.max(speedupCooldownUntil, cloudUntil);
+        localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+        updateSpeedupCooldownUI();
+      }
+    }
+
+    function updateSpeedupCooldownUI() {
+      const btn = document.getElementById('btnSpeedup');
+      const box = document.getElementById('speedupCooldown');
+      const cd = document.getElementById('cdTimer');
+      if (!btn || !box || !cd) return;
+      const left = Math.max(0, speedupCooldownUntil - Date.now());
+      if (left > 0) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Ускорение на перезарядке';
+        box.style.display = 'block';
+        const total = Math.ceil(left / 1000);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const sec = total % 60;
+        cd.textContent = h > 0
+          ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
+          : `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+      } else {
+        speedupCooldownUntil = 0;
+        localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+        btn.disabled = false;
+        btn.textContent = '⚡ Ускорить готовку';
+        box.style.display = 'none';
+      }
+    }
 
     async function runSyncDiagnostic() {
       if (!supabaseClient) { syncDiag('ОШИБКА: клиент Supabase не создан.'); return; }
@@ -1198,6 +1257,17 @@
             }
           }
         )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'site_speedup_cooldown', filter: 'id=eq.global' },
+          (payload) => {
+            if (payload.new && payload.new.cooldown_until) {
+              speedupCooldownUntil = Date.parse(payload.new.cooldown_until) || 0;
+              localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+              updateSpeedupCooldownUI();
+            }
+          }
+        )
         .subscribe((status, err) => {
           console.log('Realtime status:', status, err);
         });
@@ -1274,11 +1344,13 @@
       document.getElementById('timerDisplay').classList.remove('finished');
       document.getElementById('timerStatus').textContent = 'Активен';
       updateTimerDisplay();
+      updateSpeedupCooldownUI();
     }
 
     function startTimerTick() {
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
+        updateSpeedupCooldownUI();
         if (!currentTimer) return;
         const remaining = currentTimer.endTime - Date.now();
         if (remaining <= 0) {
@@ -1364,18 +1436,24 @@
     };
 
     // === УСКОРЕНИЕ: -15% времени + синхронизация на оба устройства ===
-    window.applySpeedup = function() {
+    window.applySpeedup = async function() {
       if (!currentTimer) return;
+      if (speedupCooldownUntil > Date.now()) {
+        updateSpeedupCooldownUI();
+        return;
+      }
       const remaining = currentTimer.endTime - Date.now();
       if (remaining <= 0) return;
 
       const savedMs = Math.round(remaining * 0.15);
       currentTimer.endTime -= savedMs;
       currentTimer.duration = Math.max(1000, currentTimer.duration - savedMs);
+      speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
+      localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
       localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
-      pushTimerToCloud(currentTimer); // ПК сразу получит новое endTime через Realtime
+      updateSpeedupCooldownUI();
+      await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
 
-      // обновить визуал
       const countEl = document.getElementById('speedupCount');
       const savedEl = document.getElementById('speedupSaved');
       if (countEl) {
@@ -1386,7 +1464,6 @@
         const totalMin = Math.round(savedMs / 60000);
         savedEl.textContent = `Сэкономлено: ${totalMin} мин`;
       }
-
       updateTimerDisplay();
     };
 
@@ -1411,6 +1488,8 @@
     restoreAccordions();
     loadSavedTimer();
     syncFromCloud();
+    pullSpeedupCooldownFromCloud();
+    updateSpeedupCooldownUI();
     subscribeTimerRealtime();
   </script>
 </body>
