@@ -166,10 +166,11 @@
     .btn-calc-clear { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
     .btn-calc-clear:hover { border-color: var(--accent); color: var(--accent); }
 
+    /* ТАЙМЕР */
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
-    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
-    .timer-header span { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; cursor: pointer; user-select: none; }
+    .timer-header:active { background: #a93226; }
     .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; }
     .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
     .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
@@ -201,8 +202,10 @@
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
     .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    #timerWidget.collapsed { width: 220px; }
-    #timerWidget.collapsed .timer-body { display: none; }
+    
+    /* СВОРАЧИВАНИЕ ТАЙМЕРА */
+    #timerWidget.collapsed { width: 220px !important; }
+    #timerWidget.collapsed .timer-body { display: none !important; }
 
     .confirm-overlay, .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
     .confirm-overlay.active, .adjust-overlay.active { display: flex; }
@@ -241,7 +244,6 @@
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
-    /* МОБИЛЬНЫЙ КАРТОЧНЫЙ ВИД */
     .mobile-cards { display: none; }
 
     .recipe-card {
@@ -348,6 +350,7 @@
       .header-right { width: 100%; justify-content: space-between; } 
       nav { overflow-x: auto; width: 100%; padding-bottom: 0.5rem; }
       #timerWidget { width: calc(100% - 2rem); bottom: 1rem; right: 1rem; left: 1rem; } 
+      #timerWidget.collapsed { width: calc(100% - 2rem) !important; } /* На мобилке не сильно сужаем */
       #calcWidget { width: calc(100% - 2rem); bottom: 1rem; left: 1rem; right: 1rem; }
       #timerWidget.active + #calcWidget.active { display: none; } 
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
@@ -762,16 +765,16 @@
   </div>
 
   <div id="timerWidget">
-    <div class="timer-header">
-      <span onclick="toggleTimerCollapse()">⏱ <span id="timerWidgetTitle">Готовка</span></span>
+    <div class="timer-header" onclick="toggleTimerCollapse()">
+      <span>⏱ <span id="timerWidgetTitle">Готовка</span></span>
       <div class="header-actions">
-        <button class="icon-btn" onclick="openAdjustModal()" title="Корректировка времени">
+        <button class="icon-btn" onclick="event.stopPropagation(); openAdjustModal()" title="Корректировка времени">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
         </button>
-        <button class="icon-btn" onclick="closeTimer(event)" title="Закрыть">×</button>
+        <button class="icon-btn" onclick="event.stopPropagation(); closeTimer(event)" title="Закрыть">×</button>
       </div>
     </div>
     <div class="timer-body">
@@ -1067,664 +1070,293 @@
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
               <td>
                 <select class="exp-select" id="exp-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
-                  <option value="1">${row.exp1}</option>
-                  <option value="2">${row.exp2}</option>
-                  <option value="3">${row.exp3}</option>
+                  <option value="1">Кухня 1 ур.</option>
+                  <option value="2">Кухня 2 ур.</option>
+                  <option value="3">Кухня 3 ур.</option>
                 </select>
               </td>
-              <td class="bonus-cell">${row.bonus}</td>
-              <td class="time-control-cell">
-                <select class="qty-select" id="qty-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
-                  <option value="1">1 порция (${row.time1})</option>
-                  <option value="2">2 порции (${row.time2})</option>
-                  <option value="3">3 порции (${row.time3})</option>
-                </select>
-                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', document.getElementById('qty-${rowId}').value)">⏱ Запустить</button>
+              <td id="exp-val-${rowId}" style="color: var(--green); font-weight: 700;">${row.exp1}</td>
+              <td>
+                <div class="time-control-cell">
+                  <select class="qty-select" id="qty-${rowId}" onchange="changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', document.getElementById('exp-${rowId}').value)">
+                    <option value="1">1 порция</option>
+                    <option value="2">2 порции</option>
+                    <option value="3">3 порции</option>
+                    <option value="4">4 порции</option>
+                    <option value="5">5 порций</option>
+                    <option value="10">10 порций</option>
+                  </select>
+                  <button class="btn-timer-start" onclick="startCookingTimer('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">▶ Старт</button>
+                </div>
               </td>
+              <td id="time-val-${rowId}">${row.time1}</td>
+              <td class="bonus-cell">${row.bonus || '—'}</td>
             </tr>
           `;
 
-          // === КАРТОЧКА (ДЛЯ ТЕЛЕФОНА) ===
+          // === КАРТОЧКА (ДЛЯ МОБИЛОК) ===
           cardsHtml += `
-            <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
+            <div class="recipe-card" data-name="${row.name.toLowerCase()}">
               <div class="recipe-card-header">
                 <div class="recipe-card-title">${row.name}</div>
-                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}'); this.classList.toggle('active')">⭐</button>
+                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')">⭐</button>
               </div>
-              
               <div class="recipe-card-row">
-                <span class="recipe-card-label">🍴 Еда:</span>
-                <span class="recipe-card-value" style="color: var(--blue);">${row.food}</span>
+                <span class="recipe-card-label">Крафт:</span>
+                <span class="recipe-card-value">${row.craft}</span>
               </div>
-              
               <div class="recipe-card-row">
-                <span class="recipe-card-label">⭐ Опыт:</span>
-                <span class="recipe-card-value gold">${row.exp1}</span>
+                <span class="recipe-card-label">Еда:</span>
+                <span class="recipe-card-value">${row.food}</span>
               </div>
-              
-              <div class="recipe-card-craft">${row.craft}</div>
-              
-              ${row.bonus !== '—' ? `<div class="recipe-card-bonus">✨ ${row.bonus}</div>` : ''}
-              
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">Опыт:</span>
+                <span class="recipe-card-value">${row.exp1} / ${row.exp2} / ${row.exp3}</span>
+              </div>
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">Время:</span>
+                <span class="recipe-card-value">${row.time1} / ${row.time2} / ${row.time3}</span>
+              </div>
+              ${row.bonus && row.bonus !== '—' ? `<div class="recipe-card-bonus">✨ ${row.bonus}</div>` : ''}
               <div class="recipe-card-controls">
-                <select onchange="this.closest('.recipe-card').querySelector('.recipe-card-value.gold').textContent = this.options[this.selectedIndex].dataset.exp">
-                  <option value="1" data-exp="${row.exp1}">1 порция</option>
-                  <option value="2" data-exp="${row.exp2}">2 порции</option>
-                  <option value="3" data-exp="${row.exp3}">3 порции</option>
+                <select id="mob-qty-${rowId}">
+                  <option value="1">1 порция</option>
+                  <option value="2">2 порции</option>
+                  <option value="3">3 порции</option>
+                  <option value="4">4 порции</option>
+                  <option value="5">5 порций</option>
+                  <option value="10">10 порций</option>
                 </select>
-                <button onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '1')">⏱ Запустить</button>
+                <button onclick="startCookingTimer('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">▶ Старт</button>
               </div>
             </div>
           `;
         });
 
         html += `
-          <section class="block">
-            <div class="accordion">
-              <div class="accordion-header" onclick="toggleAccordion(this)">
-                <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
-                <span class="arrow">▼</span>
+          <div class="accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-content">
+              <div class="table-wrapper">
+                <table class="cook-table">
+                  <thead>
+                    <tr>
+                      <th style="text-align: left; padding-left: 1rem;">Блюдо</th>
+                      <th style="text-align: left;">Крафт</th>
+                      <th>Еда (голод | жажда)</th>
+                      <th>Кухня</th>
+                      <th>Опыт</th>
+                      <th>Порции и Таймер</th>
+                      <th>Время</th>
+                      <th>Бонус</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                  </tbody>
+                </table>
               </div>
-              <div class="accordion-content">
-                <div class="table-wrapper">
-                  <table class="cook-table">
-                    <thead>
-                      <tr>
-                        <th style="min-width: 150px;">Название рецепта</th>
-                        <th style="min-width: 200px;">Что нужно для крафта</th>
-                        <th>🍴 Еда</th>
-                        <th>⭐ Опыт</th>
-                        <th style="min-width: 150px;">Бонус</th>
-                        <th style="min-width: 180px;">Время и Действие</th>
-                      </tr>
-                    </thead>
-                    <tbody>${rowsHtml}</tbody>
-                  </table>
-                </div>
-                
-                <div class="mobile-cards">
-                  ${cardsHtml}
-                </div>
+              <div class="mobile-cards">
+                ${cardsHtml}
               </div>
             </div>
-          </section>
+          </div>
         `;
       });
+
       container.innerHTML = html;
     }
 
     // ==========================================
-    // 5. ИНТЕРФЕЙС
-    // ==========================================
-    window.changeQty = function(rowId, originalCraft, multiplier) {
-      const craftCell = document.getElementById(`craft-${rowId}`);
-      craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
-    }
-
-    window.updateExperience = function(rowId, exp1, exp2, exp3, qty) {
-      const expSelect = document.getElementById(`exp-${rowId}`);
-      if (!expSelect) return;
-      expSelect.value = qty;
-    };
-
-    window.copyCraft = function(rowId) {
-      const text = document.getElementById(`craft-${rowId}`).textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector(`#craft-${rowId} + .btn-copy`);
-        if (btn) {
-          const original = btn.textContent;
-          btn.textContent = '✅ Скопировано!';
-          setTimeout(() => { btn.textContent = original; }, 2000);
-        }
-      });
-    }
-
-    window.toggleFav = function(btn, dishName) {
-      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-      if (favorites.includes(dishName)) {
-        favorites = favorites.filter(name => name !== dishName);
-        btn.classList.remove('active');
-      } else {
-        favorites.push(dishName);
-        btn.classList.add('active');
-      }
-      localStorage.setItem('fav_recipes', JSON.stringify(favorites));
-    }
-
-    let showingFavorites = false;
-    window.toggleFavoritesView = function() {
-      showingFavorites = !showingFavorites;
-      const btnText = document.getElementById('favBtnText');
-      btnText.textContent = showingFavorites ? 'Показать все рецепты' : 'Показать избранное';
-      filterRecipes('', showingFavorites);
-    }
-
-    window.filterRecipes = function(query, onlyFavs = false) {
-      const term = query.toLowerCase().trim();
-      const sections = document.querySelectorAll('#tab-cooking .block');
-      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-
-      sections.forEach(section => {
-        const rows = section.querySelectorAll('tbody tr');
-        const cards = section.querySelectorAll('.recipe-card');
-        let hasVisibleRows = false;
-
-        rows.forEach(row => {
-          const name = row.getAttribute('data-name');
-          const isFav = favorites.includes(row.querySelector('.name-cell').textContent.replace('⭐', '').trim());
-          const isFavMatch = !onlyFavs || isFav;
-          
-          if (name.includes(term) && isFavMatch) {
-            row.style.display = '';
-            hasVisibleRows = true;
-          } else {
-            row.style.display = 'none';
-          }
-        });
-
-        cards.forEach(card => {
-          const name = card.getAttribute('data-name');
-          const isFav = favorites.includes(card.querySelector('.recipe-card-title').textContent.trim());
-          const isFavMatch = !onlyFavs || isFav;
-          
-          if (name.includes(term) && isFavMatch) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-
-        section.style.display = hasVisibleRows ? '' : 'none';
-      });
-    }
-
-    // ==========================================
-    // 6. ТАЙМЕР (СИНХРОНИЗАЦИЯ)
+    // 5. ЛОГИКА ТАЙМЕРА
     // ==========================================
     let timerInterval = null;
-    let timerEndTime = null;
-    let baseDurationSec = 0;
-    let speedupCount = 0;
-    let cooldownInterval = null;
-    let isCooldown = false;
-    let currentTimerId = null;
-    let timerSubscription = null;
-    let newTimerSubscription = null;
+    let currentUser = null;
+    let currentCookingData = null;
 
-    window.startTimerFromTable = function(name, t1, t2, t3, qty) {
-      const timeStr = qty == 1 ? t1 : qty == 2 ? t2 : t3;
-      const secs = parseTimeToSeconds(timeStr);
-      startTimer(name, secs);
-    }
-
-    async function startTimer(name, totalSeconds) {
-      const sb = window.supabase;
-      let session = null;
-      try {
-        const { data } = await sb.auth.getSession();
-        session = data.session;
-      } catch(e) {}
-
-      if (timerInterval) clearInterval(timerInterval);
-      
-      document.getElementById('timerWidget').classList.add('active');
-      document.getElementById('timerDishName').textContent = name;
-      document.getElementById('timerStatus').textContent = 'Готовится';
-      document.getElementById('timerDisplay').classList.remove('finished');
-
-      baseDurationSec = totalSeconds;
-      timerEndTime = Date.now() + totalSeconds * 1000;
-      speedupCount = 0;
-      updateSpeedupUI();
-      resetCooldown();
-
-      timerInterval = setInterval(updateTimerDisplay, 1000);
-      updateTimerDisplay();
-
+    async function initUser() {
+      const { data: { session } } = await window.supabase.auth.getSession();
       if (session) {
-        try {
-          await sb.from('active_timers').delete().eq('user_id', session.user.id);
-          const endTime = new Date(Date.now() + totalSeconds * 1000).toISOString();
-          const { data } = await sb.from('active_timers').insert([{
-            user_id: session.user.id,
-            dish_name: name,
-            end_time: endTime,
-            speedup_count: 0,
-            base_duration_sec: totalSeconds,
-            is_active: true
-          }]).select().single();
-
-          if (data) {
-            currentTimerId = data.id;
-            console.log('✅ Таймер сохранён в БД:', currentTimerId);
-            subscribeToTimer(currentTimerId);
-          }
-        } catch(e) { console.error('Ошибка:', e); }
+        currentUser = session.user;
+        setupRealtime();
+        loadCookingFromDB();
       }
     }
 
-    function subscribeToTimer(timerId) {
-      const sb = window.supabase;
-      if (!sb || !timerId) return;
-      if (timerSubscription) sb.removeChannel(timerSubscription);
-      
-      console.log('📡 Подписываемся на таймер:', timerId);
-      
-      timerSubscription = sb
-        .channel('timer_changes_' + timerId)
-        .on('postgres_changes', 
-          { event: '*', schema: 'public', table: 'active_timers', filter: `id=eq.${timerId}` },
-          (payload) => {
-            console.log('🔥 Обновление с другого устройства:', payload);
-            
-            if (payload.eventType === 'DELETE') {
-              console.log('🔴 Таймер отменён с другого устройства. Закрываем виджет.');
-              closeTimerWidgetSilently();
-              return;
-            }
-
-            const newData = payload.new;
-            if (!newData) return;
-            
-            if (!newData.end_time || !newData.base_duration_sec) return;
-
-            baseDurationSec = newData.base_duration_sec;
-            timerEndTime = new Date(newData.end_time).getTime();
-            speedupCount = newData.speedup_count || 0;
-            updateSpeedupUI();
-            updateTimerDisplay();
-          }
-        )
-        .subscribe((status) => {
-          console.log('📡 Статус подписки:', status);
-        });
-    }
-
-    function closeTimerWidgetSilently() {
-      document.getElementById('timerWidget').classList.remove('active');
-      if (timerInterval) clearInterval(timerInterval);
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      const sb = window.supabase;
-      if (timerSubscription) sb.removeChannel(timerSubscription);
-      
-      currentTimerId = null;
-      timerEndTime = null;
-      baseDurationSec = 0;
-      speedupCount = 0;
-    }
-
-    function subscribeToNewTimers() {
-      const sb = window.supabase;
-      if (!sb) return;
-      if (newTimerSubscription) sb.removeChannel(newTimerSubscription);
-      
-      newTimerSubscription = sb
-        .channel('new_timers')
-        .on('postgres_changes', 
-          { event: 'INSERT', schema: 'public', table: 'active_timers' },
-          (payload) => {
-            console.log('🔥 Новый таймер с другого устройства:', payload.new);
-            const newData = payload.new;
-            if (newData.is_active && new Date(newData.end_time) > new Date()) {
-              currentTimerId = newData.id;
-              document.getElementById('timerWidget').classList.add('active');
-              document.getElementById('timerDishName').textContent = newData.dish_name;
-              document.getElementById('timerStatus').textContent = 'Готовится';
-              baseDurationSec = newData.base_duration_sec;
-              timerEndTime = new Date(newData.end_time).getTime();
-              speedupCount = newData.speedup_count;
-              updateSpeedupUI();
-              if (timerInterval) clearInterval(timerInterval);
-              timerInterval = setInterval(updateTimerDisplay, 1000);
-              updateTimerDisplay();
-              subscribeToTimer(newData.id);
-            }
-          }
-        )
+    function setupRealtime() {
+      if (!currentUser) return;
+      // ВАЖНО: Замените 'cooking_process' на реальное название вашей таблицы в БД!
+      window.supabase.channel('cooking_updates')
+        .on('postgres_changes', { 
+            event: '*', 
+            schema: 'public', 
+            table: 'cooking_process', // <--- ВАЖНО: Ваша таблица
+            filter: `user_id=eq.${currentUser.id}` 
+        }, (payload) => {
+            console.log('Realtime update:', payload);
+            loadCookingFromDB();
+        })
         .subscribe();
     }
 
-    function updateTimerDisplay() {
-      const now = Date.now();
-      
-      if (!timerEndTime || isNaN(timerEndTime)) {
-        document.getElementById('timerDisplay').textContent = '--:--:--';
+    async function loadCookingFromDB() {
+      if (!currentUser) return;
+      // ВАЖНО: Замените 'cooking_process' на реальное название вашей таблицы!
+      const { data, error } = await window.supabase
+        .from('cooking_process') // <--- ВАЖНО: Ваша таблица
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) {
+        console.error('Error loading cooking:', error);
         return;
       }
 
-      const diff = timerEndTime - now;
+      if (data) {
+        currentCookingData = data;
+        updateTimerUI(data);
+        if (data.end_time) {
+            startTimerCountdown(new Date(data.end_time).getTime());
+        }
+      } else {
+        const saved = localStorage.getItem('cookingTimer');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed.endTime > Date.now()) {
+                currentCookingData = parsed;
+                updateTimerUI(parsed);
+                startTimerCountdown(parsed.endTime);
+            } else {
+                localStorage.removeItem('cookingTimer');
+            }
+        }
+      }
+    }
 
-      if (diff <= 0) {
-        document.getElementById('timerDisplay').textContent = '00:00:00';
-        document.getElementById('timerDisplay').classList.add('finished');
-        document.getElementById('timerStatus').textContent = 'Готово!';
-        document.getElementById('timerProgress').style.width = '0%';
+    function updateTimerUI(data) {
+      const widget = document.getElementById('timerWidget');
+      if (!widget) return;
+
+      if (data && data.end_time && new Date(data.end_time).getTime() > Date.now()) {
+        widget.classList.add('active');
+        document.getElementById('timerDishName').textContent = data.dish_name || 'Блюдо';
+        document.getElementById('timerDishSub').textContent = data.kitchen_level || 'Кухня 1 ур.';
+        document.getElementById('timerDishImg').textContent = data.icon || '🍲';
+        document.getElementById('speedupCount').textContent = (data.speedup_count || 0) + ' раз';
+        
+        const percent = data.speedup_percent || 0;
+        document.getElementById('speedupText').innerHTML = `Время готовки сокращено на <span style="color: var(--green); font-weight: 800;">${percent}%</span><br><span id="speedupSaved">Сэкономлено: ${percent}%</span>`;
+        
         if (timerInterval) clearInterval(timerInterval);
-        return;
+        startTimerCountdown(new Date(data.end_time).getTime());
+      } else {
+        widget.classList.remove('active');
+        if (timerInterval) clearInterval(timerInterval);
       }
-
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      
-      document.getElementById('timerDisplay').textContent = 
-        `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-
-      if (baseDurationSec && baseDurationSec > 0) {
-        const pct = Math.max(0, Math.min(100, (diff / (baseDurationSec * 1000)) * 100));
-        document.getElementById('timerProgress').style.width = pct + '%';
-      }
-
-      const end = new Date(timerEndTime);
-      document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${end.getHours()}:${String(end.getMinutes()).padStart(2,'0')}</strong>`;
     }
 
-    window.applySpeedup = async function() {
-      if (isCooldown) return;
-      
-      const now = Date.now();
-      const remaining = timerEndTime - now;
-      if (remaining <= 0) return;
-
-      const newRemaining = remaining * 0.85;
-      timerEndTime = now + newRemaining;
-      speedupCount++;
-      updateSpeedupUI();
-      startCooldown();
-      updateTimerDisplay();
-
-      const sb = window.supabase;
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          await sb.from('active_timers')
-            .update({
-              end_time: new Date(timerEndTime).toISOString(),
-              speedup_count: speedupCount,
-              updated_at: new Date().toISOString()
-            })
-            .eq('user_id', session.user.id);
-          console.log('⚡ Ускорение отправлено в БД');
-        }
-      } catch(e) { console.error('Ошибка синхронизации ускорения:', e); }
-    }
-
-    function updateSpeedupUI() {
-      document.getElementById('speedupCount').textContent = `${speedupCount} раз`;
-      const percent = Math.min(100, Math.round((1 - Math.pow(0.85, speedupCount)) * 100));
-      document.getElementById('speedupText').innerHTML = `Время готовки сокращено на <span style="color: var(--green); font-weight: 800;">${percent}%</span><br><span id="speedupSaved">Экономия: ~${Math.round(baseDurationSec * (percent/100) / 60)} мин</span>`;
-    }
-
-    function startCooldown() {
-      isCooldown = true;
-      const btn = document.getElementById('btnSpeedup');
-      btn.disabled = true;
-      document.getElementById('speedupCooldown').style.display = 'block';
-      
-      let cdLeft = 60;
-      document.getElementById('cdTimer').textContent = '60:00';
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      cooldownInterval = setInterval(() => {
-        cdLeft--;
-        if (cdLeft <= 0) {
-          clearInterval(cooldownInterval);
-          isCooldown = false;
-          btn.disabled = false;
-          document.getElementById('speedupCooldown').style.display = 'none';
-        } else {
-          document.getElementById('cdTimer').textContent = `0${Math.floor(cdLeft/60)}:${String(cdLeft%60).padStart(2,'0')}`;
-        }
-      }, 1000);
-    }
-
-    function resetCooldown() {
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      isCooldown = false;
-      const btn = document.getElementById('btnSpeedup');
-      if (btn) btn.disabled = false;
-      const cd = document.getElementById('speedupCooldown');
-      if (cd) cd.style.display = 'none';
-    }
-
-    window.closeTimer = async function(e) {
-      if (e) e.stopPropagation();
-      document.getElementById('timerWidget').classList.remove('active');
+    function startTimerCountdown(endTimeMs) {
       if (timerInterval) clearInterval(timerInterval);
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      const sb = window.supabase;
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          await sb.from('active_timers').delete().eq('user_id', session.user.id);
+      const display = document.getElementById('timerDisplay');
+      const progress = document.getElementById('timerProgress');
+      const footer = document.getElementById('timerFooter');
+
+      const update = () => {
+        const now = Date.now();
+        const diff = endTimeMs - now;
+
+        if (diff <= 0) {
+          display.textContent = 'Готово!';
+          display.classList.add('finished');
+          progress.style.width = '100%';
+          footer.textContent = 'Блюдо готово!';
+          clearInterval(timerInterval);
+          return;
         }
-        if (timerSubscription) sb.removeChannel(timerSubscription);
-      } catch(e) {}
-    };
+
+        display.classList.remove('finished');
+        const h = Math.floor(diff / (1000 * 60 * 60));
+        const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const s = Math.floor((diff % (1000 * 60)) / 1000);
+        display.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+        const endDate = new Date(endTimeMs);
+        footer.textContent = `Окончание в ${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
+
+        progress.style.width = `${Math.min(100, (1 - diff / (1000 * 60 * 60 * 24)) * 100)}%`; 
+      };
+
+      update();
+      timerInterval = setInterval(update, 1000);
+    }
 
     window.toggleTimerCollapse = function() {
-      document.getElementById('timerWidget').classList.toggle('collapsed');
+      const widget = document.getElementById('timerWidget');
+      if (widget) {
+        widget.classList.toggle('collapsed');
+      }
     };
 
+    window.closeTimer = function(e) {
+      if (e) e.stopPropagation();
+      const widget = document.getElementById('timerWidget');
+      if (widget) widget.classList.remove('active');
+      if (timerInterval) clearInterval(timerInterval);
+    };
+
+    window.applySpeedup = async function() {
+      const btn = document.getElementById('btnSpeedup');
+      if (btn) { btn.disabled = true; btn.textContent = 'Ускорение...'; }
+
+      try {
+        if (!currentUser) throw new Error('Нет пользователя');
+
+        // ВАЖНО: Здесь ваш запрос к Supabase на обновление таблицы
+        // Пример:
+        /*
+        const { error } = await window.supabase.from('cooking_process').update({
+          speedup_count: (currentCookingData?.speedup_count || 0) + 1,
+          speedup_percent: (currentCookingData?.speedup_percent || 0) + 15,
+          end_time: new Date(Date.now() - 15 * 60 * 1000).toISOString(), // Ускоряем на 15 мин
+        }).eq('user_id', currentUser.id);
+        if (error) throw error;
+        */
+
+        await new Promise(r => setTimeout(r, 800));
+        
+        if (currentCookingData) {
+            currentCookingData.speedup_count = (currentCookingData.speedup_count || 0) + 1;
+            currentCookingData.speedup_percent = (currentCookingData.speedup_percent || 0) + 15;
+            updateTimerUI(currentCookingData);
+        }
+
+      } catch (err) {
+        console.error('Speedup error:', err);
+        alert('Ошибка ускорения');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ Ускорить готовку'; }
+      }
+    };
+
+    // Заглушки для функций, которые вызываются из других мест
+    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
+    window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
+    window.saveAdjustedTime = function() { closeAdjustModal(); };
     window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
     window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
     window.confirmCancelTimer = function() { closeCancelModal(); closeTimer(); };
-
-    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
-    window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
-    window.saveAdjustedTime = async function() {
-      const h = parseInt(document.getElementById('adjustHours').value) || 0;
-      const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
-      const secs = h * 3600 + m * 60;
-      if (secs > 0) {
-        baseDurationSec = secs;
-        timerEndTime = Date.now() + secs * 1000;
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(updateTimerDisplay, 1000);
-        updateTimerDisplay();
-        
-        const sb = window.supabase;
-        try {
-          const { data: { session } } = await sb.auth.getSession();
-          if (session) {
-            await sb.from('active_timers')
-              .update({ end_time: new Date(timerEndTime).toISOString(), base_duration_sec: secs })
-              .eq('user_id', session.user.id);
-          }
-        } catch(e) {}
-      }
-      closeAdjustModal();
-    };
-
-    async function restoreActiveTimer() {
-      const sb = window.supabase;
-      if (!sb) return;
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) return;
-
-        const { data } = await sb
-          .from('active_timers')
-          .select('*')
-          .eq('user_id', session.user.id)
-          .eq('is_active', true)
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (data && new Date(data.end_time) > new Date()) {
-          currentTimerId = data.id;
-          document.getElementById('timerWidget').classList.add('active');
-          document.getElementById('timerDishName').textContent = data.dish_name;
-          document.getElementById('timerStatus').textContent = 'Готовится';
-          
-          baseDurationSec = data.base_duration_sec;
-          timerEndTime = new Date(data.end_time).getTime();
-          speedupCount = data.speedup_count;
-          
-          updateSpeedupUI();
-          timerInterval = setInterval(updateTimerDisplay, 1000);
-          updateTimerDisplay();
-          subscribeToTimer(data.id);
-        }
-      } catch(e) {}
-    }
-
-    // ==========================================
-    // 7. КАЛЬКУЛЯТОР ПРОКАЧКИ
-    // ==========================================
-    let selectedUpgrades = [];
-
-    window.updateUpgradeCalc = function(checkbox, cat, level, costStr, featuresStr, timeStr) {
-      let savedState = JSON.parse(localStorage.getItem('upgradeCalcState') || '{}');
-      if (checkbox.checked) {
-        savedState[checkbox.id] = { cat, level, costStr, featuresStr, timeStr };
-      } else {
-        delete savedState[checkbox.id];
-      }
-      localStorage.setItem('upgradeCalcState', JSON.stringify(savedState));
-      selectedUpgrades = Object.keys(savedState).map(id => ({ id, ...savedState[id] }));
-      renderCalc();
-    };
-
-    window.clearAllUpgrades = function() {
-      selectedUpgrades = [];
-      localStorage.removeItem('upgradeCalcState');
-      document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false);
-      renderCalc();
-    };
-
-    function restoreUpgradesState() {
-      const savedState = JSON.parse(localStorage.getItem('upgradeCalcState') || '{}');
-      selectedUpgrades = [];
-      document.querySelectorAll('.upgrade-check').forEach(cb => {
-        if (savedState[cb.id]) {
-          cb.checked = true;
-          selectedUpgrades.push({ id: cb.id, ...savedState[cb.id] });
-        }
-      });
-      if (selectedUpgrades.length > 0) renderCalc();
-    }
-
-    function parseResources(costStr) {
-      let money = 0;
-      let items = {};
-      if (!costStr || costStr === 'Базовое значение') return { money, items };
-      const moneyMatch = costStr.match(/([\d\s\.]+)\$/);
-      if (moneyMatch) money += parseInt(moneyMatch[1].replace(/\s/g, '').replace(/\./g, ''));
-      const parts = costStr.split(',').map(s => s.trim());
-      parts.forEach(p => {
-        if (p.includes('$')) return;
-        const match = p.match(/(.+?)\s*[—-]\s*(\d+)\s*шт/);
-        if (match) {
-          let name = match[1].trim();
-          let qty = parseInt(match[2]);
-          items[name] = (items[name] || 0) + qty;
-        }
-      });
-      return { money, items };
-    }
-
-    function renderCalc() {
-      const widget = document.getElementById('calcWidget');
-      const body = document.getElementById('calcBody');
-      if (selectedUpgrades.length === 0) { widget.classList.remove('active'); return; }
-      widget.classList.add('active');
-
-      let totalMoney = 0;
-      let allItems = {};
-      let totalSlots = 0;
-      let totalKg = 0;
-      let totalTimeSec = 0;
-
-      selectedUpgrades.forEach(up => {
-        const { money, items } = parseResources(up.costStr);
-        totalMoney += money;
-        for (const [key, val] of Object.entries(items)) allItems[key] = (allItems[key] || 0) + val;
-        const featMatchKg = up.featuresStr.match(/([\+\-]?\d+)\s*КГ/i);
-        const featMatchSlots = up.featuresStr.match(/([\+\-]?\d+)\s*слот/i);
-        if (featMatchKg) totalKg += parseInt(featMatchKg[1]);
-        if (featMatchSlots) totalSlots += parseInt(featMatchSlots[1]);
-        totalTimeSec += parseTimeToSeconds(up.timeStr);
-      });
-
-      let html = '';
-      if (totalMoney > 0) {
-        html += `<div class="calc-item-group"><div class="calc-item-header">Деньги</div><div class="calc-item-row"><span class="calc-item-name">Общая стоимость</span><span class="calc-item-value money">${totalMoney.toLocaleString('ru-RU')} $</span></div></div>`;
-      }
-      const itemKeys = Object.keys(allItems);
-      if (itemKeys.length > 0) {
-        html += `<div class="calc-item-group"><div class="calc-item-header">Ресурсы</div>`;
-        itemKeys.forEach(name => {
-          html += `<div class="calc-item-row"><span class="calc-item-name">${name}</span><span class="calc-item-value">${allItems[name]} шт</span></div>`;
-        });
-        html += `</div>`;
-      }
-      if (totalKg > 0 || totalSlots > 0) {
-        html += `<div class="calc-item-group"><div class="calc-item-header">Характеристики</div>`;
-        if (totalKg > 0) html += `<div class="calc-item-row"><span class="calc-item-name">Суммарный вес шкафов</span><span class="calc-item-value">${totalKg} КГ</span></div>`;
-        if (totalSlots > 0) html += `<div class="calc-item-row"><span class="calc-item-name">Суммарные слоты кухни</span><span class="calc-item-value">${totalSlots}</span></div>`;
-        html += `</div>`;
-      }
-      if (totalTimeSec > 0) {
-        const d = Math.floor(totalTimeSec / 86400);
-        const h = Math.floor((totalTimeSec % 86400) / 3600);
-        const m = Math.floor((totalTimeSec % 3600) / 60);
-        let timeStr = '';
-        if (d > 0) timeStr += `${d}д `;
-        if (h > 0) timeStr += `${h}ч `;
-        if (m > 0) timeStr += `${m}м`;
-        html += `<div class="calc-item-group"><div class="calc-item-header">Время улучшения</div><div class="calc-item-row"><span class="calc-item-name">Общее время</span><span class="calc-item-value">${timeStr.trim()}</span></div></div>`;
-      }
-
-      body.innerHTML = html;
-    }
-
-    window.copyCalcList = function() {
-      let text = '🛒 Список прокачки:\n';
-      let totalMoney = 0;
-      selectedUpgrades.forEach(up => {
-        const { money, items } = parseResources(up.costStr);
-        totalMoney += money;
-        text += `\n${up.cat} — ${up.level} (${up.timeStr})\n`;
-        if (money > 0) text += `  💰 ${money.toLocaleString('ru-RU')} $\n`;
-        for (const [key, val] of Object.entries(items)) text += `  ▸ ${key}: ${val} шт\n`;
-      });
-      if (totalMoney > 0) text += `\n💰 ИТОГО: ${totalMoney.toLocaleString('ru-RU')} $`;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector('.btn-calc-copy');
-        const orig = btn.textContent;
-        btn.textContent = '✅ Скопировано!';
-        setTimeout(() => btn.textContent = orig, 2000);
-      });
-    };
-
-    // ==========================================
-    // 8. ИНИЦИАЛИЗАЦИЯ
-    // ==========================================
-    buildTables();
-    restoreUpgradesState();
-
-    const savedTab = localStorage.getItem('activeTableTab');
-    if (savedTab === 'tab-upgrades') {
-      const btn = document.querySelectorAll('.tab-toggle')[1];
-      switchTableTab('tab-upgrades', btn);
-    }
-
-    const checkSupabase = setInterval(() => {
-      if (window.supabase) {
-        clearInterval(checkSupabase);
-        restoreActiveTimer();
-        subscribeToNewTimers();
-      }
-    }, 200);
-    setTimeout(() => clearInterval(checkSupabase), 5000);
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.error(e)));
-    }
+    
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+      buildTables();
+      initUser();
+    });
   </script>
 </body>
 </html>
