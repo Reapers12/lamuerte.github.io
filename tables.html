@@ -1218,6 +1218,15 @@
         .channel('timer_realtime')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'cooking_timers', filter: `user_id=eq.${currentUserId}` }, payload => {
           const newData = payload.new;
+          
+          // Если запись удалена (payload.eventType === 'DELETE')
+          if (payload.eventType === 'DELETE') {
+             document.getElementById('timerWidget').classList.remove('active');
+             if (timerInterval) clearInterval(timerInterval);
+             timerEndTime = null;
+             return;
+          }
+
           if (newData) {
             if (newData.end_time <= Date.now()) {
               // Таймер закончился
@@ -1230,10 +1239,6 @@
               updateTimerUI(newData.dish_name);
               if (!timerInterval) startTimerTick();
             }
-          } else {
-            // Запись удалена (отмена таймера)
-            document.getElementById('timerWidget').classList.remove('active');
-            if (timerInterval) clearInterval(timerInterval);
           }
         })
         .subscribe();
