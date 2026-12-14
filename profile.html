@@ -801,12 +801,73 @@
         setTimeout(() => { body.style.height = 'auto'; }, 300);
       }
     };
+    let androidRegistration = Promise.resolve();
+    let androidDeviceToken = null;
+    let androidLoggingOut = false;
+
+    function registerAndroidDevice() {
+      if (!currentUser || androidLoggingOut || !window.AndroidPush) return;
+
+      androidRegistration = androidRegistration.then(async () => {
+        if (androidLoggingOut) return;
+
+        const token = window.AndroidPush.getToken();
+        if (!token || token === androidDeviceToken) return;
+
+        const { error } = await supabase
+          .from('android_push_devices')
+          .upsert({
+            user_id: currentUser.id,
+            fcm_token: token,
+            device_name: window.AndroidPush.getDeviceName(),
+            updated_at: new Date().toISOString()
+          }, {
+            onConflict: 'fcm_token',
+            defaultToNull: false
+          });
+
+        if (error) throw error;
+        androidDeviceToken = token;
+      }).catch(error => {
+        console.warn('Android registration failed', error);
+      });
+    }
+
+    window.addEventListener('android-push-ready', registerAndroidDevice);
 
     window.logout = async function(evt) {
       if (evt) evt.preventDefault();
-      try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
-      localStorage.removeItem('activeProfileTab');
-      window.location.href = 'login.html';
+
+      androidLoggingOut = true;
+      await androidRegistration;
+
+      try {
+        if (window.AndroidPush && currentUser) {
+          const token = androidDeviceToken || window.AndroidPush.getToken();
+
+          if (token) {
+            const { error } = await supabase
+              .from('android_push_devices')
+              .delete()
+              .eq('user_id', currentUser.id)
+              .eq('fcm_token', token);
+
+            if (error) throw error;
+          }
+        }
+
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+
+        localStorage.removeItem('activeProfileTab');
+        window.location.href = 'login.html';
+
+      } catch (error) {
+        androidLoggingOut = false;
+        androidDeviceToken = null;
+        console.error(error);
+        alert('Не удалось выйти. Попробуйте ещё раз.');
+      }
     };
 
     function removeSkeletons() {
@@ -965,8 +1026,8 @@
         if (!canProceed) return; 
 
         currentUser = session.user;
-        loadQuickAddSettings(currentUser);
-
+registerAndroidDevice();
+loadQuickAddSettings(currentUser);
         startRealtimeClock();
 
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
