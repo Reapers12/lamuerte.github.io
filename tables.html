@@ -1285,8 +1285,12 @@
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerStatus').textContent = 'Готовится';
       document.getElementById('timerDisplay').classList.remove('finished');
-      updateSpeedupUI();
-      resetCooldown();
+      
+      // Если кулдаун уже идёт, не сбрасываем его
+      if (!isCooldown) {
+        updateSpeedupUI();
+        resetCooldown();
+      }
     }
 
     function startTimerTick() {
