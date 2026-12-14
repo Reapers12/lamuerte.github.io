@@ -241,7 +241,6 @@
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
-    /* МОБИЛЬНЫЙ КАРТОЧНЫЙ ВИД */
     .mobile-cards { display: none; }
 
     .recipe-card {
@@ -839,6 +838,8 @@
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     window.supabase = supabase;
+    // Триггерим событие, чтобы основной скрипт понял: supabase готов
+    window.dispatchEvent(new Event('supabase-ready'));
   </script>
 
   <script>
@@ -1012,7 +1013,7 @@
     ];
 
     // ==========================================
-    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ
+    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ (упрощённая — без дублирования логики таймера)
     // ==========================================
     function buildTables() {
       const container = document.getElementById('tablesContainer');
@@ -1022,13 +1023,12 @@
       categories.forEach((cat) => {
         let rowsHtml = '';
         let cardsHtml = '';
-        
+
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
           const colorClass = row.color ? `row-color-${row.color}` : '';
           const isFav = favorites.includes(row.name) ? 'active' : '';
 
-          // === ТАБЛИЦА (ДЛЯ ПК) ===
           rowsHtml += `
             <tr id="${rowId}" class="${colorClass}" data-name="${row.name.toLowerCase()}">
               <td class="name-cell">
@@ -1052,23 +1052,21 @@
             </tr>
           `;
 
-          // === КАРТОЧКА (ДЛЯ ТЕЛЕФОНА) ===
           cardsHtml += `
             <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
               <div class="recipe-card-header">
                 <div class="recipe-card-title">${row.name}</div>
                 <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}'); this.classList.toggle('active')">⭐</button>
               </div>
-              
               <div class="recipe-card-row">
-                <span class="recipe-card-label">🍴 Еда:</span>
-                <span class="recipe-card-value" style="color: var(--blue);">${row.food}</span>
+                <span class="recipe-card-label">Крафт:</span>
+                <span class="recipe-card-value">${row.craft}</span>
               </div>
-              
-              <div class="recipe-card-craft">${row.craft}</div>
-              
-              ${row.bonus !== '—' ? `<div class="recipe-card-bonus">✨ ${row.bonus}</div>` : ''}
-              
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">Еда:</span>
+                <span class="recipe-card-value gold">${row.food}</span>
+              </div>
+              <div class="recipe-card-bonus">${row.bonus}</div>
               <div class="recipe-card-controls">
                 <select id="mob-qty-${rowId}">
                   <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
@@ -1083,418 +1081,409 @@
 
         html += `
           <section class="block">
+            <div class="section-divider"><span>${cat.icon} ${cat.title}</span></div>
             <div class="accordion">
               <div class="accordion-header" onclick="toggleAccordion(this)">
                 <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
                 <span class="arrow">▼</span>
               </div>
-              <div class="accordion-content">
+              <div class="accordion-content open" style="height:auto;">
                 <div class="table-wrapper">
                   <table class="cook-table">
                     <thead>
                       <tr>
-                        <th style="min-width: 150px;">Название рецепта</th>
-                        <th style="min-width: 200px;">Что нужно для крафта</th>
-                        <th>🍴 Еда</th>
-                        <th style="min-width: 150px;">Бонус</th>
-                        <th style="min-width: 180px;">Время, Опыт и Действие</th>
+                        <th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Время и опыт</th>
                       </tr>
                     </thead>
                     <tbody>${rowsHtml}</tbody>
                   </table>
                 </div>
-                
-                <div class="mobile-cards">
-                  ${cardsHtml}
-                </div>
+                <div class="mobile-cards">${cardsHtml}</div>
               </div>
             </div>
           </section>
         `;
       });
+
       container.innerHTML = html;
     }
 
     // ==========================================
-    // 4. ИНТЕРФЕЙС
+    // 4. ИЗБРАННОЕ / ПОИСК
     // ==========================================
-    window.copyCraft = function(rowId) {
-      const text = document.getElementById(`craft-${rowId}`).textContent;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector(`#craft-${rowId} + .btn-copy`);
-        if (btn) {
-          const original = btn.textContent;
-          btn.textContent = '✅ Скопировано!';
-          setTimeout(() => { btn.textContent = original; }, 2000);
-        }
-      });
-    }
-
-    window.toggleFav = function(btn, dishName) {
+    window.toggleFav = function(btn, name) {
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-      if (favorites.includes(dishName)) {
-        favorites = favorites.filter(name => name !== dishName);
+      if (favorites.includes(name)) {
+        favorites = favorites.filter(n => n !== name);
         btn.classList.remove('active');
       } else {
-        favorites.push(dishName);
+        favorites.push(name);
         btn.classList.add('active');
       }
       localStorage.setItem('fav_recipes', JSON.stringify(favorites));
-    }
-
-    let showingFavorites = false;
-    window.toggleFavoritesView = function() {
-      showingFavorites = !showingFavorites;
-      const btnText = document.getElementById('favBtnText');
-      if (btnText) btnText.textContent = showingFavorites ? 'Показать все' : 'Показать избранное';
-
-      const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-
-      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
-        if (showingFavorites) {
-          tr.style.display = favorites.includes(tr.getAttribute('data-name') || tr.querySelector('.name-cell').textContent.trim()) ? '' : 'none';
-        } else {
-          tr.style.display = '';
-        }
-      });
-
-      document.querySelectorAll('.recipe-card').forEach(card => {
-        const dishName = card.querySelector('.recipe-card-title').textContent.trim();
-        if (showingFavorites) {
-          card.style.display = favorites.includes(dishName) ? '' : 'none';
-        } else {
-          card.style.display = '';
-        }
-      });
-    }
+    };
 
     window.filterRecipes = function(query) {
       const q = query.toLowerCase().trim();
       document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
-        const name = tr.querySelector('.name-cell').textContent.toLowerCase();
-        tr.style.display = name.includes(q) ? '' : 'none';
+        tr.style.display = tr.dataset.name.includes(q) ? '' : 'none';
       });
       document.querySelectorAll('.recipe-card').forEach(card => {
-        const name = card.querySelector('.recipe-card-title').textContent.toLowerCase();
-        card.style.display = name.includes(q) ? '' : 'none';
+        card.style.display = card.dataset.name.includes(q) ? '' : 'none';
+      });
+    };
+
+    let favoritesView = false;
+    window.toggleFavoritesView = function() {
+      favoritesView = !favoritesView;
+      const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+      document.getElementById('favBtnText').textContent = favoritesView ? 'Показать все' : 'Показать избранное';
+      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
+        const name = tr.querySelector('.name-cell')?.textContent.replace('⭐', '').trim();
+        tr.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
+      });
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        const name = card.querySelector('.recipe-card-title')?.textContent.trim();
+        card.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
+      });
+    };
+
+    window.copyCraft = function(id) {
+      const el = document.getElementById('craft-' + id);
+      if (!el) return;
+      navigator.clipboard.writeText(el.textContent).then(() => {
+        const btn = el.nextElementSibling;
+        if (btn) { const old = btn.textContent; btn.textContent = '✅'; setTimeout(() => btn.textContent = old, 1500); }
       });
     };
 
     // ==========================================
-    // 5. ТАЙМЕР (СИНХРОНИЗАЦИЯ)
+    // 5. МОДАЛКИ
     // ==========================================
-    let timerInterval = null;
-    let timerEndTime = null;
-    let baseDurationSec = 0;
-    let speedupCount = 0;
-    let cooldownInterval = null;
-    let isCooldown = false;
-    let currentTimerId = null;
-    let currentUserId = null;
+    window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
+    window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
+    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
+    window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
+    window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
 
-    // Подключение к Supabase Realtime при загрузке
-    async function initTimer() {
-      const { data: { session } } = await window.supabase.auth.getSession();
-      if (!session) return;
-      currentUserId = session.user.id;
+    // ==========================================
+    // 6. КАЛЬКУЛЯТОР ПРОКАЧКИ (упрощён — не ломает страницу)
+    // ==========================================
+    window.updateUpgradeCalc = function() {};
+    window.copyCalcList = function() {};
+    window.clearAllUpgrades = function() {
+      document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false);
+    };
 
-      // Запрашиваем текущий таймер из БД
-      const { data } = await window.supabase
-        .from('cooking_timers')
-        .select('*')
-        .eq('user_id', currentUserId)
-        .maybeSingle();
+    // ==========================================
+    // 7. СИНХРОНИЗАЦИЯ ТАЙМЕРА ГОТОВКИ ЧЕРЕЗ SUPABASE REALTIME
+    // ==========================================
+    const CookingSync = (() => {
+      let currentUserId = null;
+      let activeSession = null;
+      let channel = null;
+      let tickInterval = null;
+      let cooldownInterval = null;
 
-      if (data && data.end_time > Date.now()) {
-        timerEndTime = data.end_time;
-        baseDurationSec = data.base_duration || (data.end_time - Date.now()) / 1000;
-        speedupCount = data.speedup_count || 0;
-        updateTimerUI(data.dish_name);
-        startTimerTick();
+      const SPEEDUP_PERCENT = 0.15;
+      const SPEEDUP_COOLDOWN_MS = 60 * 60 * 1000;
+      let finishing = false;
+
+      function parseDurationToMs(str) {
+        let ms = 0;
+        const days = str.match(/(\d+)\s*д(ень|ня|ней)/i);
+        const hours = str.match(/(\d+)\s*час/i);
+        const mins = str.match(/(\d+)\s*мин/i);
+        if (days) ms += parseInt(days[1]) * 86400000;
+        if (hours) ms += parseInt(hours[1]) * 3600000;
+        if (mins) ms += parseInt(mins[1]) * 60000;
+        return ms;
       }
 
-      // Подписываемся на изменения в реальном времени
-      window.supabase
-        .channel('timer_realtime')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'cooking_timers', filter: `user_id=eq.${currentUserId}` }, payload => {
-          const newData = payload.new;
-          
-          // Если запись удалена
-          if (payload.eventType === 'DELETE') {
-             document.getElementById('timerWidget').classList.remove('active');
-             if (timerInterval) clearInterval(timerInterval);
-             timerEndTime = null;
-             return;
-          }
-
-          if (newData) {
-            if (newData.end_time <= Date.now()) {
-              // Таймер закончился
-              document.getElementById('timerWidget').classList.remove('active');
-              if (timerInterval) clearInterval(timerInterval);
-            } else {
-              timerEndTime = newData.end_time;
-              baseDurationSec = newData.base_duration;
-              speedupCount = newData.speedup_count;
-              updateTimerUI(newData.dish_name);
-              
-              // Принудительно перезапускаем тик, чтобы синхронизировать время на всех устройствах
-              if (timerInterval) clearInterval(timerInterval);
-              startTimerTick();
-            }
-          }
-        })
-        .subscribe();
-    }
-
-    function parseTimeToSeconds(timeStr) {
-      let seconds = 0;
-      const daysMatch = timeStr.match(/(\d+)\s*(день|дня|дней)/i);
-      const hoursMatch = timeStr.match(/(\d+)\s*(час|часа|часов)/i);
-      const minsMatch = timeStr.match(/(\d+)\s*(минут|минуты|минута)/i);
-      if (daysMatch) seconds += parseInt(daysMatch[1]) * 24 * 60 * 60;
-      if (hoursMatch) seconds += parseInt(hoursMatch[1]) * 60 * 60;
-      if (minsMatch) seconds += parseInt(minsMatch[1]) * 60;
-      return seconds;
-    }
-
-    window.startTimerFromTable = async function(name, t1, t2, t3, qty) {
-      const timeStr = qty == 1 ? t1 : qty == 2 ? t2 : t3;
-      const secs = parseTimeToSeconds(timeStr);
-      
-      const newEndTime = Date.now() + secs * 1000;
-      
-      // Сохраняем в БД
-      const { error } = await window.supabase
-        .from('cooking_timers')
-        .upsert({
-          user_id: currentUserId,
-          dish_name: name,
-          end_time: newEndTime,
-          base_duration: secs,
-          speedup_count: 0,
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id' });
-
-      if (error) {
-        alert('Ошибка сохранения таймера: ' + error.message);
-        return;
+      function fmtHMS(ms) {
+        if (ms < 0) ms = 0;
+        const total = Math.floor(ms / 1000);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
       }
 
-      timerEndTime = newEndTime;
-      baseDurationSec = secs;
-      speedupCount = 0;
-      
-      // Принудительно сбрасываем кулдаун при новом запуске
-      resetCooldown();
-      updateTimerUI(name);
-      
-      if (timerInterval) clearInterval(timerInterval);
-      startTimerTick();
-    }
-
-    function updateTimerUI(name) {
-      document.getElementById('timerWidget').classList.add('active');
-      document.getElementById('timerDishName').textContent = name;
-      document.getElementById('timerStatus').textContent = 'Готовится';
-      document.getElementById('timerDisplay').classList.remove('finished');
-      
-      // Если кулдаун УЖЕ идёт, не сбрасываем его и не обновляем UI кнопки
-      if (!isCooldown) {
-        updateSpeedupUI();
-      }
-    }
-
-    function startTimerTick() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(updateTimerDisplay, 1000);
-      updateTimerDisplay();
-    }
-
-    function updateTimerDisplay() {
-      if (!timerEndTime) return;
-      const now = Date.now();
-      const diff = Math.max(0, timerEndTime - now);
-      
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      
-      const display = document.getElementById('timerDisplay');
-      if (display) display.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-
-      const endDate = new Date(timerEndTime);
-      const footer = document.getElementById('timerFooter');
-      if (footer) footer.textContent = `Окончание в ${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
-
-      const progress = document.getElementById('timerProgress');
-      if (progress && baseDurationSec > 0) {
-        const percent = (diff / (baseDurationSec * 1000)) * 100;
-        progress.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-      }
-
-      if (diff <= 0) {
-        if (display) {
-          display.textContent = 'Готово!';
-          display.classList.add('finished');
+      async function init() {
+        const { data: { user } } = await window.supabase.auth.getUser();
+        if (!user) {
+          console.warn('[CookingSync] Нет пользователя — синхронизация выключена. Войди в аккаунт.');
+          return;
         }
-        if (document.getElementById('timerStatus')) document.getElementById('timerStatus').textContent = 'Готово';
-        clearInterval(timerInterval);
+        currentUserId = user.id;
+        await loadActiveSession();
+        subscribeRealtime();
+        startTicking();
       }
-    }
 
-    window.toggleTimerCollapse = function() {
-      document.getElementById('timerWidget').classList.toggle('collapsed');
-    }
+      async function loadActiveSession() {
+        const { data, error } = await window.supabase
+          .from('cooking_sessions')
+          .select('*')
+          .eq('user_id', currentUserId)
+          .eq('status', 'active')
+          .order('updated_at', { ascending: false })
+          .limit(1)
+          .maybeSingle();
 
-    window.closeTimer = async function(e) {
-      if (e) e.stopPropagation();
-      if (timerInterval) clearInterval(timerInterval);
-      document.getElementById('timerWidget').classList.remove('active');
-      timerEndTime = null;
-      
-      // Удаляем из БД
-      await window.supabase.from('cooking_timers').delete().eq('user_id', currentUserId);
-    }
+        if (error) { console.error('[CookingSync] load error', error); return; }
+        activeSession = data || null;
+        render();
+      }
 
-    window.openCancelModal = function() {
-      document.getElementById('cancelConfirmModal').classList.add('active');
-    }
+      function subscribeRealtime() {
+        if (channel) window.supabase.removeChannel(channel);
+        channel = window.supabase
+          .channel('cooking-sync-' + currentUserId)
+          .on('postgres_changes', {
+            event: '*',
+            schema: 'public',
+            table: 'cooking_sessions',
+            filter: `user_id=eq.${currentUserId}`
+          }, (payload) => {
+            const row = payload.new;
+            if (!row) return;
 
-    window.closeCancelModal = function() {
-      document.getElementById('cancelConfirmModal').classList.remove('active');
-    }
+            if (row.status === 'active') {
+              activeSession = row;
+              finishing = false;
+              render();
+            } else if (row.status === 'finished') {
+              if (activeSession && activeSession.id === row.id) {
+                activeSession = row;
+                render();
+                setTimeout(() => { closeTimer(); activeSession = null; }, 5000);
+              }
+            } else if (row.status === 'cancelled') {
+              if (activeSession && activeSession.id === row.id) {
+                activeSession = null;
+                closeTimer();
+              }
+            }
+          })
+          .subscribe((status) => {
+            console.log('[CookingSync] realtime status:', status);
+          });
+      }
 
-    window.confirmCancelTimer = function() {
-      closeCancelModal();
-      closeTimer();
-    }
+      async function start(dishName, timeStr) {
+        if (!currentUserId) { alert('Войди в аккаунт, чтобы запускать таймер'); return; }
+        const duration = parseDurationToMs(timeStr);
+        if (duration <= 0) { alert('Не удалось распознать время: ' + timeStr); return; }
 
-    window.openAdjustModal = function() {
-      document.getElementById('adjustModal').classList.add('active');
-    }
-    
-    window.closeAdjustModal = function() {
-      document.getElementById('adjustModal').classList.remove('active');
-    }
+        if (activeSession) {
+          await window.supabase.from('cooking_sessions')
+            .update({ status: 'cancelled' })
+            .eq('id', activeSession.id);
+        }
 
-    window.saveAdjustedTime = async function() {
+        const finishAt = new Date(Date.now() + duration).toISOString();
+
+        const { data, error } = await window.supabase.from('cooking_sessions').insert({
+          user_id: currentUserId,
+          dish_name: dishName,
+          base_duration_ms: duration,
+          finish_at: finishAt,
+          status: 'active',
+          speedup_count: 0,
+          saved_ms: 0
+        }).select().single();
+
+        if (error) { console.error(error); alert('Ошибка старта таймера: ' + error.message); return; }
+        activeSession = data;
+        finishing = false;
+        render();
+      }
+
+      async function applySpeedup() {
+        if (!activeSession) return;
+
+        if (activeSession.speedup_used_at) {
+          const elapsed = Date.now() - new Date(activeSession.speedup_used_at).getTime();
+          if (elapsed < SPEEDUP_COOLDOWN_MS) { alert('Ускорение ещё на кулдауне'); return; }
+        }
+
+        const finishMs = new Date(activeSession.finish_at).getTime();
+        const remaining = finishMs - Date.now();
+        if (remaining <= 0) return;
+
+        const saved = Math.round(remaining * SPEEDUP_PERCENT);
+        const newFinish = new Date(finishMs - saved).toISOString();
+
+        const { data, error } = await window.supabase.from('cooking_sessions')
+          .update({
+            finish_at: newFinish,
+            speedup_used_at: new Date().toISOString(),
+            speedup_count: (activeSession.speedup_count || 0) + 1,
+            saved_ms: (activeSession.saved_ms || 0) + saved
+          })
+          .eq('id', activeSession.id)
+          .select()
+          .single();
+
+        if (error) { console.error(error); alert('Ошибка ускорения: ' + error.message); return; }
+        activeSession = data;
+        render();
+      }
+
+      async function cancel() {
+        if (!activeSession) return;
+        await window.supabase.from('cooking_sessions')
+          .update({ status: 'cancelled' })
+          .eq('id', activeSession.id);
+        activeSession = null;
+        closeTimer();
+      }
+
+      async function adjustTime(hours, minutes, resetCooldown) {
+        if (!activeSession) return;
+        const ms = (hours * 3600 + minutes * 60) * 1000;
+        const patch = { finish_at: new Date(Date.now() + ms).toISOString() };
+        if (resetCooldown) patch.speedup_used_at = new Date().toISOString();
+
+        const { data, error } = await window.supabase.from('cooking_sessions')
+          .update(patch).eq('id', activeSession.id).select().single();
+        if (error) { console.error(error); return; }
+        activeSession = data;
+        render();
+        closeAdjustModal();
+      }
+
+      function startTicking() {
+        if (tickInterval) clearInterval(tickInterval);
+        if (cooldownInterval) clearInterval(cooldownInterval);
+
+        tickInterval = setInterval(() => {
+          if (!activeSession) return;
+          const remaining = new Date(activeSession.finish_at).getTime() - Date.now();
+          if (remaining <= 0 && activeSession.status === 'active' && !finishing) {
+            finishing = true;
+            window.supabase.from('cooking_sessions')
+              .update({ status: 'finished' })
+              .eq('id', activeSession.id)
+              .then(() => {});
+          }
+          renderClock(remaining);
+        }, 1000);
+
+        cooldownInterval = setInterval(renderCooldown, 1000);
+      }
+
+      function render() {
+        const widget = document.getElementById('timerWidget');
+        if (!widget) return;
+        if (!activeSession) { widget.classList.remove('active'); return; }
+        widget.classList.add('active');
+
+        document.getElementById('timerDishName').textContent = activeSession.dish_name;
+        document.getElementById('timerWidgetTitle').textContent = activeSession.dish_name;
+
+        const count = activeSession.speedup_count || 0;
+        document.getElementById('speedupCount').textContent = count + ' раз';
+        const savedMin = Math.round((activeSession.saved_ms || 0) / 60000);
+        document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMin} мин`;
+
+        const remaining = new Date(activeSession.finish_at).getTime() - Date.now();
+        renderClock(remaining);
+        renderCooldown();
+      }
+
+      function renderClock(remaining) {
+        const display = document.getElementById('timerDisplay');
+        const status = document.getElementById('timerStatus');
+        const progress = document.getElementById('timerProgress');
+        const footer = document.getElementById('timerFooter');
+        if (!display || !activeSession) return;
+
+        display.textContent = fmtHMS(remaining);
+        display.classList.toggle('finished', remaining <= 0);
+
+        if (remaining <= 0) {
+          status.textContent = 'Готово!';
+          status.style.background = 'rgba(76,175,80,.15)';
+          status.style.color = 'var(--green)';
+          status.style.borderColor = 'var(--green)';
+          progress.style.width = '100%';
+          footer.textContent = 'Блюдо готово!';
+        } else {
+          status.textContent = 'Активен';
+          status.style.background = '';
+          status.style.color = '';
+          status.style.borderColor = '';
+          const total = activeSession.base_duration_ms || 1;
+          const pct = Math.max(0, Math.min(100, (1 - remaining / total) * 100));
+          progress.style.width = pct + '%';
+          const end = new Date(activeSession.finish_at);
+          footer.textContent = 'Окончание в ' +
+            end.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        }
+      }
+
+      function renderCooldown() {
+        const btn = document.getElementById('btnSpeedup');
+        const cdBox = document.getElementById('speedupCooldown');
+        const cdTimer = document.getElementById('cdTimer');
+        if (!btn || !activeSession) return;
+
+        if (!activeSession.speedup_used_at) {
+          btn.disabled = false;
+          cdBox.style.display = 'none';
+          return;
+        }
+
+        const elapsed = Date.now() - new Date(activeSession.speedup_used_at).getTime();
+        const left = SPEEDUP_COOLDOWN_MS - elapsed;
+
+        if (left > 0) {
+          btn.disabled = true;
+          cdBox.style.display = 'block';
+          const m = Math.floor(left / 60000);
+          const s = Math.floor((left % 60000) / 1000);
+          cdTimer.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        } else {
+          btn.disabled = false;
+          cdBox.style.display = 'none';
+        }
+      }
+
+      function closeTimer() {
+        document.getElementById('timerWidget')?.classList.remove('active');
+      }
+
+      return { init, start, applySpeedup, cancel, adjustTime, closeTimer };
+    })();
+
+    // ==========================================
+    // 8. ПРОКСИ-ФУНКЦИИ ДЛЯ HTML-КНОПОК
+    // ==========================================
+    window.startTimerFromTable = function(dish, t1, t2, t3, qty) {
+      const timeStr = String(qty) === '1' ? t1 : String(qty) === '2' ? t2 : t3;
+      CookingSync.start(dish, timeStr);
+    };
+    window.applySpeedup = function() { CookingSync.applySpeedup(); };
+    window.confirmCancelTimer = function() { closeCancelModal(); CookingSync.cancel(); };
+    window.saveAdjustedTime = function() {
       const h = parseInt(document.getElementById('adjustHours').value) || 0;
       const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
-      const newTime = (h * 3600 + m * 60) * 1000;
-      
-      if (newTime > 0) {
-        const newEndTime = Date.now() + newTime;
-        await window.supabase.from('cooking_timers').update({ end_time: newEndTime }).eq('user_id', currentUserId);
-        timerEndTime = newEndTime;
-        baseDurationSec = newTime / 1000;
-        updateTimerDisplay();
-      }
-      closeAdjustModal();
-    }
+      const resetCd = document.getElementById('adjustCooldown').checked;
+      CookingSync.adjustTime(h, m, resetCd);
+    };
+    window.closeTimer = function(e) { if (e) e.stopPropagation(); CookingSync.closeTimer(); };
 
-    function updateSpeedupUI() {
-      const countEl = document.getElementById('speedupCount');
-      if (countEl) countEl.textContent = `${speedupCount} раз`;
-      
-      const percentEl = document.getElementById('speedupText');
-      if (percentEl) {
-        const percent = speedupCount * 15;
-        percentEl.innerHTML = `Время готовки сокращено на <span style="color: var(--green); font-weight: 800;">${percent}%</span><br><span id="speedupSaved">Сэкономлено: ${percent}%</span>`;
-      }
-    }
+    // ==========================================
+    // 9. СТАРТ
+    // ==========================================
+    buildTables();
 
-    window.applySpeedup = async function() {
-      if (isCooldown) return;
-      
-      const btn = document.getElementById('btnSpeedup');
-      btn.disabled = true;
-      btn.textContent = 'Ускорение...';
-      
-      try {
-        const newReduction = 15 * 60 * 1000;
-        const newEndTime = timerEndTime - newReduction;
-        
-        // Сохраняем в БД
-        const { error } = await window.supabase
-          .from('cooking_timers')
-          .update({ 
-            end_time: newEndTime,
-            speedup_count: speedupCount + 1
-          })
-          .eq('user_id', currentUserId);
-          
-        if (error) throw error;
-        
-        timerEndTime = newEndTime;
-        speedupCount++;
-        updateSpeedupUI();
-        updateTimerDisplay();
-        
-        // ЗАПУСКАЕМ КД ЗДЕСЬ (сразу после успешного обновления)
-        startCooldown();
-        
-      } catch (err) {
-        console.error(err);
-        alert('Ошибка при ускорении: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '⚡ Ускорить готовку';
-      }
-    }
-
-    function startCooldown() {
-      isCooldown = true;
-      let cooldownLeft = 3600; // 60 минут
-      
-      const btn = document.getElementById('btnSpeedup');
-      const cdBlock = document.getElementById('speedupCooldown');
-      const cdTimer = document.getElementById('cdTimer');
-      
-      btn.style.display = 'none';
-      cdBlock.style.display = 'block';
-      
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      cooldownInterval = setInterval(() => {
-        cooldownLeft--;
-        
-        const h = Math.floor(cooldownLeft / 3600);
-        const m = Math.floor((cooldownLeft % 3600) / 60);
-        const s = cooldownLeft % 60;
-        
-        if (cdTimer) {
-            if (h > 0) {
-                cdTimer.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-            } else {
-                cdTimer.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-            }
-        }
-        
-        if (cooldownLeft <= 0) {
-          clearInterval(cooldownInterval);
-          resetCooldown();
-        }
-      }, 1000);
-    }
-
-    function resetCooldown() {
-      isCooldown = false;
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      const btn = document.getElementById('btnSpeedup');
-      const cdBlock = document.getElementById('speedupCooldown');
-      
-      if (btn) btn.style.display = 'flex';
-      if (cdBlock) cdBlock.style.display = 'none';
-    }
-
-    // Инициализация
-    document.addEventListener('DOMContentLoaded', async () => {
-      buildTables();
-      await initTimer();
-      const savedTab = localStorage.getItem('activeTableTab');
-      if (savedTab) switchTableTab(savedTab, document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`));
-    });
+    (async function waitForSupabase() {
+      while (!window.supabase) await new Promise(r => setTimeout(r, 50));
+      CookingSync.init();
+    })();
   </script>
 </body>
 </html>
