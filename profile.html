@@ -35,41 +35,60 @@
     html.dark {
       --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
       --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
-      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
       --bg-overlay: rgba(0, 0, 0, 0.85);
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
-    /* ===== Шапка ===== */
-    header { 
-      background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); 
-      padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; 
-      position: sticky; top: 0; z-index: 10; flex-wrap: wrap; gap: 1rem; 
-      transition: 0.4s; 
-    }
+    /* ===== НОВАЯ ШАПКА ===== */
+    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; transition: 0.4s; }
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
-    header .logo img { height: 35px; width: auto; border-radius: 4px; }
+    header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
-    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 1rem; flex: 1; flex-wrap: wrap; }
-    nav { display: flex; align-items: center; gap: 0.2rem; flex-wrap: wrap; }
     
-    nav a { position: relative; color: var(--muted); text-decoration: none; font-weight: 500; font-size: 1rem; padding: 0.35rem 0.75rem; border-radius: 6px; transition: 0.2s; white-space: nowrap; overflow: hidden; }
-    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); box-shadow: 0 0 0 1px rgba(192, 57, 43, 0.35), 0 0 16px rgba(192, 57, 43, 0.35); }
+    .nav-container { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; flex: 1; }
+    .nav-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 6px; white-space: nowrap; transition: 0.2s; }
+    nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
     
-    .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
-    .logout-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(192, 57, 43, 0.5); }
+    .logout-btn-profile { 
+      color: var(--accent) !important; 
+      font-weight: 700 !important; 
+      border: 1px solid var(--accent); 
+      border-radius: 20px; 
+      padding: 0.4rem 1.5rem !important; 
+      margin-top: 0.2rem; 
+      transition: 0.2s; 
+    }
+    .logout-btn-profile:hover { background: var(--accent); color: #fff !important; }
 
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
+    /* Анимации */
+    nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
+    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
+    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
+    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
+    nav a .spark { position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
+    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
+    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
+    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
+    nav a:hover .spark.s2 { animation-delay: 0.12s; }
+    nav a:hover .spark.s3 { animation-delay: 0.24s; }
+    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
+    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
+    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
+
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: all 0.3s ease; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); transform: rotate(15deg) scale(1.05); }
-    .theme-btn svg { width: 18px; height: 18px; }
+    .theme-btn svg { width: 18px; height: 18px; transition: transform 0.4s ease; }
     .theme-btn .icon-moon { display: none; }
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
     html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
 
+    /* ===== ОСТАЛЬНОЙ CSS (ПРОФИЛЬ) ===== */
     .mfa-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; display: none; align-items: center; justify-content: center; }
     .mfa-overlay.active { display: flex; }
     .mfa-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 400px; width: 90%; text-align: center; }
@@ -95,30 +114,8 @@
     
     .stats-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     
-    /* ИЗМЕНЕННЫЕ ВКЛАДКИ */
-    .tabs-header { 
-      display: flex; 
-      gap: 0.4rem; 
-      margin-bottom: 1.5rem; 
-      flex-wrap: wrap; /* Разрешаем перенос строк */
-      padding-bottom: 0.5rem; 
-    }
-    .tab-btn { 
-      background: rgba(128,128,128,0.1); 
-      border: 1px solid transparent; 
-      color: var(--muted); 
-      font-family: inherit; 
-      font-size: 0.85rem; 
-      font-weight: 700; 
-      padding: 0.5rem 1rem; 
-      cursor: pointer; 
-      transition: 0.2s; 
-      border-radius: 20px; 
-      white-space: nowrap; 
-      flex-shrink: 0; 
-      flex-grow: 1; /* Растягиваем кнопки на всю ширину */
-      text-align: center;
-    }
+    .tabs-header { display: flex; gap: 0.4rem; margin-bottom: 1.5rem; flex-wrap: wrap; padding-bottom: 0.5rem; }
+    .tab-btn { background: rgba(128,128,128,0.1); border: 1px solid transparent; color: var(--muted); font-family: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.5rem 1rem; cursor: pointer; transition: 0.2s; border-radius: 20px; white-space: nowrap; flex-shrink: 0; flex-grow: 1; text-align: center; }
     .tab-btn:hover { color: var(--text); background: rgba(128,128,128,0.2); }
     .tab-btn.active { color: #fff; background: var(--accent); box-shadow: 0 4px 10px rgba(192, 57, 43, 0.3); }
     
@@ -185,7 +182,6 @@
     .status-msg.success { color: var(--green); }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
-    /* ===== Универсальное модальное окно ===== */
     .custom-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 10000; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
     .custom-modal-overlay.active { display: flex; }
     .custom-modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; max-width: 420px; width: 90%; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,0.5); transform: translateY(20px) scale(0.95); animation: modalPop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
@@ -202,7 +198,6 @@
     .custom-modal-btn.confirm.approve:hover { background: #2e7d32; }
     @keyframes modalPop { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
-    /* ===== ИНВЕНТАРЬ ===== */
     .inventory-form { display: grid; grid-template-columns: 140px 120px 150px 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; background: rgba(0,0,0,0.02); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); align-items: end; }
     html.dark .inventory-form { background: rgba(255,255,255,0.02); }
     .inventory-form .form-group { margin: 0; }
@@ -272,24 +267,16 @@
     .picked-item .edit-qty-input { width: 60px; padding: 0.1rem 0.3rem; text-align: center; font-size: 0.85rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--bg); color: var(--text); outline: none; }
     .form-summary-text { font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; padding: 0.4rem 0.7rem; background: rgba(128,128,128,0.05); border-radius: 6px; border-left: 3px solid var(--gold); line-height: 1.4; word-break: break-word; }
 
-    /* ============================================================
-       МОБИЛЬНАЯ АДАПТАЦИЯ
-       ============================================================ */
     @media (max-width: 850px) {
-
       html, body { overflow-x: hidden; width: 100%; max-width: 100%; }
       * { min-width: 0; }
       body { background-attachment: scroll; }
-
-      header { padding: 0.7rem 0.8rem; flex-direction: column; align-items: flex-start; }
-      header .logo { font-size: 1.1rem; }
-      header .logo img { height: 30px; }
-      .header-right { width: 100%; justify-content: space-between; margin-top: 0.4rem; gap: 0.5rem; }
-      nav { gap: 0.1rem; justify-content: flex-start; overflow-x: auto; width: 100%; padding-bottom: 0.4rem; scrollbar-width: none; }
-      nav::-webkit-scrollbar { display: none; }
-      nav a { font-size: 0.85rem; padding: 0.3rem 0.5rem; }
-      .logout-btn { padding-left: 0.6rem !important; margin-left: 0.2rem; }
-      .theme-btn { width: 32px; height: 32px; margin-left: 0.3rem; flex-shrink: 0; }
+      header { flex-direction: column; padding: 1rem; }
+      header .logo { margin-bottom: 0.5rem; }
+      .nav-container { width: 100%; }
+      .nav-row { gap: 0.2rem; }
+      nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
+      .theme-btn { position: absolute; top: 1rem; right: 1rem; }
 
       section.block { padding: 1rem 0.75rem; }
       .profile-grid { grid-template-columns: 1fr; gap: 1rem; }
@@ -297,49 +284,16 @@
       .avatar-wrapper { width: 100px; height: 100px; font-size: 2.8rem; }
       .profile-name { font-size: 1.1rem; }
       .stats-card { padding: 0.8rem; }
-
-      /* ===== ИЗМЕНЕННЫЕ ВКЛАДКИ НА МОБИЛКЕ (СЕТКА) ===== */
-      .tabs-header {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr); /* 2 колонки */
-        gap: 0.4rem;
-        margin-bottom: 1rem;
-      }
-      
-      .tab-btn {
-        border-radius: 8px;
-        padding: 0.6rem 0.3rem;
-        font-size: 0.8rem;
-        white-space: normal; /* Разрешаем перенос текста внутри кнопки */
-        text-align: center;
-        background: rgba(128,128,128,0.1);
-      }
-      
-      .tab-btn.active {
-        background: var(--accent);
-        color: #fff;
-      }
-
-      .tab-btn[data-tab="tab-settings"] {
-        grid-column: 1 / -1; /* Настройки на всю ширину */
-        justify-self: center; /* По центру */
-        width: 50%; /* Чтобы была не слишком огромной */
-      }
-
-      /* Остальные стили */
+      .tabs-header { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-bottom: 1rem; }
+      .tab-btn { border-radius: 8px; padding: 0.6rem 0.3rem; font-size: 0.8rem; white-space: normal; text-align: center; background: rgba(128,128,128,0.1); }
+      .tab-btn.active { background: var(--accent); color: #fff; }
+      .tab-btn[data-tab="tab-settings"] { grid-column: 1 / -1; justify-self: center; width: 50%; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .stat-value { font-size: 1.15rem; word-break: break-word; }
       .stats-title { font-size: 1rem; }
-
       .inventory-form { grid-template-columns: 1fr 1fr; gap: 0.5rem; padding: 0.6rem; }
-      .inventory-form .form-group,
-      .inventory-form .form-group.item-group,
-      .inventory-form .form-group.car-group,
-      .inventory-form .form-group.spent-group { grid-column: span 2; }
-      .inventory-form .form-group.date-group,
-      .inventory-form .form-group.time-group,
-      .inventory-form .form-group.type-group,
-      .inventory-form .form-group.qty-group { grid-column: span 1; }
+      .inventory-form .form-group, .inventory-form .form-group.item-group, .inventory-form .form-group.car-group, .inventory-form .form-group.spent-group { grid-column: span 2; }
+      .inventory-form .form-group.date-group, .inventory-form .form-group.time-group, .inventory-form .form-group.type-group, .inventory-form .form-group.qty-group { grid-column: span 1; }
       .inventory-form input, .inventory-form select { font-size: 0.85rem; padding: 0.5rem; }
       .quick-add-block { grid-column: span 2; margin-top: 0.3rem; }
       .quick-add-btns { gap: 0.3rem; }
@@ -349,18 +303,15 @@
       .item-dropdown { max-height: 200px; }
       .picked-item { font-size: 0.8rem; padding: 0.35rem 0.5rem; }
       .form-summary-text { font-size: 0.75rem; }
-
       .inv-summary { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .inv-sum-item.money { grid-column: 1 / -1; }
       .inv-sum-value { font-size: 1.1rem; }
-
       .inv-toolbar { flex-direction: column; align-items: stretch; gap: 0.5rem; }
       .inv-filters { gap: 0.3rem; }
       .inv-filter-btn { font-size: 0.72rem; padding: 0.3rem 0.6rem; flex: 1 1 auto; }
       .inv-search-input { width: 100%; font-size: 0.8rem; }
       .inv-search-input:focus { width: 100%; }
       .inv-toolbar > .btn-outline { width: 100% !important; margin: 0 !important; }
-
       .inventory-table-wrapper { max-height: 400px; overflow-x: auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
       .history-table { min-width: 100%; table-layout: auto; }
       .history-table th, .history-table td { padding: 0.4rem 0.35rem; font-size: 0.72rem; white-space: normal; word-break: break-word; max-width: 140px; }
@@ -368,37 +319,30 @@
       .history-table td:nth-child(4) { max-width: 160px; }
       .inv-car, .inv-spent { font-size: 0.68rem; }
       #historyContent { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
       .member-card { flex-wrap: wrap; padding: 0.6rem; gap: 0.5rem; }
       .member-name { font-size: 0.9rem; }
       .member-role { font-size: 0.68rem; }
       .member-stats { width: 100%; justify-content: space-between; margin-top: 0.2rem; font-size: 0.75rem; gap: 0.4rem; }
       .member-lastseen { font-size: 0.72rem; }
-
       .admin-panel-grid { grid-template-columns: 1fr; gap: 1rem; }
       .admin-panel-block { padding: 0.8rem; }
       .admin-panel-title { font-size: 0.9rem; }
       .admin-panel-block .form-group input, .admin-panel-block .form-group select { font-size: 0.85rem; padding: 0.5rem; }
       .admin-panel-block .btn-save { font-size: 0.8rem; padding: 0.6rem; }
-
       .settings-header { font-size: 0.85rem; padding: 0.7rem 0.8rem; }
       .settings-body { padding: 0 1rem; }
       .settings-body .form-group input { font-size: 0.85rem; }
-
       .giveaway-card { padding: 0.8rem; }
       .giveaway-title { font-size: 1rem; }
       .giveaway-prize { font-size: 1.3rem; }
       .btn-join { width: 100%; padding: 0.6rem; }
-
       .custom-modal { padding: 1.5rem 1rem; width: 92%; }
       .custom-modal h3 { font-size: 1.15rem; }
       .custom-modal p { font-size: 0.85rem; }
       .custom-modal-btns { flex-direction: column; gap: 0.5rem; }
       .custom-modal-btn { width: 100%; padding: 0.7rem; font-size: 0.85rem; }
-
       .toast-container { left: 0.5rem; right: 0.5rem; top: 0.5rem; }
       .toast { min-width: 0; width: 100%; font-size: 0.78rem; }
-
       .quick-actions { grid-template-columns: 1fr; }
       footer { font-size: 0.72rem; padding: 0.8rem; }
     }
@@ -436,26 +380,32 @@
     </div>
   </div>
 
+  <!-- НОВАЯ ШАПКА -->
   <header>
     <a href="index.html" class="logo">
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
     
-    <div class="header-right">
-      <nav>
-        <a href="index.html">Главная</a>
-        <a href="family.html">Правила</a>
-        <a href="transport.html">О транспорте</a>
-        <a href="contracts.html">Контракты</a>
-        <a href="tables.html">Таблицы</a>
-        <a href="#" onclick="logout(event)" class="logout-btn">Выйти</a>
-        <button class="theme-btn" id="themeToggle" title="Переключить тему">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-      </nav>
+    <div class="nav-container">
+      <div class="nav-row">
+        <nav><a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+      </div>
+      <div class="nav-row">
+        <nav><a href="contracts.html">Контракты <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+      </div>
+      <div class="nav-row">
+        <nav><a href="#" onclick="logout(event)" class="logout-btn-profile">🚪 Выйти</a></nav>
+      </div>
     </div>
+
+    <button class="theme-btn" id="themeToggle" title="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
   </header>
 
   <section class="block">
