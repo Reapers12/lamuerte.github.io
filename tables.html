@@ -56,9 +56,16 @@
     .profile-btn { color: var(--gold) !important; font-weight: 700 !important; border: 1px solid var(--gold); border-radius: 20px; padding: 0.4rem 1.5rem !important; margin-top: 0.2rem; transition: 0.2s; }
     .profile-btn:hover { background: var(--gold); color: #000 !important; }
 
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
-    .theme-btn svg { width: 16px; height: 16px; }
+    
+    /* ИСПРАВЛЕНИЕ: Золотая подсветка луны в тёмной теме */
+    html.dark .theme-btn { 
+      color: var(--gold); 
+      border-color: var(--gold); 
+    }
+    
+    .theme-btn svg { width: 18px; height: 18px; }
     .theme-btn .icon-moon { display: none; }
     html.dark .theme-btn .icon-sun { display: none; }
     html.dark .theme-btn .icon-moon { display: block; }
@@ -164,19 +171,24 @@
     .btn-calc-clear { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
     .btn-calc-clear:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* ВИДЖЕТ ТАЙМЕРА */
+    /* ОБНОВЛЕННЫЙ ВИДЖЕТ ТАЙМЕРА */
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
+    
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header-title { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
     .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 14px; }
     .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
     .timer-header .icon-btn svg { width: 14px; height: 14px; }
+    
     .timer-header .collapse-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 12px; margin-right: 8px; }
     .timer-header .collapse-btn:hover { background: rgba(0,0,0,0.4); }
+    
+    /* Анимация стрелочки */
     .collapse-btn svg { transition: transform 0.3s ease; }
     #timerWidget.collapsed .collapse-btn svg { transform: rotate(180deg); }
+
     .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
     .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
@@ -204,9 +216,12 @@
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
     .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    
+    /* СВЁРНУТЫЙ ВИД */
     #timerWidget.collapsed { width: 280px; }
     #timerWidget.collapsed .timer-body { display: none; }
     #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; }
+    
     .timer-mini-progress { display: none; width: 100%; height: 4px; background: var(--border); border-radius: 0 0 12px 12px; overflow: hidden; }
     #timerWidget.collapsed .timer-mini-progress { display: block; }
     .timer-mini-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
@@ -223,6 +238,7 @@
     .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
+
     .adjust-box { text-align: left; max-width: 420px; }
     .adjust-box h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
     .adjust-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
@@ -246,7 +262,9 @@
     .adjust-btn.cancel:hover { border-color: var(--muted); }
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
+
     .mobile-cards { display: none; }
+
     .recipe-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; margin-bottom: 0.8rem; padding: 1rem; transition: 0.2s; }
     .recipe-card:hover { border-color: var(--accent); }
     .recipe-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.7rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
