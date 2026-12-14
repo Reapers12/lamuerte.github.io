@@ -163,16 +163,6 @@
     .section-divider { max-width: 1300px; margin: 2rem auto 1.5rem; border-bottom: 1px dashed var(--border); position: relative; }
     .section-divider span { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--bg); padding: 0 1rem; color: var(--muted); font-weight: 700; font-size: 1rem; }
 
-    #calcWidget { position: fixed; bottom: 1.5rem; left: 1.5rem; width: 360px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
-    #calcWidget.active { display: flex; }
-    .calc-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .calc-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; max-height: 60vh; overflow-y: auto; }
-    .calc-total-footer { padding: 0.8rem 1rem; background: rgba(192, 57, 43, 0.05); border-top: 1px solid var(--border); }
-    .btn-calc-copy { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
-    .btn-calc-copy:hover { background: var(--accent); color: #fff; }
-    .btn-calc-clear { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
-    .btn-calc-clear:hover { border-color: var(--accent); color: var(--accent); }
-
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
@@ -283,8 +273,6 @@
       .theme-btn { position: absolute; top: 1rem; right: 1rem; }
       #timerWidget { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
       #timerWidget.collapsed { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
-      #calcWidget { width: calc(100% - 1rem); bottom: 0.5rem; left: 0.5rem; right: 0.5rem; }
-      #timerWidget.active + #calcWidget.active { display: none; } 
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
       .tabs-container { flex-direction: column; padding: 0 1rem; }
       .tab-toggle { font-size: 0.9rem; padding: 0.5rem 1rem; }
@@ -359,28 +347,13 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-1" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '1 Уровень', 'Базовое значение', '50 КГ + 60 слотов, Готовка 85%', 'Базовое')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">Базовое</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-2" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '2 Уровень', '150.000$, Генератор 1 ур. — 2 шт, Металлы — 2 шт', '+20 КГ + 12 слотов, Готовка 88%', '4 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">150.000$</span>Генератор 1 ур. — 2 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>+20 КГ + 12 слотов</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-3" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '3 Уровень', '400.000$, Генератор 2 ур. — 1 шт, Металлы — 6 шт', '+10 КГ + 12 слотов, Мульти-готовка', '8 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">400.000$</span>Генератор 2 ур. — 1 шт<br>Металлы — 6 шт</td><td class="features-cell"><ul><li>+10 КГ + 12 слотов</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-4" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '4 Уровень', '900.000$, Генератор 2 ур. — 3 шт, Оборудование 3 ур. — 4 шт', '+10 КГ + 12 слотов, Готовка 96%', '12 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 2 ур. — 3 шт<br>Оборудование 3 ур. — 4 шт</td><td class="features-cell"><ul><li>+10 КГ + 12 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-5" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Дома', '5 Уровень', '1.100.000$, Генератор 2 ур. — 4 шт, Оборудование 3 ур. — 5 шт', '+10 КГ + 12 слотов, Продукты не портятся', '16 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.100.000$</span>Генератор 2 ур. — 4 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>+10 КГ + 12 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td>
-                </tr>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">Базовое</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">150.000$</span>Генератор 1 ур. — 2 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">400.000$</span>Генератор 2 ур. — 1 шт<br>Металлы — 6 шт</td><td class="features-cell"><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 2 ур. — 3 шт<br>Оборудование 3 ур. — 4 шт</td><td class="features-cell"><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.100.000$</span>Генератор 2 ур. — 4 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td></tr>
               </tbody>
             </table>
           </div>
@@ -395,28 +368,13 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-6" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '1 Уровень', 'Базовое значение', 'Базовое значение', 'Базовое')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-7" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '2 Уровень', '1.200.000$, Материалы 1 ур. — 2 шт, Металлы — 14 шт', '+250 Кг шкаф, Разгрузка из авто', '8 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-8" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '3 Уровень', '1.200.000$, Материалы 2 ур. — 2 шт, Металлы — 20 шт', '+250 Кг шкаф', '12 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-9" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '4 Уровень', '1.500.000$, Материалы 3 ур. — 2 шт, Металлы — 26 шт', '+250 Кг шкаф', '16 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-10" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Дома', '5 Уровень', '1.700.000$, Материалы 3 ур. — 2 шт, Металлы — 34 шт', '+250 Кг шкаф', '24 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td>
-                </tr>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td></tr>
               </tbody>
             </table>
           </div>
@@ -431,28 +389,13 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-11" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '1 Уровень', '500.000$', '50 КГ + 60 слотов, Готовка 85%', '2 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">500.000$</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">2 часа</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-12" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '2 Уровень', '250.000$, Генератор 1 ур. — 1 шт, Металлы — 2 шт', '+20 КГ + 12 слотов, Готовка 88%', '4 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">250.000$</span>Генератор 1 ур. — 1 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>+20 КГ + 12 слотов</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-13" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '3 Уровень', '500.000$, Генератор 1 ур. — 1 шт, Генератор 2 ур. — 1 шт', '+10 КГ + 12 слотов, Мульти-готовка', '8 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Генератор 1 ур. — 1 шт<br>Генератор 2 ур. — 1 шт</td><td class="features-cell"><ul><li>+10 КГ + 12 слотов</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-14" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '4 Уровень', '700.000$, Генератор 2 ур. — 1 шт, Генератор 3 ур. — 1 шт', '+10 КГ + 12 слотов, Готовка 96%', '12 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">700.000$</span>Генератор 2 ур. — 1 шт<br>Генератор 3 ур. — 1 шт</td><td class="features-cell"><ul><li>+10 КГ + 12 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-15" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Кухня Яхты', '5 Уровень', '900.000$, Генератор 3 ур. — 3 шт, Оборудование 3 ур. — 5 шт', '+10 КГ + 12 слотов, Продукты не портятся', '16 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 3 ур. — 3 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>+10 КГ + 12 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td>
-                </tr>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">500.000$</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">2 часа</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">250.000$</span>Генератор 1 ур. — 1 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Генератор 1 ур. — 1 шт<br>Генератор 2 ур. — 1 шт</td><td class="features-cell"><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">700.000$</span>Генератор 2 ур. — 1 шт<br>Генератор 3 ур. — 1 шт</td><td class="features-cell"><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 3 ур. — 3 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td></tr>
               </tbody>
             </table>
           </div>
@@ -467,28 +410,13 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-16" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '1 Уровень', 'Базовое значение', 'Базовое значение', 'Базовое')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-17" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '2 Уровень', '1.200.000$, Материалы 1 ур. — 2 шт, Металлы — 14 шт', '+250 Кг шкаф, Разгрузка из авто', '8 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-18" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '3 Уровень', '1.200.000$, Материалы 2 ур. — 2 шт, Металлы — 20 шт', '+250 Кг шкаф', '12 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-19" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '4 Уровень', '1.500.000$, Материалы 3 ур. — 2 шт, Металлы — 26 шт', '+250 Кг шкаф', '16 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-20" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Шкаф Яхты', '5 Уровень', '1.700.000$, Материалы 3 ур. — 2 шт, Металлы — 34 шт', '+250 Кг шкаф', '24 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>+250 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td>
-                </tr>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td></tr>
               </tbody>
             </table>
           </div>
@@ -503,16 +431,10 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-21" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Яхта Марина', '1 Уровень', '300.000$, Оборудование 1 ур. — 3 шт, Оборудование 2 ур. — 3 шт', 'Даёт вызвать личный водный транспорт', '4 часа')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">300.000$</span>Оборудование 1 ур. — 3 шт<br>Оборудование 2 ур. — 3 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный водный транспорт</li></ul></td><td class="time-cell">4 часа</td>
-                </tr>
-                <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-22" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Яхта Марина', '2 Уровень', '500.000$, Оборудование 2 ур. — 3 шт, Оборудование 3 ур. — 2 шт', 'Даёт вызвать личный вертолёт', '8 часов')"><span class="checkmark"></span></label></td>
-                  <td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Оборудование 2 ур. — 3 шт<br>Оборудование 3 ур. — 2 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный вертолёт</li></ul></td><td class="time-cell">8 часов</td>
-                </tr>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">300.000$</span>Оборудование 1 ур. — 3 шт<br>Оборудование 2 ур. — 3 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный водный транспорт</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Оборудование 2 ур. — 3 шт<br>Оборудование 3 ур. — 2 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный вертолёт</li></ul></td><td class="time-cell">8 часов</td></tr>
               </tbody>
             </table>
           </div>
@@ -531,12 +453,21 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-23" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '2 Уровень', '1.800.000$', 'Улучшение гаража до 2 уровня', 'Зависит от дома')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td>
-                  <td class="cost-cell"><span class="price">1.800.000$</span></td>
+                  <td class="cost-cell">
+                    <span class="price">1.800.000$</span>
+                    Электронное оборудование 1 ур. — 4 шт<br>
+                    Электронное оборудование 2 ур. — 2 шт<br>
+                    Электронное оборудование 3 ур. — 1 шт<br>
+                    Строительные материалы 1 ур. — 4 шт<br>
+                    Строительные материалы 2 ур. — 2 шт<br>
+                    Строительные материалы 3 ур. — 1 шт<br>
+                    Промышленные металлы — 10 шт<br>
+                    Обработанная древесина — 10 шт
+                  </td>
                   <td class="features-cell"><ul><li>Улучшение гаража до 2 уровня</li></ul></td>
                   <td class="time-cell">Зависит от дома</td>
                 </tr>
@@ -554,14 +485,23 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-24" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '3 Уровень', '2.400.000$, Электронное оборудование 1 ур. — 8 шт, Электронное оборудование 2 ур. — 4 шт, Электронное оборудование 3 ур. — 2 шт, Строительные материалы 1 ур. — 8 шт, Строительные материалы 2 ур. — 4 шт, Строительные материалы 3 ур. — 2 шт, Промышленные металлы — 12 шт, Обработанная древесина — 12 шт', '10 гаражных мест', '1 шт')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td>
-                  <td class="cost-cell"><span class="price">2.400.000$</span>Электронное оборудование 1 ур. — 8 шт<br>Электронное оборудование 2 ур. — 4 шт<br>Электронное оборудование 3 ур. — 2 шт<br>Строительные материалы 1 ур. — 8 шт<br>Строительные материалы 2 ур. — 4 шт<br>Строительные материалы 3 ур. — 2 шт<br>Промышленные металлы — 12 шт<br>Обработанная древесина — 12 шт</td>
-                  <td class="features-cell"><ul><li>10 гаражных мест</li></ul></td>
-                  <td class="time-cell">1 шт</td>
+                  <td class="cost-cell">
+                    <span class="price">2.400.000$</span>
+                    Электронное оборудование 1 ур. — 8 шт<br>
+                    Электронное оборудование 2 ур. — 4 шт<br>
+                    Электронное оборудование 3 ур. — 2 шт<br>
+                    Строительные материалы 1 ур. — 8 шт<br>
+                    Строительные материалы 2 ур. — 4 шт<br>
+                    Строительные материалы 3 ур. — 2 шт<br>
+                    Промышленные металлы — 12 шт<br>
+                    Обработанная древесина — 12 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 3 уровня</li></ul></td>
+                  <td class="time-cell">Зависит от дома</td>
                 </tr>
               </tbody>
             </table>
@@ -577,14 +517,23 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-25" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Гараж', '4 Уровень', '3.200.000$, Электронное оборудование 1 ур. — 12 шт, Электронное оборудование 2 ур. — 6 шт, Электронное оборудование 3 ур. — 3 шт, Строительные материалы 1 ур. — 12 шт, Строительные материалы 2 ур. — 6 шт, Строительные материалы 3 ур. — 3 шт, Промышленные металлы — 14 шт, Обработанная древесина — 14 шт', '10 гаражных мест', '1 шт')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">4 Уровень</td>
-                  <td class="cost-cell"><span class="price">3.200.000$</span>Электронное оборудование 1 ур. — 12 шт<br>Электронное оборудование 2 ур. — 6 шт<br>Электронное оборудование 3 ур. — 3 шт<br>Строительные материалы 1 ур. — 12 шт<br>Строительные материалы 2 ур. — 6 шт<br>Строительные материалы 3 ур. — 3 шт<br>Промышленные металлы — 14 шт<br>Обработанная древесина — 14 шт</td>
-                  <td class="features-cell"><ul><li>10 гаражных мест</li></ul></td>
-                  <td class="time-cell">1 шт</td>
+                  <td class="cost-cell">
+                    <span class="price">3.200.000$</span>
+                    Электронное оборудование 1 ур. — 12 шт<br>
+                    Электронное оборудование 2 ур. — 6 шт<br>
+                    Электронное оборудование 3 ур. — 3 шт<br>
+                    Строительные материалы 1 ур. — 12 шт<br>
+                    Строительные материалы 2 ур. — 6 шт<br>
+                    Строительные материалы 3 ур. — 3 шт<br>
+                    Промышленные металлы — 14 шт<br>
+                    Обработанная древесина — 14 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 4 уровня</li></ul></td>
+                  <td class="time-cell">Зависит от дома</td>
                 </tr>
               </tbody>
             </table>
@@ -606,13 +555,12 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-26" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '1 Уровень', '150.000$, Строительные материалы 1 ур. — 12 шт, Строительное оборудование 1 ур. — 8 шт', 'Базовое значение', '6 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">1 Уровень</td>
                   <td class="cost-cell"><span class="price">150.000$</span>Строительные материалы 1 ур. — 12 шт<br>Строительное оборудование 1 ур. — 8 шт</td>
-                  <td class="features-cell"><ul><li>Базовое значение</li></ul></td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 1 уровня</li></ul></td>
                   <td class="time-cell">6 часов</td>
                 </tr>
               </tbody>
@@ -629,13 +577,12 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-27" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '2 Уровень', '450.000$, Строительные материалы 1 ур. — 24 шт, Строительные материалы 2 ур. — 12 шт, Строительное оборудование 1 ур. — 16 шт, Строительное оборудование 2 ур. — 8 шт', 'Базовое значение', '12 часов')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">2 Уровень</td>
                   <td class="cost-cell"><span class="price">450.000$</span>Строительные материалы 1 ур. — 24 шт<br>Строительные материалы 2 ур. — 12 шт<br>Строительное оборудование 1 ур. — 16 шт<br>Строительное оборудование 2 ур. — 8 шт</td>
-                  <td class="features-cell"><ul><li>Базовое значение</li></ul></td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 2 уровня</li></ul></td>
                   <td class="time-cell">12 часов</td>
                 </tr>
               </tbody>
@@ -652,13 +599,12 @@
         <div class="accordion-content">
           <div class="table-wrapper">
             <table class="upgrade-table">
-              <thead><tr><th>Выбор</th><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
               <tbody>
                 <tr>
-                  <td class="checkbox-cell"><label class="custom-checkbox"><input type="checkbox" id="chk-28" class="upgrade-check" onchange="updateUpgradeCalc(this, 'Мастерская', '3 Уровень', '1.350.000$, Строительные материалы 1 ур. — 48 шт, Строительные материалы 2 ур. — 24 шт, Строительные материалы 3 ур. — 12 шт, Строительное оборудование 1 ур. — 32 шт, Строительное оборудование 2 ур. — 16 шт, Строительное оборудование 3 ур. — 8 шт', 'Базовое значение', '24 часа')"><span class="checkmark"></span></label></td>
                   <td class="level-cell">3 Уровень</td>
                   <td class="cost-cell"><span class="price">1.350.000$</span>Строительные материалы 1 ур. — 48 шт<br>Строительные материалы 2 ур. — 24 шт<br>Строительные материалы 3 ур. — 12 шт<br>Строительное оборудование 1 ур. — 32 шт<br>Строительное оборудование 2 ур. — 16 шт<br>Строительное оборудование 3 ур. — 8 шт</td>
-                  <td class="features-cell"><ul><li>Базовое значение</li></ul></td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 3 уровня</li></ul></td>
                   <td class="time-cell">24 часа</td>
                 </tr>
               </tbody>
@@ -771,37 +717,18 @@
     </div>
   </div>
 
-  <div id="calcWidget">
-    <div class="calc-header" onclick="document.getElementById('calcWidget').classList.toggle('active')">
-      <span>🧮 Калькулятор прокачки</span>
-      <span style="font-size: 1.2rem; opacity: 0.7;">^</span>
-    </div>
-    <div class="calc-body" id="calcBody"></div>
-    <div class="calc-total-footer">
-      <button class="btn-calc-copy" onclick="copyCalcList()">📋 Копировать список</button>
-      <button class="btn-calc-clear" onclick="clearAllUpgrades()">Очистить всё</button>
-    </div>
-  </div>
-
   <div class="back-block">
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-    window.supabase = supabase;
-    window.dispatchEvent(new Event('supabase-ready'));
-  </script>
-
   <script>
+    // === ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===
     document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
+    // === ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ===
     window.switchTableTab = function(tabId, btn) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-toggle').forEach(el => el.classList.remove('active'));
@@ -810,20 +737,53 @@
       localStorage.setItem('activeTableTab', tabId);
     };
 
+    // === СОХРАНЕНИЕ ОТКРЫТЫХ АККОРДЕОНОВ ===
     window.toggleAccordion = function(header) {
       header.classList.toggle('active');
       const content = header.nextElementSibling;
-      if (content.classList.contains('open')) {
+      if (!content) return;
+
+      const isOpen = content.classList.contains('open');
+      const titleText = header.innerText.trim();
+      let closedAccordions = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
+
+      if (isOpen) {
         content.style.height = content.scrollHeight + 'px';
         void content.offsetHeight;
         content.style.height = '0px';
         content.classList.remove('open');
+        if (!closedAccordions.includes(titleText)) closedAccordions.push(titleText);
       } else {
         content.classList.add('open');
         content.style.height = content.scrollHeight + 'px';
+        closedAccordions = closedAccordions.filter(t => t !== titleText);
       }
+      localStorage.setItem('lm_closed_accordions', JSON.stringify(closedAccordions));
     };
 
+    window.restoreAccordions = function() {
+      const closedAccordions = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
+      document.querySelectorAll('.accordion-header').forEach(header => {
+        const titleText = header.innerText.trim();
+        if (!closedAccordions.includes(titleText)) {
+          header.classList.add('active');
+          const content = header.nextElementSibling;
+          if (content) {
+            content.classList.add('open');
+            content.style.height = 'auto';
+          }
+        }
+      });
+    };
+
+    // === ВОССТАНОВЛЕНИЕ ВКЛАДКИ ===
+    const savedTab = localStorage.getItem('activeTableTab');
+    if (savedTab && document.getElementById(savedTab)) {
+      const btn = document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`);
+      switchTableTab(savedTab, btn);
+    }
+
+    // === ДАННЫЕ КУЛИНАРИИ ===
     const categories = [
       {
         title: "Простые Блюда",
@@ -1096,396 +1056,153 @@
       });
     };
 
+    // === ТАЙМЕР ===
+    let timerInterval = null;
+    let currentTimer = null;
+
+    function parseDurationToMs(str) {
+      let ms = 0;
+      const days  = str.match(/(\d+)\s*д(?:ень|ня|ней)/i);
+      const hours = str.match(/(\d+)\s*час/i);
+      const mins  = str.match(/(\d+)\s*мин/i);
+      const secs  = str.match(/(\d+)\s*сек/i);
+      if (days)  ms += parseInt(days[1], 10)  * 86400000;
+      if (hours) ms += parseInt(hours[1], 10) * 3600000;
+      if (mins)  ms += parseInt(mins[1], 10)  * 60000;
+      if (secs)  ms += parseInt(secs[1], 10)  * 1000;
+      return ms;
+    }
+
+    window.startTimerFromTable = function(name, t1, t2, t3, qty) {
+      let durationStr = qty === '1' ? t1 : qty === '2' ? t2 : t3;
+      let durationMs = parseDurationToMs(durationStr);
+      if (durationMs <= 0) { alert('Не удалось распознать время: ' + durationStr); return; }
+
+      currentTimer = {
+        name: name,
+        duration: durationMs,
+        endTime: Date.now() + durationMs,
+        startTime: Date.now()
+      };
+      localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+
+      restoreTimerUI(currentTimer);
+      startTimerTick();
+    };
+
+    function loadSavedTimer() {
+      const saved = localStorage.getItem('lm_active_timer');
+      if (!saved) return;
+      try {
+        currentTimer = JSON.parse(saved);
+        if (currentTimer.endTime <= Date.now()) {
+          showFinishedState(currentTimer.name);
+        } else {
+          restoreTimerUI(currentTimer);
+          startTimerTick();
+        }
+      } catch (e) { console.error('Ошибка парсинга таймера', e); }
+    }
+
+    function restoreTimerUI(timer) {
+      const widget = document.getElementById('timerWidget');
+      widget.classList.add('active');
+      widget.classList.remove('collapsed');
+      document.getElementById('timerWidgetTitle').textContent = timer.name;
+      document.getElementById('timerDishName').textContent = timer.name;
+      document.getElementById('timerDisplay').classList.remove('finished');
+      document.getElementById('timerStatus').textContent = 'Активен';
+      updateTimerDisplay();
+    }
+
+    function startTimerTick() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!currentTimer) return;
+        const remaining = currentTimer.endTime - Date.now();
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          showFinishedState(currentTimer.name);
+          localStorage.removeItem('lm_active_timer');
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      if (!currentTimer) return;
+      const remainingMs = currentTimer.endTime - Date.now();
+      if (remainingMs <= 0) {
+        document.getElementById('timerDisplay').textContent = '00:00:00';
+        document.getElementById('timerProgress').style.width = '0%';
+        document.getElementById('timerMiniProgress').style.width = '0%';
+        return;
+      }
+      const totalSec = Math.floor(remainingMs / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      document.getElementById('timerDisplay').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+      const endTimeDate = new Date(currentTimer.endTime);
+      const endTimeStr = endTimeDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${endTimeStr}</strong>`;
+
+      const percent = Math.max(0, (remainingMs / currentTimer.duration) * 100);
+      document.getElementById('timerProgress').style.width = `${percent}%`;
+      document.getElementById('timerMiniProgress').style.width = `${percent}%`;
+    }
+
+    function showFinishedState(name) {
+      document.getElementById('timerStatus').textContent = 'Готово';
+      document.getElementById('timerDishName').textContent = name;
+      document.getElementById('timerWidgetTitle').textContent = name;
+      document.getElementById('timerDisplay').textContent = '00:00:00';
+      document.getElementById('timerDisplay').classList.add('finished');
+      document.getElementById('timerProgress').style.width = '0%';
+      document.getElementById('timerMiniProgress').style.width = '0%';
+      document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🍲 Блюдо готово!", { body: `Ваше блюдо "${name}" приготовилось!` });
+      }
+      try { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play(); } catch(e) {}
+    }
+
+    window.requestNotificationPermission = function() {
+      if ("Notification" in window) Notification.requestPermission();
+    };
+
+    window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
     window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
     window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
+    window.confirmCancelTimer = function() {
+      clearInterval(timerInterval);
+      currentTimer = null;
+      localStorage.removeItem('lm_active_timer');
+      document.getElementById('timerWidget').classList.remove('active');
+      closeCancelModal();
+    };
     window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
-    window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
+    window.saveAdjustedTime = function() {
+      if (!currentTimer) return;
+      const h = parseInt(document.getElementById('adjustHours').value) || 0;
+      const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
+      const newDuration = (h * 3600 + m * 60) * 1000;
+      if (newDuration <= 0) { alert('Введите время'); return; }
+      currentTimer.endTime = Date.now() + newDuration;
+      currentTimer.duration = newDuration;
+      localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+      updateTimerDisplay();
+      closeAdjustModal();
+    };
 
-    window.updateUpgradeCalc = function() {};
-    window.copyCalcList = function() {};
-    window.clearAllUpgrades = function() { document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false); };
-
-    const CookingSync = (() => {
-      let currentUserId = null;
-      let activeSession = null;
-      let channel = null;
-      let tickInterval = null;
-      let cooldownInterval = null;
-
-      const SPEEDUP_PERCENT = 0.15;
-      const SPEEDUP_COOLDOWN_MS = 60 * 60 * 1000;
-      let finishing = false;
-
-      function parseDurationToMs(str) {
-        let ms = 0;
-        const days  = str.match(/(\d+)\s*д(?:ень|ня|ней)/i);
-        const hours = str.match(/(\d+)\s*час/i);
-        const mins  = str.match(/(\d+)\s*мин/i);
-        const secs  = str.match(/(\d+)\s*сек/i);
-        if (days)  ms += parseInt(days[1], 10)  * 86400000;
-        if (hours) ms += parseInt(hours[1], 10) * 3600000;
-        if (mins)  ms += parseInt(mins[1], 10)  * 60000;
-        if (secs)  ms += parseInt(secs[1], 10)  * 1000;
-        return ms;
-      }
-
-      function fmtHMS(ms) {
-        if (ms < 0) ms = 0;
-        const total = Math.floor(ms / 1000);
-        const h = Math.floor(total / 3600);
-        const m = Math.floor((total % 3600) / 60);
-        const s = total % 60;
-        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-      }
-
-      async function scheduleReminder(dishName, finishTimeMs) {
-        if (!currentUserId) return;
-        
-        const notifyTime = new Date(finishTimeMs - 5 * 60 * 1000);
-        const finalNotifyTime = notifyTime < new Date() ? new Date() : notifyTime;
-
-        try {
-          await window.supabase.from('push_reminders').insert({
-            user_id: currentUserId,
-            title: 'Пора ускорять! ⚡',
-            body: `Блюдо "${dishName}" будет готово через 5 минут. Ускорь его!`,
-            send_at: finalNotifyTime.toISOString(),
-            sent: false
-          });
-        } catch (e) { console.error('Ошибка создания напоминания:', e); }
-      }
-
-      // ИСПРАВЛЕННАЯ ФУНКЦИЯ INIT
-      async function init() {
-        // Ждем, пока Supabase загрузит сессию
-        const { data: { session } } = await window.supabase.auth.getSession();
-        
-        if (!session) {
-          console.log('Пользователь не авторизован');
-          return;
-        }
-        
-        currentUserId = session.user.id;
-        console.log('Пользователь авторизован, ID:', currentUserId);
-        
-        await loadActiveSession();
-        subscribeRealtime();
-        startTicking();
-      }
-
-      async function loadActiveSession() {
-        const { data, error } = await window.supabase
-          .from('cooking_sessions')
-          .select('*')
-          .eq('user_id', currentUserId)
-          .eq('status', 'active')
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (error) { console.error('[CookingSync]', error); return; }
-        activeSession = data || null;
-        render();
-      }
-
-      function subscribeRealtime() {
-        if (channel) window.supabase.removeChannel(channel);
-        channel = window.supabase
-          .channel('cooking-sync-' + currentUserId)
-          .on('postgres_changes', {
-            event: '*',
-            schema: 'public',
-            table: 'cooking_sessions',
-            filter: `user_id=eq.${currentUserId}`
-          }, (payload) => {
-            const row = payload.new;
-            if (!row) return;
-
-            if (row.status === 'active') {
-              activeSession = row;
-              finishing = false;
-              render();
-            } else if (row.status === 'finished') {
-              if (activeSession && activeSession.id === row.id) {
-                activeSession = row;
-                render();
-                setTimeout(() => { closeTimer(); activeSession = null; }, 5000);
-              }
-            } else if (row.status === 'cancelled') {
-              if (activeSession && activeSession.id === row.id) {
-                activeSession = null;
-                closeTimer();
-              }
-            }
-          })
-          .subscribe((status) => {
-            console.log('[CookingSync] realtime:', status);
-          });
-      }
-
-      async function start(dishName, timeStr) {
-        if (!currentUserId) { 
-          alert('Ошибка: ты не вошел в аккаунт или сессия не загрузилась. Обнови страницу и попробуй снова.'); 
-          return; 
-        }
-        
-        const duration = parseDurationToMs(timeStr);
-        if (duration <= 0) { alert('Не удалось распознать время: ' + timeStr); return; }
-
-        if (activeSession) {
-          await window.supabase.from('cooking_sessions')
-            .update({ status: 'cancelled' })
-            .eq('id', activeSession.id);
-        }
-
-        const { data, error } = await window.supabase.from('cooking_sessions').insert({
-          user_id: currentUserId,
-          dish_name: dishName,
-          base_duration_ms: duration,
-          status: 'active',
-          speedup_count: 0,
-          saved_ms: 0
-        }).select().single();
-
-        if (error) { console.error(error); alert('Ошибка старта таймера: ' + error.message); return; }
-        activeSession = data;
-        finishing = false;
-        render();
-
-        const finishTimeMs = Date.now() + duration;
-        await scheduleReminder(dishName, finishTimeMs);
-      }
-
-      async function applySpeedup() {
-        if (!activeSession) return;
-
-        if (activeSession.speedup_used_at) {
-          const elapsed = Date.now() - new Date(activeSession.speedup_used_at).getTime();
-          if (elapsed < SPEEDUP_COOLDOWN_MS) { alert('Ускорение ещё на кулдауне'); return; }
-        }
-
-        const finishMs = new Date(activeSession.finish_at).getTime();
-        const remaining = finishMs - Date.now();
-        if (remaining <= 0) return;
-
-        const saved = Math.round(remaining * SPEEDUP_PERCENT);
-        const newFinish = new Date(finishMs - saved).toISOString();
-
-        const { data, error } = await window.supabase.from('cooking_sessions')
-          .update({
-            finish_at: newFinish,
-            speedup_used_at: new Date().toISOString(),
-            speedup_count: (activeSession.speedup_count || 0) + 1,
-            saved_ms: (activeSession.saved_ms || 0) + saved,
-            updated_at: new Date().toISOString()
-          })
-          .eq('id', activeSession.id)
-          .select()
-          .single();
-
-        if (error) { console.error(error); alert('Ошибка ускорения: ' + error.message); return; }
-        activeSession = data;
-        render();
-
-        try {
-          await window.supabase.from('push_reminders').delete()
-            .eq('user_id', currentUserId)
-            .eq('title', 'Пора ускорять! ⚡')
-            .eq('sent', false);
-
-          const newFinishMs = new Date(newFinish).getTime();
-          await scheduleReminder(activeSession.dish_name, newFinishMs);
-        } catch (e) { console.error('Ошибка обновления напоминания:', e); }
-
-        if (window.requestNotificationPermission && Notification.permission === 'granted') {
-          new Notification('Готовка ускорена', { body: `Экономия: ${Math.round(saved / 60000)} мин` });
-        }
-      }
-
-      async function cancel() {
-        if (!activeSession) return;
-        const { error } = await window.supabase.from('cooking_sessions')
-          .update({ status: 'cancelled' })
-          .eq('id', activeSession.id);
-        if (error) { console.error(error); alert('Ошибка отмены: ' + error.message); return; }
-        activeSession = null;
-        closeTimer();
-        
-        try {
-          await window.supabase.from('push_reminders').delete()
-            .eq('user_id', currentUserId)
-            .eq('title', 'Пора ускорять! ⚡')
-            .eq('sent', false);
-        } catch (e) { console.error(e); }
-      }
-
-      async function saveAdjustedTime() {
-        if (!activeSession) return;
-        const h = parseInt(document.getElementById('adjustHours').value) || 0;
-        const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
-        const newMs = (h * 3600 + m * 60) * 1000;
-        const newFinish = new Date(Date.now() + newMs).toISOString();
-        const isCooldownNow = document.getElementById('adjustCooldown').checked;
-
-        const updateData = { finish_at: newFinish, updated_at: new Date().toISOString() };
-        if (isCooldownNow) {
-          updateData.speedup_used_at = new Date().toISOString();
-        }
-
-        const { data, error } = await window.supabase.from('cooking_sessions')
-          .update(updateData)
-          .eq('id', activeSession.id)
-          .select()
-          .single();
-
-        if (error) { console.error(error); alert('Ошибка корректировки: ' + error.message); return; }
-        activeSession = data;
-        closeAdjustModal();
-        render();
-
-        try {
-          await window.supabase.from('push_reminders').delete()
-            .eq('user_id', currentUserId)
-            .eq('title', 'Пора ускорять! ⚡')
-            .eq('sent', false);
-
-          const newFinishMs = new Date(newFinish).getTime();
-          await scheduleReminder(activeSession.dish_name, newFinishMs);
-        } catch (e) { console.error(e); }
-      }
-
-      async function confirmCancelTimer() {
-        await cancel();
-        closeCancelModal();
-      }
-
-      function closeTimer() {
-        document.getElementById('timerWidget').classList.remove('active');
-        if (tickInterval) clearInterval(tickInterval);
-        if (cooldownInterval) clearInterval(cooldownInterval);
-      }
-
-      function startTicking() {
-        if (tickInterval) clearInterval(tickInterval);
-        tickInterval = setInterval(updateDisplay, 1000);
-        updateDisplay();
-      }
-
-      function updateDisplay() {
-        if (!activeSession) return;
-        const now = Date.now();
-        const finishMs = new Date(activeSession.finish_at).getTime();
-        const remaining = finishMs - now;
-
-        document.getElementById('timerDisplay').textContent = fmtHMS(remaining);
-        const endDate = new Date(finishMs);
-        document.getElementById('timerFooter').textContent = `Окончание в ${String(endDate.getHours()).padStart(2,'0')}:${String(endDate.getMinutes()).padStart(2,'0')}`;
-
-        if (remaining <= 0 && !finishing) {
-          finishing = true;
-          markFinished();
-        }
-
-        const total = activeSession.base_duration_ms || 1;
-        const percent = Math.max(0, Math.min(100, (remaining / total) * 100));
-        document.getElementById('timerProgress').style.width = percent + '%';
-        document.getElementById('timerMiniProgress').style.width = percent + '%';
-
-        updateCooldown();
-      }
-
-      function updateCooldown() {
-        if (!activeSession || !activeSession.speedup_used_at) {
-          document.getElementById('speedupCooldown').style.display = 'none';
-          document.getElementById('btnSpeedup').disabled = false;
-          return;
-        }
-        const elapsed = Date.now() - new Date(activeSession.speedup_used_at).getTime();
-        const left = SPEEDUP_COOLDOWN_MS - elapsed;
-        if (left > 0) {
-          document.getElementById('speedupCooldown').style.display = 'block';
-          document.getElementById('cdTimer').textContent = fmtHMS(left).slice(3);
-          document.getElementById('btnSpeedup').disabled = true;
-        } else {
-          document.getElementById('speedupCooldown').style.display = 'none';
-          document.getElementById('btnSpeedup').disabled = false;
-        }
-      }
-
-      async function markFinished() {
-        if (!activeSession) return;
-        document.getElementById('timerDisplay').classList.add('finished');
-        document.getElementById('timerStatus').textContent = 'Готово!';
-        document.getElementById('timerStatus').style.background = 'rgba(76, 175, 80, 0.2)';
-        document.getElementById('timerStatus').style.color = 'var(--green)';
-        document.getElementById('timerStatus').style.borderColor = 'var(--green)';
-        
-        const { error } = await window.supabase.from('cooking_sessions')
-          .update({ status: 'finished' })
-          .eq('id', activeSession.id);
-        if (error) console.error(error);
-
-        if (window.requestNotificationPermission && Notification.permission === 'granted') {
-          new Notification('Готовка завершена!', { body: `${activeSession.dish_name} готово!` });
-        }
-      }
-
-      function render() {
-        const widget = document.getElementById('timerWidget');
-        if (!activeSession) { closeTimer(); return; }
-        widget.classList.add('active');
-        document.getElementById('timerWidgetTitle').textContent = activeSession.dish_name;
-        document.getElementById('timerDishName').textContent = activeSession.dish_name;
-        document.getElementById('timerDishSub').textContent = 'Кухня';
-        document.getElementById('timerStatus').textContent = activeSession.status === 'finished' ? 'Готово!' : 'Активен';
-        document.getElementById('timerStatus').style.background = '';
-        document.getElementById('timerStatus').style.color = '';
-        document.getElementById('timerStatus').style.borderColor = '';
-        document.getElementById('timerDisplay').classList.remove('finished');
-        
-        document.getElementById('speedupCount').textContent = `${activeSession.speedup_count || 0} раз`;
-        const savedMin = Math.round((activeSession.saved_ms || 0) / 60000);
-        document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMin} мин`;
-
-        updateDisplay();
-      }
-
-      return { init, start, applySpeedup, cancel, saveAdjustedTime, confirmCancelTimer };
-    })();
-
-    // ВАЖНО: Запускаем инициализацию только после того, как Supabase загрузится
-    document.addEventListener('supabase-ready', () => {
-      CookingSync.init();
-    });
-    
-    // На случай, если скрипт module уже загрузился до этого
-    if (window.supabase) {
-      CookingSync.init();
-    }
-
-    function requestNotificationPermission() {
-      if ('Notification' in window) {
-        Notification.requestPermission().then(permission => {
-          if (permission === 'granted') {
-            alert('Уведомления включены!');
-          }
-        });
-      }
-    }
-
-    window.requestNotificationPermission = requestNotificationPermission;
-
-    document.addEventListener('DOMContentLoaded', () => {
-      buildTables();
-      if (localStorage.getItem('activeTableTab')) {
-        const tabId = localStorage.getItem('activeTableTab');
-        const btn = document.querySelector(`.tab-toggle[onclick*="${tabId}"]`);
-        if (btn) switchTableTab(tabId, btn);
-      }
-    });
-
-    window.closeTimer = function() { document.getElementById('timerWidget').classList.remove('active'); };
+    // === ЗАПУСК ===
+    buildTables();
+    restoreAccordions();
+    loadSavedTimer();
   </script>
 </body>
 </html>
