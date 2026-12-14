@@ -721,10 +721,6 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <div id="syncDiag" style="position:fixed;z-index:99999;left:10px;right:10px;bottom:10px;background:#171717;color:#fff;border:1px solid #777;border-radius:10px;padding:10px;font:13px/1.4 Arial,sans-serif;box-shadow:0 3px 18px #0008">
-    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><b>Диагностика синхронизации</b><button id="syncDiagTest" style="padding:6px 10px">Проверить связь</button></div>
-    <div id="syncDiagStatus" style="margin-top:6px;white-space:pre-wrap">Проверяем запуск Supabase…</div>
-  </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // === ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===
@@ -1066,9 +1062,7 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY'; // публичный Publishable key проекта
     let supabaseClient = null;
     function syncDiag(message) {
-      const el = document.getElementById('syncDiagStatus');
-      if (el) el.textContent = message;
-      console.log('[SYNC DIAG]', message);
+      console.log('[SYNC]', message);
     }
     if (!window.supabase) {
       syncDiag('ОШИБКА: библиотека Supabase не загрузилась. Проверь интернет/блокировщик контента.');
@@ -1145,27 +1139,6 @@
         box.style.display = 'none';
       }
     }
-
-    async function runSyncDiagnostic() {
-      if (!supabaseClient) { syncDiag('ОШИБКА: клиент Supabase не создан.'); return; }
-      syncDiag('Проверка чтения из site_timer_sync…');
-      try {
-        const readResult = await supabaseClient.from('site_timer_sync').select('id').limit(1);
-        if (readResult.error) throw new Error('ЧТЕНИЕ: ' + readResult.error.message);
-        syncDiag('Чтение работает. Проверяю запись…');
-        const testRow = { id: '__sync_diagnostic__', name: 'Проверка связи', duration: 1000, end_time: new Date(Date.now()+1000).toISOString(), start_time: new Date().toISOString(), updated_at: new Date().toISOString() };
-        const writeResult = await supabaseClient.from('site_timer_sync').upsert(testRow, { onConflict: 'id' });
-        if (writeResult.error) throw new Error('ЗАПИСЬ: ' + writeResult.error.message);
-        await supabaseClient.from('site_timer_sync').delete().eq('id', '__sync_diagnostic__');
-        syncDiag('УСПЕХ: Supabase принимает запись. Теперь запусти блюдо — строка global должна появиться.');
-      } catch (e) {
-        syncDiag('ОШИБКА SUPABASE: ' + (e.message || String(e)));
-      }
-    }
-    document.addEventListener('DOMContentLoaded', () => {
-      const b = document.getElementById('syncDiagTest');
-      if (b) b.addEventListener('click', runSyncDiagnostic);
-    });
 
     async function pushTimerToCloud(timer) {
       if (!supabaseClient) { syncDiag('ОШИБКА: Supabase-клиент отсутствует — таймер не отправлен.'); return; }
