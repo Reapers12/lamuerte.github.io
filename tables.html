@@ -14,6 +14,14 @@
     })();
   </script>
   <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp">
+  <style>
+    html { background-color: #0a0a0a; }
+    html:not(.dark) { background-color: #f4f4f7; }
+  </style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -73,6 +81,7 @@
     .tab-toggle { background: var(--panel); border: 1px solid var(--border); color: var(--muted); font-family: inherit; font-size: 1rem; font-weight: 700; padding: 0.6rem 1.5rem; border-radius: 30px; cursor: pointer; transition: 0.3s; display: flex; align-items: center; gap: 0.5rem; flex: 1; justify-content: center; }
     .tab-toggle:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
     .tab-toggle.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 4px 15px rgba(192, 57, 43, 0.4); }
+
     .tab-pane { display: none; animation: fadeIn 0.3s ease; }
     .tab-pane.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
@@ -80,6 +89,7 @@
     .search-wrapper { max-width: 1300px; margin: 0 auto 1.5rem; padding: 0 2rem; display: flex; gap: 1rem; flex-wrap: wrap; }
     .search-input { flex: 1; min-width: 250px; padding: 0.8rem 1.2rem; background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none; transition: 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     .search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2); }
+    
     .btn-favorites { padding: 0.8rem 1.5rem; background: transparent; border: 1px solid var(--gold); color: var(--gold); border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
     .btn-favorites:hover { background: var(--gold); color: #000; }
 
@@ -104,9 +114,34 @@
     .cook-table tbody tr:hover, .upgrade-table tbody tr:hover { background: rgba(192, 57, 43, 0.05); }
     .cook-table tbody td, .upgrade-table tbody td { padding: 0.5rem; vertical-align: middle; border-right: 1px solid var(--border); color: var(--text); font-size: 0.8rem; line-height: 1.4; text-align: center; }
     .cook-table tbody td:last-child, .upgrade-table tbody td:last-child { border-right: none; }
+    
     .name-cell { font-weight: 700; color: var(--text); text-align: left !important; min-width: 150px; display: flex; align-items: center; gap: 0.5rem; }
     .craft-cell { color: var(--muted); text-align: left !important; min-width: 180px; font-size: 0.75rem; }
     .bonus-cell { color: var(--accent); font-weight: 600; font-size: 0.75rem; text-align: left !important; max-width: 200px; }
+
+    .level-cell { font-weight: 800; font-size: 0.9rem; color: var(--accent); white-space: nowrap; text-align: center; width: 110px; }
+    .cost-cell { font-weight: 500; text-align: left !important; }
+    .cost-cell .price { display: block; font-weight: 800; font-size: 0.9rem; color: var(--gold); margin-bottom: 0.3rem; }
+    .features-cell ul { list-style: none; padding: 0; text-align: left; }
+    .features-cell li { padding: 0.15rem 0; }
+    .features-cell li::before { content: "▸ "; color: var(--accent); font-weight: 700; margin-right: 0.25rem; }
+    .time-cell { font-weight: 700; color: var(--green); text-align: center; white-space: nowrap; width: 130px; }
+
+    .checkbox-cell { width: 50px; text-align: center; vertical-align: middle; }
+    .custom-checkbox { position: relative; display: inline-block; width: 22px; height: 22px; cursor: pointer; }
+    .custom-checkbox input { opacity: 0; width: 0; height: 0; }
+    .checkmark { position: absolute; top: 0; left: 0; height: 22px; width: 22px; background-color: var(--bg); border: 2px solid var(--border); border-radius: 4px; transition: all 0.2s; }
+    .custom-checkbox:hover input ~ .checkmark { border-color: var(--accent); }
+    .custom-checkbox input:checked ~ .checkmark { background-color: var(--green); border-color: var(--green); }
+    .checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 6px; height: 12px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .custom-checkbox input:checked ~ .checkmark:after { display: block; }
+
+    tr.row-color-1 { background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), transparent) !important; border-left: 3px solid var(--gold); }
+    tr.row-color-1 .name-cell { color: var(--gold); }
+    tr.row-color-2 { background: linear-gradient(90deg, rgba(52, 152, 219, 0.15), transparent) !important; border-left: 3px solid var(--blue); }
+    tr.row-color-2 .name-cell { color: var(--blue); }
+    tr.row-color-3 { background: linear-gradient(90deg, rgba(192, 57, 43, 0.15), transparent) !important; border-left: 3px solid var(--accent); }
+    tr.row-color-3 .name-cell { color: var(--accent); }
 
     .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 160px; }
     .qty-select { padding: 0.3rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-family: inherit; font-size: 0.75rem; cursor: pointer; outline: none; width: 100%; text-align: center; }
@@ -114,19 +149,34 @@
     .btn-timer-start { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 0.3rem 0.6rem; font-weight: 700; font-family: inherit; font-size: 0.75rem; cursor: pointer; transition: 0.2s; white-space: nowrap; width: 100%; }
     .btn-timer-start:hover { background: #a93226; }
 
+    .fav-btn { background: transparent; border: none; font-size: 1.2rem; cursor: pointer; transition: 0.2s; filter: grayscale(1); opacity: 0.5; padding: 0; }
+    .fav-btn:hover { transform: scale(1.2); opacity: 1; }
+    .fav-btn.active { filter: grayscale(0); opacity: 1; }
+
+    .btn-copy { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 4px; padding: 0.2rem 0.4rem; font-size: 0.65rem; cursor: pointer; transition: 0.2s; margin-top: 0.3rem; display: inline-block; }
+    .btn-copy:hover { border-color: var(--green); color: var(--green); background: rgba(76, 175, 80, 0.1); }
+
     .back-block { text-align: center; padding: 1.5rem 2rem 3rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
     .btn-back { display: inline-block; padding: 0.7rem 1.5rem; background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.2s; }
     .btn-back:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
 
-    /* Таймер */
+    .section-divider { max-width: 1300px; margin: 2rem auto 1.5rem; border-bottom: 1px dashed var(--border); position: relative; }
+    .section-divider span { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--bg); padding: 0 1rem; color: var(--muted); font-weight: 700; font-size: 1rem; }
+
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
-    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; }
+    .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header-title { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
     .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 14px; }
     .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
-    .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+    .timer-header .icon-btn svg { width: 14px; height: 14px; }
+    .timer-header .collapse-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 12px; margin-right: 8px; }
+    .timer-header .collapse-btn:hover { background: rgba(0,0,0,0.4); }
+    .collapse-btn svg { transition: transform 0.3s ease; }
+    #timerWidget.collapsed .collapse-btn svg { transform: rotate(180deg); }
+
+    .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
     .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
     .timer-dish-img { width: 40px; height: 40px; background: var(--panel); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; border: 1px solid var(--border); }
@@ -146,12 +196,19 @@
     .speedup-title { color: var(--green); font-weight: 800; font-size: 0.8rem; display: flex; align-items: center; gap: 0.3rem; }
     .speedup-count { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
     .speedup-text { font-size: 0.75rem; color: var(--text); font-weight: 600; margin-bottom: 0.5rem; }
+    .speedup-text span { color: var(--muted); }
     .btn-speedup { width: 100%; padding: 0.5rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; }
     .btn-speedup:hover:not(:disabled) { background: var(--accent); color: #fff; }
     .btn-speedup:disabled { border-color: var(--border); color: var(--muted); cursor: not-allowed; opacity: 0.7; }
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
     .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #timerWidget.collapsed { width: 280px; }
+    #timerWidget.collapsed .timer-body { display: none; }
+    #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; }
+    .timer-mini-progress { display: none; width: 100%; height: 4px; background: var(--border); border-radius: 0 0 12px 12px; overflow: hidden; }
+    #timerWidget.collapsed .timer-mini-progress { display: block; }
+    .timer-mini-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
 
     .confirm-overlay, .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
     .confirm-overlay.active, .adjust-overlay.active { display: flex; }
@@ -162,7 +219,9 @@
     .confirm-actions { display: flex; gap: 0.5rem; justify-content: center; }
     .confirm-btn { flex: 1; padding: 0.6rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
     .confirm-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
+    .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
 
     .adjust-box { text-align: left; max-width: 420px; }
     .adjust-box h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
@@ -170,14 +229,28 @@
     .adjust-inputs { display: flex; gap: 1rem; margin-bottom: 1.2rem; }
     .adjust-input-group { flex: 1; text-align: center; }
     .adjust-input-group input { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-size: 1.2rem; font-family: inherit; text-align: center; font-weight: 700; }
+    .adjust-input-group input:focus { outline: none; border-color: var(--accent); }
     .adjust-input-group label { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
+    .adjust-toggle { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; margin-bottom: 1.5rem; cursor: pointer; }
+    .adjust-toggle-text h4 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .adjust-toggle-text p { font-size: 0.75rem; color: var(--muted); margin: 0; }
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--border); transition: .4s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: var(--accent); }
+    input:checked + .slider:before { transform: translateX(20px); }
     .adjust-actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
     .adjust-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
     .adjust-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .adjust-btn.cancel:hover { border-color: var(--muted); }
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
 
     .mobile-cards { display: none; }
+
     .recipe-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; margin-bottom: 0.8rem; padding: 1rem; transition: 0.2s; }
+    .recipe-card:hover { border-color: var(--accent); }
     .recipe-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.7rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
     .recipe-card-title { font-weight: 800; font-size: 1.05rem; color: var(--text); flex: 1; }
     .recipe-card-fav { background: none; border: none; font-size: 1.3rem; cursor: pointer; padding: 0; filter: grayscale(1); opacity: 0.5; }
@@ -191,14 +264,23 @@
     .recipe-card-controls select { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.85rem; }
     .recipe-card-controls button { width: 100%; padding: 0.6rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
 
-    @media (max-width: 850px) {
+    @media (max-width: 850px) { 
       header { flex-direction: column; padding: 1rem; }
+      header .logo { margin-bottom: 0.5rem; }
       .nav-container { flex-direction: column; width: 100%; gap: 0.5rem; margin-left: 0; margin-right: 0; }
       .nav-row { justify-content: center; flex-wrap: wrap; }
+      nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
+      .theme-btn { position: absolute; top: 1rem; right: 1rem; }
       #timerWidget { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
-      .search-wrapper { flex-direction: column; padding: 0 1rem; }
+      #timerWidget.collapsed { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
+      .search-wrapper { flex-direction: column; padding: 0 1rem; } 
       .tabs-container { flex-direction: column; padding: 0 1rem; }
+      .tab-toggle { font-size: 0.9rem; padding: 0.5rem 1rem; }
+      .page-hero { padding: 2rem 1rem 0.5rem; }
+      .page-hero h1 { font-size: 1.5rem; }
+      .page-hero p { font-size: 0.85rem; }
       section.block { padding: 0 0.5rem; }
+      .accordion-header { font-size: 0.85rem; padding: 0.5rem 0.8rem; }
       .table-wrapper .cook-table { display: none; }
       .mobile-cards { display: block; }
     }
@@ -210,6 +292,7 @@
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
+    
     <div class="nav-container">
       <div class="nav-row">
         <nav><a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
@@ -224,6 +307,7 @@
         <nav><a href="profile.html" class="profile-btn">👤 Личный кабинет</a></nav>
       </div>
     </div>
+
     <button class="theme-btn" id="themeToggle" title="Сменить тему">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -232,7 +316,7 @@
 
   <section class="page-hero">
     <h1>Игровые Таблицы</h1>
-    <p>Выберите нужный раздел для просмотра рецептов и улучшений.</p>
+    <p>Выберите нужный раздел для просмотра рецептов, улучшений и крафта.</p>
   </section>
 
   <div class="tabs-container">
@@ -254,6 +338,7 @@
   <div id="tab-upgrades" class="tab-pane">
     <section class="block">
       <div class="section-divider"><span>🏠 Дом и Яхта</span></div>
+      
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
           <div class="header-left"><span class="icon">🏠</span><span>Кухня Дома</span></div>
@@ -274,16 +359,262 @@
           </div>
         </div>
       </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🎒</span><span>Шкаф Дома</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">⛵</span><span>Кухня Яхты</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">500.000$</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">2 часа</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">250.000$</span>Генератор 1 ур. — 1 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Генератор 1 ур. — 1 шт<br>Генератор 2 ур. — 1 шт</td><td class="features-cell"><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">700.000$</span>Генератор 2 ур. — 1 шт<br>Генератор 3 ур. — 1 шт</td><td class="features-cell"><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 3 ур. — 3 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🎒</span><span>Шкаф Яхты</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">⚓</span><span>Яхта Марина</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">300.000$</span>Оборудование 1 ур. — 3 шт<br>Оборудование 2 ур. — 3 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный водный транспорт</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Оборудование 2 ур. — 3 шт<br>Оборудование 3 ур. — 2 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный вертолёт</li></ul></td><td class="time-cell">8 часов</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="section-divider"><span>🚗 Гараж</span></div>
+      
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🚗</span><span>2й Уровень Гаража</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="level-cell">2 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">1.800.000$</span>
+                    Электронное оборудование 1 ур. — 4 шт<br>
+                    Электронное оборудование 2 ур. — 2 шт<br>
+                    Электронное оборудование 3 ур. — 1 шт<br>
+                    Строительные материалы 1 ур. — 4 шт<br>
+                    Строительные материалы 2 ур. — 2 шт<br>
+                    Строительные материалы 3 ур. — 1 шт<br>
+                    Промышленные металлы — 10 шт<br>
+                    Обработанная древесина — 10 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 2 уровня</li></ul></td>
+                  <td class="time-cell">Зависит от дома</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🚗</span><span>3й Уровень Гаража</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="level-cell">3 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">2.400.000$</span>
+                    Электронное оборудование 1 ур. — 8 шт<br>
+                    Электронное оборудование 2 ур. — 4 шт<br>
+                    Электронное оборудование 3 ур. — 2 шт<br>
+                    Строительные материалы 1 ур. — 8 шт<br>
+                    Строительные материалы 2 ур. — 4 шт<br>
+                    Строительные материалы 3 ур. — 2 шт<br>
+                    Промышленные металлы — 12 шт<br>
+                    Обработанная древесина — 12 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 3 уровня</li></ul></td>
+                  <td class="time-cell">Зависит от дома</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🚗</span><span>4й Уровень Гаража</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="level-cell">4 Уровень</td>
+                  <td class="cost-cell">
+                    <span class="price">3.200.000$</span>
+                    Электронное оборудование 1 ур. — 12 шт<br>
+                    Электронное оборудование 2 ур. — 6 шт<br>
+                    Электронное оборудование 3 ур. — 3 шт<br>
+                    Строительные материалы 1 ур. — 12 шт<br>
+                    Строительные материалы 2 ур. — 6 шт<br>
+                    Строительные материалы 3 ур. — 3 шт<br>
+                    Промышленные металлы — 14 шт<br>
+                    Обработанная древесина — 14 шт
+                  </td>
+                  <td class="features-cell"><ul><li>Улучшение гаража до 4 уровня</li></ul></td>
+                  <td class="time-cell">Зависит от дома</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
   <div id="tab-workshop" class="tab-pane">
     <section class="block">
       <div class="section-divider"><span>🔧 Мастерская</span></div>
+      
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🔧</span><span>1й Уровень Мастерской</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="level-cell">1 Уровень</td>
+                  <td class="cost-cell"><span class="price">150.000$</span>Строительные материалы 1 ур. — 12 шт<br>Строительное оборудование 1 ур. — 8 шт</td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 1 уровня</li></ul></td>
+                  <td class="time-cell">6 часов</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🔧</span><span>2й Уровень Мастерской</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="level-cell">2 Уровень</td>
+                  <td class="cost-cell"><span class="price">450.000$</span>Строительные материалы 1 ур. — 24 шт<br>Строительные материалы 2 ур. — 12 шт<br>Строительное оборудование 1 ур. — 16 шт<br>Строительное оборудование 2 ур. — 8 шт</td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 2 уровня</li></ul></td>
+                  <td class="time-cell">12 часов</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <div class="header-left"><span class="icon">🔧</span><span>3й Уровень Мастерской</span></div>
+          <span class="arrow">▼</span>
+        </div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="level-cell">3 Уровень</td>
+                  <td class="cost-cell"><span class="price">1.350.000$</span>Строительные материалы 1 ур. — 48 шт<br>Строительные материалы 2 ур. — 24 шт<br>Строительные материалы 3 ур. — 12 шт<br>Строительное оборудование 1 ур. — 32 шт<br>Строительное оборудование 2 ур. — 16 шт<br>Строительное оборудование 3 ур. — 8 шт</td>
+                  <td class="features-cell"><ul><li>Улучшение мастерской до 3 уровня</li></ul></td>
+                  <td class="time-cell">24 часа</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
-  <!-- Модалки -->
   <div class="confirm-overlay" id="cancelConfirmModal">
     <div class="confirm-box">
       <div class="confirm-title">Отменить готовку?</div>
@@ -298,7 +629,7 @@
   <div class="adjust-overlay" id="adjustModal">
     <div class="adjust-box">
       <h3>Корректировка времени</h3>
-      <p>Укажи, сколько времени осталось до готовности блюда.</p>
+      <p>Если ты ускорил готовку в игре, но забыл нажать кнопку на сайте — укажи, сколько времени осталось до приготовления в игре.</p>
       <div class="adjust-inputs">
         <div class="adjust-input-group">
           <input type="number" id="adjustHours" min="0" max="99" value="0">
@@ -309,6 +640,16 @@
           <label>минуты</label>
         </div>
       </div>
+      <label class="adjust-toggle">
+        <div class="adjust-toggle-text">
+          <h4>Я ускорил прямо сейчас</h4>
+          <p>Кулдаун ускорения пойдёт с этой минуты</p>
+        </div>
+        <div class="switch">
+          <input type="checkbox" id="adjustCooldown">
+          <span class="slider"></span>
+        </div>
+      </label>
       <div class="adjust-actions">
         <button class="adjust-btn cancel" onclick="closeAdjustModal()">Отмена</button>
         <button class="adjust-btn save" onclick="saveAdjustedTime()">Сохранить</button>
@@ -316,22 +657,29 @@
     </div>
   </div>
 
-  <!-- Таймер -->
   <div id="timerWidget">
     <div class="timer-header">
-      <div class="timer-header-title"><span id="timerWidgetTitle">Блюдо</span></div>
+      <button class="collapse-btn" onclick="toggleTimerCollapse()" title="Свернуть/Развернуть">▼</button>
+      <div class="timer-header-title">
+        <span id="timerWidgetTitle">Название блюда</span>
+      </div>
       <div class="header-actions">
-        <button class="icon-btn" onclick="requestNotificationPermission()" title="Уведомления">🔔</button>
-        <button class="icon-btn" onclick="openAdjustModal()" title="Корректировка">⚙</button>
+        <button class="icon-btn" id="btnNotify" onclick="requestNotificationPermission()" title="Включить уведомления">🔔</button>
+        <button class="icon-btn" onclick="openAdjustModal()" title="Корректировка времени">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
       </div>
     </div>
     <div class="timer-body">
       <div class="timer-dish-box">
         <div class="timer-dish-left">
-          <div class="timer-dish-img">🍲</div>
+          <div class="timer-dish-img" id="timerDishImg">🍲</div>
           <div>
             <div class="timer-dish-name" id="timerDishName">Название</div>
-            <div class="timer-dish-sub">Кухня La Muerte</div>
+            <div class="timer-dish-sub" id="timerDishSub">Кухня 1 ур.</div>
           </div>
         </div>
         <div class="timer-status-badge" id="timerStatus">Активен</div>
@@ -349,16 +697,23 @@
           <div class="speedup-title">⚡ Ускорено</div>
           <div class="speedup-count" id="speedupCount">0 раз</div>
         </div>
-        <div class="speedup-text">
+        <div class="speedup-text" id="speedupText">
           Время готовки сокращено на <span style="color: var(--green); font-weight: 800;">15%</span><br>
           <span id="speedupSaved">Сэкономлено: 0 мин</span>
         </div>
-        <button class="btn-speedup" id="btnSpeedup" onclick="applySpeedup()">⚡ Ускорить готовку</button>
+        <button class="btn-speedup" id="btnSpeedup" onclick="applySpeedup()">
+          ⚡ Ускорить готовку
+        </button>
         <div class="speedup-cooldown" id="speedupCooldown" style="display: none; text-align: center; margin-top: 0.5rem;">
           Доступно через: <span id="cdTimer">60:00</span>
         </div>
-        <button class="btn-cancel-horizontal" onclick="openCancelModal()">✖ Отменить готовку</button>
+        <button class="btn-cancel-horizontal" onclick="openCancelModal()">
+          ✖ Отменить готовку
+        </button>
       </div>
+    </div>
+    <div class="timer-mini-progress">
+      <div class="timer-mini-progress-fill" id="timerMiniProgress"></div>
     </div>
   </div>
 
@@ -366,19 +721,15 @@
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    /* ===== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===== */
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // === ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===
     document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
-    /* ===== ВКЛАДКИ ===== */
+    // === ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ===
     window.switchTableTab = function(tabId, btn) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-toggle').forEach(el => el.classList.remove('active'));
@@ -387,54 +738,185 @@
       localStorage.setItem('activeTableTab', tabId);
     };
 
-    /* ===== СОХРАНЕНИЕ АККОРДЕОНОВ ===== */
+    // === СОХРАНЕНИЕ ОТКРЫТЫХ АККОРДЕОНОВ ===
     window.toggleAccordion = function(header) {
       header.classList.toggle('active');
       const content = header.nextElementSibling;
       if (!content) return;
+
       const isOpen = content.classList.contains('open');
       const titleText = header.innerText.trim();
-      let closed = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
+      let closedAccordions = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
+
       if (isOpen) {
         content.style.height = content.scrollHeight + 'px';
         void content.offsetHeight;
         content.style.height = '0px';
         content.classList.remove('open');
-        if (!closed.includes(titleText)) closed.push(titleText);
+        if (!closedAccordions.includes(titleText)) closedAccordions.push(titleText);
       } else {
         content.classList.add('open');
         content.style.height = content.scrollHeight + 'px';
-        closed = closed.filter(t => t !== titleText);
+        closedAccordions = closedAccordions.filter(t => t !== titleText);
       }
-      localStorage.setItem('lm_closed_accordions', JSON.stringify(closed));
+      localStorage.setItem('lm_closed_accordions', JSON.stringify(closedAccordions));
     };
 
-    function restoreAccordions() {
-      const closed = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
+    window.restoreAccordions = function() {
+      const closedAccordions = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
       document.querySelectorAll('.accordion-header').forEach(header => {
         const titleText = header.innerText.trim();
-        if (!closed.includes(titleText)) {
+        if (!closedAccordions.includes(titleText)) {
           header.classList.add('active');
           const content = header.nextElementSibling;
-          if (content) { content.classList.add('open'); content.style.height = 'auto'; }
+          if (content) {
+            content.classList.add('open');
+            content.style.height = 'auto';
+          }
         }
       });
-    }
+    };
 
-    /* ===== ВОССТАНОВЛЕНИЕ ВКЛАДКИ ===== */
+    // === ВОССТАНОВЛЕНИЕ ВКЛАДКИ ===
     const savedTab = localStorage.getItem('activeTableTab');
     if (savedTab && document.getElementById(savedTab)) {
       const btn = document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`);
       switchTableTab(savedTab, btn);
     }
 
-    /* ===== ДАННЫЕ КУЛИНАРИИ (сокращённые для теста) ===== */
+    // === ДАННЫЕ КУЛИНАРИИ ===
     const categories = [
       {
-        title: "Простые Блюда", icon: "🍳",
+        title: "Простые Блюда",
+        icon: "🍳",
         rows: [
-          { name: "Картофель Фри", craft: "х3 Картофель, х1 Сливочное Масло, х1 Травы", food: "55 | -10", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
-          { name: "Борщ", craft: "х2 Свекла, 1500гр Мясо Кабана, Салат, Картошка, Морковь, Бутылка Воды", food: "72 | 28", exp1: "26 Exp", exp2: "52 Exp", exp3: "78 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "Обжорство" }
+          { name: "Картофель Фри", craft: "х3 Картофель, х1 Сливочное Масло, х1 Травы", food: "55 | -10", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—", color: 1 },
+          { name: "Английский Завтрак", craft: "х3 Яйца, х1 Консервированые Бобы, х1 Сливочное Масло", food: "61 | 0", exp1: "6 Exp", exp2: "12 Exp", exp3: "18 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
+          { name: "Грибной Микс", craft: "х2 Вешенки, х2 Шампиньон, х1 Гипсизикус, х1 Подболотник, х1 Подберезовик", food: "22 | 6", exp1: "8 Exp", exp2: "16 Exp", exp3: "24 Exp", time1: "1 час 30 минут", time2: "2 часа 31 минуты", time3: "3 часа 47 минут", bonus: "—" },
+          { name: "Кукуруза «Элоте»", craft: "х3 Кукуруза, х1 Сливочное масло, х1 Сыр, х1 Травы", food: "55 | -5", exp1: "8 Exp", exp2: "16 Exp", exp3: "24 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
+          { name: "Ягодный Джем", craft: "х2 Клубника, х1 Черника, х1 Вишня, х1 Мед", food: "33 | 17", exp1: "12 Exp", exp2: "24 Exp", exp3: "36 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
+          { name: "Шашлычки из Черемши", craft: "500 гр Мясо зайца, х1 Лук, х1 Помидор, х1 Травы", food: "66 | 0", exp1: "16 Exp", exp2: "32 Exp", exp3: "48 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Фруктовый Салат «Тропикана»", craft: "х1 Яблоко, х1 Банан, х1 Апельсин, Нож", food: "44 | 39", exp1: "16 Exp", exp2: "32 Exp", exp3: "48 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Запеченое яблоко с медом", craft: "х2 Яблоко, х1 Мед, Нож", food: "39 | 22", exp1: "23 Exp", exp2: "46 Exp", exp3: "69 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "+10% бег + 100% выносливость (15 мин)" },
+          { name: "Жаркое из зайца по домашнему", craft: "500 гр Мяса зайца, х2 Картошки, х1 Морковь, х1 Лук", food: "66 | 6", exp1: "28 Exp", exp2: "56 Exp", exp3: "84 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Вакцины + Противирусное + Детокс" }
+        ]
+      },
+      {
+        title: "Обычные Блюда",
+        icon: "🍲",
+        rows: [
+          { name: "Шакшука", craft: "x2 Помидор, Перец, Лук, х2 Яйцо", food: "61 | 0", exp1: "11 Exp", exp2: "22 Exp", exp3: "33 Exp", time1: "2 часа", time2: "3 часа 22 минуты", time3: "5 часов 2 минуты", bonus: "—" },
+          { name: "Рататуй", craft: "Баклажан, Помидор, Перец, Лук, Трава", food: "55 | 17", exp1: "17 Exp", exp2: "34 Exp", exp3: "51 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "+30% к хп (30 минут)" },
+          { name: "Пшенная каша с тыквой", craft: "х2 Пшено, Тыква, Молоко, Сливочное Масло", food: "66 | 6", exp1: "21 Exp", exp2: "42 Exp", exp3: "63 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Азиатский Вок с Зайцем", craft: "х2 Лапша, 500гр Мясо зайца, Морковь, Лук, Перец", food: "72 | -5", exp1: "21 Exp", exp2: "42 Exp", exp3: "63 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Жареный Рис по-китайски", craft: "х2 Рис, Яйцо, Морковь, Лук, Кастрюля", food: "61 | 0", exp1: "30 Exp", exp2: "60 Exp", exp3: "90 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "—" },
+          { name: "Смузи «Мультифрукт»", craft: "Яблоко, Апельсин, Банан, Молоко", food: "28 | 55", exp1: "32 Exp", exp2: "64 Exp", exp3: "96 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Противоядие", color: 1 },
+          { name: "Кулеш", craft: "х2 Пшено, 500 гр Мясо зайца, Лук, Вода", food: "66 | 11", exp1: "41 Exp", exp2: "82 Exp", exp3: "123 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Винегрет", craft: "х2 Свекла, Картошка, Огурец, Лук", food: "50 | 22", exp1: "40 Exp", exp2: "80 Exp", exp3: "120 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Крем-суп из тыквы", craft: "х2 Тыква, Молоко, Трава", food: "61 | 22", exp1: "40 Exp", exp2: "80 Exp", exp3: "120 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Сложные Блюда",
+        icon: "🥘",
+        rows: [
+          { name: "Эчпочмак", craft: "х2 Мука, 1500гр Мясо Кабана, х2 Картошка, Лук, Сливочное масло", food: "77 | -10", exp1: "21 Exp", exp2: "42 Exp", exp3: "63 Exp", time1: "3 часа", time2: "5 часов 2 минуты", time3: "7 часов 34 минуты", bonus: "—" },
+          { name: "Борщ", craft: "х2 Свекла, 1500гр Мясо Кабана, Салат, Картошка Морковь, Бутылка Воды", food: "72 | 28", exp1: "26 Exp", exp2: "52 Exp", exp3: "78 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "Обжорство" },
+          { name: "Гуляш по-венгерски", craft: "1500гр Мясо Кабана, х2 Помидор, Перец, Лук, Бутылка Воды", food: "66 | 11", exp1: "38 Exp", exp2: "76 Exp", exp3: "114 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Обжорство" },
+          { name: "Кесадилия с Мясом", craft: "х2 Мука, х2 Жареное мясо, Сыр, Кукуруза, Помидор", food: "61 | -5", exp1: "38 Exp", exp2: "76 Exp", exp3: "114 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "—" },
+          { name: "Онигири", craft: "х2 Нори, х2 Рис, Вода, Кастрюля", food: "50 | 0", exp1: "49 Exp", exp2: "98 Exp", exp3: "147 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Карныярык", craft: "х2 Баклажан, х2 Жареное мясо, Помидор, лук", food: "66 | 0", exp1: "50 Exp", exp2: "100 Exp", exp3: "150 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Обжорство" },
+          { name: "Американские Панкейки", craft: "х2 Мука, Молоко, Яйцо, Банан", food: "50 | 0", exp1: "71 Exp", exp2: "142 Exp", exp3: "207 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—", color: 1 },
+          { name: "Луковый Угар", craft: "х2 Сыр, х2 Лук, Вода, х2 Апельсин, Лапша", food: "55 | 22", exp1: "69 Exp", exp2: "138 Exp", exp3: "207 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Продвинутые Блюда",
+        icon: "🍱",
+        rows: [
+          { name: "Пельмени", craft: "х2 Мука, х1 Бутылка воды, х1500 Мясо кабана, х1 Лук, х1 Яйцо", food: "77 | 11", exp1: "36 Exp", exp2: "72 Exp", exp3: "108 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Эмпанадас с мясом и Тыквой", craft: "х2 Мука, х1 Жареное мясо, х1 Тыква, х1 Лук", food: "66 | -5", exp1: "49 Exp", exp2: "98 Exp", exp3: "147 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Обжорство" },
+          { name: "Суп Том Ям", craft: "х2 Бутылка воды, х2 Креветки, х1 Перец, х1 Помидор, х1 Травы", food: "61 | 33", exp1: "66 Exp", exp2: "132 Exp", exp3: "198 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Креветки Темпура", craft: "х3 Креветки, х1 Мука, х1 Яйцо, х1 Бутылка воды", food: "55 | -5", exp1: "67 Exp", exp2: "134 Exp", exp3: "201 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—", color: 2 },
+          { name: "Паэлья", craft: "х2 Рис, х2 Морепродукты, х1 Помидор, х1 Перец, х1 Лук", food: "72 | 0", exp1: "78 Exp", exp2: "156 Exp", exp3: "234 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Обжорство" },
+          { name: "Кукурузный Чаудер", craft: "х2 Кукуруза, х2 Морепродукты, х1 Картошка, х1 Молоко, х1 Бутылка воды", food: "66 | 22", exp1: "81 Exp", exp2: "162 Exp", exp3: "243 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "—" },
+          { name: "Салат Чука", craft: "х2 Ламинария, х1 Огурец, х1 Травы", food: "39 | 33", exp1: "95 Exp", exp2: "190 Exp", exp3: "285 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "+30% к хп (30 минут)" },
+          { name: "Чизкейк «Нью-Йорк» с ягодами", craft: "х2 Сыр, х1 Яйцо, х1 Мука, х1 Клубника, х1 Черника", food: "50 | 0", exp1: "66 Exp", exp2: "132 Exp", exp3: "198 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Ресторанные Блюда",
+        icon: "🍽️",
+        rows: [
+          { name: "Фиш-Энд-Чипс", craft: "х1000 Рустер, х2 Картошка, х1 Мука, х1 Бутылка воды", food: "66 | -5", exp1: "41 Exp", exp2: "82 Exp", exp3: "123 Exp", time1: "4 часа", time2: "6 часов 43 минуты", time3: "10 часов 5 минут", bonus: "—" },
+          { name: "Суши-Роллы с Сериолой", craft: "х1 Нори, х2 Рис, х1000 Сериола, х1 Огурец", food: "61 | 0", exp1: "60 Exp", exp2: "120 Exp", exp3: "180 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "—", color: 2 },
+          { name: "Севиче из Сериолы", craft: "х1000 Сериола, х1 Апельсин, х1 Лук, х1 Травы", food: "50 | 28", exp1: "97 Exp", exp2: "194 Exp", exp3: "291 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Вакцины + Детокс" },
+          { name: "Буйабес", craft: "х1000 Рустер, х2 Морепродукты, х1 Помидор, х1 Бутылка воды, х1 Травы", food: "77 | 22", exp1: "92 Exp", exp2: "184 Exp", exp3: "276 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Обжорство" },
+          { name: "Рыбный пирог", craft: "х2 Мука, х1 Жареная рыба, х1 Салат, х1 Помидор", food: "61 | 0", exp1: "110 Exp", exp2: "220 Exp", exp3: "330 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" },
+          { name: "Паста с морепродуктами", craft: "х2 Лапша, х1 Морепродукты, х1 Креветки, х1 Помидор, х1 Травы", food: "72 | -5", exp1: "106 Exp", exp2: "212 Exp", exp3: "318 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "—" },
+          { name: "Стейк из рыбы с овощами", craft: "х2 Жареная рыба, х1 Баклажан, х1 Перец, х1 Помидор", food: "66 | 17", exp1: "133 Exp", exp2: "266 Exp", exp3: "399 Exp", time1: "16 часов", time2: "1 день 2 часа 53 минуты", time3: "1 день 16 часов 19 минут", bonus: "—" },
+          { name: "Пшенник", craft: "х2 Пшено, х1 Молоко, х1 Яйцо, х1 Клубника", food: "72 | 0", exp1: "136 Exp", exp2: "272 Exp", exp3: "408 Exp", time1: "16 часов", time2: "1 день 2 часа 53 минуты", time3: "1 день 16 часов 19 минут", bonus: "—" }
+        ]
+      },
+      {
+        title: "Фирменные Блюда",
+        icon: "👨‍🍳",
+        rows: [
+          { name: "Паста Болоньезе", craft: "х2 Лапша, х2 Жареное мясо, х2 Помидор, х1 Лук, х1 Сыр", food: "83 | -5", exp1: "79 Exp", exp2: "158 Exp", exp3: "237 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Иммунитет к Болезням (4 часа)" },
+          { name: "Стейк из оленины с ягодным соусом", craft: "х3000 Мясо Оленя, х1 Черника, х1 Вишня, х1 Сливочное масло", food: "77 | 0", exp1: "100 Exp", exp2: "200 Exp", exp3: "300 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "—" },
+          { name: "Лобстер термидор", craft: "х1 Лобстер, х2 Сыр, х1 Сливочное масло, х1 Молоко, х1 Травы", food: "72 | 0", exp1: "129 Exp", exp2: "258 Exp", exp3: "387 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "Обжорство" },
+          { name: "Олений Веллингтон", craft: "х2 Мука, х3000 Мясо Оленя, х1 Грибной микс, х1 Яйцо", food: "88 | -5", exp1: "154 Exp", exp2: "308 Exp", exp3: "462 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "Не хочешь кушать (1 час)" },
+          { name: "Лобстер-Ролл", craft: "х1 Мука, х1 Лобстер, х1 Сливочное масло, х1 Салат", food: "61 | 0", exp1: "170 Exp", exp2: "340 Exp", exp3: "510 Exp", time1: "18 часов", time2: "1 день 6 часов 14 минут", time3: "1 день 21 час 22 минуты", bonus: "+30% к хп (30 минут)" },
+          { name: "Карпачо из Оленины", craft: "х3000 Мясо оленя, х1 Сыр, х1 Травы, х1 Апельсин", food: "55 | 22", exp1: "185 Exp", exp2: "370 Exp", exp3: "555 Exp", time1: "20 часов", time2: "1 день 9 часов 36 минут", time3: "2 дня 2 часа 24 минуты", bonus: "—" },
+          { name: "Вишневый пирог «Твин-Пикс»", craft: "х2 Мука, х1 Яйцо, х1 Сливочное масло, х2 Вишня, х1 Мед", food: "61 | 28", exp1: "188 Exp", exp2: "376 Exp", exp3: "564 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "Противоядие", color: 2 }
+        ]
+      },
+      {
+        title: "Изысканные Блюда",
+        icon: "🦞",
+        rows: [
+          { name: "Картошка по французски", craft: "х3 Картошка, х1 Жареное мясо, х1 Сыр, х1 Лук, х1 Сливочное масло, х1 Яйцо", food: "83 | -5", exp1: "124 Exp", exp2: "248 Exp", exp3: "372 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Не хочешь кушать (1 час)" },
+          { name: "Биск из Лобстера", craft: "х1 Лобстер, х2 Бутылки воды, х1 Молоко, х1 Помидор, х1 Травы", food: "72 | 28", exp1: "140 Exp", exp2: "280 Exp", exp3: "420 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "—", color: 3 },
+          { name: "Ролл «Филадельфия»", craft: "х1 Нори, х2 Рис, х1000 Сериола, х1 Сыр, х1 Огурец", food: "66 | 0", exp1: "190 Exp", exp2: "380 Exp", exp3: "570 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "—" },
+          { name: "Тыквенное Ризотто с мясом гриль", craft: "х2 Рис, х1 Тыква, х1 Сыр, х1 Жареное Мясо", food: "77 | 0", exp1: "214 Exp", exp2: "428 Exp", exp3: "642 Exp", time1: "18 часов", time2: "1 день 6 часов 14 минут", time3: "1 день 21 час 22 минуты", bonus: "Обжорство" },
+          { name: "Королевское Плато Морепродуктов", craft: "х1 Лобстер, х2 Креветки, х1 Ламинария, х1 Апельсин", food: "66 | 28", exp1: "238 Exp", exp2: "476 Exp", exp3: "714 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+10% бег + 100% выносливость" },
+          { name: "Бёф Бургиньон", craft: "х2 Жареное мясо, х1 Грибной микс, х1 Морковь, х1 Лук, х1 Бутылка воды", food: "88 | 0", exp1: "239 Exp", exp2: "478 Exp", exp3: "717 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+30% хп + Обжорство" },
+          { name: "Десерт «Анна-Павлова»", craft: "х2 Яйцо, х1 Мёд, х1 Клубника, х1 Черника, х1 Вишня", food: "55 | -5", exp1: "244 Exp", exp2: "488 Exp", exp3: "732 Exp", time1: "1 день 6 часов", time2: "2 дня 6 часов 24 минуты", time3: "3 дня 3 часа 36 минут", bonus: "Обжорство" }
+        ]
+      },
+      {
+        title: "Техничные Блюда",
+        icon: "🧪",
+        rows: [
+          { name: "Пицца Мясная", craft: "х2 Мука, х1 Помидор, х1 Сыр, х1 Жареное мясо, х1500 Мясо кабана, х1 Грибной микс", food: "88 | -10", exp1: "186 Exp", exp2: "372 Exp", exp3: "558 Exp", time1: "10 часов", time2: "16 часов 48 минут", time3: "1 день 1 час 12 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Сашими из фугу", craft: "х1000 Токсичный окунь, х1 Травы, х1 Апельсин, х2 Бутылка воды", food: "61 | 22", exp1: "234 Exp", exp2: "468 Exp", exp3: "702 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "1 день 11 часов 17 минут", bonus: "+30% к хп (30 минут)" },
+          { name: "Отвар Шамана", craft: "х2 Мухомор, х2 Бутылка воды, х1 Перец, х1 Травы", food: "100 | 100", exp1: "287 Exp", exp2: "574 Exp", exp3: "861 Exp", time1: "20 часов", time2: "1 день 9 часов 36 минут", time3: "2 дня 2 часа 24 минуты", bonus: "+1 к регенерации + не хочешь кушать" },
+          { name: "Стейк из Древней Гинерии", craft: "х1000 Древняя гинерия, х1 Сливочное масло, х1 Травы, х1 Перец", food: "83 | 0", exp1: "302 Exp", exp2: "604 Exp", exp3: "906 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Экзотический Том Кха", craft: "х1000 Древняя Гинерия, х1 Молоко, х1 Бутылка воды, х1 Грибной микс, х1 Травы", food: "77 | 33", exp1: "290 Exp", exp2: "580 Exp", exp3: "870 Exp", time1: "1 день 6 часов", time2: "2 дня 2 часа 24 минуты", time3: "3 дня 3 часа 36 минут", bonus: "+10% бег + 100% выносливость" },
+          { name: "Классическая Лазанья", craft: "х2 Лапша, х1 Жареное мясо, х2 Помидор, х1 Сыр, х1 Молоко", food: "94 | -5", exp1: "248 Exp", exp2: "496 Exp", exp3: "744 Exp", time1: "1 день 12 часов", time2: "2 дня 12 часов 29 минут", time3: "3 дня 18 часов 43 минуты", bonus: "Иммунитет к Болезням (4 часа)" },
+          { name: "Токсичный Ролл", craft: "х1 Нори, х1000 Токсичный окунь, х1 Мука, х1 Яйцо, х2 Рис", food: "61 | 0", exp1: "247 Exp", exp2: "494 Exp", exp3: "741 Exp", time1: "1 день 12 часов", time2: "2 дня 12 часов 29 минут", time3: "3 дня 18 часов 43 минуты", bonus: "+30% к хп (30 минут)", color: 3 }
+        ]
+      },
+      {
+        title: "Легендарные Блюда",
+        icon: "👑",
+        rows: [
+          { name: "Похлебка Берсерка", craft: "х3000 Мясо Оленя-Альбиноса, х1 Мухомор, х2 Бутылка воды, х1 Перец", food: "99 | 28", exp1: "162 Exp", exp2: "324 Exp", exp3: "486 Exp", time1: "6 часов", time2: "10 часов 5 минут", time3: "15 часов 7 минут", bonus: "Иммунитет к Болезням (4 часа)" },
+          { name: "Стейк «Томагавк»", craft: "х2 Жареное мясо, х2 Сливочное масло, х2 Травы, х2 Картошка", food: "94 | -5", exp1: "196 Exp", exp2: "392 Exp", exp3: "588 Exp", time1: "8 часов", time2: "13 часов 26 минут", time3: "20 часов 10 минут", bonus: "Обжорство + 10% бег", color: 3 },
+          { name: "Консоме с лобстером и Мясом гриль", craft: "х1 Лобстер, х1 Жареное мясо, х2 Бутылка воды, х1 Травы", food: "77 | 39", exp1: "175 Exp", exp2: "350 Exp", exp3: "525 Exp", time1: "12 часов", time2: "20 часов 10 минут", time3: "1 день 6 часов 14 минут", bonus: "Не хочешь кушать (1 час)" },
+          { name: "Запеченый Окунь в Ламинарии", craft: "х1000 Токсичный окунь, х1 Ламинария, х1 Бутылка воды, х1 Сливочное масло", food: "72 | 33", exp1: "219 Exp", exp2: "438 Exp", exp3: "657 Exp", time1: "16 часов", time2: "1 день 2 часа 53 минуты", time3: "1 день 16 часов 19 минут", bonus: "Иммунитет к Перевесу (1 час)" },
+          { name: "Рагу по королевски", craft: "х2 Жареное мясо, х1 Картошка, х1 Свекла, х1 Бутылка воды", food: "99 | 0", exp1: "286 Exp", exp2: "572 Exp", exp3: "858 Exp", time1: "1 день", time2: "1 день 16 часов 19 минут", time3: "2 дня 12 часов 29 минут", bonus: "+1 к регенерации + обжорство" },
+          { name: "Мишленовский десерт «Лесная корона»", craft: "х2 Мука, х2 Мед, х1 Вишня, х1 Черника, х1 Сливочное масло", food: "66 | 22", exp1: "280 Exp", exp2: "560 Exp", exp3: "840 Exp", time1: "2 дня", time2: "3 дня 8 часов 38 минут", time3: "5 дней 58 минут", bonus: "+1 к регенерации (10 Минут)" }
+        ]
+      },
+      {
+        title: "Ивентовые Блюда",
+        icon: "🎉",
+        isEvent: true,
+        rows: [
+          { name: "Оливье", craft: "х500 Мясо зайца, х1 Лук, х2 Огурец, х1 Травы, х3 Яйцо", food: "80 | 25", exp1: "140 Exp", exp2: "280 Exp", exp3: "420 Exp", time1: "14 часов", time2: "23 часа 31 минута", time3: "35 часов 17 минут", bonus: "Насыщение (1.5 часа) — не хочешь есть и пить" },
+          { name: "Селёдка под шубой", craft: "х2 Жареная рыба, х1 Лук, х2 Картошка, х2 Яйцо, х1 Морковь", food: "85 | 20", exp1: "215 Exp", exp2: "430 Exp", exp3: "645 Exp", time1: "16 часов", time2: "26 часов 53 минуты", time3: "40 часов 19 минут", bonus: "Иммунитет к Болезням (5 часов)" },
+          { name: "Новогоднее печенье", craft: "х2 Мука, х1 Сливочное масло, х1 Вишня, х1 Мед, х1 Апельсин", food: "100 | 0", exp1: "240 Exp", exp2: "480 Exp", exp3: "720 Exp", time1: "18 часов", time2: "30 часов 14 минут", time3: "45 часов 22 минуты", bonus: "+1 к регенерации здоровья (60 минут)" }
         ]
       }
     ];
@@ -442,17 +924,27 @@
     function buildTables() {
       const container = document.getElementById('tablesContainer');
       let html = '';
-      const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-      categories.forEach(cat => {
+      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+
+      categories.forEach((cat) => {
         let rowsHtml = '';
         let cardsHtml = '';
+
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
+          const colorClass = row.color ? `row-color-${row.color}` : '';
           const isFav = favorites.includes(row.name) ? 'active' : '';
+
           rowsHtml += `
-            <tr id="${rowId}" data-name="${row.name.toLowerCase()}">
-              <td class="name-cell"><button class="fav-btn ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')">⭐</button>${row.name}</td>
-              <td class="craft-cell"><div id="craft-${rowId}">${row.craft}</div><button class="btn-copy" onclick="copyCraft('${rowId}')">📋 Скопировать</button></td>
+            <tr id="${rowId}" class="${colorClass}" data-name="${row.name.toLowerCase()}">
+              <td class="name-cell">
+                <button class="fav-btn ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')" title="В избранное">⭐</button>
+                ${row.name}
+              </td>
+              <td class="craft-cell">
+                <div id="craft-${rowId}">${row.craft}</div>
+                <button class="btn-copy" onclick="copyCraft('${rowId}')">📋 Скопировать</button>
+              </td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
               <td class="bonus-cell">${row.bonus}</td>
               <td class="time-control-cell">
@@ -461,134 +953,269 @@
                   <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
                   <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
                 </select>
-                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', document.getElementById('qty-${rowId}').value)">⏱ Запустить</button>
+                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить</button>
               </td>
-            </tr>`;
+            </tr>
+          `;
+
+          cardsHtml += `
+            <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
+              <div class="recipe-card-header">
+                <div class="recipe-card-title">${row.name}</div>
+                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}'); this.classList.toggle('active')">⭐</button>
+              </div>
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">Крафт:</span>
+                <span class="recipe-card-value">${row.craft}</span>
+              </div>
+              <div class="recipe-card-row">
+                <span class="recipe-card-label">Еда:</span>
+                <span class="recipe-card-value gold">${row.food}</span>
+              </div>
+              <div class="recipe-card-bonus">${row.bonus}</div>
+              <div class="recipe-card-controls">
+                <select id="mob-qty-${rowId}">
+                  <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
+                  <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
+                  <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
+                </select>
+                <button onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить</button>
+              </div>
+            </div>
+          `;
         });
+
         html += `
           <div class="accordion">
-            <div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div><span class="arrow">▼</span></div>
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="header-left"><span class="icon">${cat.icon}</span><span>${cat.title}</span></div>
+              <span class="arrow">▼</span>
+            </div>
             <div class="accordion-content">
-              <div class="table-wrapper"><table class="cook-table"><thead><tr><th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Время и опыт</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+              <div class="table-wrapper">
+                <table class="cook-table">
+                  <thead>
+                    <tr>
+                      <th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Время и опыт</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
               <div class="mobile-cards">${cardsHtml}</div>
             </div>
-          </div>`;
+          </div>
+        `;
       });
+
       container.innerHTML = html;
     }
 
     window.toggleFav = function(btn, name) {
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-      if (favorites.includes(name)) { favorites = favorites.filter(n => n !== name); btn.classList.remove('active'); }
-      else { favorites.push(name); btn.classList.add('active'); }
+      if (favorites.includes(name)) {
+        favorites = favorites.filter(n => n !== name);
+        btn.classList.remove('active');
+      } else {
+        favorites.push(name);
+        btn.classList.add('active');
+      }
       localStorage.setItem('fav_recipes', JSON.stringify(favorites));
     };
 
     window.filterRecipes = function(query) {
       const q = query.toLowerCase().trim();
-      document.querySelectorAll('.cook-table tbody tr').forEach(tr => tr.style.display = tr.dataset.name.includes(q) ? '' : 'none');
+      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
+        tr.style.display = tr.dataset.name.includes(q) ? '' : 'none';
+      });
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        card.style.display = card.dataset.name.includes(q) ? '' : 'none';
+      });
     };
 
+    let favoritesView = false;
     window.toggleFavoritesView = function() {
+      favoritesView = !favoritesView;
       const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+      document.getElementById('favBtnText').textContent = favoritesView ? 'Показать все' : 'Показать избранное';
       document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
         const name = tr.querySelector('.name-cell')?.textContent.replace('⭐', '').trim();
-        tr.style.display = favorites.includes(name) ? '' : 'none';
+        tr.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
+      });
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        const name = card.querySelector('.recipe-card-title')?.textContent.trim();
+        card.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
       });
     };
 
     window.copyCraft = function(id) {
       const el = document.getElementById('craft-' + id);
-      if (el) navigator.clipboard.writeText(el.textContent).then(() => {
-        const b = el.nextElementSibling;
-        if (b) { const o = b.textContent; b.textContent = '✅'; setTimeout(() => b.textContent = o, 1500); }
+      if (!el) return;
+      navigator.clipboard.writeText(el.textContent).then(() => {
+        const btn = el.nextElementSibling;
+        if (btn) { const old = btn.textContent; btn.textContent = '✅'; setTimeout(() => btn.textContent = old, 1500); }
       });
     };
 
-    /* =========================================
-       ТАЙМЕР ЧЕРЕЗ SUPABASE (синхронизация)
-       ========================================= */
+    // === SUPABASE (синхронизация таймера между устройствами) ===
+    // SQL для таблицы (выполнить один раз в Supabase → SQL Editor):
+    // create table if not exists active_timers (
+    //   id text primary key,
+    //   name text not null,
+    //   duration bigint not null,
+    //   end_time bigint not null,
+    //   start_time bigint not null,
+    //   updated_at timestamptz default now()
+    // );
+    // alter table active_timers enable row level security;
+    // create policy "public read" on active_timers for select using (true);
+    // create policy "public write" on active_timers for all using (true) with check (true);
+    const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+    const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE'; // ← вставьте anon key из Supabase → Settings → API
+    let supabaseClient = null;
+    if (window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== 'PASTE_YOUR_ANON_KEY_HERE') {
+      try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
+      catch (e) { console.warn('Supabase init failed', e); }
+    }
+    const TIMER_ROW_ID = 'global'; // одна общая строка для всех устройств
+
+    async function pushTimerToCloud(timer) {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('active_timers').upsert({
+          id: TIMER_ROW_ID,
+          name: timer.name,
+          duration: timer.duration,
+          end_time: timer.endTime,
+          start_time: timer.startTime,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) { console.warn('pushTimerToCloud failed', e); }
+    }
+
+    async function clearTimerFromCloud() {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.from('active_timers').delete().eq('id', TIMER_ROW_ID);
+      } catch (e) { console.warn('clearTimerFromCloud failed', e); }
+    }
+
+    async function pullTimerFromCloud() {
+      if (!supabaseClient) return null;
+      try {
+        const { data, error } = await supabaseClient
+          .from('active_timers')
+          .select('*')
+          .eq('id', TIMER_ROW_ID)
+          .maybeSingle();
+        if (error) { console.warn('pullTimerFromCloud error', error); return null; }
+        if (!data) return null;
+        return {
+          name: data.name,
+          duration: data.duration,
+          endTime: data.end_time,
+          startTime: data.start_time
+        };
+      } catch (e) { console.warn('pullTimerFromCloud failed', e); return null; }
+    }
+
+    // === ТАЙМЕР ===
     let timerInterval = null;
     let currentTimer = null;
 
     function parseDurationToMs(str) {
       let ms = 0;
-      const days  = str.match(/(\d+)\s*д(?:ень|ня|ней)/i);
+      const days  = str.match(/(\d+)\s*д(?:ень|ня|ней|н)\b/i);
       const hours = str.match(/(\d+)\s*час/i);
       const mins  = str.match(/(\d+)\s*мин/i);
       const secs  = str.match(/(\d+)\s*сек/i);
-      if (days)  ms += parseInt(days[1], 10) * 86400000;
+      if (days)  ms += parseInt(days[1], 10)  * 86400000;
       if (hours) ms += parseInt(hours[1], 10) * 3600000;
-      if (mins)  ms += parseInt(mins[1], 10) * 60000;
-      if (secs)  ms += parseInt(secs[1], 10) * 1000;
+      if (mins)  ms += parseInt(mins[1], 10)  * 60000;
+      if (secs)  ms += parseInt(secs[1], 10)  * 1000;
       return ms;
     }
 
-    async function getCurrentUser() {
-      const { data: { session } } = await supabase.auth.getSession();
-      return session?.user || null;
-    }
+    window.startTimerFromTable = function(name, t1, t2, t3, rowId) {
+      console.log('startTimerFromTable', { name, t1, t2, t3, rowId });
+      const sel = document.getElementById('qty-' + rowId) || document.getElementById('mob-qty-' + rowId);
+      const qty = sel ? sel.value : '1';
+      console.log('qty =', qty);
 
-    async function fetchActiveTimer() {
-      // Берём последний активный таймер (один на всех, поэтому просто первый)
-      const { data, error } = await supabase
-        .from('active_timers')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) { console.error('fetch timer', error); return null; }
-      return data;
-    }
-
-    window.startTimerFromTable = async function(name, t1, t2, t3, qty) {
-      const user = await getCurrentUser();
-      if (!user) { alert('Авторизуйтесь'); return; }
       let durationStr = qty === '1' ? t1 : qty === '2' ? t2 : t3;
       let durationMs = parseDurationToMs(durationStr);
       if (durationMs <= 0) { alert('Не удалось распознать время: ' + durationStr); return; }
 
-      const endTime = new Date(Date.now() + durationMs).toISOString();
+      currentTimer = {
+        name: name,
+        duration: durationMs,
+        endTime: Date.now() + durationMs,
+        startTime: Date.now()
+      };
+      localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+      pushTimerToCloud(currentTimer);
 
-      // Удаляем старые таймеры этого пользователя (или все), вставляем новый
-      await supabase.from('active_timers').delete().eq('user_id', user.id);
-      const { data, error } = await supabase
-        .from('active_timers')
-        .insert([{
-          user_id: user.id,
-          dish_name: name,
-          duration_ms: durationMs,
-          end_time: endTime,
-          last_speedup_at: null,
-          speedups_count: 0,
-          saved_ms: 0
-        }])
-        .select()
-        .single();
-      if (error) { alert('Ошибка: ' + error.message); return; }
-
-      currentTimer = data;
       restoreTimerUI(currentTimer);
       startTimerTick();
     };
 
+    function loadSavedTimer() {
+      const saved = localStorage.getItem('lm_active_timer');
+      if (!saved) return;
+      try {
+        const t = JSON.parse(saved);
+        // если таймер просрочен больше чем на 5 минут — считаем мусором
+        if (t.endTime <= Date.now() - 5 * 60 * 1000) {
+          localStorage.removeItem('lm_active_timer');
+          return;
+        }
+        currentTimer = t;
+        if (currentTimer.endTime <= Date.now()) {
+          showFinishedState(currentTimer.name);
+        } else {
+          restoreTimerUI(currentTimer);
+          startTimerTick();
+        }
+      } catch (e) {
+        console.error('Ошибка парсинга таймера', e);
+        localStorage.removeItem('lm_active_timer');
+      }
+    }
+
     function restoreTimerUI(timer) {
       const widget = document.getElementById('timerWidget');
       widget.classList.add('active');
-      document.getElementById('timerWidgetTitle').textContent = timer.dish_name;
-      document.getElementById('timerDishName').textContent = timer.dish_name;
+      widget.classList.remove('collapsed');
+      document.getElementById('timerWidgetTitle').textContent = timer.name;
+      document.getElementById('timerDishName').textContent = timer.name;
       document.getElementById('timerDisplay').classList.remove('finished');
       document.getElementById('timerStatus').textContent = 'Активен';
       updateTimerDisplay();
-      updateSpeedupUI();
+    }
+
+    function startTimerTick() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!currentTimer) return;
+        const remaining = currentTimer.endTime - Date.now();
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          showFinishedState(currentTimer.name);
+          localStorage.removeItem('lm_active_timer');
+          clearTimerFromCloud();
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
     }
 
     function updateTimerDisplay() {
       if (!currentTimer) return;
-      const remainingMs = new Date(currentTimer.end_time) - Date.now();
+      const remainingMs = currentTimer.endTime - Date.now();
       if (remainingMs <= 0) {
         document.getElementById('timerDisplay').textContent = '00:00:00';
         document.getElementById('timerProgress').style.width = '0%';
+        document.getElementById('timerMiniProgress').style.width = '0%';
         return;
       }
       const totalSec = Math.floor(remainingMs / 1000);
@@ -597,95 +1224,25 @@
       const s = totalSec % 60;
       document.getElementById('timerDisplay').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 
-      const endTimeDate = new Date(currentTimer.end_time);
+      const endTimeDate = new Date(currentTimer.endTime);
       const endTimeStr = endTimeDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${endTimeStr}</strong>`;
 
-      const percent = Math.max(0, (remainingMs / currentTimer.duration_ms) * 100);
+      const percent = Math.max(0, (remainingMs / currentTimer.duration) * 100);
       document.getElementById('timerProgress').style.width = `${percent}%`;
-    }
-
-    function updateSpeedupUI() {
-      if (!currentTimer) return;
-      const cooldownMs = 60 * 60 * 1000; // 60 минут кулдаун
-      const last = currentTimer.last_speedup_at ? new Date(currentTimer.last_speedup_at).getTime() : 0;
-      const btn = document.getElementById('btnSpeedup');
-      const cdBox = document.getElementById('speedupCooldown');
-
-      document.getElementById('speedupCount').textContent = `${currentTimer.speedups_count || 0} раз`;
-      const savedMin = Math.floor((currentTimer.saved_ms || 0) / 60000);
-      document.getElementById('speedupSaved').textContent = `Сэкономлено: ${savedMin} мин`;
-
-      const diff = Date.now() - last;
-      if (currentTimer.speedups_count > 0 && diff < cooldownMs) {
-        btn.disabled = true;
-        cdBox.style.display = 'block';
-        const remaining = cooldownMs - diff;
-        const m = Math.floor(remaining / 60000);
-        const s = Math.floor((remaining % 60000) / 1000);
-        document.getElementById('cdTimer').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-      } else {
-        btn.disabled = false;
-        cdBox.style.display = 'none';
-      }
-    }
-
-    window.applySpeedup = async function() {
-      if (!currentTimer) return;
-      const cooldownMs = 60 * 60 * 1000;
-      const last = currentTimer.last_speedup_at ? new Date(currentTimer.last_speedup_at).getTime() : 0;
-      if (currentTimer.speedups_count > 0 && Date.now() - last < cooldownMs) {
-        alert('Ускорение ещё не готово!');
-        return;
-      }
-
-      const now = Date.now();
-      const remaining = new Date(currentTimer.end_time) - now;
-      if (remaining <= 0) return;
-
-      const savedMs = remaining * 0.15; // 15% от остатка
-      const newEnd = new Date(now + (remaining - savedMs)).toISOString();
-
-      const { data, error } = await supabase
-        .from('active_timers')
-        .update({
-          end_time: newEnd,
-          last_speedup_at: new Date().toISOString(),
-          speedups_count: (currentTimer.speedups_count || 0) + 1,
-          saved_ms: (currentTimer.saved_ms || 0) + savedMs
-        })
-        .eq('id', currentTimer.id)
-        .select()
-        .single();
-      if (error) { alert(error.message); return; }
-
-      currentTimer = data;
-      updateTimerDisplay();
-      updateSpeedupUI();
-    };
-
-    function startTimerTick() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        if (!currentTimer) return;
-        const remaining = new Date(currentTimer.end_time) - Date.now();
-        if (remaining <= 0) {
-          clearInterval(timerInterval);
-          showFinishedState(currentTimer.dish_name);
-        } else {
-          updateTimerDisplay();
-          updateSpeedupUI();
-        }
-      }, 1000);
+      document.getElementById('timerMiniProgress').style.width = `${percent}%`;
     }
 
     function showFinishedState(name) {
       document.getElementById('timerStatus').textContent = 'Готово';
       document.getElementById('timerDishName').textContent = name;
+      document.getElementById('timerWidgetTitle').textContent = name;
       document.getElementById('timerDisplay').textContent = '00:00:00';
       document.getElementById('timerDisplay').classList.add('finished');
       document.getElementById('timerProgress').style.width = '0%';
+      document.getElementById('timerMiniProgress').style.width = '0%';
       document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
+
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("🍲 Блюдо готово!", { body: `Ваше блюдо "${name}" приготовилось!` });
       }
@@ -696,76 +1253,60 @@
       if ("Notification" in window) Notification.requestPermission();
     };
 
-    window.openCancelModal = () => document.getElementById('cancelConfirmModal').classList.add('active');
-    window.closeCancelModal = () => document.getElementById('cancelConfirmModal').classList.remove('active');
-    window.confirmCancelTimer = async () => {
-      if (!currentTimer) { closeCancelModal(); return; }
-      await supabase.from('active_timers').delete().eq('id', currentTimer.id);
+    window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
+    window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
+    window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
+    window.confirmCancelTimer = function() {
       clearInterval(timerInterval);
       currentTimer = null;
+      localStorage.removeItem('lm_active_timer');
+      clearTimerFromCloud();
       document.getElementById('timerWidget').classList.remove('active');
       closeCancelModal();
     };
-
-    window.openAdjustModal = () => document.getElementById('adjustModal').classList.add('active');
-    window.closeAdjustModal = () => document.getElementById('adjustModal').classList.remove('active');
-    window.saveAdjustedTime = async () => {
+    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
+    window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
+    window.saveAdjustedTime = function() {
       if (!currentTimer) return;
       const h = parseInt(document.getElementById('adjustHours').value) || 0;
       const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
       const newDuration = (h * 3600 + m * 60) * 1000;
       if (newDuration <= 0) { alert('Введите время'); return; }
-      const newEnd = new Date(Date.now() + newDuration).toISOString();
-      const { data, error } = await supabase
-        .from('active_timers')
-        .update({ end_time: newEnd, duration_ms: newDuration })
-        .eq('id', currentTimer.id)
-        .select()
-        .single();
-      if (error) { alert(error.message); return; }
-      currentTimer = data;
+      currentTimer.endTime = Date.now() + newDuration;
+      currentTimer.duration = newDuration;
+      localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+      pushTimerToCloud(currentTimer);
       updateTimerDisplay();
       closeAdjustModal();
     };
 
-    /* ===== РЕАЛТАЙМ ПОДПИСКА НА ИЗМЕНЕНИЯ ===== */
-    function setupTimerRealtime() {
-      supabase
-        .channel('active_timers_changes')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'active_timers' }, async (payload) => {
-          // Любое изменение -> перезагружаем таймер
-          const timer = await fetchActiveTimer();
-          if (timer && new Date(timer.end_time) > new Date()) {
-            currentTimer = timer;
-            restoreTimerUI(currentTimer);
-            startTimerTick();
-          } else {
-            // Таймер закончился или удалён
-            currentTimer = null;
-            if (document.getElementById('timerWidget').classList.contains('active')) {
-              showFinishedState(payload?.old?.dish_name || 'Блюдо');
-            }
-          }
-        })
-        .subscribe();
-    }
+    // === УСКОРЕНИЕ (заглушка, чтобы кнопка не падала) ===
+    window.applySpeedup = function() { /* логика ускорения — по желанию */ };
 
-    /* ===== ИНИЦИАЛИЗАЦИЯ ===== */
-    async function initTimerSync() {
-      const timer = await fetchActiveTimer();
-      if (timer && new Date(timer.end_time) > new Date()) {
-        currentTimer = timer;
-        restoreTimerUI(currentTimer);
-        startTimerTick();
-      } else if (timer) {
-        showFinishedState(timer.dish_name);
+    // === СИНХРОНИЗАЦИЯ С ОБЛАКОМ ПРИ ЗАГРУЗКЕ ===
+    async function syncFromCloud() {
+      const cloud = await pullTimerFromCloud();
+      if (!cloud) return;
+      // если в облаке более свежий таймер, берём его
+      if (!currentTimer || cloud.endTime > currentTimer.endTime) {
+        currentTimer = cloud;
+        localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+        if (currentTimer.endTime <= Date.now()) {
+          showFinishedState(currentTimer.name);
+        } else {
+          restoreTimerUI(currentTimer);
+          startTimerTick();
+        }
       }
-      setupTimerRealtime();
     }
 
+    // === ЗАПУСК ===
     buildTables();
     restoreAccordions();
-    initTimerSync();
+    loadSavedTimer();
+    syncFromCloud();
+    // периодически подтягиваем облако (каждые 15 сек), чтобы телефон/ПК видели изменения
+    setInterval(syncFromCloud, 15000);
   </script>
 </body>
 </html>
