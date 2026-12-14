@@ -1106,13 +1106,18 @@
         console.warn('Не удалось загрузить КД ускорения:', error);
         return;
       }
-      if (data && data.cooldown_until) {
-        const cloudUntil = Date.parse(data.cooldown_until) || 0;
-        // Берём более поздний срок, чтобы локальное состояние не отменило общий КД.
-        speedupCooldownUntil = Math.max(speedupCooldownUntil, cloudUntil);
+      // Облачное значение является общим источником истины: новый таймер
+      // может сбросить предыдущий КД, поэтому здесь нельзя использовать Math.max.
+      speedupCooldownUntil = data && data.cooldown_until
+        ? (Date.parse(data.cooldown_until) || 0)
+        : 0;
+      if (speedupCooldownUntil > Date.now()) {
         localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-        updateSpeedupCooldownUI();
+      } else {
+        speedupCooldownUntil = 0;
+        localStorage.removeItem(COOLDOWN_STORAGE_KEY);
       }
+      updateSpeedupCooldownUI();
     }
 
     function updateSpeedupCooldownUI() {
@@ -1314,11 +1319,14 @@
           .eq('id', COOLDOWN_ROW_ID)
           .maybeSingle();
 
-        if (!error && data && data.cooldown_until) {
-          const cloudUntil = Date.parse(data.cooldown_until) || 0;
+        if (!error) {
+          const cloudUntil = data && data.cooldown_until
+            ? (Date.parse(data.cooldown_until) || 0)
+            : 0;
           if (cloudUntil !== speedupCooldownUntil) {
-            speedupCooldownUntil = cloudUntil;
-            localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+            speedupCooldownUntil = cloudUntil > Date.now() ? cloudUntil : 0;
+            if (speedupCooldownUntil) localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+            else localStorage.removeItem(COOLDOWN_STORAGE_KEY);
             updateSpeedupCooldownUI();
           }
         }
@@ -1362,8 +1370,14 @@
         endTime: Date.now() + durationMs,
         startTime: Date.now()
       };
+      // Новый рецепт начинает новый цикл: сбрасываем КД ускорения,
+      // в том числе в облаке, чтобы он снялся и на другом устройстве.
+      speedupCooldownUntil = 0;
+      localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+      updateSpeedupCooldownUI();
       localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
       pushTimerToCloud(currentTimer);
+      pushSpeedupCooldownToCloud();
 
       restoreTimerUI(currentTimer);
       startTimerTick();
