@@ -243,9 +243,16 @@
     .quick-config-btn:hover { border-color: var(--accent); color: var(--accent); }
     .quick-add-settings { width: min(100%, 560px); margin-top: .65rem; padding: .75rem; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
     .quick-settings-caption { color: var(--muted); font-size: .75rem; margin-bottom: .6rem; text-align: center; }
-    .quick-add-selects { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .45rem; }
-    .quick-add-search { width: 100%; box-sizing: border-box; margin: 0 0 .6rem; padding: .6rem .7rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: .85rem; }
-    .quick-add-selects select { min-width: 0; width: 100%; padding: .5rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: .8rem; }
+    .quick-add-selects { display: grid; grid-template-columns: 1fr; gap: .55rem; }
+    .quick-pick-row { position: relative; min-width: 0; }
+    .quick-pick-label { display:block; color:var(--muted); font-size:.72rem; margin:0 0 .22rem; }
+    .quick-pick-input { width:100%; min-width:0; padding:.62rem .7rem; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:.85rem; }
+    .quick-pick-dropdown { position:absolute; z-index:100; top:calc(100% + 3px); left:0; right:0; max-height:230px; overflow-y:auto; border:1px solid var(--border); border-radius:7px; background:var(--panel); box-shadow:0 8px 24px rgba(0,0,0,.35); display:none; }
+    .quick-pick-option { padding:.48rem .7rem; cursor:pointer; font-size:.83rem; color:var(--text); }
+    .quick-pick-search { position:sticky; top:0; z-index:2; width:100%; box-sizing:border-box; padding:.62rem .7rem; border:0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:.85rem; outline:none; }
+    .quick-pick-option:hover, .quick-pick-option:focus { background:rgba(192,57,43,.18); outline:none; }
+    .quick-pick-category { padding:.35rem .7rem; color:var(--muted); font-size:.68rem; font-weight:800; text-transform:uppercase; background:rgba(128,128,128,.08); }
+    .quick-pick-empty { padding:.55rem .7rem; color:var(--muted); font-size:.8rem; }
     .quick-settings-actions { display: flex; justify-content: center; gap: .5rem; margin-top: .65rem; }
     .quick-settings-actions button { width: auto; margin: 0; padding: .45rem .8rem; }
     .inventory-form input, .inventory-form select { text-align: center; }
@@ -562,7 +569,6 @@
               <button type="button" class="quick-config-btn" id="quickConfigToggle" onclick="toggleQuickAddSettings()">⚙️ Настроить быстрые кнопки</button>
               <div id="quickAddSettings" class="quick-add-settings" style="display:none;">
                 <div class="quick-settings-caption">Выбери до 5 товаров для быстрого добавления. Настройки сохраняются в твоём аккаунте.</div>
-                <input type="search" id="quickAddSearch" class="quick-add-search" placeholder="🔍 Поиск товара по названию..." autocomplete="off" oninput="filterQuickAddOptions(this.value)">
                 <div id="quickAddSelects" class="quick-add-selects"></div>
                 <div class="quick-settings-actions">
                   <button type="button" class="btn-save" onclick="saveQuickAddSettings()">Сохранить</button>
@@ -1170,36 +1176,117 @@
       if (!wrap) return;
       wrap.innerHTML = '';
       for (let i = 0; i < 5; i++) {
-        const select = document.createElement('select');
-        select.setAttribute('aria-label', `Быстрая кнопка ${i+1}`);
-        select.dataset.slot = String(i);
-        select.addEventListener('change', () => {
-          const search = document.getElementById('quickAddSearch');
-          filterQuickAddOptions(search ? search.value : '');
+        const row = document.createElement('div');
+        row.className = 'quick-pick-row';
+        const label = document.createElement('label');
+        label.className = 'quick-pick-label';
+        label.textContent = `Быстрая кнопка ${i + 1}`;
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'quick-pick-input';
+        trigger.style.textAlign = 'left';
+        trigger.style.cursor = 'pointer';
+        trigger.textContent = quickAddItems[i] || '— Не выбрано —';
+        trigger.dataset.slot = String(i);
+        trigger.dataset.selected = quickAddItems[i] || '';
+        const dropdown = document.createElement('div');
+        dropdown.className = 'quick-pick-dropdown';
+        dropdown.setAttribute('role', 'listbox');
+        const none = document.createElement('div');
+        none.className = 'quick-pick-option';
+        none.textContent = '— Не выбрано —';
+        none.addEventListener('click', () => {
+          trigger.dataset.selected = '';
+          trigger.textContent = '— Не выбрано —';
+          dropdown.style.display = 'none';
         });
-        wrap.appendChild(select);
+        dropdown.appendChild(none);
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.className = 'quick-pick-search';
+        search.placeholder = '🔍 Поиск товара...';
+        search.autocomplete = 'off';
+        search.setAttribute('aria-label', `Поиск товара для быстрой кнопки ${i + 1}`);
+        search.addEventListener('input', () => renderQuickPickDropdown(trigger, dropdown, search.value, search));
+        dropdown.appendChild(search);
+        trigger.addEventListener('click', () => {
+          document.querySelectorAll('.quick-pick-dropdown').forEach(dd => { if (dd !== dropdown) dd.style.display = 'none'; });
+          const opening = dropdown.style.display !== 'block';
+          if (opening) {
+            search.value = '';
+            renderQuickPickDropdown(trigger, dropdown, '', search);
+            search.focus();
+          } else dropdown.style.display = 'none';
+        });
+        row.append(label, trigger, dropdown);
+        wrap.appendChild(row);
       }
-      const search = document.getElementById('quickAddSearch');
-      if (search) search.value = '';
-      filterQuickAddOptions('');
+      if (!window.quickPickOutsideHandler) {
+        window.quickPickOutsideHandler = (event) => {
+          if (!event.target.closest('.quick-pick-row')) {
+            document.querySelectorAll('.quick-pick-dropdown').forEach(dd => dd.style.display = 'none');
+          }
+        };
+        document.addEventListener('click', window.quickPickOutsideHandler);
+      }
     }
 
-    window.filterQuickAddOptions = function(query) {
-      const selects = [...document.querySelectorAll('#quickAddSelects select')];
-      if (!selects.length) return;
+    function renderQuickPickDropdown(trigger, dropdown, query, searchInput) {
       const q = String(query || '').toLocaleLowerCase('ru').trim();
-      const currentValues = selects.map((select, i) => select.value || quickAddItems[i] || '');
-      selects.forEach((select, i) => {
-        const selected = currentValues[i];
-        const matches = ITEM_FLAT.filter(item => !q || item.name.toLocaleLowerCase('ru').includes(q) || item.category.toLocaleLowerCase('ru').includes(q));
-        const names = [...new Set([...(selected ? [selected] : []), ...matches.map(item => item.name)])];
-        select.innerHTML = '<option value="">— Не выбрано —</option>' + names.map(name => {
-          const safe = name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-          return `<option value="${safe}">${safe}</option>`;
-        }).join('');
-        select.value = selected;
+      const selectedElsewhere = [...document.querySelectorAll('.quick-pick-input')]
+        .filter(el => el !== trigger).map(el => el.dataset.selected).filter(Boolean);
+      dropdown.innerHTML = '';
+      const noneOption = document.createElement('div');
+      noneOption.className = 'quick-pick-option';
+      noneOption.textContent = '— Не выбрано —';
+      noneOption.addEventListener('click', () => {
+        trigger.dataset.selected = '';
+        trigger.textContent = '— Не выбрано —';
+        dropdown.style.display = 'none';
       });
-    };
+      dropdown.appendChild(noneOption);
+      const search = searchInput || document.createElement('input');
+      search.type = 'search';
+      search.className = 'quick-pick-search';
+      search.placeholder = '🔍 Поиск товара...';
+      search.autocomplete = 'off';
+      search.value = query || '';
+      dropdown.appendChild(search);
+      let count = 0;
+      for (const [category, names] of Object.entries(ITEM_CATALOG)) {
+        const matches = names.filter(name =>
+          (!q || name.toLocaleLowerCase('ru').includes(q) || category.toLocaleLowerCase('ru').includes(q)) &&
+          (!selectedElsewhere.includes(name) || name === trigger.dataset.selected)
+        );
+        if (!matches.length) continue;
+        const heading = document.createElement('div');
+        heading.className = 'quick-pick-category';
+        heading.textContent = category;
+        dropdown.appendChild(heading);
+        matches.forEach(name => {
+          const option = document.createElement('div');
+          option.className = 'quick-pick-option';
+          option.setAttribute('role', 'option');
+          option.tabIndex = 0;
+          option.textContent = name;
+          option.addEventListener('click', () => {
+            trigger.textContent = name;
+            trigger.dataset.selected = name;
+            dropdown.style.display = 'none';
+          });
+          option.addEventListener('keydown', e => { if (e.key === 'Enter') option.click(); });
+          dropdown.appendChild(option);
+          count++;
+        });
+      }
+      if (!count) {
+        const empty = document.createElement('div');
+        empty.className = 'quick-pick-empty';
+        empty.textContent = 'Ничего не найдено';
+        dropdown.appendChild(empty);
+      }
+      dropdown.style.display = 'block';
+    }
 
     window.toggleQuickAddSettings = function(force) {
       const panel = document.getElementById('quickAddSettings');
@@ -1211,8 +1298,8 @@
 
     window.saveQuickAddSettings = async function() {
       if (!currentUser) { toast('Не удалось определить аккаунт', 'error'); return; }
-      const selects = [...document.querySelectorAll('#quickAddSelects select')];
-      const chosen = selects.map(x => x.value).filter(Boolean);
+      const selects = [...document.querySelectorAll('#quickAddSelects .quick-pick-input')];
+      const chosen = selects.map(x => x.dataset.selected || '').filter(Boolean);
       const unique = [...new Set(chosen)];
       if (unique.length !== chosen.length) { toast('Один и тот же товар нельзя выбрать дважды', 'error'); return; }
       const { data, error } = await supabase.auth.updateUser({ data: { quick_add_items: unique } });
