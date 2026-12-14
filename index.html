@@ -70,14 +70,15 @@
     header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
     
-    /* На ПК выстраиваем в один ряд */
+    /* На ПК выстраиваем в один ряд и прижимаем вправо */
     .nav-container { 
       display: flex; 
       flex-direction: row; 
       align-items: center; 
-      justify-content: center; 
+      justify-content: flex-end; /* Прижимаем содержимое вправо */
       gap: 1rem; 
-      flex: 1; 
+      margin-left: auto; /* Магия, которая толкает блок вправо */
+      margin-right: 1.5rem; /* Отступ от кнопки луны */
     }
     
     .nav-row { 
@@ -108,7 +109,7 @@
     @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
     @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
 
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: all 0.3s ease; flex-shrink: 0; margin-left: auto; }
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: all 0.3s ease; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); transform: rotate(15deg) scale(1.05); }
     .theme-btn svg { width: 18px; height: 18px; transition: transform 0.4s ease; }
     .theme-btn .icon-moon { display: none; }
@@ -179,6 +180,8 @@
         flex-direction: column; 
         width: 100%; 
         gap: 0.5rem;
+        margin-left: 0; /* Сбрасываем прижатие вправо */
+        margin-right: 0;
       }
       
       .nav-row { 
@@ -188,7 +191,7 @@
       
       nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
       
-      .theme-btn { position: absolute; top: 1rem; right: 1rem; margin-left: 0; }
+      .theme-btn { position: absolute; top: 1rem; right: 1rem; }
     }
     
     @media (max-width: 600px) {
