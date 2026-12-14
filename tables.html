@@ -1276,6 +1276,9 @@
       timerEndTime = newEndTime;
       baseDurationSec = secs;
       speedupCount = 0;
+      
+      // Принудительно сбрасываем кулдаун при новом запуске
+      resetCooldown();
       updateTimerUI(name);
       startTimerTick();
     }
@@ -1286,10 +1289,9 @@
       document.getElementById('timerStatus').textContent = 'Готовится';
       document.getElementById('timerDisplay').classList.remove('finished');
       
-      // Если кулдаун уже идёт, не сбрасываем его
+      // Если кулдаун УЖЕ идёт, не сбрасываем его и не обновляем UI кнопки
       if (!isCooldown) {
         updateSpeedupUI();
-        resetCooldown();
       }
     }
 
@@ -1433,7 +1435,8 @@
 
     function startCooldown() {
       isCooldown = true;
-      let cooldownLeft = 60;
+      // ИСПРАВЛЕНИЕ: 60 минут = 60 * 60 = 3600 секунд
+      let cooldownLeft = 3600;
       
       const btn = document.getElementById('btnSpeedup');
       const cdBlock = document.getElementById('speedupCooldown');
@@ -1445,7 +1448,19 @@
       if (cooldownInterval) clearInterval(cooldownInterval);
       cooldownInterval = setInterval(() => {
         cooldownLeft--;
-        if (cdTimer) cdTimer.textContent = `00:${String(cooldownLeft).padStart(2, '0')}`;
+        
+        // Форматируем как ММ:СС или ЧЧ:ММ
+        const h = Math.floor(cooldownLeft / 3600);
+        const m = Math.floor((cooldownLeft % 3600) / 60);
+        const s = cooldownLeft % 60;
+        
+        if (cdTimer) {
+            if (h > 0) {
+                cdTimer.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            } else {
+                cdTimer.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+        }
         
         if (cooldownLeft <= 0) {
           clearInterval(cooldownInterval);
