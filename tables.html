@@ -1059,9 +1059,9 @@
 
     // === SUPABASE (синхронизация + Realtime) ===
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
-    const SUPABASE_ANON_KEY = 'PASTE_YOUR_ANON_KEY_HERE'; // ← вставь anon key из Supabase → Settings → API
+    const SUPABASE_ANON_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY'; // публичный Publishable key проекта
     let supabaseClient = null;
-    if (window.supabase && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY !== 'PASTE_YOUR_ANON_KEY_HERE') {
+    if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
       try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); }
       catch (e) { console.warn('Supabase init failed', e); }
     }
@@ -1070,22 +1070,24 @@
     async function pushTimerToCloud(timer) {
       if (!supabaseClient) return;
       try {
-        await supabaseClient.from('active_timers').upsert({
+        const { error } = await supabaseClient.from('active_timers').upsert({
           id: TIMER_ROW_ID,
           name: timer.name,
           duration: timer.duration,
           end_time: timer.endTime,
           start_time: timer.startTime,
           updated_at: new Date().toISOString()
-        });
-      } catch (e) { console.warn('pushTimerToCloud failed', e); }
+        }, { onConflict: 'id' });
+        if (error) console.error('Ошибка записи таймера в Supabase:', error.message);
+      } catch (e) { console.error('pushTimerToCloud failed', e); }
     }
 
     async function clearTimerFromCloud() {
       if (!supabaseClient) return;
       try {
-        await supabaseClient.from('active_timers').delete().eq('id', TIMER_ROW_ID);
-      } catch (e) { console.warn('clearTimerFromCloud failed', e); }
+        const { error } = await supabaseClient.from('active_timers').delete().eq('id', TIMER_ROW_ID);
+        if (error) console.error('Ошибка удаления таймера из Supabase:', error.message);
+      } catch (e) { console.error('clearTimerFromCloud failed', e); }
     }
 
     async function pullTimerFromCloud() {
@@ -1354,15 +1356,15 @@
     async function syncFromCloud() {
       const cloud = await pullTimerFromCloud();
       if (!cloud) return;
-      if (!currentTimer || cloud.endTime > currentTimer.endTime) {
-        currentTimer = cloud;
-        localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
-        if (currentTimer.endTime <= Date.now()) {
-          showFinishedState(currentTimer.name);
-        } else {
-          restoreTimerUI(currentTimer);
-          startTimerTick();
-        }
+      // Облако является источником последнего состояния. Нельзя сравнивать endTime:
+      // после ускорения endTime становится меньше, но именно это новое значение нужно принять.
+      currentTimer = cloud;
+      localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
+      if (currentTimer.endTime <= Date.now()) {
+        showFinishedState(currentTimer.name);
+      } else {
+        restoreTimerUI(currentTimer);
+        startTimerTick();
       }
     }
 
