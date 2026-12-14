@@ -40,18 +40,23 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 1rem; }
+    /* НОВАЯ ШАПКА */
+    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
     header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
-    .header-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: 1; flex-wrap: wrap; }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
-    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.35rem 0.75rem; border-radius: 6px; overflow: hidden; white-space: nowrap; transition: 0.2s; }
+    
+    .nav-container { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; flex: 1; }
+    .nav-row { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+    
+    nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 6px; white-space: nowrap; transition: 0.2s; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
-    .profile-btn { color: var(--gold) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
     
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; margin-left: 0.5rem; }
+    .profile-btn { color: var(--gold) !important; font-weight: 700 !important; border: 1px solid var(--gold); border-radius: 20px; padding: 0.4rem 1.5rem !important; margin-top: 0.2rem; transition: 0.2s; }
+    .profile-btn:hover { background: var(--gold); color: #000 !important; }
+
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
     .theme-btn svg { width: 16px; height: 16px; }
     .theme-btn .icon-moon { display: none; }
@@ -159,24 +164,19 @@
     .btn-calc-clear { width: 100%; padding: 0.6rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.85rem; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; display: flex; justify-content: center; align-items: center; gap: 0.5rem; }
     .btn-calc-clear:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* ОБНОВЛЕННЫЙ ВИДЖЕТ ТАЙМЕРА */
+    /* ВИДЖЕТ ТАЙМЕРА */
     #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
     #timerWidget.active { display: flex; }
-    
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header-title { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .timer-header .header-actions { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
     .timer-header .icon-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 14px; }
     .timer-header .icon-btn:hover { background: rgba(0,0,0,0.4); }
     .timer-header .icon-btn svg { width: 14px; height: 14px; }
-    
     .timer-header .collapse-btn { background: rgba(0,0,0,0.2); border: none; color: #fff; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; font-size: 12px; margin-right: 8px; }
     .timer-header .collapse-btn:hover { background: rgba(0,0,0,0.4); }
-    
-    /* Анимация стрелочки */
     .collapse-btn svg { transition: transform 0.3s ease; }
     #timerWidget.collapsed .collapse-btn svg { transform: rotate(180deg); }
-
     .timer-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.8rem; transition: all 0.3s ease; }
     .timer-dish-box { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 0.8rem; border-radius: 8px; border: 1px solid var(--border); }
     .timer-dish-left { display: flex; align-items: center; gap: 0.8rem; }
@@ -204,12 +204,9 @@
     .speedup-cooldown { font-size: 0.75rem; color: var(--accent); font-weight: 800; }
     .btn-cancel-horizontal { width: 100%; padding: 0.5rem; background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.4); color: var(--accent); border-radius: 6px; font-weight: 700; font-family: inherit; font-size: 0.8rem; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 0.5rem; transition: 0.2s; margin-top: 0.6rem; }
     .btn-cancel-horizontal:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
-    
-    /* СВЁРНУТЫЙ ВИД */
     #timerWidget.collapsed { width: 280px; }
     #timerWidget.collapsed .timer-body { display: none; }
     #timerWidget.collapsed .timer-header { padding: 0.4rem 0.6rem; }
-    
     .timer-mini-progress { display: none; width: 100%; height: 4px; background: var(--border); border-radius: 0 0 12px 12px; overflow: hidden; }
     #timerWidget.collapsed .timer-mini-progress { display: block; }
     .timer-mini-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
@@ -226,7 +223,6 @@
     .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
-
     .adjust-box { text-align: left; max-width: 420px; }
     .adjust-box h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
     .adjust-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
@@ -250,9 +246,7 @@
     .adjust-btn.cancel:hover { border-color: var(--muted); }
     .adjust-btn.save { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
     .adjust-btn.save:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
-
     .mobile-cards { display: none; }
-
     .recipe-card { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; margin-bottom: 0.8rem; padding: 1rem; transition: 0.2s; }
     .recipe-card:hover { border-color: var(--accent); }
     .recipe-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.7rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border); }
@@ -269,36 +263,15 @@
     .recipe-card-controls button { width: 100%; padding: 0.6rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
 
     @media (max-width: 850px) { 
-      header { padding: 0.8rem 1rem; flex-direction: column; align-items: flex-start; } 
-      .header-right { width: 100%; justify-content: space-between; flex-wrap: nowrap; }
-      
-      /* ИСПРАВЛЕННАЯ ШАПКА НАВИГАЦИИ */
-      nav { 
-        overflow-x: auto; 
-        width: 100%; 
-        padding-bottom: 0.5rem; 
-        flex-wrap: nowrap; 
-        white-space: nowrap; 
-        -webkit-overflow-scrolling: touch;
-      }
-      nav::-webkit-scrollbar { display: none; }
+      header { flex-direction: column; padding: 1rem; }
+      header .logo { margin-bottom: 0.5rem; }
+      .nav-container { width: 100%; }
+      .nav-row { gap: 0.2rem; }
       nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
-      .profile-btn { margin-left: 0.2rem; padding-left: 0.5rem !important; border-left: none; }
+      .theme-btn { position: absolute; top: 1rem; right: 1rem; }
       
-      /* НОВЫЕ ПРАВИЛА ДЛЯ МОБИЛЬНОГО ТАЙМЕРА (НА ВСЮ ШИРИНУ) */
-      #timerWidget { 
-        width: calc(100% - 1rem); 
-        bottom: 0.5rem; 
-        right: 0.5rem; 
-        left: 0.5rem; 
-      }
-      #timerWidget.collapsed { 
-        width: calc(100% - 1rem); 
-        bottom: 0.5rem;
-        right: 0.5rem;
-        left: 0.5rem;
-      }
-
+      #timerWidget { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
+      #timerWidget.collapsed { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
       #calcWidget { width: calc(100% - 1rem); bottom: 0.5rem; left: 0.5rem; right: 0.5rem; }
       #timerWidget.active + #calcWidget.active { display: none; } 
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
@@ -309,7 +282,6 @@
       .page-hero p { font-size: 0.85rem; }
       section.block { padding: 0 0.5rem; }
       .accordion-header { font-size: 0.85rem; padding: 0.5rem 0.8rem; }
-
       .table-wrapper .cook-table { display: none; }
       .mobile-cards { display: block; }
     }
@@ -321,20 +293,26 @@
       <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
-    <div class="header-right">
-      <nav>
-        <a href="index.html">Главная</a>
-        <a href="family.html">Правила</a>
-        <a href="transport.html">О транспорте</a>
-        <a href="contracts.html">Контракты</a>
-        <a href="tables.html" class="active">Таблицы</a>
-        <a href="profile.html" class="profile-btn">👤 Личный кабинет</a>
-      </nav>
-      <button class="theme-btn" id="themeToggle" title="Сменить тему">
-        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-      </button>
+    
+    <div class="nav-container">
+      <div class="nav-row">
+        <nav><a href="index.html">Главная</a></nav>
+        <nav><a href="family.html">Правила</a></nav>
+        <nav><a href="transport.html">О транспорте</a></nav>
+      </div>
+      <div class="nav-row">
+        <nav><a href="contracts.html">Контракты</a></nav>
+        <nav><a href="tables.html" class="active">Таблицы</a></nav>
+      </div>
+      <div class="nav-row">
+        <nav><a href="profile.html" class="profile-btn">👤 Личный кабинет</a></nav>
+      </div>
     </div>
+
+    <button class="theme-btn" id="themeToggle" title="Сменить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
   </header>
 
   <section class="page-hero">
@@ -684,9 +662,6 @@
   </script>
 
   <script>
-    // ==========================================
-    // 1. БАЗОВАЯ ЛОГИКА
-    // ==========================================
     document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
@@ -714,9 +689,6 @@
       }
     };
 
-    // ==========================================
-    // 2. ДАННЫЕ РЕЦЕПТОВ
-    // ==========================================
     const categories = [
       {
         title: "Простые Блюда",
@@ -853,9 +825,6 @@
       }
     ];
 
-    // ==========================================
-    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ
-    // ==========================================
     function buildTables() {
       const container = document.getElementById('tablesContainer');
       let html = '';
@@ -946,9 +915,6 @@
       container.innerHTML = html;
     }
 
-    // ==========================================
-    // 4. ИЗБРАННОЕ / ПОИСК
-    // ==========================================
     window.toggleFav = function(btn, name) {
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
       if (favorites.includes(name)) {
@@ -995,32 +961,16 @@
       });
     };
 
-    // ==========================================
-    // 5. МОДАЛКИ
-    // ==========================================
     window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
     window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
     window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
-    
-    // Переключение сворачивания
-    window.toggleTimerCollapse = function() { 
-      const w = document.getElementById('timerWidget');
-      w.classList.toggle('collapsed'); 
-    };
+    window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
 
-    // ==========================================
-    // 6. КАЛЬКУЛЯТОР ПРОКАЧКИ (заглушки)
-    // ==========================================
     window.updateUpgradeCalc = function() {};
     window.copyCalcList = function() {};
-    window.clearAllUpgrades = function() {
-      document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false);
-    };
+    window.clearAllUpgrades = function() { document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false); };
 
-    // ==========================================
-    // 7. СИНХРОНИЗАЦИЯ ТАЙМЕРА
-    // ==========================================
     const CookingSync = (() => {
       let currentUserId = null;
       let activeSession = null;
@@ -1328,9 +1278,6 @@
     };
     window.closeTimer = function(e) { if (e) e.stopPropagation(); CookingSync.closeTimer(); };
 
-    // ==========================================
-    // 8. ПУШ-УВЕДОМЛЕНИЯ (Web Push)
-    // ==========================================
     async function requestNotificationPermission() {
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         alert('Твой браузер не поддерживает push-уведомления.');
@@ -1391,9 +1338,6 @@
       return outputArray;
     }
 
-    // ==========================================
-    // 9. СТАРТ
-    // ==========================================
     buildTables();
 
     (async function waitForSupabase() {
