@@ -1191,6 +1191,54 @@
     let cooldownInterval = null;
     let isCooldown = false;
     let currentTimerId = null;
+    let currentUserId = null;
+
+    // Подключение к Supabase Realtime при загрузке
+    async function initTimer() {
+      const { data: { session } } = await window.supabase.auth.getSession();
+      if (!session) return;
+      currentUserId = session.user.id;
+
+      // Запрашиваем текущий таймер из БД
+      const { data } = await window.supabase
+        .from('cooking_timers')
+        .select('*')
+        .eq('user_id', currentUserId)
+        .maybeSingle();
+
+      if (data && data.end_time > Date.now()) {
+        timerEndTime = data.end_time;
+        baseDurationSec = data.base_duration || (data.end_time - Date.now()) / 1000;
+        speedupCount = data.speedup_count || 0;
+        updateTimerUI(data.dish_name);
+        startTimerTick();
+      }
+
+      // Подписываемся на изменения в реальном времени
+      window.supabase
+        .channel('timer_realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'cooking_timers', filter: `user_id=eq.${currentUserId}` }, payload => {
+          const newData = payload.new;
+          if (newData) {
+            if (newData.end_time <= Date.now()) {
+              // Таймер закончился
+              document.getElementById('timerWidget').classList.remove('active');
+              if (timerInterval) clearInterval(timerInterval);
+            } else {
+              timerEndTime = newData.end_time;
+              baseDurationSec = newData.base_duration;
+              speedupCount = newData.speedup_count;
+              updateTimerUI(newData.dish_name);
+              if (!timerInterval) startTimerTick();
+            }
+          } else {
+            // Запись удалена (отмена таймера)
+            document.getElementById('timerWidget').classList.remove('active');
+            if (timerInterval) clearInterval(timerInterval);
+          }
+        })
+        .subscribe();
+    }
 
     function parseTimeToSeconds(timeStr) {
       let seconds = 0;
@@ -1203,26 +1251,47 @@
       return seconds;
     }
 
-    window.startTimerFromTable = function(name, t1, t2, t3, qty) {
+    window.startTimerFromTable = async function(name, t1, t2, t3, qty) {
       const timeStr = qty == 1 ? t1 : qty == 2 ? t2 : t3;
       const secs = parseTimeToSeconds(timeStr);
-      startTimer(name, secs);
+      
+      const newEndTime = Date.now() + secs * 1000;
+      
+      // Сохраняем в БД
+      const { error } = await window.supabase
+        .from('cooking_timers')
+        .upsert({
+          user_id: currentUserId,
+          dish_name: name,
+          end_time: newEndTime,
+          base_duration: secs,
+          speedup_count: 0,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+
+      if (error) {
+        alert('Ошибка сохранения таймера: ' + error.message);
+        return;
+      }
+
+      timerEndTime = newEndTime;
+      baseDurationSec = secs;
+      speedupCount = 0;
+      updateTimerUI(name);
+      startTimerTick();
     }
 
-    async function startTimer(name, totalSeconds) {
-      if (timerInterval) clearInterval(timerInterval);
-      
+    function updateTimerUI(name) {
       document.getElementById('timerWidget').classList.add('active');
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerStatus').textContent = 'Готовится';
       document.getElementById('timerDisplay').classList.remove('finished');
-
-      baseDurationSec = totalSeconds;
-      timerEndTime = Date.now() + totalSeconds * 1000;
-      speedupCount = 0;
       updateSpeedupUI();
       resetCooldown();
+    }
 
+    function startTimerTick() {
+      if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(updateTimerDisplay, 1000);
       updateTimerDisplay();
     }
@@ -1263,11 +1332,14 @@
       document.getElementById('timerWidget').classList.toggle('collapsed');
     }
 
-    window.closeTimer = function(e) {
+    window.closeTimer = async function(e) {
       if (e) e.stopPropagation();
       if (timerInterval) clearInterval(timerInterval);
       document.getElementById('timerWidget').classList.remove('active');
       timerEndTime = null;
+      
+      // Удаляем из БД
+      await window.supabase.from('cooking_timers').delete().eq('user_id', currentUserId);
     }
 
     window.openCancelModal = function() {
@@ -1291,13 +1363,15 @@
       document.getElementById('adjustModal').classList.remove('active');
     }
 
-    window.saveAdjustedTime = function() {
+    window.saveAdjustedTime = async function() {
       const h = parseInt(document.getElementById('adjustHours').value) || 0;
       const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
       const newTime = (h * 3600 + m * 60) * 1000;
       
       if (newTime > 0) {
-        timerEndTime = Date.now() + newTime;
+        const newEndTime = Date.now() + newTime;
+        await window.supabase.from('cooking_timers').update({ end_time: newEndTime }).eq('user_id', currentUserId);
+        timerEndTime = newEndTime;
         baseDurationSec = newTime / 1000;
         updateTimerDisplay();
       }
@@ -1322,19 +1396,32 @@
       btn.disabled = true;
       btn.textContent = 'Ускорение...';
       
-      await new Promise(r => setTimeout(r, 500));
-      
-      if (timerEndTime) {
-        const reduction = 15 * 60 * 1000;
-        timerEndTime -= reduction;
+      try {
+        const newReduction = 15 * 60 * 1000;
+        const newEndTime = timerEndTime - newReduction;
+        
+        // Сохраняем в БД
+        const { error } = await window.supabase
+          .from('cooking_timers')
+          .update({ 
+            end_time: newEndTime,
+            speedup_count: speedupCount + 1
+          })
+          .eq('user_id', currentUserId);
+          
+        if (error) throw error;
+        
+        timerEndTime = newEndTime;
         speedupCount++;
         updateSpeedupUI();
         updateTimerDisplay();
+        startCooldown();
+      } catch (err) {
+        alert('Ошибка: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Ускорить готовку';
       }
-      
-      btn.disabled = false;
-      btn.textContent = '⚡ Ускорить готовку';
-      startCooldown();
     }
 
     function startCooldown() {
@@ -1372,8 +1459,9 @@
     }
 
     // Инициализация
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       buildTables();
+      await initTimer();
       const savedTab = localStorage.getItem('activeTableTab');
       if (savedTab) switchTableTab(savedTab, document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`));
     });
