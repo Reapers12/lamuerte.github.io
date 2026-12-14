@@ -1080,15 +1080,34 @@
     let speedupCooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
 
     async function pushSpeedupCooldownToCloud() {
-      if (!supabaseClient || !speedupCooldownUntil) return;
-      const { error } = await supabaseClient.from('site_speedup_cooldown').upsert({
-        id: COOLDOWN_ROW_ID,
-        cooldown_until: new Date(speedupCooldownUntil).toISOString(),
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'id' });
-      if (error) {
-        console.error('Ошибка сохранения КД ускорения:', error);
-        syncDiag('ОШИБКА СОХРАНЕНИЯ КД: ' + error.message);
+      if (!supabaseClient) return;
+      try {
+        // Нулевое значение означает новый рецепт: удаляем общий КД из облака.
+        if (!speedupCooldownUntil || speedupCooldownUntil <= Date.now()) {
+          const { error } = await supabaseClient
+            .from('site_speedup_cooldown')
+            .delete()
+            .eq('id', COOLDOWN_ROW_ID);
+          if (error) {
+            console.error('Ошибка сброса КД ускорения:', error);
+            syncDiag('ОШИБКА СБРОСА КД: ' + error.message);
+          } else {
+            console.log('[SYNC] КД ускорения сброшен для нового блюда.');
+          }
+          return;
+        }
+        const { error } = await supabaseClient.from('site_speedup_cooldown').upsert({
+          id: COOLDOWN_ROW_ID,
+          cooldown_until: new Date(speedupCooldownUntil).toISOString(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+        if (error) {
+          console.error('Ошибка сохранения КД ускорения:', error);
+          syncDiag('ОШИБКА СОХРАНЕНИЯ КД: ' + error.message);
+        }
+      } catch (e) {
+        console.error('pushSpeedupCooldownToCloud failed:', e);
+        syncDiag('ОШИБКА СБРОСА/СОХРАНЕНИЯ КД: ' + (e.message || String(e)));
       }
     }
 
@@ -1239,11 +1258,17 @@
           'postgres_changes',
           { event: '*', schema: 'public', table: 'site_speedup_cooldown', filter: 'id=eq.global' },
           (payload) => {
-            if (payload.new && payload.new.cooldown_until) {
-              speedupCooldownUntil = Date.parse(payload.new.cooldown_until) || 0;
+            // INSERT/UPDATE carries the active cooldown; DELETE means it was reset by a new dish.
+            speedupCooldownUntil = payload.new && payload.new.cooldown_until
+              ? (Date.parse(payload.new.cooldown_until) || 0)
+              : 0;
+            if (speedupCooldownUntil > Date.now()) {
               localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-              updateSpeedupCooldownUI();
+            } else {
+              speedupCooldownUntil = 0;
+              localStorage.removeItem(COOLDOWN_STORAGE_KEY);
             }
+            updateSpeedupCooldownUI();
           }
         )
         .subscribe((status, err) => {
@@ -1349,8 +1374,7 @@
       localStorage.removeItem(COOLDOWN_STORAGE_KEY);
       updateSpeedupCooldownUI();
       localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
-      pushTimerToCloud(currentTimer);
-      pushSpeedupCooldownToCloud();
+      Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
 
       restoreTimerUI(currentTimer);
       startTimerTick();
