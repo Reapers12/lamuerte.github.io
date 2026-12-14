@@ -62,21 +62,6 @@
     .logout-btn { color: var(--accent) !important; font-weight: 700 !important; margin-left: 0.5rem; border-left: 1px solid var(--border); padding-left: 1rem !important; border-radius: 0 !important; }
     .logout-btn:hover { background: transparent !important; box-shadow: none !important; text-shadow: 0 0 10px rgba(192, 57, 43, 0.5); }
 
-    nav a .lightning { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(180deg, transparent, var(--accent), #fff, var(--accent), transparent); filter: blur(0.4px) drop-shadow(0 0 6px rgba(192, 57, 43, 0.9)); opacity: 0; pointer-events: none; z-index: 1; }
-    nav a .lightning::before { content: ""; position: absolute; inset: 0; background: inherit; transform: skewX(-15deg); }
-    nav a .lightning.left { left: 0; transform: translateY(-100%) scaleY(0.6); }
-    nav a .lightning.right { right: 0; transform: translateY(100%) scaleY(0.6); }
-    nav a .spark { position: absolute; top: 50%; left: 0; width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 2px rgba(255, 230, 100, 0.9), 0 0 10px 3px rgba(192, 57, 43, 0.7); opacity: 0; pointer-events: none; transform: translateY(-50%); z-index: 1; }
-    nav a:hover .lightning.left { animation: lightningSlideDown 0.7s ease-out; }
-    nav a:hover .lightning.right { animation: lightningSlideUp 0.7s ease-out; }
-    nav a:hover .spark { animation: sparkFly 0.9s ease-out; }
-    nav a:hover .spark.s2 { animation-delay: 0.12s; }
-    nav a:hover .spark.s3 { animation-delay: 0.24s; }
-
-    @keyframes lightningSlideDown { 0% { opacity: 0; transform: translateY(-100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(100%) scaleY(1); } }
-    @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
-    @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
-
     .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; margin-left: 0.5rem; flex-shrink: 0; }
     .theme-btn:hover { color: var(--gold); border-color: var(--gold); box-shadow: 0 0 10px rgba(212, 175, 55, 0.3); transform: rotate(15deg) scale(1.05); }
     .theme-btn svg { width: 18px; height: 18px; }
@@ -115,13 +100,9 @@
       display: flex; 
       gap: 0.4rem; 
       margin-bottom: 1.5rem; 
-      overflow-x: auto; /* Включает горизонтальный скролл */
+      flex-wrap: wrap; /* Разрешаем перенос строк */
       padding-bottom: 0.5rem; 
-      scrollbar-width: none; /* Скрывает полосу прокрутки в Firefox */
-      -webkit-overflow-scrolling: touch; /* Плавный скролл на iOS */
     }
-    .tabs-header::-webkit-scrollbar { display: none; } /* Скрывает полосу прокрутки в Chrome/Safari */
-
     .tab-btn { 
       background: rgba(128,128,128,0.1); 
       border: 1px solid transparent; 
@@ -133,10 +114,11 @@
       cursor: pointer; 
       transition: 0.2s; 
       border-radius: 20px; 
-      white-space: nowrap; /* Запрещает перенос текста внутри кнопки */
-      flex-shrink: 0; /* Запрещает кнопкам сжиматься */
+      white-space: nowrap; 
+      flex-shrink: 0; 
+      flex-grow: 1; /* Растягиваем кнопки на всю ширину */
+      text-align: center;
     }
-
     .tab-btn:hover { color: var(--text); background: rgba(128,128,128,0.2); }
     .tab-btn.active { color: #fff; background: var(--accent); box-shadow: 0 4px 10px rgba(192, 57, 43, 0.3); }
     
@@ -316,30 +298,32 @@
       .profile-name { font-size: 1.1rem; }
       .stats-card { padding: 0.8rem; }
 
-      /* ===== ИЗМЕНЕННЫЕ ВКЛАДКИ НА МОБИЛКЕ ===== */
+      /* ===== ИЗМЕНЕННЫЕ ВКЛАДКИ НА МОБИЛКЕ (СЕТКА) ===== */
       .tabs-header {
-        margin-left: -0.8rem;
-        margin-right: -0.8rem;
-        padding-left: 0.8rem;
-        padding-right: 0.8rem;
-        border-bottom: 1px solid var(--border);
-        border-radius: 0;
-        gap: 0.8rem;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr); /* 2 колонки */
+        gap: 0.4rem;
+        margin-bottom: 1rem;
       }
       
       .tab-btn {
-        border-radius: 0;
-        background: transparent;
-        padding: 0.6rem 0;
-        font-size: 0.85rem;
-        border-bottom: 2px solid transparent;
-        box-shadow: none !important;
+        border-radius: 8px;
+        padding: 0.6rem 0.3rem;
+        font-size: 0.8rem;
+        white-space: normal; /* Разрешаем перенос текста внутри кнопки */
+        text-align: center;
+        background: rgba(128,128,128,0.1);
+      }
+      
+      .tab-btn.active {
+        background: var(--accent);
+        color: #fff;
       }
 
-      .tab-btn.active {
-        background: transparent;
-        color: var(--accent);
-        border-bottom: 2px solid var(--accent);
+      .tab-btn[data-tab="tab-settings"] {
+        grid-column: 1 / -1; /* Настройки на всю ширину */
+        justify-self: center; /* По центру */
+        width: 50%; /* Чтобы была не слишком огромной */
       }
 
       /* Остальные стили */
@@ -420,7 +404,7 @@
     }
 
     @media (max-width: 400px) {
-      .tab-btn { font-size: 0.8rem; }
+      .tab-btn { font-size: 0.75rem; padding: 0.5rem 0.2rem; }
       .stat-value { font-size: 1rem; }
       .inv-filter-btn { font-size: 0.68rem; padding: 0.28rem 0.5rem; }
       .quick-btn { font-size: 0.68rem; }
