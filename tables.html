@@ -92,7 +92,7 @@
     .accordion-content.open { display: block; }
 
     .table-wrapper { overflow-x: auto; }
-    .cook-table, .upgrade-table { width: 100%; border-collapse: collapse; min-width: 1100px; font-size: 0.8rem; }
+    .cook-table, .upgrade-table { width: 100%; border-collapse: collapse; min-width: 1000px; font-size: 0.8rem; }
     .cook-table thead, .upgrade-table thead { background: rgba(192, 57, 43, 0.1); border-bottom: 1px solid var(--border); }
     .cook-table thead th, .upgrade-table thead th { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: var(--muted); padding: 0.6rem 0.5rem; text-align: center; white-space: nowrap; border-right: 1px solid var(--border); vertical-align: middle; }
     .cook-table thead th:last-child, .upgrade-table thead th:last-child { border-right: none; }
@@ -1010,34 +1010,7 @@
     ];
 
     // ==========================================
-    // 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-    // ==========================================
-    function parseTimeToSeconds(timeStr) {
-      let seconds = 0;
-      const daysMatch = timeStr.match(/(\d+)\s*(день|дня|дней)/i);
-      const hoursMatch = timeStr.match(/(\d+)\s*(час|часа|часов)/i);
-      const minsMatch = timeStr.match(/(\d+)\s*(минут|минуты|минута)/i);
-      if (daysMatch) seconds += parseInt(daysMatch[1]) * 24 * 60 * 60;
-      if (hoursMatch) seconds += parseInt(hoursMatch[1]) * 60 * 60;
-      if (minsMatch) seconds += parseInt(minsMatch[1]) * 60;
-      return seconds;
-    }
-
-    function multiplyIngredients(craftStr, multiplier) {
-      if (multiplier === 1) return craftStr;
-      return craftStr.split(',').map(part => {
-        let str = part.trim();
-        let matchX = str.match(/^[хx]\s*(\d+)\s*(.*)/i);
-        if (matchX) {
-          let newCount = parseInt(matchX[1]) * multiplier;
-          return `х${newCount} ${matchX[2]}`.trim();
-        }
-        return str;
-      }).join(', ');
-    }
-
-    // ==========================================
-    // 4. ГЕНЕРАЦИЯ ТАБЛИЦ
+    // 3. ГЕНЕРАЦИЯ ТАБЛИЦ
     // ==========================================
     function buildTables() {
       const container = document.getElementById('tablesContainer');
@@ -1065,19 +1038,12 @@
                 <button class="btn-copy" onclick="copyCraft('${rowId}')">📋 Скопировать</button>
               </td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
-              <td>
-                <select class="exp-select" id="exp-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
-                  <option value="1">${row.exp1}</option>
-                  <option value="2">${row.exp2}</option>
-                  <option value="3">${row.exp3}</option>
-                </select>
-              </td>
               <td class="bonus-cell">${row.bonus}</td>
               <td class="time-control-cell">
-                <select class="qty-select" id="qty-${rowId}" onchange="updateExperience('${rowId}', '${row.exp1}', '${row.exp2}', '${row.exp3}', this.value); changeQty('${rowId}', '${row.craft.replace(/'/g, "\\'")}', this.value)">
-                  <option value="1">1 порция (${row.time1})</option>
-                  <option value="2">2 порции (${row.time2})</option>
-                  <option value="3">3 порции (${row.time3})</option>
+                <select class="qty-select" id="qty-${rowId}">
+                  <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
+                  <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
+                  <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
                 </select>
                 <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', document.getElementById('qty-${rowId}').value)">⏱ Запустить</button>
               </td>
@@ -1097,20 +1063,15 @@
                 <span class="recipe-card-value" style="color: var(--blue);">${row.food}</span>
               </div>
               
-              <div class="recipe-card-row">
-                <span class="recipe-card-label">⭐ Опыт:</span>
-                <span class="recipe-card-value gold">${row.exp1}</span>
-              </div>
-              
               <div class="recipe-card-craft">${row.craft}</div>
               
               ${row.bonus !== '—' ? `<div class="recipe-card-bonus">✨ ${row.bonus}</div>` : ''}
               
               <div class="recipe-card-controls">
-                <select onchange="this.closest('.recipe-card').querySelector('.recipe-card-value.gold').textContent = this.options[this.selectedIndex].dataset.exp">
-                  <option value="1" data-exp="${row.exp1}">1 порция</option>
-                  <option value="2" data-exp="${row.exp2}">2 порции</option>
-                  <option value="3" data-exp="${row.exp3}">3 порции</option>
+                <select>
+                  <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
+                  <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
+                  <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
                 </select>
                 <button onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '1')">⏱ Запустить</button>
               </div>
@@ -1133,9 +1094,8 @@
                         <th style="min-width: 150px;">Название рецепта</th>
                         <th style="min-width: 200px;">Что нужно для крафта</th>
                         <th>🍴 Еда</th>
-                        <th>⭐ Опыт</th>
                         <th style="min-width: 150px;">Бонус</th>
-                        <th style="min-width: 180px;">Время и Действие</th>
+                        <th style="min-width: 180px;">Время, Опыт и Действие</th>
                       </tr>
                     </thead>
                     <tbody>${rowsHtml}</tbody>
@@ -1154,19 +1114,8 @@
     }
 
     // ==========================================
-    // 5. ИНТЕРФЕЙС
+    // 4. ИНТЕРФЕЙС
     // ==========================================
-    window.changeQty = function(rowId, originalCraft, multiplier) {
-      const craftCell = document.getElementById(`craft-${rowId}`);
-      craftCell.textContent = multiplyIngredients(originalCraft, parseInt(multiplier));
-    }
-
-    window.updateExperience = function(rowId, exp1, exp2, exp3, qty) {
-      const expSelect = document.getElementById(`exp-${rowId}`);
-      if (!expSelect) return;
-      expSelect.value = qty;
-    };
-
     window.copyCraft = function(rowId) {
       const text = document.getElementById(`craft-${rowId}`).textContent;
       navigator.clipboard.writeText(text).then(() => {
@@ -1195,536 +1144,46 @@
     window.toggleFavoritesView = function() {
       showingFavorites = !showingFavorites;
       const btnText = document.getElementById('favBtnText');
-      btnText.textContent = showingFavorites ? 'Показать все рецепты' : 'Показать избранное';
-      filterRecipes('', showingFavorites);
-    }
+      if (btnText) btnText.textContent = showingFavorites ? 'Показать все' : 'Показать избранное';
 
-    window.filterRecipes = function(query, onlyFavs = false) {
-      const term = query.toLowerCase().trim();
-      const sections = document.querySelectorAll('#tab-cooking .block');
-      let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+      const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
 
-      sections.forEach(section => {
-        const rows = section.querySelectorAll('tbody tr');
-        const cards = section.querySelectorAll('.recipe-card');
-        let hasVisibleRows = false;
-
-        rows.forEach(row => {
-          const name = row.getAttribute('data-name');
-          const isFav = favorites.includes(row.querySelector('.name-cell').textContent.replace('⭐', '').trim());
-          const isFavMatch = !onlyFavs || isFav;
-          
-          if (name.includes(term) && isFavMatch) {
-            row.style.display = '';
-            hasVisibleRows = true;
-          } else {
-            row.style.display = 'none';
-          }
-        });
-
-        cards.forEach(card => {
-          const name = card.getAttribute('data-name');
-          const isFav = favorites.includes(card.querySelector('.recipe-card-title').textContent.trim());
-          const isFavMatch = !onlyFavs || isFav;
-          
-          if (name.includes(term) && isFavMatch) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-
-        section.style.display = hasVisibleRows ? '' : 'none';
-      });
-    }
-
-    // ==========================================
-    // 6. ТАЙМЕР (СИНХРОНИЗАЦИЯ)
-    // ==========================================
-    let timerInterval = null;
-    let timerEndTime = null;
-    let baseDurationSec = 0;
-    let speedupCount = 0;
-    let cooldownInterval = null;
-    let isCooldown = false;
-    let currentTimerId = null;
-    let timerSubscription = null;
-    let newTimerSubscription = null;
-
-    window.startTimerFromTable = function(name, t1, t2, t3, qty) {
-      const timeStr = qty == 1 ? t1 : qty == 2 ? t2 : t3;
-      const secs = parseTimeToSeconds(timeStr);
-      startTimer(name, secs);
-    }
-
-    async function startTimer(name, totalSeconds) {
-      const sb = window.supabase;
-      let session = null;
-      try {
-        const { data } = await sb.auth.getSession();
-        session = data.session;
-      } catch(e) {}
-
-      if (timerInterval) clearInterval(timerInterval);
-      
-      document.getElementById('timerWidget').classList.add('active');
-      document.getElementById('timerDishName').textContent = name;
-      document.getElementById('timerStatus').textContent = 'Готовится';
-      document.getElementById('timerDisplay').classList.remove('finished');
-
-      baseDurationSec = totalSeconds;
-      timerEndTime = Date.now() + totalSeconds * 1000;
-      speedupCount = 0;
-      updateSpeedupUI();
-      resetCooldown();
-
-      timerInterval = setInterval(updateTimerDisplay, 1000);
-      updateTimerDisplay();
-
-      if (session) {
-        try {
-          await sb.from('active_timers').delete().eq('user_id', session.user.id);
-          const endTime = new Date(Date.now() + totalSeconds * 1000).toISOString();
-          const { data } = await sb.from('active_timers').insert([{
-            user_id: session.user.id,
-            dish_name: name,
-            end_time: endTime,
-            speedup_count: 0,
-            base_duration_sec: totalSeconds,
-            is_active: true
-          }]).select().single();
-
-          if (data) {
-            currentTimerId = data.id;
-            console.log('✅ Таймер сохранён в БД:', currentTimerId);
-            subscribeToTimer(currentTimerId);
-          }
-        } catch(e) { console.error('Ошибка:', e); }
-      }
-    }
-
-    function subscribeToTimer(timerId) {
-      const sb = window.supabase;
-      if (!sb || !timerId) return;
-      if (timerSubscription) sb.removeChannel(timerSubscription);
-      
-      console.log('📡 Подписываемся на таймер:', timerId);
-      
-      timerSubscription = sb
-        .channel('timer_changes_' + timerId)
-        .on('postgres_changes', 
-          { event: '*', schema: 'public', table: 'active_timers', filter: `id=eq.${timerId}` },
-          (payload) => {
-            console.log('🔥 Обновление с другого устройства:', payload);
-            
-            if (payload.eventType === 'DELETE') {
-              console.log('🔴 Таймер отменён с другого устройства. Закрываем виджет.');
-              closeTimerWidgetSilently();
-              return;
-            }
-
-            const newData = payload.new;
-            if (!newData) return;
-            
-            if (!newData.end_time || !newData.base_duration_sec) return;
-
-            baseDurationSec = newData.base_duration_sec;
-            timerEndTime = new Date(newData.end_time).getTime();
-            speedupCount = newData.speedup_count || 0;
-            updateSpeedupUI();
-            updateTimerDisplay();
-          }
-        )
-        .subscribe((status) => {
-          console.log('📡 Статус подписки:', status);
-        });
-    }
-
-    function closeTimerWidgetSilently() {
-      document.getElementById('timerWidget').classList.remove('active');
-      if (timerInterval) clearInterval(timerInterval);
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      const sb = window.supabase;
-      if (timerSubscription) sb.removeChannel(timerSubscription);
-      
-      currentTimerId = null;
-      timerEndTime = null;
-      baseDurationSec = 0;
-      speedupCount = 0;
-    }
-
-    function subscribeToNewTimers() {
-      const sb = window.supabase;
-      if (!sb) return;
-      if (newTimerSubscription) sb.removeChannel(newTimerSubscription);
-      
-      newTimerSubscription = sb
-        .channel('new_timers')
-        .on('postgres_changes', 
-          { event: 'INSERT', schema: 'public', table: 'active_timers' },
-          (payload) => {
-            console.log('🔥 Новый таймер с другого устройства:', payload.new);
-            const newData = payload.new;
-            if (newData.is_active && new Date(newData.end_time) > new Date()) {
-              currentTimerId = newData.id;
-              document.getElementById('timerWidget').classList.add('active');
-              document.getElementById('timerDishName').textContent = newData.dish_name;
-              document.getElementById('timerStatus').textContent = 'Готовится';
-              baseDurationSec = newData.base_duration_sec;
-              timerEndTime = new Date(newData.end_time).getTime();
-              speedupCount = newData.speedup_count;
-              updateSpeedupUI();
-              if (timerInterval) clearInterval(timerInterval);
-              timerInterval = setInterval(updateTimerDisplay, 1000);
-              updateTimerDisplay();
-              subscribeToTimer(newData.id);
-            }
-          }
-        )
-        .subscribe();
-    }
-
-    function updateTimerDisplay() {
-      const now = Date.now();
-      
-      if (!timerEndTime || isNaN(timerEndTime)) {
-        document.getElementById('timerDisplay').textContent = '--:--:--';
-        return;
-      }
-
-      const diff = timerEndTime - now;
-
-      if (diff <= 0) {
-        document.getElementById('timerDisplay').textContent = '00:00:00';
-        document.getElementById('timerDisplay').classList.add('finished');
-        document.getElementById('timerStatus').textContent = 'Готово!';
-        document.getElementById('timerProgress').style.width = '0%';
-        if (timerInterval) clearInterval(timerInterval);
-        return;
-      }
-
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      
-      document.getElementById('timerDisplay').textContent = 
-        `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-
-      if (baseDurationSec && baseDurationSec > 0) {
-        const pct = Math.max(0, Math.min(100, (diff / (baseDurationSec * 1000)) * 100));
-        document.getElementById('timerProgress').style.width = pct + '%';
-      }
-
-      const end = new Date(timerEndTime);
-      document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${end.getHours()}:${String(end.getMinutes()).padStart(2,'0')}</strong>`;
-    }
-
-    window.applySpeedup = async function() {
-      if (isCooldown) return;
-      
-      const now = Date.now();
-      const remaining = timerEndTime - now;
-      if (remaining <= 0) return;
-
-      const newRemaining = remaining * 0.85;
-      timerEndTime = now + newRemaining;
-      speedupCount++;
-      updateSpeedupUI();
-      startCooldown();
-      updateTimerDisplay();
-
-      const sb = window.supabase;
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          await sb.from('active_timers')
-            .update({
-              end_time: new Date(timerEndTime).toISOString(),
-              speedup_count: speedupCount,
-              updated_at: new Date().toISOString()
-            })
-            .eq('user_id', session.user.id);
-          console.log('⚡ Ускорение отправлено в БД');
-        }
-      } catch(e) { console.error('Ошибка синхронизации ускорения:', e); }
-    }
-
-    function updateSpeedupUI() {
-      document.getElementById('speedupCount').textContent = `${speedupCount} раз`;
-      const percent = Math.min(100, Math.round((1 - Math.pow(0.85, speedupCount)) * 100));
-      document.getElementById('speedupText').innerHTML = `Время готовки сокращено на <span style="color: var(--green); font-weight: 800;">${percent}%</span><br><span id="speedupSaved">Экономия: ~${Math.round(baseDurationSec * (percent/100) / 60)} мин</span>`;
-    }
-
-    function startCooldown() {
-      isCooldown = true;
-      const btn = document.getElementById('btnSpeedup');
-      btn.disabled = true;
-      document.getElementById('speedupCooldown').style.display = 'block';
-      
-      let cdLeft = 60;
-      document.getElementById('cdTimer').textContent = '60:00';
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      cooldownInterval = setInterval(() => {
-        cdLeft--;
-        if (cdLeft <= 0) {
-          clearInterval(cooldownInterval);
-          isCooldown = false;
-          btn.disabled = false;
-          document.getElementById('speedupCooldown').style.display = 'none';
+      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
+        if (showingFavorites) {
+          tr.style.display = favorites.includes(tr.getAttribute('data-name') || tr.querySelector('.name-cell').textContent.trim()) ? '' : 'none';
         } else {
-          document.getElementById('cdTimer').textContent = `0${Math.floor(cdLeft/60)}:${String(cdLeft%60).padStart(2,'0')}`;
-        }
-      }, 1000);
-    }
-
-    function resetCooldown() {
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      isCooldown = false;
-      const btn = document.getElementById('btnSpeedup');
-      if (btn) btn.disabled = false;
-      const cd = document.getElementById('speedupCooldown');
-      if (cd) cd.style.display = 'none';
-    }
-
-    window.closeTimer = async function(e) {
-      if (e) e.stopPropagation();
-      document.getElementById('timerWidget').classList.remove('active');
-      if (timerInterval) clearInterval(timerInterval);
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      
-      const sb = window.supabase;
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          await sb.from('active_timers').delete().eq('user_id', session.user.id);
-        }
-        if (timerSubscription) sb.removeChannel(timerSubscription);
-      } catch(e) {}
-    };
-
-    window.toggleTimerCollapse = function() {
-      document.getElementById('timerWidget').classList.toggle('collapsed');
-    };
-
-    window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
-    window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
-    window.confirmCancelTimer = function() { closeCancelModal(); closeTimer(); };
-
-    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
-    window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
-    window.saveAdjustedTime = async function() {
-      const h = parseInt(document.getElementById('adjustHours').value) || 0;
-      const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
-      const secs = h * 3600 + m * 60;
-      if (secs > 0) {
-        baseDurationSec = secs;
-        timerEndTime = Date.now() + secs * 1000;
-        if (timerInterval) clearInterval(timerInterval);
-        timerInterval = setInterval(updateTimerDisplay, 1000);
-        updateTimerDisplay();
-        
-        const sb = window.supabase;
-        try {
-          const { data: { session } } = await sb.auth.getSession();
-          if (session) {
-            await sb.from('active_timers')
-              .update({ end_time: new Date(timerEndTime).toISOString(), base_duration_sec: secs })
-              .eq('user_id', session.user.id);
-          }
-        } catch(e) {}
-      }
-      closeAdjustModal();
-    };
-
-    async function restoreActiveTimer() {
-      const sb = window.supabase;
-      if (!sb) return;
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) return;
-
-        const { data } = await sb
-          .from('active_timers')
-          .select('*')
-          .eq('user_id', session.user.id)
-          .eq('is_active', true)
-          .order('updated_at', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        if (data && new Date(data.end_time) > new Date()) {
-          currentTimerId = data.id;
-          document.getElementById('timerWidget').classList.add('active');
-          document.getElementById('timerDishName').textContent = data.dish_name;
-          document.getElementById('timerStatus').textContent = 'Готовится';
-          
-          baseDurationSec = data.base_duration_sec;
-          timerEndTime = new Date(data.end_time).getTime();
-          speedupCount = data.speedup_count;
-          
-          updateSpeedupUI();
-          timerInterval = setInterval(updateTimerDisplay, 1000);
-          updateTimerDisplay();
-          subscribeToTimer(data.id);
-        }
-      } catch(e) {}
-    }
-
-    // ==========================================
-    // 7. КАЛЬКУЛЯТОР ПРОКАЧКИ
-    // ==========================================
-    let selectedUpgrades = [];
-
-    window.updateUpgradeCalc = function(checkbox, cat, level, costStr, featuresStr, timeStr) {
-      let savedState = JSON.parse(localStorage.getItem('upgradeCalcState') || '{}');
-      if (checkbox.checked) {
-        savedState[checkbox.id] = { cat, level, costStr, featuresStr, timeStr };
-      } else {
-        delete savedState[checkbox.id];
-      }
-      localStorage.setItem('upgradeCalcState', JSON.stringify(savedState));
-      selectedUpgrades = Object.keys(savedState).map(id => ({ id, ...savedState[id] }));
-      renderCalc();
-    };
-
-    window.clearAllUpgrades = function() {
-      selectedUpgrades = [];
-      localStorage.removeItem('upgradeCalcState');
-      document.querySelectorAll('.upgrade-check').forEach(cb => cb.checked = false);
-      renderCalc();
-    };
-
-    function restoreUpgradesState() {
-      const savedState = JSON.parse(localStorage.getItem('upgradeCalcState') || '{}');
-      selectedUpgrades = [];
-      document.querySelectorAll('.upgrade-check').forEach(cb => {
-        if (savedState[cb.id]) {
-          cb.checked = true;
-          selectedUpgrades.push({ id: cb.id, ...savedState[cb.id] });
+          tr.style.display = '';
         }
       });
-      if (selectedUpgrades.length > 0) renderCalc();
-    }
 
-    function parseResources(costStr) {
-      let money = 0;
-      let items = {};
-      if (!costStr || costStr === 'Базовое значение') return { money, items };
-      const moneyMatch = costStr.match(/([\d\s\.]+)\$/);
-      if (moneyMatch) money += parseInt(moneyMatch[1].replace(/\s/g, '').replace(/\./g, ''));
-      const parts = costStr.split(',').map(s => s.trim());
-      parts.forEach(p => {
-        if (p.includes('$')) return;
-        const match = p.match(/(.+?)\s*[—-]\s*(\d+)\s*шт/);
-        if (match) {
-          let name = match[1].trim();
-          let qty = parseInt(match[2]);
-          items[name] = (items[name] || 0) + qty;
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        const dishName = card.querySelector('.recipe-card-title').textContent.trim();
+        if (showingFavorites) {
+          card.style.display = favorites.includes(dishName) ? '' : 'none';
+        } else {
+          card.style.display = '';
         }
       });
-      return { money, items };
     }
 
-    function renderCalc() {
-      const widget = document.getElementById('calcWidget');
-      const body = document.getElementById('calcBody');
-      if (selectedUpgrades.length === 0) { widget.classList.remove('active'); return; }
-      widget.classList.add('active');
-
-      let totalMoney = 0;
-      let allItems = {};
-      let totalSlots = 0;
-      let totalKg = 0;
-      let totalTimeSec = 0;
-
-      selectedUpgrades.forEach(up => {
-        const { money, items } = parseResources(up.costStr);
-        totalMoney += money;
-        for (const [key, val] of Object.entries(items)) allItems[key] = (allItems[key] || 0) + val;
-        const featMatchKg = up.featuresStr.match(/([\+\-]?\d+)\s*КГ/i);
-        const featMatchSlots = up.featuresStr.match(/([\+\-]?\d+)\s*слот/i);
-        if (featMatchKg) totalKg += parseInt(featMatchKg[1]);
-        if (featMatchSlots) totalSlots += parseInt(featMatchSlots[1]);
-        totalTimeSec += parseTimeToSeconds(up.timeStr);
+    window.filterRecipes = function(query) {
+      const q = query.toLowerCase().trim();
+      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
+        const name = tr.querySelector('.name-cell').textContent.toLowerCase();
+        tr.style.display = name.includes(q) ? '' : 'none';
       });
-
-      let html = '';
-      if (totalMoney > 0) {
-        html += `<div class="calc-item-group"><div class="calc-item-header">Деньги</div><div class="calc-item-row"><span class="calc-item-name">Общая стоимость</span><span class="calc-item-value money">${totalMoney.toLocaleString('ru-RU')} $</span></div></div>`;
-      }
-      const itemKeys = Object.keys(allItems);
-      if (itemKeys.length > 0) {
-        html += `<div class="calc-item-group"><div class="calc-item-header">Ресурсы</div>`;
-        itemKeys.forEach(name => {
-          html += `<div class="calc-item-row"><span class="calc-item-name">${name}</span><span class="calc-item-value">${allItems[name]} шт</span></div>`;
-        });
-        html += `</div>`;
-      }
-      if (totalKg > 0 || totalSlots > 0) {
-        html += `<div class="calc-item-group"><div class="calc-item-header">Характеристики</div>`;
-        if (totalKg > 0) html += `<div class="calc-item-row"><span class="calc-item-name">Суммарный вес шкафов</span><span class="calc-item-value">${totalKg} КГ</span></div>`;
-        if (totalSlots > 0) html += `<div class="calc-item-row"><span class="calc-item-name">Суммарные слоты кухни</span><span class="calc-item-value">${totalSlots}</span></div>`;
-        html += `</div>`;
-      }
-      if (totalTimeSec > 0) {
-        const d = Math.floor(totalTimeSec / 86400);
-        const h = Math.floor((totalTimeSec % 86400) / 3600);
-        const m = Math.floor((totalTimeSec % 3600) / 60);
-        let timeStr = '';
-        if (d > 0) timeStr += `${d}д `;
-        if (h > 0) timeStr += `${h}ч `;
-        if (m > 0) timeStr += `${m}м`;
-        html += `<div class="calc-item-group"><div class="calc-item-header">Время улучшения</div><div class="calc-item-row"><span class="calc-item-name">Общее время</span><span class="calc-item-value">${timeStr.trim()}</span></div></div>`;
-      }
-
-      body.innerHTML = html;
-    }
-
-    window.copyCalcList = function() {
-      let text = '🛒 Список прокачки:\n';
-      let totalMoney = 0;
-      selectedUpgrades.forEach(up => {
-        const { money, items } = parseResources(up.costStr);
-        totalMoney += money;
-        text += `\n${up.cat} — ${up.level} (${up.timeStr})\n`;
-        if (money > 0) text += `  💰 ${money.toLocaleString('ru-RU')} $\n`;
-        for (const [key, val] of Object.entries(items)) text += `  ▸ ${key}: ${val} шт\n`;
-      });
-      if (totalMoney > 0) text += `\n💰 ИТОГО: ${totalMoney.toLocaleString('ru-RU')} $`;
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.querySelector('.btn-calc-copy');
-        const orig = btn.textContent;
-        btn.textContent = '✅ Скопировано!';
-        setTimeout(() => btn.textContent = orig, 2000);
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        const name = card.querySelector('.recipe-card-title').textContent.toLowerCase();
+        card.style.display = name.includes(q) ? '' : 'none';
       });
     };
 
-    // ==========================================
-    // 8. ИНИЦИАЛИЗАЦИЯ
-    // ==========================================
-    buildTables();
-    restoreUpgradesState();
-
-    const savedTab = localStorage.getItem('activeTableTab');
-    if (savedTab === 'tab-upgrades') {
-      const btn = document.querySelectorAll('.tab-toggle')[1];
-      switchTableTab('tab-upgrades', btn);
-    }
-
-    const checkSupabase = setInterval(() => {
-      if (window.supabase) {
-        clearInterval(checkSupabase);
-        restoreActiveTimer();
-        subscribeToNewTimers();
-      }
-    }, 200);
-    setTimeout(() => clearInterval(checkSupabase), 5000);
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(e => console.error(e)));
-    }
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+      buildTables();
+      const savedTab = localStorage.getItem('activeTableTab');
+      if (savedTab) switchTableTab(savedTab, document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`));
+    });
   </script>
 </body>
 </html>
