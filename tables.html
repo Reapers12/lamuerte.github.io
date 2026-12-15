@@ -2540,6 +2540,32 @@ html.lm-page-leaving body {
           summary.className = 'upgrade-material-summary';
           costCell.appendChild(summary);
           list.querySelectorAll('.upgrade-material-row').forEach(updateRow);
+          if (accordionTitle.includes('Мастерской')) {
+            const calculator = document.createElement('div');
+            calculator.className = 'garage-cost-calculator';
+            calculator.innerHTML = `<div><div class="garage-features-title">🧮 Калькулятор стоимости</div><div class="calc-caption"></div></div><div class="calc-values"><span>Улучшение: <b class="calc-fixed"></b></span><span>Материалы: <b class="calc-materials"></b></span><span>Итого: <strong class="calc-total"></strong></span></div>`;
+            costCell.appendChild(calculator);
+            const fixed = Number(fixedPrice.replace(/[^0-9]/g, '')) || 0;
+            const format = n => n.toLocaleString('ru-RU') + ' $';
+            const recalculate = () => {
+              let count = 0, total = 0, missing = false;
+              list.querySelectorAll('.upgrade-material-row').forEach(row => {
+                const remaining = Math.max(0, Number(row.dataset.needed) - (parseInt(row.querySelector('.upgrade-bought-input').value, 10) || 0));
+                const price = Number(row.querySelector('.upgrade-unit-input').value) || 0;
+                count += remaining;
+                total += remaining * Math.max(0, price);
+                if (remaining > 0 && price <= 0) missing = true;
+              });
+              calculator.querySelector('.calc-caption').textContent = `Осталось материалов: ${count} шт.`;
+              calculator.querySelector('.calc-fixed').textContent = format(fixed);
+              calculator.querySelector('.calc-materials').textContent = format(total) + (missing ? ' + ?' : '');
+              calculator.querySelector('.calc-total').textContent = format(fixed + total) + (missing ? ' + ?' : '');
+            };
+            list.addEventListener('input', recalculate);
+            list.addEventListener('click', recalculate);
+            recalculate();
+          }
+
         });
       });
 
