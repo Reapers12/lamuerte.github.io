@@ -40,12 +40,37 @@
     body { font-family: 'Overpass', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; position: relative; display: flex; flex-direction: column; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
 
-    header { background: var(--panel); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    header { 
+      background: var(--panel); 
+      backdrop-filter: blur(8px); 
+      border-bottom: 1px solid var(--border); 
+      padding: 1rem 2rem; 
+      position: sticky; 
+      top: 0; 
+      z-index: 10; 
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between; 
+      gap: 1rem; 
+      transition: 0.4s; 
+    }
     header .logo { display: flex; align-items: center; gap: 0.6rem; font-weight: 800; font-size: 1.25rem; letter-spacing: 3px; color: var(--text); text-decoration: none; }
     header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
-    .nav-container { display: flex; flex-direction: row; align-items: center; justify-content: flex-end; gap: 1rem; margin-left: auto; margin-right: 1.5rem; }
-    .nav-row { display: flex; align-items: center; gap: 0.5rem; }
+    .nav-container { 
+      display: flex; 
+      flex-direction: row; 
+      align-items: center; 
+      justify-content: flex-end; 
+      gap: 1rem; 
+      margin-left: auto; 
+      margin-right: 1.5rem; 
+    }
+    .nav-row { 
+      display: flex; 
+      align-items: center; 
+      gap: 0.5rem; 
+    }
     nav a { position: relative; color: var(--muted); text-decoration: none; font-size: 0.95rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 6px; white-space: nowrap; transition: 0.2s; }
     nav a:hover { color: var(--text); background: rgba(192, 57, 43, 0.08); }
     nav a.active { color: var(--text); background: rgba(192, 57, 43, 0.14); }
@@ -65,8 +90,8 @@
     @keyframes lightningSlideUp { 0% { opacity: 0; transform: translateY(100%) scaleY(0.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-100%) scaleY(1); } }
     @keyframes sparkFly { 0% { opacity: 0; left: 10%; transform: translateY(-50%) scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; left: 90%; transform: translateY(-50%) scale(1.2); } }
 
-    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; flex-shrink: 0; }
-    .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .theme-btn { background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: all 0.3s ease; flex-shrink: 0; }
+    .theme-btn:hover { color: var(--gold); border-color: var(--gold); transform: rotate(15deg) scale(1.05); }
     html.dark .theme-btn { color: var(--gold); border-color: var(--gold); }
     .theme-btn svg { width: 18px; height: 18px; }
     .theme-btn .icon-moon { display: none; }
@@ -1338,9 +1363,10 @@
     let currentTimer = null;
 
     function parseDurationToMs(str) {
-      // Разбираем дни, часы, минуты и секунды.
-      // Не используем \b после кириллицы: JavaScript не считает
-      // русские буквы частью \w, поэтому «дней» могло не распознаться.
+      // Разбираем все компоненты времени независимо друг от друга.
+      // Важно: не используем \b после русских слов — JavaScript
+      // считает границу слова только по ASCII \w, из-за чего «дней»
+      // раньше не распознавалось.
       const text = String(str || '').toLowerCase();
       let ms = 0;
 
@@ -1349,9 +1375,9 @@
       const minutes = text.match(/(\d+)\s*(?:минуты|минута|минут|мин)/iu);
       const seconds = text.match(/(\d+)\s*(?:секунды|секунда|секунд|сек)/iu);
 
-      if (days) ms += Number(days[1]) * 86400000;
-      if (hours) ms += Number(hours[1]) * 3600000;
-      if (minutes) ms += Number(minutes[1]) * 60000;
+      if (days) ms += Number(days[1]) * 24 * 60 * 60 * 1000;
+      if (hours) ms += Number(hours[1]) * 60 * 60 * 1000;
+      if (minutes) ms += Number(minutes[1]) * 60 * 1000;
       if (seconds) ms += Number(seconds[1]) * 1000;
 
       return ms;
@@ -1359,22 +1385,7 @@
 
     window.startTimerFromTable = function(name, t1, t2, t3, rowId) {
       console.log('startTimerFromTable', { name, t1, t2, t3, rowId });
-      // На странице есть два списка порций: для таблицы ПК и карточек.
-      // Берём тот список, который реально виден и доступен пользователю.
-      const desktopSelect = document.getElementById('qty-' + rowId);
-      const mobileSelect = document.getElementById('mob-qty-' + rowId);
-      const isVisible = (element) => {
-        if (!element) return false;
-        const style = window.getComputedStyle(element);
-        return style.display !== 'none' &&
-               style.visibility !== 'hidden' &&
-               element.getClientRects().length > 0;
-      };
-      const sel = isVisible(mobileSelect)
-        ? mobileSelect
-        : isVisible(desktopSelect)
-          ? desktopSelect
-          : (desktopSelect || mobileSelect);
+      const sel = document.getElementById('qty-' + rowId) || document.getElementById('mob-qty-' + rowId);
       const qty = sel ? sel.value : '1';
       console.log('qty =', qty);
 
