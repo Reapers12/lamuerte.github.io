@@ -1,0 +1,513 @@
+// notifications.js — единый центр уведомлений La Muerte для всех страниц
+// Показывает колокольчик только авторизованным пользователям.
+// Таблица: public.notifications
+(function () {
+  'use strict';
+
+  const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+
+  const header = document.querySelector('header') || document.querySelector('.top-bar');
+  if (!header) return;
+
+  // Если на странице уже есть колокольчик (например, index.html), используем его.
+  // На остальных страницах создаём такой же интерфейс, не заменяя существующую шапку.
+  let wrap = document.getElementById('notificationWrap');
+
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.className = 'notification-wrap';
+    wrap.id = 'notificationWrap';
+    wrap.innerHTML = `
+      <button class="notification-btn" id="notificationBtn" type="button"
+              title="Уведомления" aria-label="Уведомления"
+              aria-expanded="false" aria-controls="notificationPanel" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+          <path d="M10 21h4"/>
+        </svg>
+        <span class="notification-count" id="notificationCount" hidden>0</span>
+      </button>
+      <section class="notification-panel" id="notificationPanel"
+               aria-label="Центр уведомлений" hidden>
+        <div class="notification-head">
+          <strong>Уведомления</strong>
+          <button class="notification-read-all" id="notificationReadAll" type="button">
+            Прочитать все
+          </button>
+        </div>
+        <div class="notification-list" id="notificationList" aria-live="polite">
+          <div class="notification-empty">Загрузка...</div>
+        </div>
+      </section>
+    `;
+
+    const themeButton = header.querySelector('#themeToggle, .theme-btn');
+    if (themeButton && themeButton.parentNode) {
+      themeButton.parentNode.insertBefore(wrap, themeButton);
+    } else {
+      header.appendChild(wrap);
+    }
+  }
+
+  const bellButton = wrap.querySelector('#notificationBtn') ||
+                     wrap.querySelector('.notification-btn');
+  const panel = wrap.querySelector('#notificationPanel') ||
+                wrap.querySelector('.notification-panel');
+  const countBadge = wrap.querySelector('#notificationCount') ||
+                     wrap.querySelector('.notification-count');
+  const list = wrap.querySelector('#notificationList') ||
+               wrap.querySelector('.notification-list');
+  const readAllButton = wrap.querySelector('#notificationReadAll') ||
+                        wrap.querySelector('.notification-read-all');
+
+  if (!bellButton || !panel || !countBadge || !list || !readAllButton) {
+    console.error('[La Muerte] Не найдены элементы центра уведомлений.');
+    return;
+  }
+
+  // Добавляем кнопку «Удалить все» в шапку панели.
+  let actions = panel.querySelector('.notification-actions');
+  if (!actions) {
+    actions = document.createElement('div');
+    actions.className = 'notification-actions';
+    readAllButton.parentNode.insertBefore(actions, readAllButton);
+    actions.appendChild(readAllButton);
+  }
+
+  let deleteAllButton = panel.querySelector('#notificationDeleteAll');
+  if (!deleteAllButton) {
+    deleteAllButton = document.createElement('button');
+    deleteAllButton.type = 'button';
+    deleteAllButton.id = 'notificationDeleteAll';
+    deleteAllButton.className = 'notification-delete-all';
+    deleteAllButton.textContent = 'Удалить все';
+    actions.appendChild(deleteAllButton);
+  }
+
+  if (!document.getElementById('notificationSharedStyles')) {
+    const style = document.createElement('style');
+    style.id = 'notificationSharedStyles';
+    style.textContent = `
+      .notification-wrap {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        margin: 0 7px;
+        z-index: 10001;
+      }
+      .notification-btn {
+        position: relative;
+        width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--border, rgba(150,150,150,.45));
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+      }
+      .notification-btn:hover { border-color: var(--accent, #c9a84c); }
+      .notification-btn svg { width: 21px; height: 21px; }
+      .notification-count {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 20px;
+        background: #c0392b;
+        color: #fff;
+        font: 700 11px/18px Arial, sans-serif;
+        text-align: center;
+      }
+      .notification-panel {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: min(370px, calc(100vw - 24px));
+        max-height: min(520px, calc(100vh - 100px));
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        background: var(--panel, #fff);
+        color: var(--text, #222);
+        border: 1px solid var(--border, rgba(0,0,0,.15));
+        border-radius: 13px;
+        box-shadow: 0 12px 38px rgba(0,0,0,.25);
+        z-index: 10002;
+      }
+      .notification-panel[hidden], .notification-btn[hidden],
+      .notification-count[hidden] { display: none !important; }
+      html.dark .notification-panel {
+        --panel: #171717;
+        --text: #f1f1f1;
+        --border: rgba(255,255,255,.15);
+      }
+      .notification-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 13px 14px;
+        border-bottom: 1px solid var(--border, rgba(0,0,0,.12));
+      }
+      .notification-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .notification-read-all, .notification-delete-all {
+        border: 0;
+        background: transparent;
+        color: var(--accent, #b99736);
+        cursor: pointer;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 2px;
+        white-space: nowrap;
+      }
+      .notification-read-all:disabled, .notification-delete-all:disabled {
+        opacity: .4;
+        cursor: default;
+      }
+      .notification-list { overflow-y: auto; min-height: 75px; }
+      .notification-row {
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+        padding: 0 8px 0 0;
+        border-bottom: 1px solid var(--border, rgba(0,0,0,.1));
+      }
+      .notification-item {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: block;
+        width: 100%;
+        padding: 12px 13px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .notification-item:hover { background: rgba(127,127,127,.09); }
+      .notification-item.unread { background: rgba(192,57,43,.07); }
+      .notification-item strong { display: block; margin-bottom: 4px; font-size: 13px; }
+      .notification-item p { margin: 0; font-size: 13px; line-height: 1.4; opacity: .82; overflow-wrap: anywhere; }
+      .notification-item small { display: block; margin-top: 6px; font-size: 11px; opacity: .6; }
+      .notification-delete {
+        align-self: flex-start;
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        margin: 8px 0 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: inherit;
+        opacity: .6;
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .notification-delete:hover { background: rgba(192,57,43,.13); color: #e05252; opacity: 1; }
+      .notification-empty {
+        padding: 24px 14px;
+        text-align: center;
+        font-size: 13px;
+        opacity: .65;
+      }
+      @media(max-width:700px) {
+        .notification-panel {
+          position: fixed;
+          top: 72px;
+          right: 12px;
+          width: min(370px, calc(100vw - 24px));
+        }
+        .notification-wrap { margin: 0 3px; }
+        .notification-head { gap: 6px; }
+        .notification-actions { gap: 5px; }
+        .notification-read-all, .notification-delete-all { font-size: 10px; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  let supabasePromise = null;
+  let currentUser = null;
+  let realtimeChannel = null;
+  let items = [];
+  let panelOpen = false;
+
+  function getSupabase() {
+    if (!supabasePromise) {
+      supabasePromise = import(
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+      ).then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_KEY));
+    }
+    return supabasePromise;
+  }
+
+  function setPanelOpen(open) {
+    panelOpen = Boolean(open);
+    panel.hidden = !panelOpen;
+    bellButton.setAttribute('aria-expanded', String(panelOpen));
+    if (panelOpen) refreshNotifications();
+  }
+
+  function formatDate(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('ru-RU', {
+      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+    }).format(date);
+  }
+
+  function safeInternalLink(value) {
+    if (!value) return null;
+    try {
+      const url = new URL(value, window.location.href);
+      return url.origin === window.location.origin ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function renderNotifications() {
+    list.replaceChildren();
+
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'notification-empty';
+      empty.textContent = 'Пока уведомлений нет';
+      list.appendChild(empty);
+      readAllButton.disabled = true;
+      deleteAllButton.disabled = true;
+      return;
+    }
+
+    readAllButton.disabled = !items.some(item => !item.is_read);
+    deleteAllButton.disabled = false;
+
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'notification-row';
+
+      const openButton = document.createElement('button');
+      openButton.type = 'button';
+      openButton.className = 'notification-item' + (item.is_read ? '' : ' unread');
+
+      const title = document.createElement('strong');
+      title.textContent = item.title || 'Уведомление';
+
+      const body = document.createElement('p');
+      body.textContent = item.body || '';
+
+      const date = document.createElement('small');
+      date.textContent = formatDate(item.created_at);
+
+      openButton.append(title, body, date);
+      openButton.addEventListener('click', () => openNotification(item));
+
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'notification-delete';
+      deleteButton.title = 'Удалить уведомление';
+      deleteButton.setAttribute('aria-label', 'Удалить уведомление');
+      deleteButton.textContent = '×';
+      deleteButton.addEventListener('click', event => {
+        event.stopPropagation();
+        deleteNotification(item.id, deleteButton);
+      });
+
+      row.append(openButton, deleteButton);
+      list.appendChild(row);
+    });
+  }
+
+  async function refreshNotifications() {
+    if (!currentUser) return;
+
+    try {
+      const supabase = await getSupabase();
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('id,user_id,title,body,link,is_read,created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+
+      items = data || [];
+      const unreadCount = items.filter(item => !item.is_read).length;
+      countBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+      countBadge.hidden = unreadCount === 0;
+      renderNotifications();
+    } catch (error) {
+      console.error('[La Muerte notifications]', error);
+      list.replaceChildren();
+      const message = document.createElement('div');
+      message.className = 'notification-empty';
+      message.textContent = 'Не удалось загрузить уведомления';
+      list.appendChild(message);
+    }
+  }
+
+  async function openNotification(item) {
+    try {
+      if (!item.is_read) {
+        const supabase = await getSupabase();
+        const { error } = await supabase
+          .from('notifications')
+          .update({ is_read: true })
+          .eq('id', item.id)
+          .eq('user_id', currentUser.id);
+        if (error) throw error;
+      }
+      const destination = safeInternalLink(item.link);
+      if (destination) {
+        window.location.href = destination;
+      } else {
+        await refreshNotifications();
+      }
+    } catch (error) {
+      console.error('[La Muerte] Не удалось открыть уведомление:', error);
+    }
+  }
+
+  async function deleteNotification(id, button) {
+    if (!currentUser) return;
+    button.disabled = true;
+    try {
+      const supabase = await getSupabase();
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', currentUser.id);
+      if (error) throw error;
+      await refreshNotifications();
+    } catch (error) {
+      console.error('[La Muerte] Ошибка удаления уведомления:', error);
+      button.disabled = false;
+      alert('Не удалось удалить уведомление. Проверьте RLS-политику DELETE в Supabase.');
+    }
+  }
+
+  async function deleteAllNotifications() {
+    if (!currentUser || !items.length) return;
+    if (!window.confirm('Удалить все уведомления? Это действие нельзя отменить.')) return;
+
+    deleteAllButton.disabled = true;
+    try {
+      const supabase = await getSupabase();
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('user_id', currentUser.id);
+      if (error) throw error;
+      await refreshNotifications();
+    } catch (error) {
+      console.error('[La Muerte] Ошибка удаления всех уведомлений:', error);
+      deleteAllButton.disabled = false;
+      alert('Не удалось удалить уведомления. Проверьте RLS-политику DELETE в Supabase.');
+    }
+  }
+
+  async function markAllAsRead() {
+    if (!currentUser || readAllButton.disabled) return;
+    readAllButton.disabled = true;
+    try {
+      const supabase = await getSupabase();
+      const { error } = await supabase
+        .from('notifications')
+        .update({ is_read: true })
+        .eq('user_id', currentUser.id)
+        .eq('is_read', false);
+      if (error) throw error;
+      await refreshNotifications();
+    } catch (error) {
+      console.error('[La Muerte] Ошибка отметки всех уведомлений:', error);
+      readAllButton.disabled = false;
+    }
+  }
+
+  bellButton.addEventListener('click', () => setPanelOpen(!panelOpen));
+  readAllButton.addEventListener('click', markAllAsRead);
+  deleteAllButton.addEventListener('click', deleteAllNotifications);
+
+  document.addEventListener('click', event => {
+    if (panelOpen && !wrap.contains(event.target)) setPanelOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panelOpen) setPanelOpen(false);
+  });
+
+  function subscribeToNotifications(supabase, userId) {
+    if (realtimeChannel) supabase.removeChannel(realtimeChannel);
+    realtimeChannel = supabase
+      .channel(`lm-notifications-${userId}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'notifications',
+        filter: `user_id=eq.${userId}`
+      }, refreshNotifications)
+      .subscribe();
+  }
+
+  async function initialize() {
+    try {
+      const supabase = await getSupabase();
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) throw error;
+
+      currentUser = session?.user || null;
+      bellButton.hidden = !currentUser;
+
+      if (currentUser) {
+        await refreshNotifications();
+        subscribeToNotifications(supabase, currentUser.id);
+      }
+
+      supabase.auth.onAuthStateChange((_event, sessionNow) => {
+        const nextUser = sessionNow?.user || null;
+        if (nextUser?.id === currentUser?.id) return;
+
+        currentUser = nextUser;
+        items = [];
+        countBadge.hidden = true;
+        bellButton.hidden = !currentUser;
+        setPanelOpen(false);
+
+        if (realtimeChannel) {
+          supabase.removeChannel(realtimeChannel);
+          realtimeChannel = null;
+        }
+
+        if (currentUser) {
+          refreshNotifications();
+          subscribeToNotifications(supabase, currentUser.id);
+        } else {
+          list.replaceChildren();
+        }
+      });
+    } catch (error) {
+      console.error('[La Muerte] Ошибка инициализации центра уведомлений:', error);
+      bellButton.hidden = true;
+    }
+  }
+
+  initialize();
+})();
