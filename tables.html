@@ -674,6 +674,19 @@ html.lm-page-leaving body {
 }
 
 </style>
+<style>
+/* Гараж: закрытые панели не занимают место, открытые растут по содержимому. */
+.garage-house-accordion .accordion-content:not(.open) {
+  display: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  height: 0 !important;
+}
+.garage-house-accordion .accordion-content.open {
+  height: auto !important;
+  transition: none;
+}
+</style>
 </head>
 <body>
   <header>
@@ -2460,9 +2473,9 @@ html.lm-page-leaving body {
           const lines = rest.split(/<br\s*\/?>/i).map(line => line.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim()).filter(Boolean);
           const materials = lines.map(line => {
             const match = line.match(/^(.*?)\s*[—–-]\s*(\d+)\s*шт\.?$/i);
-            return match ? {name:match[1].trim(), needed:Number(match[2])} : null;
+            return match ? {name:match[1].trim(), needed:Number(match[2])} : {raw:line};
           });
-          if (!materials.some(Boolean)) return;
+          if (!materials.some(material => !material.raw)) return;
           costCell.dataset.trackerReady = '1';
           costCell.innerHTML = '';
           if (fixedPrice) {
@@ -2473,11 +2486,12 @@ html.lm-page-leaving body {
           }
           const list = document.createElement('div');
           list.className = 'upgrade-material-list';
-          materials.forEach((material, index) => {
-            if (!material) {
-              const fallback = document.createElement("div");
-              fallback.textContent = lines[index];
-              list.appendChild(fallback);
+          materials.forEach(material => {
+            if (material.raw) {
+              const note = document.createElement('div');
+              note.className = 'upgrade-material-name';
+              note.textContent = material.raw;
+              list.appendChild(note);
               return;
             }
             const key = `${accordionTitle}|${cells[0].innerText.trim()}|${material.name}`;
