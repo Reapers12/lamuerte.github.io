@@ -71,14 +71,35 @@
     header .logo span { color: var(--accent); }
     
     /* На ПК выстраиваем в один ряд и прижимаем вправо */
-    .nav-container { 
-      display: flex; 
-      flex-direction: row; 
-      align-items: center; 
-      justify-content: flex-end; /* Прижимаем содержимое вправо */
-      gap: 1rem; 
-      margin-left: auto; /* Магия, которая толкает блок вправо */
-      margin-right: 1.5rem; /* Отступ от кнопки луны */
+    .nav-container {
+      display: flex;
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin-left: auto;
+      margin-right: 1rem;
+    }
+
+    /* На широких экранах меню занимает центральную часть шапки,
+       а логотип и кнопка темы остаются по краям. */
+    header .logo {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .nav-row {
+      flex: 0 0 auto;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    header > .theme-btn {
+      flex: 0 0 36px;
+      margin-left: 0;
     }
     
     .nav-row { 
