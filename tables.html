@@ -21,7 +21,168 @@
   <style>
     html { background-color: #0a0a0a; }
     html:not(.dark) { background-color: #f4f4f7; }
-  </style>
+  
+    /* Гаражные дома: вложенные уровни и список необходимых материалов */
+    .garage-house-content { padding: 0.65rem; }
+    .garage-level-accordion { margin: 0.35rem 0 0.65rem; }
+    .garage-level-accordion:last-child { margin-bottom: 0; }
+    .garage-level-accordion > .accordion-header {
+      margin-left: 0.25rem;
+      border-left-color: #b7b7b7;
+      background: rgba(255,255,255,0.035);
+    }
+    .garage-level-content { padding: 0.55rem; }
+    .garage-build-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #171717;
+    }
+    .garage-build-heading {
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.55rem 0.8rem;
+      background: rgba(255,255,255,0.045);
+      border-bottom: 1px solid var(--border);
+    }
+    .garage-build-icon {
+      width: 82px;
+      min-height: 58px;
+      margin: -0.55rem 0 -0.55rem -0.8rem;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.055);
+      font-size: 1.45rem;
+      flex: 0 0 82px;
+    }
+    .garage-build-title { flex: 1; min-width: 0; font-weight: 750; font-size: 0.88rem; }
+    .garage-build-quantity {
+      white-space: nowrap;
+      padding: 0.3rem 0.55rem;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.08);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .garage-build-price { color: #a4e52b; white-space: nowrap; font-size: 0.95rem; }
+    .garage-material-list { padding: 0.45rem 0.6rem; }
+    .garage-material-row {
+      display: grid;
+      grid-template-columns: 42px minmax(150px, 1fr) 108px 96px 164px 70px;
+      align-items: center;
+      gap: 0.45rem;
+      min-height: 54px;
+      margin: 0.35rem 0;
+      padding: 0.35rem 0.45rem;
+      border-radius: 9px;
+      background: #101010;
+    }
+    .garage-material-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.07);
+      font-size: 1.2rem;
+    }
+    .garage-material-name { font-size: 0.78rem; line-height: 1.2; font-weight: 700; }
+    .garage-bought-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.3rem;
+      min-width: 0;
+      height: 34px;
+      padding: 0 0.45rem;
+      border: 1px solid #555;
+      border-radius: 7px;
+      color: #aaa;
+      font-size: 0.7rem;
+    }
+    .garage-bought-input {
+      width: 36px;
+      min-width: 0;
+      padding: 0.2rem 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font: inherit;
+      font-size: 0.78rem;
+    }
+    .garage-needed {
+      white-space: nowrap;
+      padding: 0.55rem 0.45rem;
+      border-radius: 7px;
+      background: rgba(255,255,255,0.055);
+      color: #bbb;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .garage-needed b { color: var(--text); }
+    .garage-unit-price {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      height: 34px;
+      border: 1px solid #555;
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    .garage-unit-price span {
+      padding: 0 0.4rem;
+      color: #aaa;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .garage-unit-price input {
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      padding: 0 0.35rem;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.72rem;
+    }
+    .garage-stepper { display: flex; gap: 3px; }
+    .garage-stepper button {
+      width: 31px;
+      height: 32px;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.07);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .garage-stepper button:hover { border-color: var(--accent); background: rgba(192,57,43,0.16); }
+    @media (max-width: 760px) {
+      .garage-build-heading { gap: 0.45rem; padding-right: 0.55rem; }
+      .garage-build-icon { width: 48px; flex-basis: 48px; }
+      .garage-build-title { font-size: 0.76rem; }
+      .garage-build-price { font-size: 0.8rem; }
+      .garage-material-list { padding: 0.35rem; }
+      .garage-material-row {
+        grid-template-columns: 36px minmax(0, 1fr) 82px 72px;
+        gap: 0.35rem;
+        padding: 0.35rem;
+      }
+      .garage-material-icon { width: 34px; height: 34px; }
+      .garage-material-name { font-size: 0.7rem; }
+      .garage-bought-control { grid-column: 2; grid-row: 2; height: 30px; }
+      .garage-needed { grid-column: 3; grid-row: 2; font-size: 0.68rem; padding: 0.45rem 0.2rem; }
+      .garage-unit-price { grid-column: 2 / 4; grid-row: 3; height: 30px; }
+      .garage-stepper { grid-column: 4; grid-row: 3; justify-content: flex-end; }
+      .garage-stepper button { width: 29px; height: 29px; }
+    }
+</style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -617,66 +778,118 @@ html.lm-page-leaving body {
     <section class="block">
       <div class="section-divider"><span>🚗 Гараж</span></div>
       
-      <div class="accordion">
-        <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🚗</span><span>2й Уровень Гаража</span></div>
-          <span class="arrow">▼</span>
-        </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="level-cell">2 Уровень</td>
-                  <td class="cost-cell">
-                    <span class="price">1.800.000$</span>
-                    Электронное оборудование 1 ур. — 4 шт<br>
-                    Электронное оборудование 2 ур. — 2 шт<br>
-                    Электронное оборудование 3 ур. — 1 шт<br>
-                    Строительные материалы 1 ур. — 4 шт<br>
-                    Строительные материалы 2 ур. — 2 шт<br>
-                    Строительные материалы 3 ур. — 1 шт<br>
-                    Промышленные металлы — 10 шт<br>
-                    Обработанная древесина — 10 шт
-                  </td>
-                  <td class="features-cell"><ul><li>Улучшение гаража до 2 уровня</li></ul></td>
-                  <td class="time-cell">Зависит от дома</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      
 
-      <div class="accordion">
+      <!-- Тип дома: гараж на 2 места -->
+      <div class="accordion garage-house-accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🚗</span><span>3й Уровень Гаража</span></div>
+          <div class="header-left"><span class="icon">🚗</span><span>2 Гаражный дом</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content">
-          <div class="table-wrapper">
-            <table class="upgrade-table">
-              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
-              <tbody>
-                <tr>
-                  <td class="level-cell">3 Уровень</td>
-                  <td class="cost-cell">
-                    <span class="price">2.400.000$</span>
-                    Электронное оборудование 1 ур. — 8 шт<br>
-                    Электронное оборудование 2 ур. — 4 шт<br>
-                    Электронное оборудование 3 ур. — 2 шт<br>
-                    Строительные материалы 1 ур. — 8 шт<br>
-                    Строительные материалы 2 ур. — 4 шт<br>
-                    Строительные материалы 3 ур. — 2 шт<br>
-                    Промышленные металлы — 12 шт<br>
-                    Обработанная древесина — 12 шт
-                  </td>
-                  <td class="features-cell"><ul><li>Улучшение гаража до 3 уровня</li></ul></td>
-                  <td class="time-cell">Зависит от дома</td>
-                </tr>
-              </tbody>
-            </table>
+        <div class="accordion-content garage-house-content">
+
+          <!-- Второй уровень гаража -->
+          <div class="accordion garage-level-accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="header-left"><span class="icon">🏠</span><span>2ой уровень гаража</span></div>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-content garage-level-content">
+              <div class="garage-build-card">
+                <div class="garage-build-heading">
+                  <div class="garage-build-icon">🚘</div>
+                  <div class="garage-build-title">2 гаражных мест, Уровень 2</div>
+                  <span class="garage-build-quantity">1 шт</span>
+                  <strong class="garage-build-price">$ 200 000</strong>
+                </div>
+                <div class="garage-material-list">
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🖥️</div>
+                    <div class="garage-material-name">Электронное оборудование 1 уровня</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено электронного оборудования"></label>
+                    <div class="garage-needed">Нужно <b>2 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку электронного оборудования"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🧱</div>
+                    <div class="garage-material-name">Строительные материалы 1 уровня</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено строительных материалов"></label>
+                    <div class="garage-needed">Нужно <b>2 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку строительных материалов"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🪨</div>
+                    <div class="garage-material-name">Промышленные металлы</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено промышленных металлов"></label>
+                    <div class="garage-needed">Нужно <b>2 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку промышленных металлов"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🪵</div>
+                    <div class="garage-material-name">Обработанная древесина</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено обработанной древесины"></label>
+                    <div class="garage-needed">Нужно <b>2 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку обработанной древесины"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Третий уровень гаража -->
+          <div class="accordion garage-level-accordion">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+              <div class="header-left"><span class="icon">🏠</span><span>3ий уровень гаража</span></div>
+              <span class="arrow">▼</span>
+            </div>
+            <div class="accordion-content garage-level-content">
+              <div class="garage-build-card">
+                <div class="garage-build-heading">
+                  <div class="garage-build-icon">🚘</div>
+                  <div class="garage-build-title">2 гаражных мест, Уровень 3</div>
+                  <span class="garage-build-quantity">1 шт</span>
+                  <strong class="garage-build-price">$ 400 000</strong>
+                </div>
+                <div class="garage-material-list">
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🖥️</div>
+                    <div class="garage-material-name">Электронное оборудование 1 уровня</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено электронного оборудования"></label>
+                    <div class="garage-needed">Нужно <b>4 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку электронного оборудования"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🧱</div>
+                    <div class="garage-material-name">Строительные материалы 1 уровня</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено строительных материалов"></label>
+                    <div class="garage-needed">Нужно <b>4 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку строительных материалов"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🪨</div>
+                    <div class="garage-material-name">Промышленные металлы</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено промышленных металлов"></label>
+                    <div class="garage-needed">Нужно <b>4 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку промышленных металлов"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                  <div class="garage-material-row">
+                    <div class="garage-material-icon">🪵</div>
+                    <div class="garage-material-name">Обработанная древесина</div>
+                    <label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено обработанной древесины"></label>
+                    <div class="garage-needed">Нужно <b>4 шт</b></div>
+                    <label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена за штуку обработанной древесины"></label>
+                    <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -938,6 +1151,27 @@ html.lm-page-leaving body {
         closedAccordions = closedAccordions.filter(t => t !== titleText);
       }
       localStorage.setItem('lm_closed_accordions', JSON.stringify(closedAccordions));
+
+      // Если аккордеон вложенный, обновляем высоту открытых родительских панелей.
+      let parentPanel = header.parentElement.closest('.accordion-content');
+      while (parentPanel) {
+        if (parentPanel.classList.contains('open')) {
+          parentPanel.style.height = parentPanel.scrollHeight + 'px';
+          const panel = parentPanel;
+          window.setTimeout(() => {
+            if (panel.classList.contains('open')) panel.style.height = 'auto';
+          }, 320);
+        }
+        parentPanel = parentPanel.parentElement.closest('.accordion-content');
+      }
+    };
+
+    window.changeGarageBought = function(button, delta) {
+      const row = button.closest('.garage-material-row');
+      const input = row && row.querySelector('.garage-bought-input');
+      if (!input) return;
+      input.value = String(Math.max(0, (parseInt(input.value, 10) || 0) + delta));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
     };
 
     window.restoreAccordions = function() {
