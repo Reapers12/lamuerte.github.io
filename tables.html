@@ -774,7 +774,7 @@ html.lm-page-leaving body {
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>20 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>12 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
-<div class="garage-cost-calculator" id="kitchen-total"><div><div class="garage-features-title">🧮 Общий калькулятор кухни</div><label>Текущий уровень <select id="kitchen-from"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label> <label>Желаемый уровень <select id="kitchen-to"><option >1</option><option >2</option><option >3</option><option >4</option><option selected>5</option></select></label></div><div class="calc-values" id="kitchen-result"></div></div></div>
+</div>
         </div>
       </div>
 
@@ -2709,31 +2709,5 @@ html.lm-page-leaving body {
 <script src="notifications.js"></script>
 
 <script src="page-transitions.js"></script>
-<script>
-(function(){
-const root=document.getElementById('kitchen-upgrades');
-const from=document.getElementById('kitchen-from'), to=document.getElementById('kitchen-to');
-const fmt=n=>Math.round(n).toLocaleString('ru-RU')+' $';
-function update(){
- if(+to.value<+from.value) to.value=from.value;
- let fixed=0, materials=0, missing=false;
- root.querySelectorAll('[data-kitchen-level]').forEach(card=>{
-  const level=+card.dataset.kitchenLevel;
-  if(level<=+from.value || level>+to.value)return;
-  fixed+=Number(card.querySelector('.garage-build-price').textContent.replace(/[^0-9]/g,''));
-  card.querySelectorAll('.garage-material-row').forEach(row=>{
-   const need=Number(row.querySelector('.garage-needed b').textContent.replace(/[^0-9]/g,''));
-   const remaining=Math.max(0,need-Math.max(0,parseInt(row.querySelector('.garage-bought-input').value,10)||0));
-   const price=Math.max(0,Number(row.querySelector('.garage-unit-price input').value)||0);
-   materials+=remaining*price; if(remaining && !price)missing=true;
-  });
- });
- document.getElementById('kitchen-result').textContent='Улучшения: '+fmt(fixed)+' · Материалы: '+fmt(materials)+(missing?' + ?':'')+' · Итого: '+fmt(fixed+materials)+(missing?' + ?':'');
-}
-try {const v=JSON.parse(localStorage.getItem('lm_kitchen_range')||'null');if(v){from.value=v[0];to.value=v[1];}}catch(e){}
-function save(){update();try{localStorage.setItem('lm_kitchen_range',JSON.stringify([from.value,to.value]));}catch(e){}}
-from.addEventListener('change',save);to.addEventListener('change',save);root.addEventListener('input',update);root.addEventListener('change',update);root.addEventListener('click',()=>setTimeout(update,0));update();
-})();
-</script>
 </body>
 </html>
