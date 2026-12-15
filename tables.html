@@ -1621,6 +1621,64 @@ html.lm-page-leaving body {
       savedEl.textContent = savedText;
     }
 
+    // Напоминание за 5 минут до окончания часовой перезарядки.
+    // Сохраняется на сервере и будет отправлено cron-задачей send-push,
+    // даже если браузер/страница закрыты.
+    async function scheduleSpeedupPushReminder(cooldownUntil) {
+      if (!supabaseClient) {
+        console.error('[PUSH] Supabase client is unavailable; reminder not scheduled.');
+        return;
+      }
+
+      try {
+        const { data: { session }, error: sessionError } =
+          await supabaseClient.auth.getSession();
+
+        if (sessionError) throw sessionError;
+        if (!session?.user?.id) {
+          console.warn('[PUSH] User is not logged in; no personal push reminder created.');
+          return;
+        }
+
+        const userId = session.user.id;
+        const sendAt = new Date(cooldownUntil - 5 * 60 * 1000);
+
+        // Удаляем только старые, ещё не отправленные напоминания этого типа
+        // для текущего пользователя, чтобы не было устаревших дублей.
+        const { error: deleteError } = await supabaseClient
+          .from('push_reminders')
+          .delete()
+          .eq('user_id', userId)
+          .eq('category', 'speedup_ready')
+          .eq('sent', false);
+
+        if (deleteError) throw deleteError;
+
+        const dedupeKey = `speedup-ready-${cooldownUntil}`;
+
+        const { error: insertError } = await supabaseClient
+          .from('push_reminders')
+          .insert({
+            user_id: userId,
+            title: '⚡ LA MUERTE — скоро доступно ускорение',
+            body: `Через 5 минут снова можно будет ускорить приготовление блюда «${currentTimer?.name || 'Ваше блюдо'}».`,
+            send_at: sendAt.toISOString(),
+            sent: false,
+            category: 'speedup_ready',
+            dedupe_key: dedupeKey
+          });
+
+        if (insertError && insertError.code !== '23505') throw insertError;
+        console.log('[PUSH] Speedup reminder scheduled:', {
+          user_id: userId,
+          send_at: sendAt.toISOString(),
+          cooldown_until: new Date(cooldownUntil).toISOString()
+        });
+      } catch (error) {
+        console.error('[PUSH] Failed to schedule speedup reminder:', error);
+      }
+    }
+
     // === УСКОРЕНИЕ: -15% времени + синхронизация на оба устройства ===
     window.applySpeedup = async function() {
       if (!currentTimer) return;
@@ -1641,6 +1699,7 @@ html.lm-page-leaving body {
       localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
       updateSpeedupCooldownUI();
       await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
+      await scheduleSpeedupPushReminder(speedupCooldownUntil);
 
       updateSpeedupStatsUI();
       updateTimerDisplay();
