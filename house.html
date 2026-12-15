@@ -117,6 +117,32 @@
       .accordion-header { font-size: 1rem; padding: 0.5rem 0.85rem; }
     }
   </style>
+
+<style>
+
+/* La Muerte — плавное появление и переход между страницами */
+@keyframes lmPageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lmPageExit {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+html.lm-page-enter body {
+  animation: lmPageEnter 360ms ease-out both;
+}
+html.lm-page-leaving body {
+  animation: lmPageExit 220ms ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lm-page-enter body,
+  html.lm-page-leaving body {
+    animation: none !important;
+  }
+}
+
+</style>
 </head>
 <body>
   <header>
@@ -330,5 +356,7 @@
   </script>
 
 <script src="notifications.js"></script>
+
+<script src="page-transitions.js"></script>
 </body>
 </html>
