@@ -1591,12 +1591,19 @@ html.lm-page-leaving body {
     window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
     window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
     window.confirmCancelTimer = function() {
+      // Отмена готовки также отменяет ожидающее Push-напоминание
+      // о следующем ускорении, чтобы оно не пришло для отменённого блюда.
       clearInterval(timerInterval);
+      const cancelledDishName = currentTimer?.name || null;
       currentTimer = null;
       localStorage.removeItem('lm_active_timer');
       clearTimerFromCloud();
+      cancelSpeedupPushReminder();
       document.getElementById('timerWidget').classList.remove('active');
       closeCancelModal();
+      console.log('[TIMER] Cooking cancelled; pending speedup reminder cancellation requested.', {
+        dish: cancelledDishName
+      });
     };
     window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
