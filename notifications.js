@@ -238,8 +238,97 @@
         .notification-actions { gap: 5px; }
         .notification-read-all, .notification-delete-all { font-size: 10px; }
       }
+
+      /* Централизованное подтверждение действий */
+      .lm-confirm-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(0,0,0,.72);
+        backdrop-filter: blur(4px);
+      }
+      .lm-confirm-overlay[hidden] { display: none !important; }
+      .lm-confirm-dialog {
+        width: min(390px, 100%);
+        padding: 25px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 14px;
+        background: #111;
+        color: #f5f5f5;
+        box-shadow: 0 18px 60px rgba(0,0,0,.55);
+        text-align: center;
+        animation: lmConfirmIn .18s ease-out both;
+      }
+      @keyframes lmConfirmIn {
+        from { opacity: 0; transform: translateY(8px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .lm-confirm-dialog h2 { margin: 0 0 10px; font-size: 19px; }
+      .lm-confirm-dialog p { margin: 0; color: #aaa; line-height: 1.5; font-size: 14px; }
+      .lm-confirm-actions { display: flex; gap: 10px; margin-top: 24px; }
+      .lm-confirm-actions button {
+        flex: 1; min-height: 42px; border-radius: 7px; cursor: pointer;
+        font-weight: 700; font-size: 13px;
+      }
+      .lm-confirm-cancel { background: transparent; color: #eee; border: 1px solid #333; }
+      .lm-confirm-accept { background: #bd382e; color: #fff; border: 1px solid #bd382e; }
+      .lm-confirm-actions button:focus-visible { outline: 2px solid #d5bd65; outline-offset: 3px; }
+      @media(prefers-reduced-motion:reduce) {
+        .lm-confirm-dialog { animation: none; }
+      }
     `;
     document.head.appendChild(style);
+  }
+
+  // Собственное модальное окно вместо браузерного confirm().
+  const confirmOverlay = document.createElement('div');
+  confirmOverlay.className = 'lm-confirm-overlay';
+  confirmOverlay.hidden = true;
+  confirmOverlay.innerHTML = `
+    <section class="lm-confirm-dialog" role="dialog" aria-modal="true"
+             aria-labelledby="lmConfirmTitle" aria-describedby="lmConfirmMessage">
+      <h2 id="lmConfirmTitle">Подтвердите действие</h2>
+      <p id="lmConfirmMessage"></p>
+      <div class="lm-confirm-actions">
+        <button type="button" class="lm-confirm-cancel">Отменить удаление</button>
+        <button type="button" class="lm-confirm-accept">Да, удалить уведомления</button>
+      </div>
+    </section>`;
+  document.body.appendChild(confirmOverlay);
+
+  function showDeleteConfirmation({ title, message, cancelText, confirmText }) {
+    return new Promise(resolve => {
+      const cancel = confirmOverlay.querySelector('.lm-confirm-cancel');
+      const accept = confirmOverlay.querySelector('.lm-confirm-accept');
+      confirmOverlay.querySelector('#lmConfirmTitle').textContent = title;
+      confirmOverlay.querySelector('#lmConfirmMessage').textContent = message;
+      cancel.textContent = cancelText;
+      accept.textContent = confirmText;
+      confirmOverlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+
+      const finish = value => {
+        confirmOverlay.hidden = true;
+        document.body.style.overflow = '';
+        cancel.removeEventListener('click', onCancel);
+        accept.removeEventListener('click', onAccept);
+        document.removeEventListener('keydown', onKey);
+        resolve(value);
+      };
+      const onCancel = () => finish(false);
+      const onAccept = () => finish(true);
+      const onKey = event => {
+        if (event.key === 'Escape') finish(false);
+      };
+      cancel.addEventListener('click', onCancel);
+      accept.addEventListener('click', onAccept);
+      document.addEventListener('keydown', onKey);
+      accept.focus();
+    });
   }
 
   let supabasePromise = null;
@@ -388,6 +477,13 @@
 
   async function deleteNotification(id, button) {
     if (!currentUser) return;
+    const confirmed = await showDeleteConfirmation({
+      title: 'Удалить уведомление?',
+      message: 'Вы уверены, что хотите удалить это уведомление? Это действие нельзя отменить.',
+      cancelText: 'Отменить удаление',
+      confirmText: 'Да, удалить'
+    });
+    if (!confirmed) return;
     button.disabled = true;
     try {
       const supabase = await getSupabase();
@@ -407,7 +503,13 @@
 
   async function deleteAllNotifications() {
     if (!currentUser || !items.length) return;
-    if (!window.confirm('Удалить все уведомления? Это действие нельзя отменить.')) return;
+    const confirmed = await showDeleteConfirmation({
+      title: 'Удалить все уведомления?',
+      message: 'Вы уверены, что хотите удалить все уведомления? Это действие нельзя отменить.',
+      cancelText: 'Отменить удаление',
+      confirmText: 'Да, удалить уведомления'
+    });
+    if (!confirmed) return;
 
     deleteAllButton.disabled = true;
     try {
