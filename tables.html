@@ -1338,15 +1338,22 @@
     let currentTimer = null;
 
     function parseDurationToMs(str) {
+      // Разбираем дни, часы, минуты и секунды.
+      // Не используем \b после кириллицы: JavaScript не считает
+      // русские буквы частью \w, поэтому «дней» могло не распознаться.
+      const text = String(str || '').toLowerCase();
       let ms = 0;
-      const days  = str.match(/(\d+)\s*д(?:ень|ня|ней|н)\b/i);
-      const hours = str.match(/(\d+)\s*час/i);
-      const mins  = str.match(/(\d+)\s*мин/i);
-      const secs  = str.match(/(\d+)\s*сек/i);
-      if (days)  ms += parseInt(days[1], 10)  * 86400000;
-      if (hours) ms += parseInt(hours[1], 10) * 3600000;
-      if (mins)  ms += parseInt(mins[1], 10)  * 60000;
-      if (secs)  ms += parseInt(secs[1], 10)  * 1000;
+
+      const days = text.match(/(\d+)\s*(?:дней|дня|день|дн\.?|д)/iu);
+      const hours = text.match(/(\d+)\s*(?:часов|часа|час)/iu);
+      const minutes = text.match(/(\d+)\s*(?:минуты|минута|минут|мин)/iu);
+      const seconds = text.match(/(\d+)\s*(?:секунды|секунда|секунд|сек)/iu);
+
+      if (days) ms += Number(days[1]) * 86400000;
+      if (hours) ms += Number(hours[1]) * 3600000;
+      if (minutes) ms += Number(minutes[1]) * 60000;
+      if (seconds) ms += Number(seconds[1]) * 1000;
+
       return ms;
     }
 
