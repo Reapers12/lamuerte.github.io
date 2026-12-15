@@ -830,42 +830,228 @@
     }
     async function loadPushPreferences() {
       if (!currentUser || isViewingOther || pushPrefsBusy) return;
+
       setPushPrefsBusy(true);
-      prefRetry.hidden = true; prefRetry.style.display = 'none';
-      prefStatus.className = 'status-msg'; prefStatus.textContent = 'Загрузка...';
+      prefRetry.hidden = true;
+      prefRetry.style.display = 'none';
+      prefStatus.className = 'status-msg';
+      prefStatus.textContent = 'Загрузка...';
+
       try {
-        const {data, error} = await supabase.from('notification_preferences')
-          .select('android_enabled,desktop_enabled').eq('user_id', currentUser.id).maybeSingle();
+        const { data, error } = await supabase
+          .from('notification_preferences')
+          .select('android_enabled,desktop_enabled')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+
         if (error) throw error;
+
         prefAndroid.checked = data?.android_enabled ?? true;
         prefDesktop.checked = data?.desktop_enabled ?? true;
         prefStatus.textContent = '';
-        setPushPrefsBusy(false);
+
+        // Если разрешение Chrome уже выдано, восстанавливаем подписку
+        // автоматически. Новый запрос разрешения без клика не показываем.
+        if (
+          prefDesktop.checked &&
+          !window.AndroidPush &&
+          'Notification' in window &&
+          Notification.permission === 'granted'
+        ) {
+          registerDesktopPush().catch(error => {
+            console.warn('Desktop push restore failed:', error);
+          });
+        }
       } catch (error) {
         console.error('Notification preferences:', error);
-        prefStatus.className = 'status-msg error'; prefStatus.textContent = 'Не удалось загрузить настройки.';
-        pushPrefsBusy = false;
-        prefRetry.hidden = false; prefRetry.style.display = 'flex';
+        prefStatus.className = 'status-msg error';
+        prefStatus.textContent = 'Не удалось загрузить настройки.';
+        prefRetry.hidden = false;
+        prefRetry.style.display = 'flex';
+      } finally {
+        setPushPrefsBusy(false);
       }
     }
+
+    // Это публичный VAPID-ключ. Приватный ключ хранится только в Supabase Secrets.
+    const VAPID_PUBLIC_KEY =
+      'BOS2c-dVQMtlWe-sTkkLJlQF361Vp4dKxnFuiPkFAvMv5SxZrevYW0S5W5e-xtoGOPDq3qC3Opa5vK7QINZxEUY';
+
+    function urlBase64ToUint8Array(base64String) {
+      const padding = '='.repeat((4 - base64String.length % 4) % 4);
+      const base64 = (base64String + padding)
+        .replace(/-/g, '+')
+        .replace(/_/g, '/');
+      const rawData = atob(base64);
+
+      return Uint8Array.from(
+        Array.from(rawData, char => char.charCodeAt(0))
+      );
+    }
+
+    function isMobileBrowser() {
+      return navigator.userAgentData?.mobile === true ||
+        /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    }
+
+    function sameApplicationServerKey(existingKey, expectedKey) {
+      if (!existingKey) return false;
+
+      const existing = new Uint8Array(existingKey);
+      if (existing.length !== expectedKey.length) return false;
+
+      return existing.every((byte, index) => byte === expectedKey[index]);
+    }
+
+    async function registerDesktopPush() {
+      // В нативном Android-приложении используется отдельная регистрация FCM.
+      if (window.AndroidPush) return;
+
+      if (isMobileBrowser()) {
+        throw new Error('Подключение компьютера нужно выполнить в Chrome на ПК.');
+      }
+
+      if (
+        !('serviceWorker' in navigator) ||
+        !('PushManager' in window) ||
+        !('Notification' in window)
+      ) {
+        throw new Error('Этот браузер не поддерживает Push-уведомления.');
+      }
+
+      let permission = Notification.permission;
+
+      // Вызов происходит непосредственно из обработчика клика по переключателю.
+      if (permission === 'default') {
+        permission = await Notification.requestPermission();
+      }
+
+      if (permission !== 'granted') {
+        throw new Error('Разрешите уведомления для сайта в настройках Chrome.');
+      }
+
+      const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+      const registration = await navigator.serviceWorker.register('./sw.js');
+      await navigator.serviceWorker.ready;
+
+      let subscription = await registration.pushManager.getSubscription();
+
+      // Если VAPID-пара была заменена, старая подписка несовместима.
+      if (
+        subscription &&
+        !sameApplicationServerKey(
+          subscription.options.applicationServerKey,
+          expectedKey
+        )
+      ) {
+        await subscription.unsubscribe();
+        subscription = null;
+      }
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: expectedKey
+        });
+      }
+
+      const subscriptionData = subscription.toJSON();
+
+      if (
+        !subscriptionData.endpoint ||
+        !subscriptionData.keys?.p256dh ||
+        !subscriptionData.keys?.auth
+      ) {
+        throw new Error('Chrome не вернул данные Push-подписки.');
+      }
+
+      const row = {
+        user_id: currentUser.id,
+        endpoint: subscriptionData.endpoint,
+        p256dh: subscriptionData.keys.p256dh,
+        auth: subscriptionData.keys.auth,
+        device_type: 'desktop'
+      };
+
+      // Обновляем существующую запись этого endpoint либо создаём новую.
+      const { data: existing, error: lookupError } = await supabase
+        .from('push_subscriptions')
+        .select('id')
+        .eq('endpoint', row.endpoint)
+        .maybeSingle();
+
+      if (lookupError) throw lookupError;
+
+      if (existing) {
+        const { error } = await supabase
+          .from('push_subscriptions')
+          .update(row)
+          .eq('id', existing.id);
+
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('push_subscriptions')
+          .insert(row);
+
+        if (error) throw error;
+      }
+    }
+
     async function savePushPreference(event) {
       if (!currentUser || isViewingOther || pushPrefsBusy) return;
+
       const input = event.currentTarget;
-      const column = input === prefAndroid ? 'android_enabled' : 'desktop_enabled';
+      const column = input === prefAndroid
+        ? 'android_enabled'
+        : 'desktop_enabled';
       const value = input.checked;
+
+      // Сначала вызываем регистрацию в рамках клика пользователя,
+      // чтобы Chrome мог показать системный запрос разрешения.
+      const registrationPromise =
+        input === prefDesktop && value
+          ? registerDesktopPush()
+          : Promise.resolve();
+
       setPushPrefsBusy(true);
-      prefStatus.className = 'status-msg'; prefStatus.textContent = 'Сохранение...';
+      prefStatus.className = 'status-msg';
+      prefStatus.textContent = 'Сохранение...';
+
       try {
-        const {error} = await supabase.from('notification_preferences')
-          .upsert({user_id:currentUser.id,[column]:value},{onConflict:'user_id',defaultToNull:false});
+        await registrationPromise;
+
+        const { error } = await supabase
+          .from('notification_preferences')
+          .upsert(
+            {
+              user_id: currentUser.id,
+              [column]: value
+            },
+            {
+              onConflict: 'user_id',
+              defaultToNull: false
+            }
+          );
+
         if (error) throw error;
-        prefStatus.className = 'status-msg success'; prefStatus.textContent = 'Настройки сохранены.';
+
+        prefStatus.className = 'status-msg success';
+        prefStatus.textContent =
+          input === prefDesktop && value && !window.AndroidPush
+            ? 'Компьютер подключён. Настройки сохранены.'
+            : 'Настройки сохранены.';
       } catch (error) {
         input.checked = !value;
-        console.error('Notification preferences:', error);
-        prefStatus.className = 'status-msg error'; prefStatus.textContent = 'Не удалось сохранить. Попробуйте ещё раз.';
-      } finally { setPushPrefsBusy(false); }
+        console.error('Push preference error:', error);
+        prefStatus.className = 'status-msg error';
+        prefStatus.textContent =
+          error?.message || 'Не удалось сохранить настройки уведомлений.';
+      } finally {
+        setPushPrefsBusy(false);
+      }
     }
+
     prefAndroid.addEventListener('change', savePushPreference);
     prefDesktop.addEventListener('change', savePushPreference);
     prefRetry.addEventListener('click', loadPushPreferences);
