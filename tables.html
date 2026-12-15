@@ -1213,6 +1213,12 @@ html.lm-page-leaving body {
         localStorage.removeItem(COOLDOWN_STORAGE_KEY);
       }
       updateSpeedupCooldownUI();
+
+      // Восстанавливаем серверное напоминание и для перезарядки,
+      // которая началась до установки этой версии tables.html.
+      if (speedupCooldownUntil > Date.now()) {
+        await scheduleSpeedupPushReminder(speedupCooldownUntil);
+      }
     }
 
     function updateSpeedupCooldownUI() {
