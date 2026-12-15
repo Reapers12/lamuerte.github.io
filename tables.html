@@ -1478,7 +1478,13 @@ html.lm-page-leaving body {
       localStorage.removeItem(COOLDOWN_STORAGE_KEY);
       updateSpeedupCooldownUI();
       localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
-      Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
+      // Новый рецепт сбрасывает КД и отменяет ожидающее напоминание
+      // от предыдущего блюда, чтобы оно не пришло не вовремя.
+      Promise.all([
+        pushTimerToCloud(currentTimer),
+        pushSpeedupCooldownToCloud(),
+        cancelSpeedupPushReminder()
+      ]);
 
       restoreTimerUI(currentTimer);
       startTimerTick();
@@ -1628,8 +1634,8 @@ html.lm-page-leaving body {
     }
 
     // Напоминание за 5 минут до окончания часовой перезарядки.
-    // Сохраняется на сервере и будет отправлено cron-задачей send-push,
-    // даже если браузер/страница закрыты.
+    // Повторное открытие страницы не должно удалять и пересоздавать уже
+    // существующее напоминание: это защищает его от гонки с cron send-push.
     async function scheduleSpeedupPushReminder(cooldownUntil) {
       if (!supabaseClient) {
         console.error('[PUSH] Supabase client is unavailable; reminder not scheduled.');
@@ -1639,7 +1645,6 @@ html.lm-page-leaving body {
       try {
         const { data: { session }, error: sessionError } =
           await supabaseClient.auth.getSession();
-
         if (sessionError) throw sessionError;
         if (!session?.user?.id) {
           console.warn('[PUSH] User is not logged in; no personal push reminder created.');
@@ -1647,21 +1652,54 @@ html.lm-page-leaving body {
         }
 
         const userId = session.user.id;
-        const sendAt = new Date(cooldownUntil - 5 * 60 * 1000);
+        const sendAtMs = Number(cooldownUntil) - 5 * 60 * 1000;
+        const dedupeKey = `speedup-ready-${Number(cooldownUntil)}`;
 
-        // Удаляем только старые, ещё не отправленные напоминания этого типа
-        // для текущего пользователя, чтобы не было устаревших дублей.
-        const { error: deleteError } = await supabaseClient
+        // Если пяти минутный порог уже прошёл, позднее уведомление не создаём.
+        if (!Number.isFinite(sendAtMs) || sendAtMs <= Date.now()) {
+          const { error } = await supabaseClient
+            .from('push_reminders')
+            .delete()
+            .eq('user_id', userId)
+            .eq('category', 'speedup_ready')
+            .eq('sent', false);
+          if (error) throw error;
+          console.info('[PUSH] Five-minute reminder time has already passed; no late reminder created.');
+          return;
+        }
+
+        // Если напоминание для этого же КД уже есть, сохраняем его как есть.
+        const { data: existing, error: lookupError } = await supabaseClient
+          .from('push_reminders')
+          .select('id, sent, send_at')
+          .eq('user_id', userId)
+          .eq('category', 'speedup_ready')
+          .eq('dedupe_key', dedupeKey)
+          .maybeSingle();
+        if (lookupError) throw lookupError;
+
+        // Убираем только устаревшие, ещё не отправленные напоминания.
+        const cleanup = supabaseClient
           .from('push_reminders')
           .delete()
           .eq('user_id', userId)
           .eq('category', 'speedup_ready')
           .eq('sent', false);
+        const { error: cleanupError } = existing
+          ? await cleanup.neq('dedupe_key', dedupeKey)
+          : await cleanup;
+        if (cleanupError) throw cleanupError;
 
-        if (deleteError) throw deleteError;
+        if (existing) {
+          console.log('[PUSH] Existing speedup reminder retained:', {
+            id: existing.id,
+            send_at: existing.send_at,
+            dedupe_key: dedupeKey
+          });
+          return;
+        }
 
-        const dedupeKey = `speedup-ready-${cooldownUntil}`;
-
+        const sendAt = new Date(sendAtMs);
         const { error: insertError } = await supabaseClient
           .from('push_reminders')
           .insert({
@@ -1674,14 +1712,38 @@ html.lm-page-leaving body {
             dedupe_key: dedupeKey
           });
 
+        // 23505 означает, что другая открытая вкладка уже создала этот ключ.
         if (insertError && insertError.code !== '23505') throw insertError;
         console.log('[PUSH] Speedup reminder scheduled:', {
           user_id: userId,
           send_at: sendAt.toISOString(),
-          cooldown_until: new Date(cooldownUntil).toISOString()
+          cooldown_until: new Date(Number(cooldownUntil)).toISOString(),
+          dedupe_key: dedupeKey
         });
       } catch (error) {
         console.error('[PUSH] Failed to schedule speedup reminder:', error);
+      }
+    }
+
+    // Новый рецепт отменяет старое ожидающее напоминание о перезарядке.
+    async function cancelSpeedupPushReminder() {
+      if (!supabaseClient) return;
+      try {
+        const { data: { session }, error: sessionError } =
+          await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+        if (!session?.user?.id) return;
+
+        const { error } = await supabaseClient
+          .from('push_reminders')
+          .delete()
+          .eq('user_id', session.user.id)
+          .eq('category', 'speedup_ready')
+          .eq('sent', false);
+        if (error) throw error;
+        console.log('[PUSH] Pending speedup reminder cancelled because a new dish was started.');
+      } catch (error) {
+        console.error('[PUSH] Failed to cancel stale speedup reminder:', error);
       }
     }
 
