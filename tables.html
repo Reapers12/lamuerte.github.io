@@ -188,7 +188,27 @@
     .section-divider { max-width: 1300px; margin: 2rem auto 1.5rem; border-bottom: 1px dashed var(--border); position: relative; }
     .section-divider span { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--bg); padding: 0 1rem; color: var(--muted); font-weight: 700; font-size: 1rem; }
 
-    #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
+    #timerWidget {
+      position: fixed;
+      top: 50%;
+      right: 1rem;
+      bottom: auto;
+      left: auto;
+      transform: translateY(-50%);
+      width: 340px;
+      max-height: min(78vh, 720px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      will-change: transform;
+    }
     #timerWidget.active { display: flex; }
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header-title { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -296,8 +316,21 @@
       .nav-row { justify-content: center; flex-wrap: wrap; }
       nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
       .theme-btn { position: absolute; top: 1rem; right: 1rem; }
-      #timerWidget { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
-      #timerWidget.collapsed { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
+      #timerWidget {
+        width: calc(100% - 1rem);
+        max-height: 58vh;
+        top: auto;
+        bottom: 0.5rem;
+        right: 0.5rem;
+        left: 0.5rem;
+        transform: none;
+      }
+      #timerWidget.collapsed {
+        width: calc(100% - 1rem);
+        bottom: 0.5rem;
+        right: 0.5rem;
+        left: 0.5rem;
+      }
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
       .tabs-container { flex-direction: column; padding: 0 1rem; }
       .tab-toggle { font-size: 0.9rem; padding: 0.5rem 1rem; }
