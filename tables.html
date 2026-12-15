@@ -1740,6 +1740,58 @@ html.lm-page-leaving body {
     setInterval(pollCloudState, 2500);
   </script>
 
+
+<!-- La Muerte: регистрация Service Worker для системных Push-уведомлений -->
+<script>
+(function registerLaMuerteServiceWorker() {
+  'use strict';
+
+  if (!('serviceWorker' in navigator)) {
+    console.warn('[La Muerte Push] Этот браузер не поддерживает Service Worker.');
+    return;
+  }
+
+  if (!window.isSecureContext) {
+    console.error('[La Muerte Push] Service Worker требует HTTPS.');
+    return;
+  }
+
+  // Используем относительный путь, чтобы корректно работать на GitHub Pages
+  // в подпапке /lamuerte.github.io/, а не от корня домена.
+  const workerUrl = new URL('./sw.js', window.location.href);
+  const scopeUrl = new URL('./', window.location.href);
+
+  window.addEventListener('load', async function () {
+    try {
+      const registration = await navigator.serviceWorker.register(workerUrl.href, {
+        scope: scopeUrl.pathname,
+        updateViaCache: 'none'
+      });
+
+      // Запрашиваем проверку обновления, но не удаляем текущую регистрацию
+      // и не пересоздаём Push-подписку.
+      try {
+        await registration.update();
+      } catch (updateError) {
+        console.warn('[La Muerte Push] Не удалось проверить обновление SW:', updateError);
+      }
+
+      console.info('[La Muerte Push] Service Worker зарегистрирован.', {
+        scope: registration.scope,
+        active: Boolean(registration.active),
+        waiting: Boolean(registration.waiting),
+        installing: Boolean(registration.installing)
+      });
+
+      await navigator.serviceWorker.ready;
+      console.info('[La Muerte Push] Service Worker готов к приёму Push.');
+    } catch (error) {
+      console.error('[La Muerte Push] Ошибка регистрации Service Worker:', error);
+    }
+  }, { once: true });
+})();
+</script>
+
 <script src="notifications.js"></script>
 
 <script src="page-transitions.js"></script>
