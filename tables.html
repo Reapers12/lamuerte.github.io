@@ -255,6 +255,36 @@
     #timerWidget.collapsed .timer-mini-progress { display: block; }
     .timer-mini-progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.1s linear; }
 
+    /* Ручка изменения размера: тянем верхний левый угол, правый нижний остаётся на месте. */
+    #timerWidget { min-width: 240px; min-height: 110px; }
+    .timer-resize-handle {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 0 10px 0 11px;
+      background: rgba(255,255,255,0.08);
+      cursor: nwse-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .timer-resize-handle span {
+      display: block;
+      width: 11px;
+      height: 11px;
+      border-bottom: 2px solid rgba(255,255,255,0.75);
+      border-left: 2px solid rgba(255,255,255,0.75);
+      opacity: 0.8;
+    }
+    .timer-resize-handle:hover { background: rgba(255,255,255,0.16); }
+    #timerWidget.collapsed .timer-resize-handle { display: none; }
+    #timerWidget.is-resizing { transition: none !important; user-select: none; }
+
     .confirm-overlay, .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
     .confirm-overlay.active, .adjust-overlay.active { display: flex; }
     .confirm-box, .adjust-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; max-width: 380px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; text-align: center; }
@@ -834,6 +864,13 @@ html.lm-page-leaving body {
     <div class="timer-mini-progress">
       <div class="timer-mini-progress-fill" id="timerMiniProgress"></div>
     </div>
+    <button
+      type="button"
+      id="timerResizeHandle"
+      class="timer-resize-handle"
+      aria-label="Изменить размер таймера"
+      title="Потяните, чтобы изменить размер"
+    ><span></span></button>
   </div>
 
   <div class="back-block">
@@ -1881,6 +1918,105 @@ html.lm-page-leaving body {
     // Realtime остаётся основным каналом; опрос раз в 2.5 секунды — запасной канал для ПК.
     setTimeout(pollCloudState, 1200);
     setInterval(pollCloudState, 2500);
+
+    // === ПОЛЬЗОВАТЕЛЬСКИЙ РАЗМЕР ТАЙМЕРА (локально на каждом устройстве) ===
+    (function initTimerResizing() {
+      const widget = document.getElementById('timerWidget');
+      const handle = document.getElementById('timerResizeHandle');
+      if (!widget || !handle) return;
+
+      const STORAGE_KEY = 'lm_timer_widget_size_v1';
+      const MIN_WIDTH = 240;
+      const MIN_HEIGHT = 110;
+      let drag = null;
+
+      function viewportBounds() {
+        return {
+          width: Math.max(280, document.documentElement.clientWidth || window.innerWidth),
+          height: Math.max(240, window.visualViewport?.height || window.innerHeight)
+        };
+      }
+
+      function applySize(width, height, persist = false) {
+        const bounds = viewportBounds();
+        const maxWidth = Math.max(MIN_WIDTH, bounds.width - 16);
+        const maxHeight = Math.max(MIN_HEIGHT, bounds.height - 16);
+        const safeWidth = Math.round(Math.min(maxWidth, Math.max(MIN_WIDTH, width)));
+        const safeHeight = Math.round(Math.min(maxHeight, Math.max(MIN_HEIGHT, height)));
+
+        widget.style.width = `${safeWidth}px`;
+        widget.style.height = `${safeHeight}px`;
+        widget.style.maxWidth = `${maxWidth}px`;
+        widget.style.maxHeight = `${maxHeight}px`;
+
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              width: safeWidth,
+              height: safeHeight
+            }));
+          } catch (error) {
+            console.warn('[TIMER] Не удалось сохранить размер:', error);
+          }
+        }
+      }
+
+      function restoreSize() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (saved && Number.isFinite(saved.width) && Number.isFinite(saved.height)) {
+            applySize(saved.width, saved.height, false);
+          }
+        } catch (error) {
+          console.warn('[TIMER] Не удалось прочитать размер:', error);
+        }
+      }
+
+      handle.addEventListener('pointerdown', (event) => {
+        if (widget.classList.contains('collapsed')) return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        const rect = widget.getBoundingClientRect();
+        drag = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          startWidth: rect.width,
+          startHeight: rect.height
+        };
+
+        widget.classList.add('is-resizing');
+        handle.setPointerCapture?.(event.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (event) => {
+        if (!drag || event.pointerId !== drag.pointerId) return;
+        // Ручка находится снизу слева: вправо сужает, вниз увеличивает высоту.
+        const width = drag.startWidth - (event.clientX - drag.startX);
+        const height = drag.startHeight + (event.clientY - drag.startY);
+        applySize(width, height, false);
+      });
+
+      function finishResize(event) {
+        if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+        drag = null;
+        widget.classList.remove('is-resizing');
+        const rect = widget.getBoundingClientRect();
+        applySize(rect.width, rect.height, true);
+      }
+
+      handle.addEventListener('pointerup', finishResize);
+      handle.addEventListener('pointercancel', finishResize);
+      window.addEventListener('blur', () => finishResize());
+
+      window.addEventListener('resize', () => {
+        const rect = widget.getBoundingClientRect();
+        if (rect.width && rect.height) applySize(rect.width, rect.height, true);
+      });
+
+      restoreSize();
+    })();
   </script>
 
 
