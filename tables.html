@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
   <title>Игровые Таблицы — La Muerte</title>
   <script>
     (function () {
@@ -316,19 +316,33 @@
       .nav-row { justify-content: center; flex-wrap: wrap; }
       nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
       .theme-btn { position: absolute; top: 1rem; right: 1rem; }
+      /* Адаптивный плавающий таймер: размер зависит от экрана устройства. */
       #timerWidget {
-        width: min(340px, calc(100vw - 1rem));
-        max-height: 58vh;
+        width: min(420px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
         top: auto;
-        bottom: 0.5rem;
-        right: 0.5rem;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
         left: auto;
         transform: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      #timerWidget .timer-body {
+        padding: clamp(0.7rem, 3vw, 1rem);
+        gap: clamp(0.55rem, 2.5vw, 0.8rem);
+      }
+      #timerWidget .timer-time-display {
+        font-size: clamp(1.7rem, 8vw, 2.2rem);
       }
       #timerWidget.collapsed {
-        width: min(340px, calc(100vw - 1rem));
-        bottom: 0.5rem;
-        right: 0.5rem;
+        width: min(340px, calc(100vw - 24px));
+        max-width: calc(100vw - 24px);
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
         left: auto;
       }
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
@@ -341,6 +355,29 @@
       .accordion-header { font-size: 0.85rem; padding: 0.5rem 0.8rem; }
       .table-wrapper .cook-table { display: none; }
       .mobile-cards { display: block; }
+    }
+
+    @media (max-width: 480px) {
+      #timerWidget {
+        width: calc(100vw - 20px);
+        max-width: calc(100vw - 20px);
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+      }
+      #timerWidget.collapsed {
+        width: min(320px, calc(100vw - 20px));
+        max-width: calc(100vw - 20px);
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 850px) and (orientation: landscape) {
+      #timerWidget {
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+        width: min(360px, calc(100vw - 24px));
+      }
     }
   </style>
 
