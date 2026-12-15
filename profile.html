@@ -206,6 +206,13 @@
     .status-msg { font-size: 0.85rem; margin-top: 0.5rem; }
     .status-msg.error { color: var(--accent); }
     .status-msg.success { color: var(--green); }
+    .push-pref-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 0; border-bottom:1px solid var(--border); font-size:.9rem; cursor:pointer; }
+    .push-pref-row input { appearance:none; -webkit-appearance:none; flex-shrink:0; width:44px; height:24px; border:1px solid var(--border); border-radius:20px; background:var(--muted); position:relative; cursor:pointer; }
+    .push-pref-row input::after { content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
+    .push-pref-row input:checked { background:var(--green); }
+    .push-pref-row input:checked::after { transform:translateX(20px); }
+    .push-pref-row input:disabled { opacity:.5; cursor:wait; }
+    .push-pref-row input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
     .custom-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 10000; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
@@ -661,6 +668,16 @@
 
         <div id="tab-settings" class="tab-content">
           <div class="settings-accordion">
+            <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
+            <div class="settings-body">
+              <p style="color:var(--muted);font-size:.85rem;margin-bottom:.7rem">Настройки действуют для вашего аккаунта на всех устройствах.</p>
+              <label class="push-pref-row"><span>Мобильное приложение</span><input id="prefAndroid" type="checkbox" role="switch" disabled></label>
+              <label class="push-pref-row"><span>Компьютер</span><input id="prefDesktop" type="checkbox" role="switch" disabled></label>
+              <p id="pushPrefStatus" class="status-msg" role="status">Загрузка...</p>
+              <button id="pushPrefRetry" class="btn-outline" type="button" hidden style="display:none">Повторить загрузку</button>
+            </div>
+          </div>
+          <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔒 Смена пароля</span><span>▼</span></div>
             <div class="settings-body">
               <form id="changePasswordForm" style="padding-top: 1rem;">
@@ -802,6 +819,57 @@
       }
     };
     let androidRegistration = Promise.resolve();
+    const prefAndroid = document.getElementById('prefAndroid');
+    const prefDesktop = document.getElementById('prefDesktop');
+    const prefStatus = document.getElementById('pushPrefStatus');
+    const prefRetry = document.getElementById('pushPrefRetry');
+    let pushPrefsBusy = false;
+    function setPushPrefsBusy(busy) {
+      pushPrefsBusy = busy;
+      prefAndroid.disabled = prefDesktop.disabled = busy;
+    }
+    async function loadPushPreferences() {
+      if (!currentUser || isViewingOther || pushPrefsBusy) return;
+      setPushPrefsBusy(true);
+      prefRetry.hidden = true; prefRetry.style.display = 'none';
+      prefStatus.className = 'status-msg'; prefStatus.textContent = 'Загрузка...';
+      try {
+        const {data, error} = await supabase.from('notification_preferences')
+          .select('android_enabled,desktop_enabled').eq('user_id', currentUser.id).maybeSingle();
+        if (error) throw error;
+        prefAndroid.checked = data?.android_enabled ?? true;
+        prefDesktop.checked = data?.desktop_enabled ?? true;
+        prefStatus.textContent = '';
+        setPushPrefsBusy(false);
+      } catch (error) {
+        console.error('Notification preferences:', error);
+        prefStatus.className = 'status-msg error'; prefStatus.textContent = 'Не удалось загрузить настройки.';
+        pushPrefsBusy = false;
+        prefRetry.hidden = false; prefRetry.style.display = 'flex';
+      }
+    }
+    async function savePushPreference(event) {
+      if (!currentUser || isViewingOther || pushPrefsBusy) return;
+      const input = event.currentTarget;
+      const column = input === prefAndroid ? 'android_enabled' : 'desktop_enabled';
+      const value = input.checked;
+      setPushPrefsBusy(true);
+      prefStatus.className = 'status-msg'; prefStatus.textContent = 'Сохранение...';
+      try {
+        const {error} = await supabase.from('notification_preferences')
+          .upsert({user_id:currentUser.id,[column]:value},{onConflict:'user_id',defaultToNull:false});
+        if (error) throw error;
+        prefStatus.className = 'status-msg success'; prefStatus.textContent = 'Настройки сохранены.';
+      } catch (error) {
+        input.checked = !value;
+        console.error('Notification preferences:', error);
+        prefStatus.className = 'status-msg error'; prefStatus.textContent = 'Не удалось сохранить. Попробуйте ещё раз.';
+      } finally { setPushPrefsBusy(false); }
+    }
+    prefAndroid.addEventListener('change', savePushPreference);
+    prefDesktop.addEventListener('change', savePushPreference);
+    prefRetry.addEventListener('click', loadPushPreferences);
+
     let androidDeviceToken = null;
     let androidLoggingOut = false;
 
@@ -1114,6 +1182,7 @@ loadQuickAddSettings(currentUser);
 
         if (!isViewingOther) {
             updateMFAStatusUI();
+            loadPushPreferences();
         }
 
         if (ADMIN_ROLES.includes(myRole) && !isViewingOther) {
