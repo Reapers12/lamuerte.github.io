@@ -1359,7 +1359,22 @@
 
     window.startTimerFromTable = function(name, t1, t2, t3, rowId) {
       console.log('startTimerFromTable', { name, t1, t2, t3, rowId });
-      const sel = document.getElementById('qty-' + rowId) || document.getElementById('mob-qty-' + rowId);
+      // На странице есть два списка порций: для таблицы ПК и карточек.
+      // Берём тот список, который реально виден и доступен пользователю.
+      const desktopSelect = document.getElementById('qty-' + rowId);
+      const mobileSelect = document.getElementById('mob-qty-' + rowId);
+      const isVisible = (element) => {
+        if (!element) return false;
+        const style = window.getComputedStyle(element);
+        return style.display !== 'none' &&
+               style.visibility !== 'hidden' &&
+               element.getClientRects().length > 0;
+      };
+      const sel = isVisible(mobileSelect)
+        ? mobileSelect
+        : isVisible(desktopSelect)
+          ? desktopSelect
+          : (desktopSelect || mobileSelect);
       const qty = sel ? sel.value : '1';
       console.log('qty =', qty);
 
