@@ -188,7 +188,27 @@
     .section-divider { max-width: 1300px; margin: 2rem auto 1.5rem; border-bottom: 1px dashed var(--border); position: relative; }
     .section-divider span { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--bg); padding: 0 1rem; color: var(--muted); font-weight: 700; font-size: 1rem; }
 
-    #timerWidget { position: fixed; bottom: 1.5rem; right: 1.5rem; width: 340px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1000; overflow: hidden; display: none; flex-direction: column; transition: all 0.3s ease; }
+    #timerWidget {
+      position: fixed;
+      top: auto;
+      right: 1rem;
+      bottom: 1rem;
+      left: auto;
+      transform: none;
+      width: 340px;
+      max-height: min(78vh, 720px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+      flex-direction: column;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      will-change: transform;
+    }
     #timerWidget.active { display: flex; }
     .timer-header { background: var(--accent); color: #fff; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.95rem; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
     .timer-header-title { flex: 1; text-align: center; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -296,8 +316,21 @@
       .nav-row { justify-content: center; flex-wrap: wrap; }
       nav a { font-size: 0.85rem; padding: 0.35rem 0.6rem; }
       .theme-btn { position: absolute; top: 1rem; right: 1rem; }
-      #timerWidget { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
-      #timerWidget.collapsed { width: calc(100% - 1rem); bottom: 0.5rem; right: 0.5rem; left: 0.5rem; }
+      #timerWidget {
+        width: min(340px, calc(100vw - 1rem));
+        max-height: 58vh;
+        top: auto;
+        bottom: 0.5rem;
+        right: 0.5rem;
+        left: auto;
+        transform: none;
+      }
+      #timerWidget.collapsed {
+        width: min(340px, calc(100vw - 1rem));
+        bottom: 0.5rem;
+        right: 0.5rem;
+        left: auto;
+      }
       .search-wrapper { flex-direction: column; padding: 0 1rem; } 
       .tabs-container { flex-direction: column; padding: 0 1rem; }
       .tab-toggle { font-size: 0.9rem; padding: 0.5rem 1rem; }
@@ -1218,6 +1251,8 @@ html.lm-page-leaving body {
           duration: timer.duration,
           end_time: new Date(timer.endTime).toISOString(),
           start_time: new Date(timer.startTime).toISOString(),
+          speedup_count: Number(timer.speedupCount || 0),
+          speedup_saved_ms: Number(timer.speedupSavedMs || 0),
           updated_at: new Date().toISOString()
         }, { onConflict: 'id' });
         if (error) { console.error('Ошибка записи таймера в Supabase:', error); syncDiag('ОШИБКА ЗАПИСИ: ' + error.message); }
@@ -1247,7 +1282,9 @@ html.lm-page-leaving body {
           name: data.name,
           duration: data.duration,
           endTime: typeof data.end_time === 'number' ? data.end_time : Date.parse(data.end_time),
-          startTime: typeof data.start_time === 'number' ? data.start_time : Date.parse(data.start_time)
+          startTime: typeof data.start_time === 'number' ? data.start_time : Date.parse(data.start_time),
+          speedupCount: Number(data.speedup_count || 0),
+          speedupSavedMs: Number(data.speedup_saved_ms || 0)
         };
       } catch (e) { console.warn('pullTimerFromCloud failed', e); return null; }
     }
@@ -1284,7 +1321,9 @@ html.lm-page-leaving body {
               name: row.name,
               duration: row.duration,
               endTime: typeof row.end_time === 'number' ? row.end_time : Date.parse(row.end_time),
-              startTime: typeof row.start_time === 'number' ? row.start_time : Date.parse(row.start_time)
+              startTime: typeof row.start_time === 'number' ? row.start_time : Date.parse(row.start_time),
+              speedupCount: Number(row.speedup_count || 0),
+              speedupSavedMs: Number(row.speedup_saved_ms || 0)
             };
 
             // Если это наш собственный push — игнорируем, чтобы не перерисовывать дважды
@@ -1423,7 +1462,9 @@ html.lm-page-leaving body {
         name: name,
         duration: durationMs,
         endTime: Date.now() + durationMs,
-        startTime: Date.now()
+        startTime: Date.now(),
+        speedupCount: 0,
+        speedupSavedMs: 0
       };
       // Новый рецепт начинает новый цикл: сбрасываем КД ускорения,
       // в том числе в облаке, чтобы он снялся и на другом устройстве.
@@ -1460,6 +1501,8 @@ html.lm-page-leaving body {
     }
 
     function restoreTimerUI(timer) {
+      currentTimer = timer;
+      updateSpeedupStatsUI();
       const widget = document.getElementById('timerWidget');
       widget.classList.add('active');
       widget.classList.remove('collapsed');
@@ -1559,6 +1602,25 @@ html.lm-page-leaving body {
       closeAdjustModal();
     };
 
+    // Показываем накопленную статистику ускорений из активного таймера.
+    function updateSpeedupStatsUI() {
+      const countEl = document.getElementById('speedupCount');
+      const savedEl = document.getElementById('speedupSaved');
+      if (!countEl || !savedEl) return;
+      const count = currentTimer ? Number(currentTimer.speedupCount || 0) : 0;
+      const savedMs = currentTimer ? Number(currentTimer.speedupSavedMs || 0) : 0;
+      const totalMinutes = Math.floor(savedMs / 60000);
+      const days = Math.floor(totalMinutes / 1440);
+      const hours = Math.floor((totalMinutes % 1440) / 60);
+      const minutes = totalMinutes % 60;
+      let savedText = 'Сэкономлено: ';
+      if (days) savedText += `${days} дн. ${hours} ч ${minutes} мин`;
+      else if (hours) savedText += `${hours} ч ${minutes} мин`;
+      else savedText += `${minutes} мин`;
+      countEl.textContent = `${count} раз`;
+      savedEl.textContent = savedText;
+    }
+
     // === УСКОРЕНИЕ: -15% времени + синхронизация на оба устройства ===
     window.applySpeedup = async function() {
       if (!currentTimer) return;
@@ -1572,22 +1634,15 @@ html.lm-page-leaving body {
       const savedMs = Math.round(remaining * 0.15);
       currentTimer.endTime -= savedMs;
       currentTimer.duration = Math.max(1000, currentTimer.duration - savedMs);
+      currentTimer.speedupCount = Number(currentTimer.speedupCount || 0) + 1;
+      currentTimer.speedupSavedMs = Number(currentTimer.speedupSavedMs || 0) + savedMs;
       speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
       localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
       localStorage.setItem('lm_active_timer', JSON.stringify(currentTimer));
       updateSpeedupCooldownUI();
       await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
 
-      const countEl = document.getElementById('speedupCount');
-      const savedEl = document.getElementById('speedupSaved');
-      if (countEl) {
-        const n = (parseInt(countEl.textContent) || 0) + 1;
-        countEl.textContent = n + ' раз';
-      }
-      if (savedEl) {
-        const totalMin = Math.round(savedMs / 60000);
-        savedEl.textContent = `Сэкономлено: ${totalMin} мин`;
-      }
+      updateSpeedupStatsUI();
       updateTimerDisplay();
     };
 
