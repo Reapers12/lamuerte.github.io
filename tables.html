@@ -1590,20 +1590,38 @@ html.lm-page-leaving body {
     window.toggleTimerCollapse = function() { document.getElementById('timerWidget').classList.toggle('collapsed'); };
     window.openCancelModal = function() { document.getElementById('cancelConfirmModal').classList.add('active'); };
     window.closeCancelModal = function() { document.getElementById('cancelConfirmModal').classList.remove('active'); };
-    window.confirmCancelTimer = function() {
-      // Отмена готовки также отменяет ожидающее Push-напоминание
-      // о следующем ускорении, чтобы оно не пришло для отменённого блюда.
+    window.confirmCancelTimer = async function() {
+      // Сначала фиксируем отмену таймера локально, затем дожидаемся
+      // удаления ожидающего Push-напоминания в Supabase.
       clearInterval(timerInterval);
+      timerInterval = null;
+
       const cancelledDishName = currentTimer?.name || null;
       currentTimer = null;
       localStorage.removeItem('lm_active_timer');
-      clearTimerFromCloud();
-      cancelSpeedupPushReminder();
-      document.getElementById('timerWidget').classList.remove('active');
+
+      const widget = document.getElementById('timerWidget');
+      if (widget) widget.classList.remove('active');
       closeCancelModal();
-      console.log('[TIMER] Cooking cancelled; pending speedup reminder cancellation requested.', {
-        dish: cancelledDishName
+
+      const results = await Promise.allSettled([
+        clearTimerFromCloud(),
+        cancelSpeedupPushReminder()
+      ]);
+
+      const cloudResult = results[0];
+      const reminderResult = results[1];
+      console.log('[TIMER] Cooking cancelled.', {
+        dish: cancelledDishName,
+        cloud_clear: cloudResult.status,
+        reminder_cancelled: reminderResult.status === 'fulfilled'
+          ? reminderResult.value
+          : false
       });
+
+      if (reminderResult.status === 'rejected') {
+        console.error('[PUSH] Could not confirm reminder cancellation:', reminderResult.reason);
+      }
     };
     window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
@@ -1732,25 +1750,44 @@ html.lm-page-leaving body {
       }
     }
 
-    // Новый рецепт отменяет старое ожидающее напоминание о перезарядке.
+    // Удаляет ожидающее напоминание о перезарядке для текущего пользователя.
+    // Возвращает true только если запрос Supabase завершился без ошибки.
     async function cancelSpeedupPushReminder() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        console.error('[PUSH] Supabase client is unavailable; reminder was not cancelled.');
+        return false;
+      }
+
       try {
         const { data: { session }, error: sessionError } =
           await supabaseClient.auth.getSession();
-        if (sessionError) throw sessionError;
-        if (!session?.user?.id) return;
 
-        const { error } = await supabaseClient
+        if (sessionError) throw sessionError;
+        if (!session?.user?.id) {
+          console.warn('[PUSH] No authenticated user; cannot cancel personal reminder.');
+          return false;
+        }
+
+        const { data: deletedRows, error: deleteError } = await supabaseClient
           .from('push_reminders')
           .delete()
           .eq('user_id', session.user.id)
           .eq('category', 'speedup_ready')
-          .eq('sent', false);
-        if (error) throw error;
-        console.log('[PUSH] Pending speedup reminder cancelled because a new dish was started.');
+          .eq('sent', false)
+          .select('id, dedupe_key');
+
+        if (deleteError) throw deleteError;
+
+        const deletedCount = Array.isArray(deletedRows) ? deletedRows.length : 0;
+        console.log('[PUSH] Pending speedup reminder cancellation completed.', {
+          deleted_count: deletedCount,
+          deleted_ids: (deletedRows || []).map(row => row.id)
+        });
+
+        return true;
       } catch (error) {
-        console.error('[PUSH] Failed to cancel stale speedup reminder:', error);
+        console.error('[PUSH] Failed to cancel pending speedup reminder:', error);
+        return false;
       }
     }
 
