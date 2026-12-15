@@ -217,6 +217,26 @@
       .upgrade-material-row { grid-template-columns:minmax(105px,1fr) 82px 68px 100px 60px; gap:4px; padding:5px; }
       .upgrade-material-name { font-size:.67rem; }
     }
+
+    .garage-features-panel, .garage-cost-calculator {
+      margin: 0.65rem; padding: 0.8rem 1rem; border: 1px solid var(--border);
+      border-radius: 9px; background: rgba(255,255,255,0.035);
+    }
+    .garage-features-title { margin-bottom: 0.45rem; font-weight: 800; font-size: .82rem; }
+    .garage-features-panel ul { margin: 0; padding-left: 1.2rem; color: var(--text); font-size: .78rem; }
+    .garage-cost-calculator { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem 1rem; }
+    .garage-cost-calculator .calc-caption { color:var(--muted); font-size:.72rem; }
+    .garage-cost-calculator .calc-values { display:flex; flex-wrap:wrap; gap:.45rem 1rem; align-items:center; font-size:.75rem; }
+    .garage-cost-calculator strong { color:var(--green); font-size:.88rem; }
+    .garage-material-row.is-complete { opacity:.62; }
+    .garage-material-row.is-complete .garage-material-name { text-decoration:line-through; }
+    @media(max-width:760px) {
+      .garage-material-row { grid-template-columns:32px minmax(100px,1fr) 82px 70px 112px 58px; gap:4px; padding:5px; }
+      .garage-material-name { font-size:.66rem; }
+      .garage-build-heading { gap:.45rem; flex-wrap:wrap; }
+      .garage-build-icon { width:48px; flex-basis:48px; }
+    }
+
 </style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -872,6 +892,10 @@ html.lm-page-leaving body {
                   </div>
                 </div>
               </div>
+              <div class="garage-features-panel">
+                <div class="garage-features-title">✨ Особенности гаража</div>
+                <ul><li>Улучшение гаража до 2-го уровня</li></ul>
+              </div>
             </div>
           </div>
 
@@ -923,6 +947,10 @@ html.lm-page-leaving body {
                     <div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)" aria-label="Уменьшить купленное количество">−</button><button type="button" onclick="changeGarageBought(this,1)" aria-label="Увеличить купленное количество">＋</button></div>
                   </div>
                 </div>
+              </div>
+              <div class="garage-features-panel">
+                <div class="garage-features-title">✨ Особенности гаража</div>
+                <ul><li>Улучшение гаража до 3-го уровня</li></ul>
               </div>
             </div>
           </div>
@@ -2515,13 +2543,51 @@ html.lm-page-leaving body {
         });
       });
 
-      // Существующие карточки гаража используют тот же учёт и сохраняют введённые значения.
+      // Учёт материалов гаража и калькулятор полной стоимости каждого уровня.
       const garageStorageKey = 'lm_garage_material_progress_v1';
       let garageSaved = {};
       try { garageSaved = JSON.parse(localStorage.getItem(garageStorageKey) || '{}') || {}; } catch (_) {}
+      const money = value => `${Math.round(value).toLocaleString('ru-RU')} $`;
       document.querySelectorAll('.garage-build-card').forEach((card, cardIndex) => {
         const cardTitle = card.querySelector('.garage-build-title')?.textContent.trim() || `Гараж ${cardIndex+1}`;
-        card.querySelectorAll('.garage-material-row').forEach(row => {
+        const priceText = card.querySelector('.garage-build-price')?.textContent || '';
+        const fixedCost = Number(priceText.replace(/[^\d]/g, '')) || 0;
+        const materialRows = [...card.querySelectorAll('.garage-material-row')];
+        const calculator = document.createElement('div');
+        calculator.className = 'garage-cost-calculator';
+        calculator.innerHTML = `
+          <div><div class="garage-features-title">🧮 Калькулятор стоимости</div><div class="calc-caption">Учитывает остаток материалов и введённую цену за штуку.</div></div>
+          <div class="calc-values">
+            <span>Улучшение: <b class="calc-fixed"></b></span>
+            <span>Материалы: <b class="calc-materials"></b></span>
+            <span>Итого: <strong class="calc-total"></strong></span>
+          </div>`;
+        card.appendChild(calculator);
+        const updateCalculator = () => {
+          let materialCost = 0;
+          let missingPrices = false;
+          let remainingCount = 0;
+          materialRows.forEach(row => {
+            const bought = row.querySelector('.garage-bought-input');
+            const price = row.querySelector('.garage-unit-price input');
+            const neededText = row.querySelector('.garage-needed b')?.textContent || '0';
+            const needed = Number(neededText.replace(/[^\d]/g,'')) || 0;
+            const remaining = Math.max(0, needed - (parseInt(bought?.value,10)||0));
+            const unitPrice = Math.max(0, Number(price?.value)||0);
+            remainingCount += remaining;
+            if (remaining > 0 && !(unitPrice > 0)) missingPrices = true;
+            materialCost += remaining * unitPrice;
+            row.classList.toggle('is-complete', remaining === 0);
+          });
+          calculator.querySelector('.calc-fixed').textContent = money(fixedCost);
+          calculator.querySelector('.calc-materials').textContent =
+            missingPrices ? `${money(materialCost)} + цены не указаны` : money(materialCost);
+          calculator.querySelector('.calc-total').textContent =
+            missingPrices ? `${money(fixedCost + materialCost)} + ?` : money(fixedCost + materialCost);
+          calculator.querySelector('.calc-caption').textContent =
+            `Осталось материалов: ${remainingCount} шт. Расчёт обновляется автоматически.`;
+        };
+        materialRows.forEach(row => {
           const materialName = row.querySelector('.garage-material-name')?.textContent.trim() || 'Материал';
           const key = `${cardTitle}|${materialName}`;
           const state = garageSaved[key] || {};
@@ -2533,11 +2599,13 @@ html.lm-page-leaving body {
           const saveGarage = () => {
             garageSaved[key] = { bought:Math.max(0,parseInt(bought.value,10)||0), price:Math.max(0,Number(price.value)||0) };
             try { localStorage.setItem(garageStorageKey, JSON.stringify(garageSaved)); } catch (_) {}
+            updateCalculator();
           };
           bought.addEventListener('input', saveGarage);
           price.addEventListener('input', saveGarage);
           row.querySelectorAll('.garage-stepper button').forEach(button => button.addEventListener('click', () => window.setTimeout(saveGarage, 0)));
         });
+        updateCalculator();
       });
     })();
 
