@@ -1099,6 +1099,74 @@ html.lm-page-leaving body {
       }
     ];
 
+
+    // Пересчёт материалов при выборе количества блюд.
+    // Базовый рецепт сохраняется отдельно, чтобы не умножать результат повторно.
+    function scaleCraftIngredients(baseCraft, portions) {
+      const multiplier = Math.max(1, Math.min(3, Number(portions) || 1));
+      if (multiplier === 1) return baseCraft;
+
+      return String(baseCraft || '').split(',').map((rawPart) => {
+        const part = rawPart.trim();
+        if (!part) return part;
+
+        // Инструменты и посуда не расходуются на каждую порцию.
+        if (/^(нож|кастрюля)$/iu.test(part)) return part;
+
+        // Форматы: х2 Помидор, x2 Помидор, 500 гр Мясо, х1500 Мясо.
+        const match = part.match(/^(?:[хx×]\s*)?(\d+)\s*(гр\.?|г\.?|грамм(?:а|ов)?|мл|л)?\s+(.+)$/iu);
+
+        if (match) {
+          const amount = Number(match[1]) * multiplier;
+          const unit = match[2] ? ` ${match[2]}` : '';
+          const ingredient = match[3].trim();
+          return `${match[2] ? amount : `х${amount}`}${unit} ${ingredient}`;
+        }
+
+        // Если количество не указано, считаем его равным одной единице.
+        return `х${multiplier} ${part}`;
+      }).join(', ');
+    }
+
+    window.updateCraftQuantity = function(rowId, portions) {
+      const desktopSelect = document.getElementById('qty-' + rowId);
+      const mobileSelect = document.getElementById('mob-qty-' + rowId);
+      const desktopCraft = document.getElementById('craft-' + rowId);
+      const mobileCraft = document.getElementById('mob-craft-' + rowId);
+
+      const selected = String(Math.max(1, Math.min(3, Number(portions) || 1)));
+      if (desktopSelect && desktopSelect.value !== selected) desktopSelect.value = selected;
+      if (mobileSelect && mobileSelect.value !== selected) mobileSelect.value = selected;
+
+      const baseCraft =
+        (desktopCraft && desktopCraft.dataset.baseCraft) ||
+        (mobileCraft && mobileCraft.dataset.baseCraft);
+
+      if (!baseCraft) return;
+
+      const displayCraft = scaleCraftIngredients(baseCraft, selected);
+      if (desktopCraft) desktopCraft.textContent = displayCraft;
+      if (mobileCraft) mobileCraft.textContent = displayCraft;
+    };
+
+    function initializeCraftQuantityControls() {
+      categories.forEach((category) => {
+        category.rows.forEach((row, index) => {
+          const rowId = `row-${category.title.replace(/\s/g, '')}-${index}`;
+          const desktopCraft = document.getElementById('craft-' + rowId);
+          const mobileCraft = document.getElementById('mob-craft-' + rowId);
+
+          if (desktopCraft) desktopCraft.dataset.baseCraft = row.craft;
+          if (mobileCraft) mobileCraft.dataset.baseCraft = row.craft;
+
+          const desktopSelect = document.getElementById('qty-' + rowId);
+          const mobileSelect = document.getElementById('mob-qty-' + rowId);
+          const selected = desktopSelect?.value || mobileSelect?.value || '1';
+          window.updateCraftQuantity(rowId, selected);
+        });
+      });
+    }
+
     function buildTables() {
       const container = document.getElementById('tablesContainer');
       let html = '';
@@ -1126,7 +1194,7 @@ html.lm-page-leaving body {
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
               <td class="bonus-cell">${row.bonus}</td>
               <td class="time-control-cell">
-                <select class="qty-select" id="qty-${rowId}">
+                <select class="qty-select" id="qty-${rowId}" onchange="updateCraftQuantity('${rowId}', this.value)">
                   <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
                   <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
                   <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
@@ -1144,7 +1212,7 @@ html.lm-page-leaving body {
               </div>
               <div class="recipe-card-row">
                 <span class="recipe-card-label">Крафт:</span>
-                <span class="recipe-card-value">${row.craft}</span>
+                <span class="recipe-card-value" id="mob-craft-${rowId}">${row.craft}</span>
               </div>
               <div class="recipe-card-row">
                 <span class="recipe-card-label">Еда:</span>
@@ -1152,7 +1220,7 @@ html.lm-page-leaving body {
               </div>
               <div class="recipe-card-bonus">${row.bonus}</div>
               <div class="recipe-card-controls">
-                <select id="mob-qty-${rowId}">
+                <select id="mob-qty-${rowId}" onchange="updateCraftQuantity('${rowId}', this.value)">
                   <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
                   <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
                   <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
@@ -1187,6 +1255,7 @@ html.lm-page-leaving body {
       });
 
       container.innerHTML = html;
+      initializeCraftQuantityControls();
     }
 
     window.toggleFav = function(btn, name) {
