@@ -182,6 +182,41 @@
       .garage-stepper { grid-column: 4; grid-row: 3; justify-content: flex-end; }
       .garage-stepper button { width: 29px; height: 29px; }
     }
+
+    /* Интерактивный учёт материалов для всех таблиц улучшений */
+    .upgrade-table .cost-cell { min-width: 390px; text-align: left !important; }
+    .upgrade-progress-price { display:block; margin-bottom:8px; color:var(--green); font-weight:800; }
+    .upgrade-material-list { display:grid; gap:6px; }
+    .upgrade-material-row {
+      display:grid; grid-template-columns: minmax(135px,1fr) 92px 74px 118px 64px;
+      align-items:center; gap:6px; padding:6px; border-radius:7px;
+      background:rgba(255,255,255,.035); text-align:left;
+    }
+    .upgrade-material-name { font-size:.72rem; font-weight:700; line-height:1.25; }
+    .upgrade-bought-control,.upgrade-unit-price {
+      display:flex; align-items:center; min-width:0; height:32px; padding:0 6px;
+      border:1px solid #555; border-radius:6px; color:var(--muted); font-size:.65rem;
+    }
+    .upgrade-bought-control { justify-content:space-between; gap:3px; }
+    .upgrade-bought-control input,.upgrade-unit-price input {
+      min-width:0; width:100%; border:0; outline:0; background:transparent;
+      color:var(--text); font:inherit; font-size:.72rem; text-align:center;
+    }
+    .upgrade-unit-price { gap:4px; }
+    .upgrade-unit-price span { white-space:nowrap; }
+    .upgrade-needed { border-radius:6px; padding:8px 3px; background:rgba(255,255,255,.055); text-align:center; font-size:.67rem; white-space:nowrap; }
+    .upgrade-needed b { color:var(--text); }
+    .upgrade-stepper { display:flex; gap:3px; }
+    .upgrade-stepper button { width:29px; height:30px; border:1px solid #555; border-radius:6px; background:rgba(255,255,255,.07); color:var(--text); cursor:pointer; }
+    .upgrade-material-summary { margin-top:7px; color:var(--muted); font-size:.68rem; line-height:1.4; }
+    .upgrade-material-summary strong { color:var(--green); }
+    .upgrade-material-row.is-complete { opacity:.62; }
+    .upgrade-material-row.is-complete .upgrade-material-name { text-decoration:line-through; }
+    @media(max-width:760px) {
+      .upgrade-table .cost-cell { min-width:340px; }
+      .upgrade-material-row { grid-template-columns:minmax(105px,1fr) 82px 68px 100px 60px; gap:4px; padding:5px; }
+      .upgrade-material-name { font-size:.67rem; }
+    }
 </style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -2384,6 +2419,128 @@ html.lm-page-leaving body {
 
       restoreSize();
     })();
+
+    // === ИНТЕРАКТИВНЫЙ УЧЁТ МАТЕРИАЛОВ ДЛЯ ВСЕХ УЛУЧШЕНИЙ ===
+    (function initUpgradeTrackers() {
+      const storageKey = 'lm_upgrade_material_progress_v1';
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
+      const iconFor = name => {
+        const n = name.toLowerCase();
+        if (n.includes('электрон')) return '🖥️';
+        if (n.includes('строительн')) return n.includes('оборуд') ? '🛠️' : '🧱';
+        if (n.includes('металл')) return '🪨';
+        if (n.includes('древес')) return '🪵';
+        if (n.includes('генератор')) return '⚡';
+        if (n.includes('оборуд')) return '⚙️';
+        if (n.includes('материал')) return '🧱';
+        return '📦';
+      };
+      const persist = () => { try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {} };
+      const updateRow = row => {
+        const key = row.dataset.progressKey;
+        const bought = Math.max(0, parseInt(row.querySelector('.upgrade-bought-input').value, 10) || 0);
+        const needed = Number(row.dataset.needed) || 0;
+        const price = Math.max(0, Number(row.querySelector('.upgrade-unit-input').value) || 0);
+        const remaining = Math.max(0, needed - bought);
+        row.classList.toggle('is-complete', remaining === 0);
+        row.querySelector('.upgrade-remaining').textContent = `${remaining} шт. осталось`;
+        row.querySelector('.upgrade-cost').textContent = price > 0 ? `${(price * remaining).toLocaleString('ru-RU')} $` : '—';
+        const parent = row.closest('.cost-cell');
+        const summary = parent && parent.querySelector('.upgrade-material-summary');
+        if (summary) {
+          const rows = [...parent.querySelectorAll('.upgrade-material-row')];
+          const allRemaining = rows.reduce((sum, item) => sum + Math.max(0, Number(item.dataset.needed) - (parseInt(item.querySelector('.upgrade-bought-input').value,10)||0)), 0);
+          const total = rows.reduce((sum, item) => sum + Math.max(0, Number(item.dataset.needed) - (parseInt(item.querySelector('.upgrade-bought-input').value,10)||0)) * Math.max(0, Number(item.querySelector('.upgrade-unit-input').value)||0), 0);
+          summary.innerHTML = `Осталось купить: <strong>${allRemaining} шт.</strong> · Расчётная стоимость: <strong>${total ? total.toLocaleString('ru-RU')+' $' : 'укажите цены'}</strong>`;
+        }
+        saved[key] = { bought, price };
+        persist();
+      };
+      document.querySelectorAll('.upgrade-table').forEach((table, tableIndex) => {
+        const accordionTitle = table.closest('.accordion')?.querySelector(':scope > .accordion-header')?.innerText.trim().replace(/\s+/g,' ') || `Улучшение ${tableIndex+1}`;
+        table.querySelectorAll('tbody tr').forEach(tr => {
+          const cells = tr.querySelectorAll('td');
+          if (cells.length < 4) return;
+          const costCell = cells[1];
+          if (costCell.dataset.trackerReady) return;
+          const original = costCell.innerHTML;
+          const priceMatch = original.match(/<span class=["']price["'][^>]*>([\s\S]*?)<\/span>/i);
+          const fixedPrice = priceMatch ? priceMatch[1].replace(/<[^>]*>/g,'').trim() : '';
+          const rest = original.replace(/<span class=["']price["'][^>]*>[\s\S]*?<\/span>/i,'');
+          const lines = rest.split(/<br\s*\/?>/i).map(line => line.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').trim()).filter(Boolean);
+          const materials = lines.map(line => {
+            const match = line.match(/^(.*?)\s*[—–-]\s*(\d+)\s*шт\.?$/i);
+            return match ? {name:match[1].trim(), needed:Number(match[2])} : null;
+          }).filter(Boolean);
+          if (!materials.length) return;
+          costCell.dataset.trackerReady = '1';
+          costCell.innerHTML = '';
+          if (fixedPrice) {
+            const price = document.createElement('span');
+            price.className = 'upgrade-progress-price';
+            price.textContent = fixedPrice;
+            costCell.appendChild(price);
+          }
+          const list = document.createElement('div');
+          list.className = 'upgrade-material-list';
+          materials.forEach(material => {
+            const key = `${accordionTitle}|${cells[0].innerText.trim()}|${material.name}`;
+            const state = saved[key] || {};
+            const row = document.createElement('div');
+            row.className = 'upgrade-material-row';
+            row.dataset.progressKey = key;
+            row.dataset.needed = String(material.needed);
+            row.innerHTML = `
+              <div class="upgrade-material-name">${iconFor(material.name)} ${material.name}</div>
+              <label class="upgrade-bought-control"><span>Куплено</span><input class="upgrade-bought-input" type="number" min="0" step="1" value="${Math.max(0,Number(state.bought)||0)}" aria-label="Куплено: ${material.name}"></label>
+              <div class="upgrade-needed">Нужно <b>${material.needed} шт</b></div>
+              <label class="upgrade-unit-price"><span>$/шт</span><input class="upgrade-unit-input" type="number" min="0" step="1" value="${Number.isFinite(Number(state.price)) && state.price !== undefined ? Math.max(0, Number(state.price)) : ''}" placeholder="Цена/шт" aria-label="Цена за штуку: ${material.name}"></label>
+              <div class="upgrade-stepper"><button type="button" class="upgrade-minus" aria-label="Уменьшить купленное количество">−</button><button type="button" class="upgrade-plus" aria-label="Увеличить купленное количество">＋</button></div>
+              <span class="upgrade-remaining" hidden></span><span class="upgrade-cost" hidden></span>
+            `;
+            const boughtInput = row.querySelector('.upgrade-bought-input');
+            const priceInput = row.querySelector('.upgrade-unit-input');
+            boughtInput.addEventListener('input', () => { boughtInput.value = String(Math.max(0,parseInt(boughtInput.value,10)||0)); updateRow(row); });
+            priceInput.addEventListener('input', () => updateRow(row));
+            row.querySelector('.upgrade-minus').addEventListener('click', () => { boughtInput.value=String(Math.max(0,(parseInt(boughtInput.value,10)||0)-1)); updateRow(row); });
+            row.querySelector('.upgrade-plus').addEventListener('click', () => { boughtInput.value=String((parseInt(boughtInput.value,10)||0)+1); updateRow(row); });
+            list.appendChild(row);
+          });
+          costCell.appendChild(list);
+          const summary = document.createElement('div');
+          summary.className = 'upgrade-material-summary';
+          costCell.appendChild(summary);
+          list.querySelectorAll('.upgrade-material-row').forEach(updateRow);
+        });
+      });
+
+      // Существующие карточки гаража используют тот же учёт и сохраняют введённые значения.
+      const garageStorageKey = 'lm_garage_material_progress_v1';
+      let garageSaved = {};
+      try { garageSaved = JSON.parse(localStorage.getItem(garageStorageKey) || '{}') || {}; } catch (_) {}
+      document.querySelectorAll('.garage-build-card').forEach((card, cardIndex) => {
+        const cardTitle = card.querySelector('.garage-build-title')?.textContent.trim() || `Гараж ${cardIndex+1}`;
+        card.querySelectorAll('.garage-material-row').forEach(row => {
+          const materialName = row.querySelector('.garage-material-name')?.textContent.trim() || 'Материал';
+          const key = `${cardTitle}|${materialName}`;
+          const state = garageSaved[key] || {};
+          const bought = row.querySelector('.garage-bought-input');
+          const price = row.querySelector('.garage-unit-price input');
+          if (!bought || !price) return;
+          if (state.bought !== undefined) bought.value = String(Math.max(0, Number(state.bought)||0));
+          if (state.price !== undefined) price.value = String(Math.max(0, Number(state.price)||0));
+          const saveGarage = () => {
+            garageSaved[key] = { bought:Math.max(0,parseInt(bought.value,10)||0), price:Math.max(0,Number(price.value)||0) };
+            try { localStorage.setItem(garageStorageKey, JSON.stringify(garageSaved)); } catch (_) {}
+          };
+          bought.addEventListener('input', saveGarage);
+          price.addEventListener('input', saveGarage);
+          row.querySelectorAll('.garage-stepper button').forEach(button => button.addEventListener('click', () => window.setTimeout(saveGarage, 0)));
+        });
+      });
+    })();
+
   </script>
 
 
