@@ -70,38 +70,16 @@
     header .logo img { height: 35px; border-radius: 4px; }
     header .logo span { color: var(--accent); }
     
-    /* На ПК выстраиваем в один ряд и прижимаем вправо */
-    .nav-container {
-      display: flex;
-      flex: 1 1 auto;
-      min-width: 0;
-      flex-direction: row;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 0.75rem 1rem;
-      margin-left: auto;
-      margin-right: 1rem;
+    /* На ПК в одну линию и прижимаем вправо */
+    .nav-container { 
+      display: flex; 
+      flex-direction: row; 
+      align-items: center; 
+      justify-content: flex-end; 
+      gap: 1rem; 
+      margin-left: auto; 
+      margin-right: 1.5rem; 
     }
-
-    /* На широких экранах меню занимает центральную часть шапки,
-       а логотип и кнопка темы остаются по краям. */
-    header .logo {
-      flex: 0 0 auto;
-      white-space: nowrap;
-    }
-
-    .nav-row {
-      flex: 0 0 auto;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    header > .theme-btn {
-      flex: 0 0 36px;
-      margin-left: 0;
-    }
-    
     .nav-row { 
       display: flex; 
       align-items: center; 
@@ -270,31 +248,7 @@
       <div class="nav-row">
         <nav><a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет</a></nav>
 
-        <div class="notification-wrap" id="notificationWrap">
-          <button class="notification-btn" id="notificationBtn" type="button"
-                  title="Уведомления" aria-label="Уведомления"
-                  aria-expanded="false" aria-controls="notificationPanel" hidden>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-              <path d="M10 21h4"/>
-            </svg>
-            <span class="notification-count" id="notificationCount" hidden>0</span>
-          </button>
-
-          <section class="notification-panel" id="notificationPanel"
-                   aria-label="Центр уведомлений" hidden>
-            <div class="notification-head">
-              <strong>Уведомления</strong>
-              <button class="notification-read-all" id="notificationReadAll" type="button">
-                Прочитать все
-              </button>
-            </div>
-            <div class="notification-list" id="notificationList" aria-live="polite">
-              <div class="notification-empty">Загрузка...</div>
-            </div>
-          </section>
-        </div>
+        
       </div>
     </div>
 
