@@ -1727,13 +1727,38 @@ html.lm-page-leaving body {
           updated_at: new Date().toISOString()
         }, { onConflict: 'id' });
         if (error) { console.error('Ошибка записи таймера в Supabase:', error); syncDiag('ОШИБКА ЗАПИСИ: ' + error.message); }
-        else syncDiag('Таймер «' + timer.name + '» успешно записан в облако.');
+        else { syncDiag('Таймер «' + timer.name + '» успешно записан в облако.'); await scheduleCookingReminder(timer); }
       } catch (e) { console.error('pushTimerToCloud failed', e); syncDiag('ОШИБКА ОТПРАВКИ: ' + (e.message || String(e))); }
+    }
+
+    async function scheduleCookingReminder(timer) {
+      const userId = TIMER_ROW_ID;
+      if (!supabaseClient || !userId || !timer || timer.endTime <= Date.now()) return;
+      const key = `cooking-${timer.startTime}-${timer.endTime}`;
+      try {
+        const { data, error } = await supabaseClient.from('push_reminders')
+          .select('id').eq('user_id', userId).eq('dedupe_key', key).maybeSingle();
+        if (error) throw error;
+        const cleanup = await supabaseClient.from('push_reminders').delete()
+          .eq('user_id', userId).eq('category', 'cooking_ready').eq('sent', false).neq('dedupe_key', key);
+        if (cleanup.error) throw cleanup.error;
+        if (data) return;
+        const result = await supabaseClient.from('push_reminders').insert({
+          user_id: userId, category: 'cooking_ready', dedupe_key: key, sent: false,
+          title: '🍲 LA MUERTE — готовка скоро завершится',
+          body: `До завершения приготовления «${timer.name}» осталось не более 5 минут.`,
+          send_at: new Date(Math.max(Date.now(), timer.endTime - 300000)).toISOString()
+        });
+        if (result.error && result.error.code !== '23505') throw result.error;
+        console.info('[PUSH] Cooking reminder scheduled', key);
+      } catch (error) { console.error('[PUSH] Cooking reminder failed', error); syncDiag('Ошибка напоминания: ' + error.message); }
     }
 
     async function clearTimerFromCloud() {
       if (!supabaseClient || !TIMER_ROW_ID) return;
       try {
+        const reminder = await supabaseClient.from('push_reminders').delete().eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready').eq('sent', false);
+        if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
         const { error } = await supabaseClient.from('site_timer_sync').delete().eq('id', TIMER_ROW_ID);
         if (error) console.error('Ошибка удаления таймера из Supabase:', error.message);
       } catch (e) { console.error('clearTimerFromCloud failed', e); }
@@ -2044,7 +2069,10 @@ html.lm-page-leaving body {
       document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
 
       if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("🍲 Блюдо готово!", { body: `Ваше блюдо "${name}" приготовилось!` });
+        navigator.serviceWorker?.getRegistration().then(reg => {
+          if (reg?.active) return reg.showNotification("🍲 Блюдо готово!", { body: `Ваше блюдо «${name}» приготовилось!` });
+          new Notification("🍲 Блюдо готово!", { body: name });
+        }).catch(e => console.error("[PUSH] Finish notification failed", e));
       }
       try { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play(); } catch(e) {}
     }
@@ -2146,18 +2174,9 @@ html.lm-page-leaving body {
         const sendAtMs = Number(cooldownUntil) - 5 * 60 * 1000;
         const dedupeKey = `speedup-ready-${Number(cooldownUntil)}`;
 
-        // Если пяти минутный порог уже прошёл, позднее уведомление не создаём.
-        if (!Number.isFinite(sendAtMs) || sendAtMs <= Date.now()) {
-          const { error } = await supabaseClient
-            .from('push_reminders')
-            .delete()
-            .eq('user_id', userId)
-            .eq('category', 'speedup_ready')
-            .eq('sent', false);
-          if (error) throw error;
-          console.info('[PUSH] Five-minute reminder time has already passed; no late reminder created.');
-          return;
-        }
+        // Не удаляем просроченное напоминание: cron мог ещё не обработать его.
+        if (!Number.isFinite(sendAtMs)) return;
+        if (Number(cooldownUntil) <= Date.now()) return;
 
         // Если напоминание для этого же КД уже есть, сохраняем его как есть.
         const { data: existing, error: lookupError } = await supabaseClient
