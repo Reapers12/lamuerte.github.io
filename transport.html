@@ -453,7 +453,7 @@ html.lm-page-leaving body {
               <label>Доступно с ранга</label>
               <select id="carRank">
                 <option value="" disabled selected>Выберите ранг...</option>
-                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Глава семьи</option>
+                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Заместитель</option><option value="6">6 ранг — Глава семьи</option>
               </select>
             </div>
           </div>
@@ -536,7 +536,7 @@ html.lm-page-leaving body {
     }
 
     let allCars = [];
-    const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Глава семьи' };
+    const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Заместитель', 6: 'Глава семьи' };
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
     async function loadCars() {
