@@ -526,26 +526,6 @@
             <a href="#" onclick="switchTab(event, 'tab-giveaways')" class="action-btn">🎁 Розыгрыши</a>
           </div>
 
-          <section id="familyApprovalsPanel" class="admin-form" style="display:none;margin-top:1.5rem;">
-            <div class="stats-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:0;">
-              <span>📑 Заявки участников семьи <span id="contractApprovalsBadge" class="status-badge status-pending" style="display:none;">0</span></span>
-              <button type="button" class="btn-outline" onclick="loadFamilyRequests()" style="width:auto;padding:.45rem .8rem;">↻ Обновить</button>
-            </div>
-            <p style="color:var(--muted);font-size:.85rem;margin:-.35rem 0 1rem;">Раздел доступен только администратору, главе семьи и заместителю.</p>
-            <div class="inv-summary" style="margin-bottom:1rem;">
-              <div class="inv-sum-item"><span class="inv-sum-label">⏳ Ожидают решения</span><span class="inv-sum-value" id="familyPendingCount">—</span></div>
-              <div class="inv-sum-item"><span class="inv-sum-label">📋 Всего заявок</span><span class="inv-sum-value" id="familyAllCount">—</span></div>
-            </div>
-            <div id="familyRequestsLoader" style="text-align:center;padding:1rem;color:var(--muted);display:none;">Загрузка заявок...</div>
-            <div id="familyRequestsError" class="status-msg error" style="display:none;" role="alert"></div>
-            <div id="familyRequestsEmpty" class="empty-state" style="display:none;"><p style="font-size:.9rem;">Ожидающих заявок нет.</p></div>
-            <div id="familyRequestsContent" style="display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;">
-              <table class="history-table">
-                <thead><tr><th>Дата</th><th>Участник</th><th>Ресурс / контракт</th><th>Сумма</th><th>Статус</th><th style="text-align:center;">Действия</th></tr></thead>
-                <tbody id="familyRequestsTableBody"></tbody>
-              </table>
-            </div>
-          </section>
         </div>
 
         <div id="tab-history" class="tab-content">
@@ -1338,8 +1318,6 @@ loadQuickAddSettings(currentUser);
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
-          document.getElementById('familyApprovalsPanel').style.display = 'block';
-          loadFamilyRequests(true);
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
@@ -2193,7 +2171,7 @@ loadQuickAddSettings(currentUser);
           if (requestError) throw requestError;
           if (!updatedRequest) {
             toast('Заявка уже обработана или у вас нет прав на её изменение', 'error');
-            await Promise.all([loadHistory(), loadFamilyRequests(true)]);
+            await loadHistory();
             return;
           }
 
@@ -2234,111 +2212,17 @@ loadQuickAddSettings(currentUser);
           }
 
           toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
-          await Promise.all([loadHistory(), loadFamilyRequests(true)]);
+          await loadHistory();
         } catch (error) {
           console.error('Ошибка обработки заявки:', error);
           toast('Не удалось обработать заявку: ' + (error.message || 'неизвестная ошибка'), 'error');
-          await Promise.all([loadHistory(), loadFamilyRequests(true)]);
+          await loadHistory();
         } finally {
           actionButtons.forEach(button => { button.disabled = false; });
         }
       });
     };
 
-    function escapeContractHtml(value) {
-      return String(value ?? '—').replace(/[&<>"']/g, ch => ({
-        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-      }[ch]));
-    }
-
-    async function loadFamilyRequests(silent = false) {
-      if (!ADMIN_ROLES.includes(myRole)) return;
-      const loader = document.getElementById('familyRequestsLoader');
-      const content = document.getElementById('familyRequestsContent');
-      const empty = document.getElementById('familyRequestsEmpty');
-      const errorBox = document.getElementById('familyRequestsError');
-      const tbody = document.getElementById('familyRequestsTableBody');
-      if (!loader || !content || !tbody) return;
-
-      if (!silent) {
-        loader.style.display = 'block';
-        content.style.display = 'none';
-        empty.style.display = 'none';
-      }
-      errorBox.style.display = 'none';
-
-      try {
-        const { data: requests, error } = await supabase
-          .from('payout_requests')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-
-        const allRows = requests || [];
-        const pendingRows = allRows.filter(req => req.status === 'pending');
-        const userIds = [...new Set(allRows.map(req => req.user_id).filter(Boolean))];
-        let profilesById = {};
-
-        if (userIds.length) {
-          const { data: profiles, error: profilesError } = await supabase
-            .from('profiles')
-            .select('id, nickname, role')
-            .in('id', userIds);
-          if (profilesError) throw profilesError;
-          (profiles || []).forEach(p => { profilesById[p.id] = p; });
-        }
-
-        document.getElementById('familyPendingCount').textContent = pendingRows.length.toLocaleString('ru-RU');
-        document.getElementById('familyAllCount').textContent = allRows.length.toLocaleString('ru-RU');
-
-        const badge = document.getElementById('contractApprovalsBadge');
-        if (badge) {
-          badge.textContent = pendingRows.length > 99 ? '99+' : String(pendingRows.length);
-          badge.style.display = pendingRows.length ? 'inline-block' : 'none';
-        }
-
-        loader.style.display = 'none';
-        tbody.innerHTML = '';
-
-        if (!pendingRows.length) {
-          content.style.display = 'none';
-          empty.style.display = 'block';
-          return;
-        }
-
-        empty.style.display = 'none';
-        content.style.display = 'block';
-
-        pendingRows.forEach(req => {
-          const profile = profilesById[req.user_id] || {};
-          const nickname = profile.nickname || req.nickname || 'Неизвестный участник';
-          const date = req.created_at
-            ? new Date(req.created_at).toLocaleString('ru-RU', { dateStyle:'short', timeStyle:'short' })
-            : '—';
-          const resource = req.details || req.category || '—';
-          const amount = Number(req.amount || 0);
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td>${escapeContractHtml(date)}</td>
-            <td><strong>${escapeContractHtml(nickname)}</strong><br><span style="color:var(--muted);font-size:.75rem;">${escapeContractHtml(profile.role || 'Участник')}</span></td>
-            <td>${escapeContractHtml(resource)}</td>
-            <td style="color:var(--gold);font-weight:700;white-space:nowrap;">${amount.toLocaleString('ru-RU')} $</td>
-            <td><span class="status-badge status-pending">В ожидании</span></td>
-            <td style="text-align:center;white-space:nowrap;">
-              <button type="button" class="btn-save" style="width:auto;padding:.35rem .65rem;background:var(--green);margin:0 .2rem 0 0;" onclick="handleRequest('${escapeContractHtml(req.id)}','approve','${escapeContractHtml(req.user_id)}',${amount})" title="Принять">✅</button>
-              <button type="button" class="btn-save" style="width:auto;padding:.35rem .65rem;background:var(--accent);margin:0;" onclick="handleRequest('${escapeContractHtml(req.id)}','reject','${escapeContractHtml(req.user_id)}',${amount})" title="Отклонить">❌</button>
-            </td>`;
-          tbody.appendChild(tr);
-        });
-      } catch (err) {
-        console.error('Ошибка загрузки заявок семьи:', err);
-        loader.style.display = 'none';
-        content.style.display = 'none';
-        errorBox.textContent = 'Не удалось загрузить заявки: ' + (err.message || 'неизвестная ошибка') + '. Проверьте права Supabase (RLS).';
-        errorBox.style.display = 'block';
-      }
-    }
 
     async function loadMembers() {
       const loader = document.getElementById('membersLoader');
