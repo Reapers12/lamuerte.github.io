@@ -481,7 +481,7 @@
         <input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="uploadAvatar(event)">
         <div class="profile-name skeleton" id="displayName">Загрузка...</div>
         <div class="profile-status skeleton" id="userRoleDisplay">Загрузка...</div>
-        <a href="admin.html" id="adminPanelBtn" class="btn-outline btn-admin" style="display: none;">⚙️ Панель управления</a>
+        <a href="admin.html" id="adminPanelBtn" class="btn-outline btn-admin" style="display: none;">⚙️ Управление участниками</a>
         <a href="#" id="logoutProfileBtn" class="btn-outline" onclick="logout(event)">Выйти из аккаунта</a>
       </div>
 
@@ -492,7 +492,6 @@
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
-          <button class="tab-btn" id="tabAdminBtn" data-tab="tab-admin" onclick="switchTab(event, 'tab-admin')" style="display: none; color: var(--gold);">🛡️ Админ-панель</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -632,41 +631,6 @@
           <div id="membersList" class="members-list" style="display: none;"></div>
         </div>
 
-        <div id="tab-admin" class="tab-content">
-          <div class="stats-title" style="color: var(--gold);">🛡️ Панель управления</div>
-          <div class="admin-panel-grid">
-            <div class="admin-panel-block">
-              <div class="admin-panel-title">💰 Управление балансом</div>
-              <div class="form-group"><label>Выберите игрока</label><select id="adminSelectUserBalance"></select></div>
-              <div class="form-group"><label>Сумма ($)</label><input type="number" id="adminAmount" placeholder="Введите сумму" min="1"></div>
-              <div class="form-group"><label>Причина / Комментарий</label><input type="text" id="adminReason" placeholder="Например: Оплата контракта"></div>
-              <div style="display: flex; gap: 0.5rem;">
-                <button class="btn-save" style="background: var(--green); flex: 1;" onclick="adminChangeBalance(1)">Начислить</button>
-                <button class="btn-save" style="background: var(--accent); flex: 1;" onclick="adminChangeBalance(-1)">Списать</button>
-              </div>
-            </div>
-            <div class="admin-panel-block">
-              <div class="admin-panel-title">👑 Управление ролями</div>
-              <div class="form-group"><label>Выберите игрока</label><select id="adminSelectUserRole"></select></div>
-              <div class="form-group"><label>Новая роль</label>
-                <select id="adminNewRole">
-                  <option value="Боец">Боец</option>
-                  <option value="Стажер">Стажер</option>
-                  <option value="Кровь Семьи">Кровь Семьи</option>
-                  <option value="Заместитель">Заместитель</option>
-                  <option value="Глава">Глава</option>
-                  <option value="Администратор">Администратор</option>
-                </select>
-              </div>
-              <button class="btn-save" style="margin-top: 1rem;" onclick="adminChangeRole()">Изменить роль</button>
-            </div>
-          </div>
-          <div class="admin-panel-block" style="margin-top: 1.5rem;">
-            <div class="admin-panel-title">📋 Последние действия администрации</div>
-            <div id="adminLogsContainer" style="max-height: 250px; overflow-y: auto; padding-right: 0.5rem;"><div style="text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem;">Загрузка логов...</div></div>
-          </div>
-        </div>
-
         <div id="tab-settings" class="tab-content">
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
@@ -799,7 +763,6 @@
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
-      if (tabId === 'tab-admin' && ADMIN_ROLES.includes(myRole)) loadAdminPanel();
     };
 
     window.toggleSettingsAccordion = function(header) {
@@ -1354,7 +1317,6 @@ loadQuickAddSettings(currentUser);
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
-          document.getElementById('tabAdminBtn').style.display = 'block';
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
@@ -1384,7 +1346,6 @@ loadQuickAddSettings(currentUser);
           if (ov) ov.style.display = 'none';
           document.getElementById('avatarBox').style.cursor = 'default';
           document.getElementById('tabSettingsBtn').style.display = 'none';
-          document.getElementById('tabAdminBtn').style.display = 'none';
           document.getElementById('avatarUrlGroup').style.display = 'none';
           document.getElementById('tab-inventory').style.display = 'none';
         }

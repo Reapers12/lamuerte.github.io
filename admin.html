@@ -182,6 +182,12 @@ html.lm-page-leaving body {
       </button>
     </div>
 
+    <div class="admin-search-wrap" style="margin: 1rem 0 1.25rem;">
+      <input type="search" id="adminUserSearch" aria-label="Поиск участника"
+        placeholder="🔎 Поиск участника по никнейму или рангу..." autocomplete="off"
+        style="width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;outline:none;">
+      <div id="adminUserSearchCount" style="color:var(--muted);font-size:.8rem;margin:7px 4px 0;"></div>
+    </div>
     <div id="usersList">Загрузка...</div>
     
     <div style="text-align: center; margin-top: 2rem; margin-bottom: 2rem;">
@@ -444,6 +450,7 @@ html.lm-page-leaving body {
       users.forEach(user => {
         const card = document.createElement('div');
         card.className = 'user-card';
+        card.dataset.searchText = `${user.nickname || ''} ${user.role || ''} ${user.admin_notes || ''}`.toLocaleLowerCase('ru-RU');
         
         let displayName = user.nickname || 'Без имени';
         if (displayName.includes('@')) displayName = displayName.split('@')[0];
@@ -521,7 +528,28 @@ html.lm-page-leaving body {
         `;
         list.appendChild(card);
       });
+      filterAdminUsers();
     }
+
+    window.filterAdminUsers = function() {
+      const input = document.getElementById('adminUserSearch');
+      const list = document.getElementById('usersList');
+      const counter = document.getElementById('adminUserSearchCount');
+      if (!input || !list) return;
+      const query = input.value.trim().toLocaleLowerCase('ru-RU');
+      const cards = [...list.querySelectorAll('.user-card')];
+      let visible = 0;
+      cards.forEach(card => {
+        const match = !query || (card.dataset.searchText || '').includes(query);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      if (counter) counter.textContent = query
+        ? `Найдено участников: ${visible} из ${cards.length}`
+        : `Всего участников: ${cards.length}`;
+    };
+
+    document.getElementById('adminUserSearch')?.addEventListener('input', filterAdminUsers);
 
     // === ЗАМЕТКИ (Пункт 4) ===
     window.editNote = function(userId, currentNote) {
