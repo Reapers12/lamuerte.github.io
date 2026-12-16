@@ -741,9 +741,6 @@ html.lm-page-leaving body {
   <div id="tab-cooking" class="tab-pane active">
     <div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
-      <button class="btn-favorites" onclick="toggleFavoritesView()">
-        ⭐ <span id="favBtnText">Показать избранное</span>
-      </button>
     </div>
     <div id="tablesContainer"></div>
   </div>
@@ -2058,7 +2055,9 @@ html.lm-page-leaving body {
       let html = '';
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
 
-      categories.forEach((cat) => {
+      const favoriteCategory = {title: 'Избранные блюда', icon: '⭐',
+        rows: categories.flatMap(cat => cat.rows.filter(row => favorites.includes(row.name)))};
+      [favoriteCategory, ...categories].forEach((cat) => {
         let rowsHtml = '';
         let cardsHtml = '';
 
@@ -2094,7 +2093,7 @@ html.lm-page-leaving body {
             <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
               <div class="recipe-card-header">
                 <div class="recipe-card-title">${row.name}</div>
-                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}'); this.classList.toggle('active')">⭐</button>
+                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')">⭐</button>
               </div>
               <div class="recipe-card-row">
                 <span class="recipe-card-label">Крафт:</span>
@@ -2142,6 +2141,11 @@ html.lm-page-leaving body {
 
       container.innerHTML = html;
       initializeCraftQuantityControls();
+      initializeFavoriteQuantities();
+      if (!favoriteCategory.rows.length) {
+        container.firstElementChild.querySelector('.accordion-content').innerHTML =
+          '<p style="padding:1rem;color:var(--muted)">Отметьте блюда звёздочкой, чтобы добавить их сюда.</p>';
+      }
     }
 
     window.toggleFav = function(btn, name) {
@@ -2154,6 +2158,17 @@ html.lm-page-leaving body {
         btn.classList.add('active');
       }
       localStorage.setItem('fav_recipes', JSON.stringify(favorites));
+      const container = document.getElementById('tablesContainer');
+      const opened = [...container.children].map(el => el.querySelector('.accordion-header')?.classList.contains('active') || el.classList.contains('active'));
+      const quantities = [...container.querySelectorAll('select[id]')].map(el => [el.id, el.value]);
+      buildTables();
+      [...container.children].forEach((el, i) => {
+        if (opened[i]) window.toggleAccordion(el.querySelector('.accordion-header'));
+      });
+      quantities.forEach(([id, value]) => {
+        if (!id.startsWith('qty-row-Избранныеблюда') && id.startsWith('qty-') && document.getElementById(id)) window.updateCraftQuantity(id.slice(4), value);
+      });
+      window.filterRecipes(document.getElementById('searchInput').value);
     };
 
     window.filterRecipes = function(query) {
@@ -2166,20 +2181,17 @@ html.lm-page-leaving body {
       });
     };
 
-    let favoritesView = false;
-    window.toggleFavoritesView = function() {
-      favoritesView = !favoritesView;
+    function initializeFavoriteQuantities() {
       const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-      document.getElementById('favBtnText').textContent = favoritesView ? 'Показать все' : 'Показать избранное';
-      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
-        const name = tr.querySelector('.name-cell')?.textContent.replace('⭐', '').trim();
-        tr.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
+      categories.flatMap(cat => cat.rows).filter(row => favorites.includes(row.name)).forEach((row, index) => {
+        const id = `row-Избранныеблюда-${index}`;
+        ['craft-', 'mob-craft-'].forEach(prefix => {
+          const el = document.getElementById(prefix + id);
+          if (el) el.dataset.baseCraft = row.craft;
+        });
+        window.updateCraftQuantity(id, 1);
       });
-      document.querySelectorAll('.recipe-card').forEach(card => {
-        const name = card.querySelector('.recipe-card-title')?.textContent.trim();
-        card.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
-      });
-    };
+    }
 
     window.copyCraft = function(id) {
       const el = document.getElementById('craft-' + id);
