@@ -2157,7 +2157,7 @@ loadQuickAddSettings(currentUser);
           let actionsHtml = '—';
           const isProcessed = req.status === 'approved' || req.status === 'rejected';
           if (isAdmin && !isProcessed) {
-            actionsHtml = `<div style="display:flex; gap:0.3rem; justify-content:center;"><button onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--green); margin:0;" title="Одобрить">✅</button><button onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--accent); margin:0;" title="Отклонить">❌</button></div>`;
+            actionsHtml = `<div style="display:flex; gap:0.3rem; justify-content:center;"><button type="button" onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--green); margin:0;" title="Одобрить">✅</button><button type="button" onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--accent); margin:0;" title="Отклонить">❌</button></div>`;
           }
           tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td><td style="text-align:center;">${actionsHtml}</td>`;
           tbody.appendChild(tr);
@@ -2166,26 +2166,99 @@ loadQuickAddSettings(currentUser);
     }
 
     window.handleRequest = async function(reqId, action, userId, amount) {
-        const isApprove = action === 'approve';
-        const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
-        const text = isApprove ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?` : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
-        const type = isApprove ? 'approve' : 'danger';
-        showCustomConfirm(title, text, type, async () => {
-            const newStatus = isApprove ? 'approved' : 'rejected';
-            const { error: reqErr } = await supabase.from('payout_requests').update({ status: newStatus }).eq('id', reqId);
-            if (reqErr) { toast('Ошибка: ' + reqErr.message, 'error'); return; }
-            if (isApprove) {
-                const { data: profile } = await supabase.from('profiles').select('balance, contracts').eq('id', userId).single();
-                if (profile) {
-                    const newBalance = (profile.balance || 0) + amount;
-                    const newContracts = (profile.contracts || 0) + 1;
-                    await supabase.from('profiles').update({ balance: newBalance, contracts: newContracts }).eq('id', userId);
-                }
-                await supabase.from('admin_logs').insert([{ admin_id: currentUser.id, admin_nick: myNickname, target_user_id: userId, target_nick: 'Игрок', action: 'approve_contract', details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.` }]);
+      if (!ADMIN_ROLES.includes(myRole)) {
+        toast('У вас нет прав на обработку заявок', 'error');
+        return;
+      }
+
+      const isApprove = action === 'approve';
+      if (!isApprove && action !== 'reject') {
+        toast('Неизвестное действие', 'error');
+        return;
+      }
+
+      const numericAmount = Number(amount);
+      if (!Number.isFinite(numericAmount) || numericAmount < 0) {
+        toast('Некорректная сумма заявки', 'error');
+        return;
+      }
+
+      const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
+      const text = isApprove
+        ? `Вы уверены, что хотите начислить игроку ${numericAmount.toLocaleString('ru-RU')} $ и засчитать 1 контракт?`
+        : `Вы уверены, что хотите отклонить заявку на ${numericAmount.toLocaleString('ru-RU')} $?`;
+
+      showCustomConfirm(title, text, isApprove ? 'approve' : 'danger', async () => {
+        const actionButtons = document.querySelectorAll(
+          `button[onclick*="handleRequest('${reqId}'"]`
+        );
+        actionButtons.forEach(button => { button.disabled = true; });
+
+        try {
+          // Сначала атомарно переводим заявку из pending в конечный статус,
+          // чтобы повторный клик не мог начислить выплату дважды.
+          const newStatus = isApprove ? 'approved' : 'rejected';
+          const { data: updatedRequest, error: requestError } = await supabase
+            .from('payout_requests')
+            .update({ status: newStatus })
+            .eq('id', reqId)
+            .eq('status', 'pending')
+            .select('id')
+            .maybeSingle();
+
+          if (requestError) throw requestError;
+          if (!updatedRequest) {
+            toast('Заявка уже обработана или у вас нет прав на её изменение', 'error');
+            await loadHistory();
+            return;
+          }
+
+          if (isApprove) {
+            const { data: profile, error: profileReadError } = await supabase
+              .from('profiles')
+              .select('balance, contracts')
+              .eq('id', userId)
+              .single();
+
+            if (profileReadError) throw profileReadError;
+
+            const newBalance = Number(profile?.balance || 0) + numericAmount;
+            const newContracts = Number(profile?.contracts || 0) + 1;
+            const { error: profileUpdateError } = await supabase
+              .from('profiles')
+              .update({ balance: newBalance, contracts: newContracts })
+              .eq('id', userId);
+
+            if (profileUpdateError) {
+              // Возвращаем заявку в ожидание, если начисление не удалось.
+              await supabase.from('payout_requests')
+                .update({ status: 'pending' })
+                .eq('id', reqId)
+                .eq('status', newStatus);
+              throw profileUpdateError;
             }
-            toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
-            loadHistory();
-        });
+
+            const { error: logError } = await supabase.from('admin_logs').insert([{
+              admin_id: currentUser.id,
+              admin_nick: myNickname,
+              target_user_id: userId,
+              target_nick: 'Игрок',
+              action: 'approve_contract',
+              details: `Одобрена заявка на ${numericAmount} $. Начислено на баланс, +1 контракт.`
+            }]);
+            if (logError) console.warn('Не удалось записать admin_logs:', logError);
+          }
+
+          toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
+          await loadHistory();
+        } catch (error) {
+          console.error('Ошибка обработки заявки:', error);
+          toast('Не удалось обработать заявку: ' + (error.message || 'неизвестная ошибка'), 'error');
+          await loadHistory();
+        } finally {
+          actionButtons.forEach(button => { button.disabled = false; });
+        }
+      });
     };
 
     async function loadMembers() {
