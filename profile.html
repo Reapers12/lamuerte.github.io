@@ -1166,21 +1166,79 @@
         return true;
     }
 
-    document.getElementById('mfaVerifyBtn').addEventListener('click', async () => {
-        const code = document.getElementById('mfaCodeInput').value.trim();
-        if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
+    let mfaVerificationInProgress = false;
+
+    async function verifyMfaCode() {
+        const input = document.getElementById('mfaCodeInput');
         const btn = document.getElementById('mfaVerifyBtn');
-        btn.disabled = true; btn.textContent = 'Проверка...';
-        const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: currentMfaFactorId, code: code });
-        btn.disabled = false; btn.textContent = 'Подтвердить';
-        if (error) {
-            toast('Неверный код. Попробуйте снова.', 'error');
-            document.getElementById('mfaCodeInput').value = '';
-        } else {
-            document.getElementById('mfaOverlay').classList.remove('active');
-            window.location.reload(); 
+        const code = input.value.replace(/\D/g, '').slice(0, 6);
+        input.value = code;
+
+        if (mfaVerificationInProgress) return;
+        if (code.length !== 6) {
+            toast('Введите 6-значный код', 'error');
+            return;
         }
+        if (!currentMfaFactorId) {
+            toast('Не удалось определить фактор 2FA. Обновите страницу и попробуйте снова.', 'error');
+            return;
+        }
+
+        mfaVerificationInProgress = true;
+        btn.disabled = true;
+        btn.textContent = 'Проверка...';
+        input.disabled = true;
+
+        try {
+            const { error } = await supabase.auth.mfa.challengeAndVerify({
+                factorId: currentMfaFactorId,
+                code
+            });
+
+            if (error) {
+                toast('Неверный код. Попробуйте снова.', 'error');
+                input.value = '';
+                input.disabled = false;
+                input.focus();
+                mfaVerificationInProgress = false;
+                btn.disabled = false;
+                btn.textContent = 'Подтвердить';
+                return;
+            }
+
+            document.getElementById('mfaOverlay').classList.remove('active');
+            window.location.reload();
+        } catch (error) {
+            console.error('Ошибка проверки 2FA:', error);
+            toast('Не удалось проверить код. Попробуйте ещё раз.', 'error');
+            input.value = '';
+            input.disabled = false;
+            input.focus();
+            mfaVerificationInProgress = false;
+            btn.disabled = false;
+            btn.textContent = 'Подтвердить';
+        }
+    }
+
+    document.getElementById('mfaVerifyBtn').addEventListener('click', verifyMfaCode);
+
+    // Автоматическая проверка сразу после ввода шестой цифры.
+    document.getElementById('mfaCodeInput').addEventListener('input', (event) => {
+        const input = event.currentTarget;
+        const digits = input.value.replace(/\D/g, '').slice(0, 6);
+        if (input.value !== digits) input.value = digits;
+        if (digits.length === 6) verifyMfaCode();
     });
+
+    // Вставка готового кода из буфера также запускает проверку.
+    document.getElementById('mfaCodeInput').addEventListener('paste', () => {
+        setTimeout(() => {
+            const input = document.getElementById('mfaCodeInput');
+            input.value = input.value.replace(/\D/g, '').slice(0, 6);
+            if (input.value.length === 6) verifyMfaCode();
+        }, 0);
+    });
+
 
     window.startMFAEnrollment = async function() {
         const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' });
