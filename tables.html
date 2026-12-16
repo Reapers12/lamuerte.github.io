@@ -1769,7 +1769,6 @@ html.lm-page-leaving body {
       document.getElementById(tabId).classList.add('active');
       if (btn) btn.classList.add('active');
       localStorage.setItem('activeTableTab', tabId);
-      setActiveTimerType(tabId === 'tab-workshop' ? 'workshop' : 'cooking', true);
       if (typeof window.syncTimerWidgetTabVisibility === 'function') window.syncTimerWidgetTabVisibility();
     };
 
@@ -2377,9 +2376,8 @@ html.lm-page-leaving body {
       if (!supabaseClient || !TIMER_ROW_ID) { syncDiag('Облачная запись пропущена: нет авторизованного пользователя. Локальный таймер продолжает работать.'); return; }
       syncDiag('Отправляю таймер «' + timer.name + '» в Supabase…');
       try {
-        const { error } = await supabaseClient.from('site_timer_sync_v2').upsert({
-          user_id: TIMER_ROW_ID,
-          timer_type: timerTypeOf(timer),
+        const { error } = await supabaseClient.from('site_timer_sync').upsert({
+          id: TIMER_ROW_ID,
           name: timer.name,
           duration: timer.duration,
           end_time: new Date(timer.endTime).toISOString(),
@@ -2387,7 +2385,7 @@ html.lm-page-leaving body {
           speedup_count: Number(timer.speedupCount || 0),
           speedup_saved_ms: Number(timer.speedupSavedMs || 0),
           updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id,timer_type' });
+        }, { onConflict: 'id' });
         if (error) { console.error('Ошибка записи таймера в Supabase:', error); syncDiag('ОШИБКА ЗАПИСИ: ' + error.message); }
         else { syncDiag('Таймер «' + timer.name + '» успешно записан в облако.'); await scheduleCookingReminder(timer); }
       } catch (e) { console.error('pushTimerToCloud failed', e); syncDiag('ОШИБКА ОТПРАВКИ: ' + (e.message || String(e))); }
@@ -2403,8 +2401,7 @@ html.lm-page-leaving body {
           .select('id').eq('user_id', userId).eq('dedupe_key', key).maybeSingle();
         if (error) throw error;
         const cleanup = await supabaseClient.from('push_reminders').delete()
-          .eq('user_id', userId).eq('category', 'cooking_ready').eq('sent', false)
-          .like('dedupe_key', (isWorkshop ? 'workshop-' : 'cooking-') + '%').neq('dedupe_key', key);
+          .eq('user_id', userId).eq('category', 'cooking_ready').eq('sent', false).neq('dedupe_key', key);
         if (cleanup.error) throw cleanup.error;
         if (data) return;
         const result = await supabaseClient.from('push_reminders').insert({
@@ -2418,16 +2415,12 @@ html.lm-page-leaving body {
       } catch (error) { console.error('[PUSH] Cooking reminder failed', error); syncDiag('Ошибка напоминания: ' + error.message); }
     }
 
-    async function clearTimerFromCloud(type = activeTimerType) {
+    async function clearTimerFromCloud() {
       if (!supabaseClient || !TIMER_ROW_ID) return;
-      const timerType = type === 'workshop' ? 'workshop' : 'cooking';
       try {
-        const reminder = await supabaseClient.from('push_reminders').delete()
-          .eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready')
-          .eq('sent', false).like('dedupe_key', timerType + '-%');
+        const reminder = await supabaseClient.from('push_reminders').delete().eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready').eq('sent', false);
         if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
-        const { error } = await supabaseClient.from('site_timer_sync_v2')
-          .delete().eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType);
+        const { error } = await supabaseClient.from('site_timer_sync').delete().eq('id', TIMER_ROW_ID);
         if (error) console.error('Ошибка удаления таймера из Supabase:', error.message);
       } catch (e) { console.error('clearTimerFromCloud failed', e); }
     }
@@ -2453,17 +2446,22 @@ html.lm-page-leaving body {
       ) ? 'workshop' : 'cooking';
     }
 
-    async function pullTimerFromCloud(type = activeTimerType) {
+    async function pullTimerFromCloud() {
       if (!supabaseClient || !TIMER_ROW_ID) return null;
-      const timerType = type === 'workshop' ? 'workshop' : 'cooking';
       try {
-        const { data, error } = await supabaseClient.from('site_timer_sync_v2')
-          .select('*').eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType).maybeSingle();
+        const { data, error } = await supabaseClient
+          .from('site_timer_sync')
+          .select('*')
+          .eq('id', TIMER_ROW_ID)
+          .maybeSingle();
         if (error) { console.warn('pullTimerFromCloud error', error); return null; }
         if (!data) return null;
         return {
-          name: data.name, timerType, duration: Number(data.duration),
-          endTime: Date.parse(data.end_time), startTime: Date.parse(data.start_time),
+          name: data.name,
+          timerType: inferTimerType(data.name),
+          duration: data.duration,
+          endTime: typeof data.end_time === 'number' ? data.end_time : Date.parse(data.end_time),
+          startTime: typeof data.start_time === 'number' ? data.start_time : Date.parse(data.start_time),
           speedupCount: Number(data.speedup_count || 0),
           speedupSavedMs: Number(data.speedup_saved_ms || 0)
         };
@@ -2474,79 +2472,123 @@ html.lm-page-leaving body {
     let realtimeChannel = null;
     function subscribeTimerRealtime() {
       if (!supabaseClient || !TIMER_ROW_ID || !COOLDOWN_ROW_ID || realtimeChannel) return;
-      realtimeChannel = supabaseClient.channel('site-timer-sync-v2-' + TIMER_ROW_ID)
-        .on('postgres_changes',
-          { event: '*', schema: 'public', table: 'site_timer_sync_v2', filter: 'user_id=eq.' + TIMER_ROW_ID },
+
+      realtimeChannel = supabaseClient
+        .channel('site-timer-sync-' + TIMER_ROW_ID)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'site_timer_sync', filter: 'id=eq.' + TIMER_ROW_ID },
           (payload) => {
-            const row = payload.new || payload.old;
-            if (!row?.timer_type || !TIMER_TYPES.includes(row.timer_type)) return;
-            const type = row.timer_type;
+            console.log('Realtime payload:', payload);
+
+            // DELETE — таймер отменён на другом устройстве
             if (payload.eventType === 'DELETE') {
-              timersByType[type] = null;
-              localStorage.removeItem(timerStorageKeys[type]);
-              if (activeTimerType === type) {
+              if (currentTimer) {
+                clearInterval(timerInterval);
                 currentTimer = null;
-                if (timerIntervals[type]) clearInterval(timerIntervals[type]);
-                timerIntervals[type] = null; timerInterval = null;
-                document.getElementById('timerWidget')?.classList.remove('active');
+                localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
+                document.getElementById('timerWidget').classList.remove('active');
               }
               return;
             }
+
+            // INSERT / UPDATE — таймер запущен или изменён
+            const row = payload.new;
+            if (!row) return;
+
             const cloudTimer = {
-              name: row.name, timerType: type, duration: Number(row.duration),
-              endTime: Date.parse(row.end_time), startTime: Date.parse(row.start_time),
+              name: row.name,
+              timerType: inferTimerType(row.name),
+              duration: row.duration,
+              endTime: typeof row.end_time === 'number' ? row.end_time : Date.parse(row.end_time),
+              startTime: typeof row.start_time === 'number' ? row.start_time : Date.parse(row.start_time),
               speedupCount: Number(row.speedup_count || 0),
               speedupSavedMs: Number(row.speedup_saved_ms || 0)
             };
-            timersByType[type] = cloudTimer;
-            localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloudTimer));
-            if (activeTimerType === type) {
-              currentTimer = cloudTimer;
-              if (currentTimer.endTime <= Date.now()) showFinishedState(currentTimer.name);
-              else restoreTimerUI(currentTimer);
+
+            // Если это наш собственный push — игнорируем, чтобы не перерисовывать дважды
+            if (currentTimer && currentTimer.endTime === cloudTimer.endTime && currentTimer.name === cloudTimer.name) {
+              return;
             }
-            startTimerTick(type);
-          })
-        .on('postgres_changes',
+
+            currentTimer = cloudTimer;
+            localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
+
+            if (currentTimer.endTime <= Date.now()) {
+              showFinishedState(currentTimer.name);
+            } else {
+              restoreTimerUI(currentTimer);
+              startTimerTick();
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
           { event: '*', schema: 'public', table: 'site_speedup_cooldown', filter: 'id=eq.' + COOLDOWN_ROW_ID },
           (payload) => {
-            speedupCooldownUntil = payload.new?.cooldown_until ? (Date.parse(payload.new.cooldown_until) || 0) : 0;
-            if (speedupCooldownUntil > Date.now()) localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-            else { speedupCooldownUntil = 0; localStorage.removeItem(COOLDOWN_STORAGE_KEY); }
+            // INSERT/UPDATE carries the active cooldown; DELETE means it was reset by a new dish.
+            speedupCooldownUntil = payload.new && payload.new.cooldown_until
+              ? (Date.parse(payload.new.cooldown_until) || 0)
+              : 0;
+            if (speedupCooldownUntil > Date.now()) {
+              localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+            } else {
+              speedupCooldownUntil = 0;
+              localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+            }
             updateSpeedupCooldownUI();
-          })
-        .subscribe((status, err) => console.log('Realtime status:', status, err));
+          }
+        )
+        .subscribe((status, err) => {
+          console.log('Realtime status:', status, err);
+        });
     }
 
+
+    // === РЕЗЕРВНАЯ СИНХРОНИЗАЦИЯ (если Realtime не работает в браузере ПК) ===
+    let lastCloudTimerSignature = '';
     let cloudPollBusy = false;
+
     async function pollCloudState() {
       if (!supabaseClient || !TIMER_ROW_ID || !COOLDOWN_ROW_ID || cloudPollBusy) return;
       cloudPollBusy = true;
       try {
-        for (const type of TIMER_TYPES) {
-          const cloud = await pullTimerFromCloud(type);
-          const local = timersByType[type];
-          if (!cloud) {
-            if (local && local.endTime > Date.now()) continue;
-            continue;
-          }
-          const changed = !local || local.name !== cloud.name || local.endTime !== cloud.endTime ||
-            local.startTime !== cloud.startTime || local.duration !== cloud.duration;
-          if (changed) {
-            timersByType[type] = cloud;
-            localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloud));
-            if (activeTimerType === type) {
+        const cloud = await pullTimerFromCloud();
+        if (cloud && Number.isFinite(cloud.endTime)) {
+          const signature = [cloud.name, cloud.endTime, cloud.startTime, cloud.duration].join('|');
+          if (signature !== lastCloudTimerSignature) {
+            lastCloudTimerSignature = signature;
+            const localIsDifferent = !currentTimer ||
+              currentTimer.name !== cloud.name ||
+              currentTimer.endTime !== cloud.endTime ||
+              currentTimer.startTime !== cloud.startTime;
+
+            if (localIsDifferent) {
               currentTimer = cloud;
-              if (cloud.endTime <= Date.now()) showFinishedState(cloud.name);
-              else restoreTimerUI(cloud);
+              localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
+              if (currentTimer.endTime <= Date.now()) {
+                clearInterval(timerInterval);
+                showFinishedState(currentTimer.name);
+              } else {
+                restoreTimerUI(currentTimer);
+                startTimerTick();
+              }
+              console.log('[SYNC] Таймер обновлён резервной проверкой из облака.');
             }
-            startTimerTick(type);
           }
         }
-        const { data, error } = await supabaseClient.from('site_speedup_cooldown')
-          .select('cooldown_until').eq('id', COOLDOWN_ROW_ID).maybeSingle();
+
+        // Отдельно проверяем персональный КД: это работает даже без Realtime-подписки.
+        const { data, error } = await supabaseClient
+          .from('site_speedup_cooldown')
+          .select('cooldown_until')
+          .eq('id', COOLDOWN_ROW_ID)
+          .maybeSingle();
+
         if (!error) {
-          const cloudUntil = data?.cooldown_until ? (Date.parse(data.cooldown_until) || 0) : 0;
+          const cloudUntil = data && data.cooldown_until
+            ? (Date.parse(data.cooldown_until) || 0)
+            : 0;
           if (cloudUntil !== speedupCooldownUntil) {
             speedupCooldownUntil = cloudUntil > Date.now() ? cloudUntil : 0;
             if (speedupCooldownUntil) localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
@@ -2554,10 +2596,12 @@ html.lm-page-leaving body {
             updateSpeedupCooldownUI();
           }
         }
-      } catch (e) { console.warn('[SYNC] Резервная проверка не удалась:', e); }
-      finally { cloudPollBusy = false; }
+      } catch (e) {
+        console.warn('[SYNC] Резервная проверка не удалась:', e);
+      } finally {
+        cloudPollBusy = false;
+      }
     }
-
 
     // === ТАЙМЕР ===
     let timerInterval = null;
@@ -2595,7 +2639,6 @@ html.lm-page-leaving body {
       let durationMs = parseDurationToMs(durationStr);
       if (durationMs <= 0) { alert('Не удалось распознать время: ' + durationStr); return; }
 
-      setActiveTimerType(timerType, false);
       currentTimer = {
         name: name,
         timerType: timerType,
@@ -2610,7 +2653,7 @@ html.lm-page-leaving body {
       speedupCooldownUntil = 0;
       localStorage.removeItem(COOLDOWN_STORAGE_KEY);
       updateSpeedupCooldownUI();
-      persistActiveTimer();
+      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
       // Новый рецепт сбрасывает КД и отменяет ожидающее напоминание
       // от предыдущего блюда, чтобы оно не пришло не вовремя.
       Promise.all([
@@ -2620,29 +2663,29 @@ html.lm-page-leaving body {
       ]);
 
       restoreTimerUI(currentTimer);
-      startTimerTick(timerType);
+      startTimerTick();
     };
 
-    function loadSavedTimer(type = activeTimerType) {
-      const key = timerStorageKeys[type];
-      const saved = localStorage.getItem(key);
-      if (!saved) { timersByType[type] = null; return; }
+    function loadSavedTimer() {
+      const saved = localStorage.getItem(ACTIVE_TIMER_STORAGE_KEY);
+      if (!saved) return;
       try {
         const t = JSON.parse(saved);
         if (t.endTime <= Date.now() - 5 * 60 * 1000) {
-          localStorage.removeItem(key); timersByType[type] = null; return;
+          localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
+          return;
         }
-        t.timerType = type;
-        timersByType[type] = t;
-        if (activeTimerType === type) {
-          currentTimer = t;
-          if (t.endTime <= Date.now()) showFinishedState(t.name);
-          else restoreTimerUI(t);
+        currentTimer = t;
+        if (!currentTimer.timerType) currentTimer.timerType = 'cooking';
+        if (currentTimer.endTime <= Date.now()) {
+          showFinishedState(currentTimer.name);
+        } else {
+          restoreTimerUI(currentTimer);
+          startTimerTick();
         }
-        if (t.endTime > Date.now()) startTimerTick(type);
       } catch (e) {
         console.error('Ошибка парсинга таймера', e);
-        localStorage.removeItem(key); timersByType[type] = null;
+        localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
       }
     }
 
@@ -2679,30 +2722,21 @@ html.lm-page-leaving body {
       widget.classList.toggle('timer-hidden-by-tab', activeTab !== allowedTab);
     };
 
-    function startTimerTick(type = activeTimerType) {
-      const timerType = type === 'workshop' ? 'workshop' : 'cooking';
-      if (timerIntervals[timerType]) clearInterval(timerIntervals[timerType]);
-      timerIntervals[timerType] = setInterval(() => {
-        const timer = timersByType[timerType];
-        if (!timer) { clearInterval(timerIntervals[timerType]); timerIntervals[timerType] = null; return; }
-        if (activeTimerType === timerType) {
-          currentTimer = timer; timerInterval = timerIntervals[timerType];
-          updateSpeedupCooldownUI();
-        }
-        if (timer.endTime <= Date.now()) {
-          clearInterval(timerIntervals[timerType]); timerIntervals[timerType] = null;
-          if (activeTimerType === timerType) {
-            currentTimer = timer;
-            showFinishedState(timer.name);
-          }
-          localStorage.removeItem(timerStorageKeys[timerType]);
-          timersByType[timerType] = null;
-          clearTimerFromCloud(timerType);
-        } else if (activeTimerType === timerType) {
+    function startTimerTick() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        updateSpeedupCooldownUI();
+        if (!currentTimer) return;
+        const remaining = currentTimer.endTime - Date.now();
+        if (remaining <= 0) {
+          clearInterval(timerInterval);
+          showFinishedState(currentTimer.name);
+          localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
+          clearTimerFromCloud();
+        } else {
           updateTimerDisplay();
         }
       }, 1000);
-      if (activeTimerType === timerType) timerInterval = timerIntervals[timerType];
     }
 
     function updateTimerDisplay() {
@@ -2762,23 +2796,20 @@ html.lm-page-leaving body {
     window.confirmCancelTimer = async function() {
       // Сначала фиксируем отмену таймера локально, затем дожидаемся
       // удаления ожидающего Push-напоминания в Supabase.
-      const cancelledType = activeTimerType;
-      if (timerIntervals[cancelledType]) clearInterval(timerIntervals[cancelledType]);
-      timerIntervals[cancelledType] = null;
+      clearInterval(timerInterval);
       timerInterval = null;
 
       const cancelledDishName = currentTimer?.name || null;
       currentTimer = null;
-      timersByType[cancelledType] = null;
-      localStorage.removeItem(timerStorageKeys[cancelledType]);
+      localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
 
       const widget = document.getElementById('timerWidget');
       if (widget) widget.classList.remove('active');
       closeCancelModal();
 
       const results = await Promise.allSettled([
-        clearTimerFromCloud(cancelledType),
-        ...(cancelledType === 'cooking' ? [cancelSpeedupPushReminder()] : [])
+        clearTimerFromCloud(),
+        cancelSpeedupPushReminder()
       ]);
 
       const cloudResult = results[0];
@@ -2805,7 +2836,7 @@ html.lm-page-leaving body {
       if (newDuration <= 0) { alert('Введите время'); return; }
       currentTimer.endTime = Date.now() + newDuration;
       currentTimer.duration = newDuration;
-      persistActiveTimer();
+      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
       pushTimerToCloud(currentTimer);
       updateTimerDisplay();
       closeAdjustModal();
@@ -2971,7 +3002,7 @@ html.lm-page-leaving body {
       currentTimer.speedupSavedMs = Number(currentTimer.speedupSavedMs || 0) + savedMs;
       speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
       localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-      persistActiveTimer();
+      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
       updateSpeedupCooldownUI();
       await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
       await scheduleSpeedupPushReminder(speedupCooldownUntil);
@@ -2982,17 +3013,17 @@ html.lm-page-leaving body {
 
     // === СИНХРОНИЗАЦИЯ С ОБЛАКОМ ПРИ ЗАГРУЗКЕ ===
     async function syncFromCloud() {
-      for (const type of TIMER_TYPES) {
-        const cloud = await pullTimerFromCloud(type);
-        if (!cloud) continue;
-        timersByType[type] = cloud;
-        localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloud));
-        if (activeTimerType === type) {
-          currentTimer = cloud;
-          if (cloud.endTime <= Date.now()) showFinishedState(cloud.name);
-          else restoreTimerUI(cloud);
-        }
-        if (cloud.endTime > Date.now()) startTimerTick(type);
+      const cloud = await pullTimerFromCloud();
+      if (!cloud) return;
+      // Облако является источником последнего состояния. Нельзя сравнивать endTime:
+      // после ускорения endTime становится меньше, но именно это новое значение нужно принять.
+      currentTimer = cloud;
+      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
+      if (currentTimer.endTime <= Date.now()) {
+        showFinishedState(currentTimer.name);
+      } else {
+        restoreTimerUI(currentTimer);
+        startTimerTick();
       }
     }
 
@@ -3009,9 +3040,7 @@ html.lm-page-leaving body {
       } catch (e) {
         console.error('[SYNC] Ошибка инициализации персонального таймера:', e);
       }
-      loadSavedTimer('cooking');
-      loadSavedTimer('workshop');
-      setActiveTimerType(activeTimerType, true);
+      loadSavedTimer();
       if (TIMER_ROW_ID) {
         await syncFromCloud();
         await pullSpeedupCooldownFromCloud();

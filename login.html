@@ -328,7 +328,7 @@ html.lm-page-leaving body {
 
       try {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: window.location.origin + '/reset-password.html'
+          redirectTo: 'https://reapers12.github.io/lamuerte.github.io/reset-password.html'
         });
         if (error) throw error;
         showSuccess('✅ Письмо с инструкцией отправлено на ' + email + '. Проверьте почту.');
