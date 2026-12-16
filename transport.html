@@ -307,6 +307,27 @@ html.lm-page-leaving body {
     @media(max-width:1050px){.garage-layout{grid-template-columns:minmax(0,1fr) 300px;gap:14px}}
     @media(max-width:800px){.garage-layout{grid-template-columns:1fr}.garage-sidebar{position:static}.garage-sidebar #adminFormWrap{display:grid;grid-template-columns:1fr 1fr}.garage-sidebar .history-panel{grid-column:1/-1}}
     @media(max-width:560px){.garage-sidebar #adminFormWrap{display:flex}.garage-overview{grid-template-columns:1fr 1fr}.garage-overview .garage-stat:first-child,.garage-overview .garage-stat:last-child{grid-column:auto}.fuel-breakdown-card{grid-column:1/-1}.fuel-breakdown-grid{gap:7px}.fuel-breakdown-item{font-size:.72rem;padding:6px}.fuel-breakdown-item.electro{width:calc(50% - 3px)}}
+
+    /* Full-width vehicle area with right-aligned garage management */
+    .garage-layout { display:block !important; }
+    .garage-main { width:100%; min-width:0; }
+    .cars-grid { width:100%; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); }
+    .garage-sidebar {
+      position:static !important;
+      width:min(100%, 390px);
+      margin:24px 0 0 auto;
+    }
+    .garage-sidebar #adminFormWrap { display:flex; flex-direction:column; gap:16px; }
+    .garage-sidebar .admin-panel { width:100%; }
+    @media(max-width:800px) {
+      .garage-sidebar { width:100%; margin:18px 0 0; }
+      .garage-sidebar #adminFormWrap { display:flex; }
+      .cars-grid { grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); }
+    }
+    @media(max-width:560px) {
+      .cars-grid { grid-template-columns:1fr; }
+    }
+
 </style>
 </head>
 <body>
