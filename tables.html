@@ -2598,6 +2598,16 @@ html.lm-page-leaving body {
               speedupCount: Number(row.speedup_count || 0),
               speedupSavedMs: Number(row.speedup_saved_ms || 0)
             };
+            if (!Number.isFinite(cloudTimer.endTime) || cloudTimer.endTime <= Date.now()) {
+              timersByType[type] = null;
+              localStorage.removeItem(timerStorageKeys[type]);
+              if (activeTimerType === type) {
+                currentTimer = null;
+                document.getElementById('timerWidget')?.classList.remove('active');
+              }
+              clearTimerFromCloud(type).catch(e => console.warn('[TIMER] Не удалось очистить завершённую realtime-запись:', e));
+              return;
+            }
             timersByType[type] = cloudTimer;
             localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloudTimer));
             if (activeTimerType === type) {
@@ -2630,7 +2640,17 @@ html.lm-page-leaving body {
             if (local && local.endTime > Date.now()) continue;
             continue;
           }
-          const changed = !local || local.name !== cloud.name || local.endTime !== cloud.endTime ||
+          if (!Number.isFinite(cloud.endTime) || cloud.endTime <= Date.now()) {
+            timersByType[type] = null;
+            localStorage.removeItem(timerStorageKeys[type]);
+            if (activeTimerType === type) {
+              currentTimer = null;
+              document.getElementById('timerWidget')?.classList.remove('active');
+            }
+            await clearTimerFromCloud(type).catch(e => console.warn('[TIMER] Не удалось очистить просроченную облачную запись:', e));
+            continue;
+          }
+          const changed = !local || local.name !== cloud.name || cloud.endTime !== local.endTime ||
             local.startTime !== cloud.startTime || local.duration !== cloud.duration;
           if (changed) {
             timersByType[type] = cloud;
@@ -2730,17 +2750,24 @@ html.lm-page-leaving body {
       if (!saved) { timersByType[type] = null; return; }
       try {
         const t = JSON.parse(saved);
-        if (t.endTime <= Date.now() - 5 * 60 * 1000) {
-          localStorage.removeItem(key); timersByType[type] = null; return;
-        }
         t.timerType = type;
+        if (!Number.isFinite(Number(t.endTime)) || Number(t.endTime) <= Date.now()) {
+          localStorage.removeItem(key);
+          timersByType[type] = null;
+          if (activeTimerType === type) {
+            currentTimer = null;
+            document.getElementById('timerWidget')?.classList.remove('active');
+          }
+          // Удаляем просроченную запись и из облака, чтобы она не вернулась после F5.
+          clearTimerFromCloud(type).catch(e => console.warn('[TIMER] Не удалось удалить завершённый таймер:', e));
+          return;
+        }
         timersByType[type] = t;
         if (activeTimerType === type) {
           currentTimer = t;
-          if (t.endTime <= Date.now()) showFinishedState(t.name);
-          else restoreTimerUI(t);
+          restoreTimerUI(t);
         }
-        if (t.endTime > Date.now()) startTimerTick(type);
+        startTimerTick(type);
       } catch (e) {
         console.error('Ошибка парсинга таймера', e);
         localStorage.removeItem(key); timersByType[type] = null;
@@ -2851,6 +2878,14 @@ html.lm-page-leaving body {
         }).catch(e => console.error("[PUSH] Finish notification failed", e));
       }
       try { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play(); } catch(e) {}
+
+      // После уведомления скрываем виджет: завершённый крафт не должен
+      // оставаться на экране с 00:00:00.
+      const finishedType = currentTimer?.timerType || activeTimerType;
+      const finishedWidget = document.getElementById('timerWidget');
+      if (finishedWidget && activeTimerType === finishedType) {
+        finishedWidget.classList.remove('active');
+      }
     }
 
     window.requestNotificationPermission = function() {
