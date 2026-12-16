@@ -225,6 +225,89 @@ html.lm-page-leaving body {
 
 </style>
   <link rel="stylesheet" href="header-layout.css?v=3">
+  <style>
+
+    /* ===== TRANSPORT PAGE REDESIGN ===== */
+    .page-hero { padding: 3.2rem 1.5rem 1.5rem; }
+    .page-hero h1 { letter-spacing: -.5px; }
+    .transport-shell { max-width: 1320px; margin: 0 auto; padding: 0 2rem 3rem; }
+    .garage-overview { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 22px; }
+    .fuel-breakdown-card { display:block; min-height:unset; }
+    .fuel-breakdown-title { display:flex;align-items:center;gap:10px;margin-bottom:9px;font-weight:700;font-size:.88rem;color:var(--text); }
+    .fuel-breakdown-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px; }
+    .fuel-breakdown-item { display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(128,128,128,.09);border:1px solid var(--border);font-size:.74rem;line-height:1.2; }
+    .garage-stat.fuel-breakdown-card .fuel-breakdown-item strong { color:var(--text);white-space:nowrap;font-size:.66rem !important;font-weight:600;line-height:1.15; }
+    .fuel-breakdown-item.electro { grid-column:1/-1;justify-self:center;width:calc(50% - 4px); }
+    .garage-stat { background:linear-gradient(145deg,rgba(192,57,43,.12),var(--panel) 62%); border:1px solid var(--border); border-radius:14px; padding:17px 19px; display:flex; align-items:center; gap:14px; min-height:88px; }
+    .garage-stat-icon { width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(192,57,43,.14);font-size:21px; }
+    .garage-stat strong { display:block;font-size:1.45rem;line-height:1.2;color:var(--text); }
+    .garage-stat span:last-child { color:var(--muted);font-size:.82rem; }
+    .garage-toolbar { display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px; }
+    .garage-search { flex:1 1 100%;position:relative; }
+    .garage-search input { width:100%;height:46px;padding:0 15px 0 42px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:inherit; }
+    .garage-search:before { content:'⌕';position:absolute;left:15px;top:5px;font-size:25px;color:var(--muted); }
+    .garage-filter { min-width:190px;height:46px;padding:0 13px;border:1px solid var(--border);border-radius:10px;background:var(--panel);color:var(--text);font:inherit; }
+    .garage-count { color:var(--muted);font-size:.85rem;margin-left:auto; }
+    .cars-grid { grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px; }
+    .car-card { border-radius:15px;box-shadow:0 8px 24px rgba(0,0,0,.12); }
+    .car-image-wrapper { height:205px;background:linear-gradient(135deg,#242424,#101010); }
+    .car-image { object-position:center; }
+    .car-card:hover .car-image { transform:scale(1.045);filter:brightness(.38); }
+    .car-info { display:block;padding:15px 16px 16px; }
+    .car-name { text-align:left;font-size:1.08rem;line-height:1.3;margin-bottom:12px; }
+    .car-meta { display:flex;gap:8px;flex-wrap:wrap; }
+    .car-chip { display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;background:rgba(128,128,128,.1);border:1px solid var(--border);color:var(--muted);font-size:.76rem;font-weight:700; }
+    .car-chip.rank { color:var(--gold); }
+    .car-chip.fuel { color:var(--blue); }
+    .car-overlay { background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.82)); }
+    .overlay-specs { max-width:245px; }
+    .admin-panel { margin-top:24px;padding:24px;border-radius:15px; }
+    .admin-panel h3 { margin-bottom:18px; }
+    .admin-toggle { display:flex;align-items:center;justify-content:space-between;width:100%;padding:15px 18px;border:1px solid rgba(192,57,43,.45);border-radius:12px;background:rgba(192,57,43,.08);color:var(--text);font:inherit;font-weight:800;cursor:pointer;text-align:left; }
+    .admin-toggle span:last-child { color:var(--accent);font-size:1.1rem; }
+    #adminFormWrap[hidden] { display:none !important; }
+    .history-panel { margin-top:16px; }
+    .history-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer; }
+    .history-heading h3 { margin:0; }
+    @media(max-width:700px) {
+      .transport-shell { padding:0 14px 28px; }
+      .page-hero { padding:2.2rem 1rem 1.2rem; }
+      .garage-overview { grid-template-columns:1fr 1fr;gap:9px; }
+      .fuel-breakdown-card { grid-column:auto; }
+      .fuel-breakdown-item.electro { width:calc(50% - 4px); }
+      .garage-stat { padding:12px;min-height:76px;gap:9px; }
+      .garage-stat-icon { width:36px;height:36px;font-size:18px; }
+      .garage-stat strong { font-size:1.2rem; }
+      .garage-filter { flex:1 1 140px;min-width:0; }
+      .garage-count { width:100%;margin-left:0; }
+      .cars-grid { grid-template-columns:1fr;gap:13px; }
+      .car-image-wrapper { height:190px; }
+      .admin-panel { padding:16px; }
+    }
+
+  
+    .garage-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+    .garage-main{min-width:0}
+    .garage-sidebar{position:sticky;top:88px;min-width:0;display:flex;flex-direction:column;gap:16px}
+    .garage-sidebar #adminFormWrap{display:flex;flex-direction:column;gap:16px}
+    .garage-sidebar .admin-panel{margin:0;padding:18px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+    .garage-sidebar .admin-panel h3{font-size:1.05rem;text-align:left;margin-bottom:15px}
+    .garage-sidebar .upload-grid{display:flex;flex-direction:column;gap:12px}
+    .garage-sidebar .form-group{margin-bottom:13px}
+    .garage-sidebar input,.garage-sidebar select{width:100%;min-width:0}
+    .garage-sidebar .btn-upload{width:100%;margin-top:8px}
+    .garage-sidebar .history-table{font-size:.78rem;min-width:0;width:100%}
+    .garage-sidebar .history-table th,.garage-sidebar .history-table td{padding:9px 6px}
+    .garage-sidebar .history-panel{overflow:hidden}
+    .garage-sidebar .history-panel h3:before{content:'◷  ';color:var(--accent)}
+    .garage-filter option{background:#171717;color:#eee}
+    .car-card{overflow:hidden}
+    .car-image-wrapper{height:185px}
+    .car-meta{margin-top:9px}
+    @media(max-width:1050px){.garage-layout{grid-template-columns:minmax(0,1fr) 300px;gap:14px}}
+    @media(max-width:800px){.garage-layout{grid-template-columns:1fr}.garage-sidebar{position:static}.garage-sidebar #adminFormWrap{display:grid;grid-template-columns:1fr 1fr}.garage-sidebar .history-panel{grid-column:1/-1}}
+    @media(max-width:560px){.garage-sidebar #adminFormWrap{display:flex}.garage-overview{grid-template-columns:1fr 1fr}.garage-overview .garage-stat:first-child,.garage-overview .garage-stat:last-child{grid-column:auto}.fuel-breakdown-card{grid-column:1/-1}.fuel-breakdown-grid{gap:7px}.fuel-breakdown-item{font-size:.72rem;padding:6px}.fuel-breakdown-item.electro{width:calc(50% - 3px)}}
+</style>
 </head>
 <body>
   <header>
@@ -255,68 +338,82 @@ html.lm-page-leaving body {
   </header>
 
   <section class="page-hero">
-    <h1>Транспорт <em>La Muerte</em></h1>
-    <p>Автопарк нашей семьи. Наведите мышку на машину, чтобы увидеть характеристики.</p>
+    <h1>Гараж <em>La Muerte</em></h1>
+    <p>Семейный автопарк — доступ, топливо и информация о каждом автомобиле в одном месте.</p>
   </section>
 
-  <div class="container">
+  <main class="transport-shell">
+    <section class="garage-toolbar" aria-label="Поиск и фильтры">
+      <div class="garage-search"><input id="carSearch" type="search" placeholder="Поиск по названию автомобиля..." autocomplete="off"></div>
+      <span class="garage-count" id="carsCount">Загрузка автопарка…</span>
+    </section>
+
+    <section class="garage-overview" aria-label="Статистика гаража">
+      <div class="garage-stat"><span class="garage-stat-icon">🚘</span><div><strong id="statCars">—</strong><span>Автомобилей в гараже</span></div></div>
+      <div class="garage-stat fuel-breakdown-card">
+        <div class="fuel-breakdown-title"><span class="garage-stat-icon">⛽</span><span>Автомобили по типу топлива</span></div>
+        <div class="fuel-breakdown-grid">
+          <div class="fuel-breakdown-item"><span>Regular</span><strong id="fuelCountRegular">0 машин</strong></div>
+          <div class="fuel-breakdown-item"><span>Plus</span><strong id="fuelCountPlus">0 машин</strong></div>
+          <div class="fuel-breakdown-item"><span>Premium</span><strong id="fuelCountPremium">0 машин</strong></div>
+          <div class="fuel-breakdown-item"><span>Diesel</span><strong id="fuelCountDiesel">0 машин</strong></div>
+          <div class="fuel-breakdown-item electro"><span>Electro</span><strong id="fuelCountElectro">0 машин</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="garage-layout">
+      <section class="garage-main">
+
     <div class="cars-grid" id="carsGrid">
-      <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка...</p>
+      <p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">Загрузка автопарка...</p>
     </div>
 
-    <div id="adminArea" style="display: none;">
-      <div class="admin-panel active">
-        <h3>Добавить транспорт в гараж</h3>
-        <div class="upload-grid">
-          <div class="form-group">
-            <label>Название машины</label>
-            <input type="text" id="carName" placeholder="Например: BMW M5 F90">
+    </section>
+    <aside class="garage-sidebar" id="adminArea" style="display: none;">
+      <div id="adminFormWrap">
+        <div class="admin-panel active">
+          <h3>Добавить транспорт в гараж</h3>
+          <div class="upload-grid">
+            <div class="form-group">
+              <label>Название машины</label>
+              <input type="text" id="carName" placeholder="Например: BMW M5 F90">
+            </div>
+            <div class="form-group">
+              <label>Топливо</label>
+              <select id="carFuel">
+                <option value="" disabled selected>Выберите топливо...</option>
+                <option value="Regular">Regular</option><option value="Plus">Plus</option><option value="Premium">Premium</option><option value="Diesel">Diesel</option><option value="Electro">Electro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Доступно с ранга</label>
+              <select id="carRank">
+                <option value="" disabled selected>Выберите ранг...</option>
+                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Глава семьи</option>
+              </select>
+            </div>
           </div>
           <div class="form-group">
-            <label>Топливо</label>
-            <select id="carFuel">
-              <option value="" disabled selected>Выберите топливо...</option>
-              <option value="Regular">Regular</option>
-              <option value="Plus">Plus</option>
-              <option value="Premium">Premium</option>
-              <option value="Diesel">Diesel</option>
-              <option value="Electro">Electro</option>
-            </select>
+            <label>Фотография машины (с компьютера)</label>
+            <input type="file" id="carImage" accept="image/*">
           </div>
-          <div class="form-group">
-            <label>Доступно с ранга</label>
-            <select id="carRank">
-              <option value="" disabled selected>Выберите ранг...</option>
-              <option value="1">1 ранг — Новичок</option>
-              <option value="2">2 ранг — Стажер</option>
-              <option value="3">3 ранг — Кровь семьи</option>
-              <option value="4">4 ранг — Доверенный</option>
-              <option value="5">5 ранг — Глава семьи</option>
-            </select>
-          </div>
+          <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
         </div>
-        <div class="form-group">
-          <label>Фотография машины (с компьютера)</label>
-          <input type="file" id="carImage" accept="image/*">
-        </div>
-        <button class="btn-upload" id="uploadBtn" onclick="uploadCar()">Загрузить машину</button>
-      </div>
 
-      <div class="admin-panel history-panel active">
-        <h3>История удалений</h3>
-        <div style="overflow-x: auto;">
-          <table class="history-table">
-            <thead>
-              <tr><th>Дата</th><th>Админ</th><th>Удаленная машина</th></tr>
-            </thead>
-            <tbody id="deleteHistoryBody">
-              <tr><td colspan="3" style="text-align: center; color: var(--muted);">Загрузка...</td></tr>
-            </tbody>
-          </table>
+        <div class="admin-panel history-panel active">
+          <h3>История удалений</h3>
+          <div style="overflow-x: auto;">
+            <table class="history-table">
+              <thead><tr><th>Дата</th><th>Админ</th><th>Удалённая машина</th></tr></thead>
+              <tbody id="deleteHistoryBody"><tr><td colspan="3" style="text-align: center; color: var(--muted);">Загрузка...</td></tr></tbody>
+            </table>
+          </div>
         </div>
       </div>
+    </aside>
     </div>
-  </div>
+  </main>
 
   <div class="toast-container" id="toastContainer"></div>
 
@@ -328,6 +425,10 @@ html.lm-page-leaving body {
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    ['carSearch','fuelFilter'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'carSearch' ? 'input' : 'change', renderCars);
     });
 
     window.goToProfile = async function(e) {
@@ -364,35 +465,78 @@ html.lm-page-leaving body {
       loadCars();
     }
 
+    let allCars = [];
+    const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Глава семьи' };
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
     async function loadCars() {
       const grid = document.getElementById('carsGrid');
       const { data: cars, error } = await supabase.from('cars').select('*').order('min_rank', { ascending: true });
+      if (error) { grid.innerHTML = '<p style="color: var(--accent); text-align: center; grid-column: 1 / -1;">Не удалось загрузить автопарк. Попробуйте обновить страницу.</p>'; return; }
+      allCars = cars || [];
+      updateGarageStats();
+      renderCars();
+      if (isAdmin) loadDeleteHistory();
+    }
 
-      if (error) { grid.innerHTML = '<p style="color: var(--accent); text-align: center; grid-column: 1 / -1;">Ошибка загрузки.</p>'; return; }
-      if (cars.length === 0) { grid.innerHTML = '<p style="color: var(--muted); text-align: center; grid-column: 1 / -1;">В гараже пока нет машин.</p>'; return; }
+    function updateGarageStats() {
+      document.getElementById('statCars').textContent = allCars.length;
+      const fuelCounts = { Regular: 0, Plus: 0, Premium: 0, Diesel: 0, Electro: 0 };
+      allCars.forEach(car => { const fuel = String(car.fuel || '').trim(); if (Object.prototype.hasOwnProperty.call(fuelCounts, fuel)) fuelCounts[fuel]++; });
+      Object.entries(fuelCounts).forEach(([fuel, count]) => { const node = document.getElementById(`fuelCount${fuel}`); if (node) node.textContent = `${count} ${count === 1 ? 'машина' : count >= 2 && count <= 4 ? 'машины' : 'машин'}`; });
+      const fuelSelect = document.getElementById('fuelFilter');
+      const selectedFuel = fuelSelect.value;
+      const counts = allCars.reduce((acc, car) => { if (car.fuel) acc[car.fuel] = (acc[car.fuel] || 0) + 1; return acc; }, {});
+      [...fuelSelect.options].forEach(option => { const count = option.value ? (counts[option.value] || 0) : allCars.length; option.textContent = option.value ? `${option.value} — ${count} машин` : `Все виды топлива — ${count} машин`; });
+      fuelSelect.value = selectedFuel;
+    }
 
-      const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Глава семьи' };
+    function renderCars() {
+      const grid = document.getElementById('carsGrid');
+      const query = (document.getElementById('carSearch')?.value || '').trim().toLowerCase();
+      
+      const cars = allCars.filter(car =>
+        (!query || String(car.name || '').toLowerCase().includes(query)) &&
+        (!fuel || car.fuel === fuel)
+      );
+      document.getElementById('carsCount').textContent = `Показано ${cars.length} из ${allCars.length}`;
+      if (!allCars.length) {
+        grid.innerHTML = '<div class="empty-garage" style="grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)"><div style="font-size:38px;margin-bottom:10px">🚘</div><strong style="color:var(--text)">Гараж пока пуст</strong><p>Когда транспорт добавят, он появится здесь.</p></div>';
+        return;
+      }
+      if (!cars.length) {
+        grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1;padding:30px">По вашему запросу ничего не найдено.</p>';
+        return;
+      }
       grid.innerHTML = '';
       cars.forEach(car => {
-        const card = document.createElement('div');
+        const card = document.createElement('article');
         card.className = 'car-card';
-        const rankText = rankTitles[car.min_rank] || car.min_rank;
+        const rankText = rankTitles[car.min_rank] || `${car.min_rank || '—'} ранг`;
+        const name = escapeHTML(car.name);
+        const fuelText = escapeHTML(car.fuel || 'Не указано');
+        const image = escapeHTML(car.image_url || '');
         card.innerHTML = `
           <div class="car-image-wrapper">
-            <img src="${car.image_url}" class="car-image" alt="${car.name}">
+            <img src="${image}" class="car-image" alt="${name}" loading="lazy">
             <div class="car-overlay">
               <div class="overlay-specs">
-                <div class="overlay-row"><span class="overlay-label">⛽ Топливо</span><span class="overlay-value fuel">${car.fuel || '—'}</span></div>
-                <div class="overlay-row"><span class="overlay-label">🏅 Доступ</span><span class="overlay-value rank">${car.min_rank} р. (${rankText})</span></div>
+                <div class="overlay-row"><span class="overlay-label">⛽ Топливо</span><span class="overlay-value fuel">${fuelText}</span></div>
+                <div class="overlay-row"><span class="overlay-label">🏅 Доступ</span><span class="overlay-value rank">${escapeHTML(car.min_rank)} р. (${escapeHTML(rankText)})</span></div>
               </div>
-              <button class="btn-delete-hover" onclick="deleteCar('${car.id}', '${car.image_url}', '${car.name}')">✖ Удалить</button>
+              ${isAdmin ? '<button class="btn-delete-hover" type="button">✖ Удалить</button>' : ''}
             </div>
           </div>
-          <div class="car-info"><div class="car-name">${car.name}</div></div>
-        `;
+          <div class="car-info">
+            <div class="car-name">${name}</div>
+            <div class="car-meta">
+              <span class="car-chip fuel">⛽ ${fuelText}</span>
+              <span class="car-chip rank">🏅 С ${escapeHTML(car.min_rank)} ранга</span>
+            </div>
+          </div>`;
+        if (isAdmin) card.querySelector('.btn-delete-hover').addEventListener('click', () => window.deleteCar(car.id, car.image_url, car.name));
         grid.appendChild(card);
       });
-      if (isAdmin) loadDeleteHistory();
     }
 
     async function loadDeleteHistory() {
