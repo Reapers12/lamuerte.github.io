@@ -427,9 +427,7 @@ html.lm-page-leaving body {
       localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
     });
 
-    ['carSearch','fuelFilter'].forEach(id => {
-      document.getElementById(id).addEventListener(id === 'carSearch' ? 'input' : 'change', renderCars);
-    });
+    document.getElementById('carSearch').addEventListener('input', renderCars);
 
     window.goToProfile = async function(e) {
       if (e) e.preventDefault();
@@ -484,11 +482,6 @@ html.lm-page-leaving body {
       const fuelCounts = { Regular: 0, Plus: 0, Premium: 0, Diesel: 0, Electro: 0 };
       allCars.forEach(car => { const fuel = String(car.fuel || '').trim(); if (Object.prototype.hasOwnProperty.call(fuelCounts, fuel)) fuelCounts[fuel]++; });
       Object.entries(fuelCounts).forEach(([fuel, count]) => { const node = document.getElementById(`fuelCount${fuel}`); if (node) node.textContent = `${count} ${count === 1 ? 'машина' : count >= 2 && count <= 4 ? 'машины' : 'машин'}`; });
-      const fuelSelect = document.getElementById('fuelFilter');
-      const selectedFuel = fuelSelect.value;
-      const counts = allCars.reduce((acc, car) => { if (car.fuel) acc[car.fuel] = (acc[car.fuel] || 0) + 1; return acc; }, {});
-      [...fuelSelect.options].forEach(option => { const count = option.value ? (counts[option.value] || 0) : allCars.length; option.textContent = option.value ? `${option.value} — ${count} машин` : `Все виды топлива — ${count} машин`; });
-      fuelSelect.value = selectedFuel;
     }
 
     function renderCars() {
@@ -496,8 +489,7 @@ html.lm-page-leaving body {
       const query = (document.getElementById('carSearch')?.value || '').trim().toLowerCase();
       
       const cars = allCars.filter(car =>
-        (!query || String(car.name || '').toLowerCase().includes(query)) &&
-        (!fuel || car.fuel === fuel)
+        !query || String(car.name || '').toLowerCase().includes(query)
       );
       document.getElementById('carsCount').textContent = `Показано ${cars.length} из ${allCars.length}`;
       if (!allCars.length) {
