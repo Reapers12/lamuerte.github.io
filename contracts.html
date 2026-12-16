@@ -319,7 +319,53 @@ html.lm-page-leaving body {
       .contracts-total { text-align:left; }
     }
 
-  </style>
+  
+    /* Updated payout request dialog */
+    .modal-content {
+      max-width: 720px; padding: 2rem; border-radius: 16px;
+      border-left: 3px solid var(--accent);
+    }
+    .modal-content h2 { font-size:1.55rem; letter-spacing:-.3px; }
+    .modal-content > p { margin-bottom:1.35rem !important; }
+    #payoutForm {
+      display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+      column-gap:16px; row-gap:0;
+    }
+    #payoutForm .form-group { margin-bottom: .95rem; min-width:0; }
+    #payoutForm .form-group:nth-of-type(1),
+    #payoutForm .form-group:nth-of-type(2),
+    #payoutForm .form-group:nth-of-type(3),
+    #payoutForm .form-group:nth-of-type(4),
+    #payoutForm .form-group:nth-of-type(5),
+    #payoutForm .form-group:nth-of-type(6),
+    #payoutForm .form-group:nth-of-type(7) { grid-column:span 1; }
+    #payoutForm .form-group:nth-of-type(8),
+    #payoutForm .modal-submit,
+    #payoutForm .status-msg { grid-column:1/-1; }
+    #payoutForm .form-group input,
+    #payoutForm .form-group select,
+    #payoutForm .form-group textarea {
+      min-height:46px; border-radius:9px; padding:.75rem .85rem;
+    }
+    #payoutForm .form-group textarea { min-height:92px; }
+    #payoutForm .form-group label { font-size:.82rem; letter-spacing:.1px; }
+    #payoutForm .modal-submit { margin-top:.25rem; border-radius:9px; min-height:49px; }
+    #payoutForm .qty-group.visible {
+      padding:12px; border:1px solid rgba(192,57,43,.35);
+      border-radius:10px; background:rgba(192,57,43,.055);
+    }
+    #payoutForm .qty-group.visible input { font-weight:700; }
+    @media(max-width:640px) {
+      .modal-overlay { padding:12px; align-items:center; }
+      .modal-content { max-width:100%; padding:1.35rem; max-height:94vh; }
+      #payoutForm { grid-template-columns:1fr; }
+      #payoutForm .form-group,
+      #payoutForm .form-group:nth-of-type(n),
+      #payoutForm .modal-submit,
+      #payoutForm .status-msg { grid-column:1/-1; }
+    }
+
+</style>
 </head>
 <body>
   <header>
@@ -396,12 +442,12 @@ html.lm-page-leaving body {
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Шампиньоны</span></div><span class="contract-payment">95.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Мухоморы</span></div><span class="contract-payment">140.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Вёшенки</span></div><span class="contract-payment">110.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подболотники</span></div><span class="contract-payment">170.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Гипсизигусы</span></div><span class="contract-payment">130.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подберёзовики</span></div><span class="contract-payment">200.000$</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Шампиньоны</span></div><span class="contract-payment">82,6 $/шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Мухоморы</span></div><span class="contract-payment">121,7 $/шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Вёшанки</span></div><span class="contract-payment">95,6 $/шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подболотники</span></div><span class="contract-payment">147,8 $/шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Гипсизикусы</span></div><span class="contract-payment">113,0 $/шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подберезовики</span></div><span class="contract-payment">173,9 $/шт.</span></div>
         </div>
       </div>
     </div>
@@ -588,12 +634,12 @@ html.lm-page-leaving body {
           </select>
         </div>
         <div class="form-group qty-group" id="qtyGroup">
-          <label>Количество (шт.)</label>
+          <label id="quantityLabel">Количество грибов (шт.)</label>
           <input type="number" id="quantity" min="1" value="1" oninput="calculateTotal()">
         </div>
         <div class="form-group">
           <label>Сумма к выплате (автоматически)</label>
-          <input type="number" id="reward" placeholder="Выберите ресурс выше" readonly>
+          <input type="number" id="reward" type="number" step="0.1" placeholder="Выберите ресурс выше" readonly>
         </div>
         <div class="form-group">
           <label>Ссылка на скриншот</label>
@@ -739,9 +785,9 @@ html.lm-page-leaving body {
         { name: 'Серебро', price: 25000 }, { name: 'Железо', price: 25000 }
       ],
       'Грибы': [
-        { name: 'Шампиньоны', price: 95000 }, { name: 'Мухоморы', price: 140000 },
-        { name: 'Вёшенки', price: 110000 }, { name: 'Подболотники', price: 170000 },
-        { name: 'Гипсизигусы', price: 130000 }, { name: 'Подберёзовики', price: 200000 }
+        { name: 'Шампиньоны', price: 82.6 }, { name: 'Вёшанки', price: 95.6 },
+        { name: 'Гипсизикусы', price: 113.0 }, { name: 'Мухоморы', price: 121.7 },
+        { name: 'Подболотники', price: 147.8 }, { name: 'Подберезовики', price: 173.9 }
       ],
       'Дерево': [
         { name: 'Дуб', price: 173000 }, { name: 'Сосна', price: 140000 },
@@ -779,7 +825,7 @@ html.lm-page-leaving body {
       items.forEach(item => {
         const opt = document.createElement('option');
         opt.value = item.name;
-        opt.textContent = `${item.name} (${item.price.toLocaleString('ru-RU')}$)`;
+        opt.textContent = `${item.name} (${item.price.toLocaleString('ru-RU', { minimumFractionDigits: Number.isInteger(item.price) ? 0 : 1, maximumFractionDigits: 1 })} $/шт.)`;
         opt.dataset.price = item.price;
         if (item.unit) opt.dataset.unit = "true";
         resSelect.appendChild(opt);
@@ -794,10 +840,18 @@ html.lm-page-leaving body {
       const selectedOption = resSelect.options[resSelect.selectedIndex];
       currentBasePrice = parseInt(selectedOption.getAttribute('data-price')) || 0;
       const isUnit = selectedOption.getAttribute('data-unit') === 'true';
+      const isMushroom = document.getElementById('categorySelect').value === 'Грибы';
       const qtyGroup = document.getElementById('qtyGroup');
       const qtyInput = document.getElementById('quantity');
-      if (isUnit) { qtyGroup.classList.add('visible'); qtyInput.value = 1; }
-      else { qtyGroup.classList.remove('visible'); qtyInput.value = 1; }
+      const qtyLabel = document.getElementById('quantityLabel');
+      if (isUnit || isMushroom) {
+        qtyGroup.classList.add('visible');
+        qtyInput.value = 1;
+        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт.)' : 'Количество (шт.)';
+      } else {
+        qtyGroup.classList.remove('visible');
+        qtyInput.value = 1;
+      }
       calculateTotal();
     };
 
@@ -806,7 +860,7 @@ html.lm-page-leaving body {
       let qty = parseInt(qtyInput.value) || 1;
       if (qty < 1) qty = 1;
       const total = currentBasePrice * qty;
-      document.getElementById('reward').value = total || '';
+      document.getElementById('reward').value = total ? total.toFixed(1) : '';
     };
 
     document.getElementById('payoutForm').addEventListener('submit', async function(e) {
@@ -816,7 +870,7 @@ html.lm-page-leaving body {
       const nickname = document.getElementById('nickname').value.trim();
       const category = document.getElementById('categorySelect').value;
       const resource = document.getElementById('resourceSelect').value;
-      const reward = parseInt(document.getElementById('reward').value);
+      const reward = parseFloat(document.getElementById('reward').value);
       const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
       const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value) : 1;
       const screenshot = document.getElementById('screenshot').value.trim();
