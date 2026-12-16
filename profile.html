@@ -533,7 +533,7 @@
           <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
           <div id="historyContent" style="display: none; overflow-x: auto; -webkit-overflow-scrolling: touch;">
             <table class="history-table">
-              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th><th style="text-align:center;">Действия</th></tr></thead>
+              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th></tr></thead>
               <tbody id="historyTableBody"></tbody>
             </table>
           </div>
@@ -2116,12 +2116,7 @@ loadQuickAddSettings(currentUser);
           let sc = 'status-pending', st = 'В ожидании';
           if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
           else if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
-          let actionsHtml = '—';
-          const isProcessed = req.status === 'approved' || req.status === 'rejected';
-          if (isAdmin && !isProcessed) {
-            actionsHtml = `<div style="display:flex; gap:0.3rem; justify-content:center;"><button type="button" onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--green); margin:0;" title="Одобрить">✅</button><button type="button" onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--accent); margin:0;" title="Отклонить">❌</button></div>`;
-          }
-          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td><td style="text-align:center;">${actionsHtml}</td>`;
+          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td>`;
           tbody.appendChild(tr);
         });
       } catch (err) { console.error(err); loader.textContent = '❌ Ошибка: ' + (err.message || ''); }
