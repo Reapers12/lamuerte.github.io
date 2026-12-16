@@ -171,6 +171,74 @@
     @media (max-width: 500px) {
       .auth-card { padding: 1.75rem 1.25rem; }
     }
+  
+    /* La Muerte: custom email prompt for password recovery */
+    .lm-email-modal {
+      position: fixed; inset: 0; z-index: 9999;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(0,0,0,.78);
+      backdrop-filter: blur(5px);
+    }
+    .lm-email-modal.active { display: flex; }
+    .lm-email-dialog {
+      width: min(100%, 430px); padding: 26px 25px 22px;
+      background: #111; color: #eee; border: 1px solid #303030;
+      border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.65);
+      position: relative; animation: lmModalIn .18s ease-out;
+    }
+    .lm-email-dialog::before {
+      content: ""; position: absolute; left: 0; top: 16px; bottom: 16px;
+      width: 3px; border-radius: 0 3px 3px 0; background: #bd382e;
+    }
+    @keyframes lmModalIn {
+      from { opacity: 0; transform: translateY(8px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lm-email-title {
+      margin: 0 0 12px; text-align: center; color: #f2f2f2;
+      font-size: 19px; line-height: 1.35; font-weight: 800;
+    }
+    .lm-email-description {
+      margin: 0 0 17px; text-align: center; color: #999;
+      font-size: 13px; line-height: 1.45;
+    }
+    .lm-email-input {
+      display: block; width: 100%; height: 45px; padding: 0 13px;
+      border-radius: 9px; border: 1px solid #363636; outline: none;
+      background: #090909; color: #f5f5f5; font: inherit; font-size: 14px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .lm-email-input:focus {
+      border-color: #bd382e; box-shadow: 0 0 0 2px rgba(189,56,46,.18);
+    }
+    .lm-email-input.invalid { border-color: #e05249; }
+    .lm-email-error {
+      min-height: 18px; margin: 7px 2px 0; color: #ff9a92;
+      font-size: 12px; line-height: 1.35;
+    }
+    .lm-email-actions {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;
+    }
+    .lm-email-actions button {
+      min-width: 126px; min-height: 43px; padding: 10px 16px;
+      border-radius: 9px; border: 1px solid #383838;
+      color: #eee; background: #171717; font: 700 13px 'Overpass', sans-serif;
+      cursor: pointer; transition: background .15s, border-color .15s, transform .15s;
+    }
+    .lm-email-actions button:hover { background: #242424; border-color: #555; }
+    .lm-email-actions .lm-email-confirm {
+      background: #bd382e; border-color: #bd382e; color: #fff;
+    }
+    .lm-email-actions .lm-email-confirm:hover { background: #d04438; border-color: #d04438; }
+    .lm-email-actions button:focus-visible {
+      outline: 2px solid #e6b24a; outline-offset: 3px;
+    }
+    .lm-email-actions button:disabled { opacity: .55; cursor: wait; }
+    @media (max-width: 480px) {
+      .lm-email-dialog { padding: 23px 19px 19px; }
+      .lm-email-actions button { min-width: 0; flex: 1; }
+    }
+
   </style>
 
 <style>
@@ -228,6 +296,26 @@ html.lm-page-leaving body {
       <a href="#" onclick="showResetPassword(event)">Забыли пароль?</a>
       <a href="register.html">Нет аккаунта? Регистрация</a>
     </div>
+  </div>
+
+
+  <div class="lm-email-modal" id="resetEmailModal" aria-hidden="true">
+    <section class="lm-email-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="resetEmailTitle" aria-describedby="resetEmailDescription">
+      <h2 class="lm-email-title" id="resetEmailTitle">Восстановление пароля</h2>
+      <p class="lm-email-description" id="resetEmailDescription">
+        Введите E-Mail, на который зарегистрирован аккаунт.
+      </p>
+      <form id="resetEmailForm" novalidate>
+        <input class="lm-email-input" id="resetEmailInput" type="email"
+          inputmode="email" autocomplete="email" placeholder="Введите E-Mail" required>
+        <div class="lm-email-error" id="resetEmailError" aria-live="polite"></div>
+        <div class="lm-email-actions">
+          <button type="button" id="resetEmailCancel">Отменить</button>
+          <button type="submit" class="lm-email-confirm" id="resetEmailConfirm">Подтвердить</button>
+        </div>
+      </form>
+    </section>
   </div>
 
   <script type="module">
@@ -317,15 +405,74 @@ html.lm-page-leaving body {
     });
 
     // === Восстановление пароля ===
+    const resetEmailModal = document.getElementById('resetEmailModal');
+    const resetEmailForm = document.getElementById('resetEmailForm');
+    const resetEmailInput = document.getElementById('resetEmailInput');
+    const resetEmailError = document.getElementById('resetEmailError');
+    const resetEmailConfirm = document.getElementById('resetEmailConfirm');
+    const resetEmailCancel = document.getElementById('resetEmailCancel');
+
+    function closeResetEmailModal() {
+      resetEmailModal.classList.remove('active');
+      resetEmailModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      resetEmailError.textContent = '';
+      resetEmailInput.classList.remove('invalid');
+    }
+
+    function askForResetEmail() {
+      return new Promise(resolve => {
+        resetEmailInput.value = document.getElementById('email').value.trim();
+        resetEmailError.textContent = '';
+        resetEmailInput.classList.remove('invalid');
+        resetEmailModal.classList.add('active');
+        resetEmailModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => resetEmailInput.focus(), 30);
+
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          resetEmailForm.removeEventListener('submit', onSubmit);
+          resetEmailCancel.removeEventListener('click', onCancel);
+          resetEmailModal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKeydown);
+          closeResetEmailModal();
+          resolve(value);
+        };
+        const onCancel = () => finish(null);
+        const onBackdrop = event => {
+          if (event.target === resetEmailModal) finish(null);
+        };
+        const onKeydown = event => {
+          if (event.key === 'Escape') finish(null);
+        };
+        const onSubmit = event => {
+          event.preventDefault();
+          const email = resetEmailInput.value.trim();
+          if (!validateEmail(email)) {
+            resetEmailInput.classList.add('invalid');
+            resetEmailError.textContent = 'Введите корректный E-Mail.';
+            resetEmailInput.focus();
+            return;
+          }
+          finish(email);
+        };
+
+        resetEmailForm.addEventListener('submit', onSubmit);
+        resetEmailCancel.addEventListener('click', onCancel);
+        resetEmailModal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKeydown);
+      });
+    }
+
     window.showResetPassword = async function(e) {
       if (e) e.preventDefault();
-      const email = prompt('Введите email, на который зарегистрирован аккаунт:');
+      const email = await askForResetEmail();
       if (!email) return;
-      if (!validateEmail(email)) {
-        showError('Введите корректный email.');
-        return;
-      }
 
+      clearMessages();
       try {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: 'https://reapers12.github.io/lamuerte.github.io/reset-password.html'
