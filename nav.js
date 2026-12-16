@@ -124,7 +124,7 @@
         display: flex !important;
         align-items: center;
         justify-content: flex-start;
-        gap: 10px;
+        gap: 2px !important;
         width: 100% !important;
         min-width: 0;
       }
@@ -136,6 +136,7 @@
       #siteHeader .header-right > nav > .profile-btn {
         margin-left: auto !important;
         margin-right: 0 !important;
+        padding-right: .9rem !important;
         flex: 0 0 auto;
       }
 
@@ -148,12 +149,12 @@
         position: relative;
         display: inline-flex;
         align-items: center;
-        margin: 0 6px;
+        margin: 0 !important;
       }
 
       .lm-notification-button {
         position: relative;
-        width: 40px;
+        width: 34px;
         height: 40px;
         display: inline-flex;
         align-items: center;
