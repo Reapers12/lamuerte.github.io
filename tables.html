@@ -2426,7 +2426,25 @@ html.lm-page-leaving body {
     }
 
     const WORKSHOP_TIMER_NAMES = ['п.с.с.и 1 уровня','серверная система 1 уровня','шифратор связи 1 уровня','турбо декодер','программатор эбу','куски рыбы','почки буйвола','мясо лобстера','пеллетсы','поппер-лягушка','колеблющаяся блесна','узкая блесна','тритон','свимбэйт','вертушка-пуля','промышленные металлы','обработанная древесина','отмычка','мука','п.с.с.и 2 уровня','серверная система 2 уровня','шифратор связи 2 уровня','термитная установка','глушилка gps сигнала','радар-детектор','базовый подсак','усиленный подсак','сверхпрочный подсак','профессиональный подсак','кусачки','п.с.с.и 3 уровня','серверная система 3 уровня','шифратор связи 3 уровня','сталь','стальная кирка','стальной топор','стальной нож грибника','стальная лейка фермера','набор опытного взломщика','рецепт "шамана"'];
-    function inferTimerType(name) { return WORKSHOP_TIMER_NAMES.includes(String(name || '').toLowerCase()) ? 'workshop' : 'cooking'; }
+    function inferTimerType(name) {
+      // Название из локального таймера/облака может содержать количество,
+      // дополнительные пробелы или суффикс. Сравниваем нормализованное имя
+      // по вхождению, а не только через строгое совпадение массива.
+      const normalized = String(name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[×x]\s*\d+\s*(шт\.?|ед\.?|крафт(а|ов)?)?/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const workshopNames = WORKSHOP_TIMER_NAMES.map(value =>
+        String(value).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim()
+      );
+
+      return workshopNames.some(value =>
+        normalized === value || normalized.startsWith(value + ' ') || normalized.includes(value)
+      ) ? 'workshop' : 'cooking';
+    }
 
     async function pullTimerFromCloud() {
       if (!supabaseClient || !TIMER_ROW_ID) return null;
