@@ -1705,7 +1705,7 @@ html.lm-page-leaving body {
           <div class="timer-dish-img" id="timerDishImg">🍲</div>
           <div>
             <div class="timer-dish-name" id="timerDishName">Название</div>
-            <div class="timer-dish-sub" id="timerDishSub">Кухня 1 ур.</div>
+            <div class="timer-dish-sub" id="timerDishSub" hidden></div>
           </div>
         </div>
         <div class="timer-status-badge" id="timerStatus">Активен</div>
@@ -2667,6 +2667,13 @@ html.lm-page-leaving body {
       }
     }
 
+    function updateTimerModeControls(timer) {
+      const sub = document.getElementById('timerDishSub');
+      if (sub) { sub.textContent = ''; sub.hidden = true; }
+      const controls = document.getElementById('speedupBlock');
+      if (controls) controls.style.display = timer?.timerType === 'workshop' ? 'none' : '';
+    }
+
     function restoreTimerUI(timer) {
       currentTimer = timer;
       updateSpeedupStatsUI();
@@ -2675,8 +2682,10 @@ html.lm-page-leaving body {
       widget.classList.remove('collapsed');
       document.getElementById('timerWidgetTitle').textContent = timer.name;
       document.getElementById('timerDishName').textContent = timer.name;
+      document.getElementById('timerDishImg').textContent = timer.timerType === 'workshop' ? '🔧' : '🍲';
       document.getElementById('timerDisplay').classList.remove('finished');
       document.getElementById('timerStatus').textContent = 'Активен';
+      updateTimerModeControls(timer);
       updateTimerDisplay();
       updateSpeedupCooldownUI();
       if (typeof window.syncTimerWidgetTabVisibility === 'function') window.syncTimerWidgetTabVisibility();
@@ -2733,6 +2742,7 @@ html.lm-page-leaving body {
     }
 
     function showFinishedState(name) {
+      updateTimerModeControls(currentTimer);
       document.getElementById('timerStatus').textContent = 'Готово';
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerWidgetTitle').textContent = name;
