@@ -589,11 +589,6 @@ html.lm-page-leaving body {
           <div class="job-row"><span class="label">💎 Majestic Premium</span><span class="value premium">26.725$ – 30.475$</span></div>
           <div class="job-row"><span class="label">⏰ Cooldown</span><span class="value cd">2 часа</span></div>
         </div>
-        <div class="job-card">
-          <div class="job-title"><span class="icon">🏠</span><span>Оплата налога за дом</span></div>
-          <div class="job-row"><span class="label">💰 Стоимость</span><span class="value">150 MC</span></div>
-          <div class="job-row"><span class="label">💵 Выплата</span><span class="value gold">35.000$</span></div>
-        </div>
       </div>
     </div>
   </section>
@@ -790,8 +785,8 @@ html.lm-page-leaving body {
         { name: 'Подболотники', price: 147.8 }, { name: 'Подберезовики', price: 173.9 }
       ],
       'Дерево': [
-        { name: 'Дуб', price: 173000 }, { name: 'Сосна', price: 140000 },
-        { name: 'Берёза', price: 210000 }
+        { name: 'Сосна', price: 186.6 }, { name: 'Дуб', price: 230.6 },
+        { name: 'Берёза', price: 280.0 }
       ],
       'Ферма': [
         { name: 'Апельсины', price: 88500 }, { name: 'Пшеница', price: 102000 },
@@ -840,15 +835,17 @@ html.lm-page-leaving body {
       const selectedOption = resSelect.options[resSelect.selectedIndex];
       currentBasePrice = parseFloat(selectedOption.getAttribute('data-price')) || 0;
       const isUnit = selectedOption.getAttribute('data-unit') === 'true';
-      const isMushroom = document.getElementById('categorySelect').value === 'Грибы';
+      const selectedCategory = document.getElementById('categorySelect').value;
+      const isMushroom = selectedCategory === 'Грибы';
+      const isTree = selectedCategory === 'Дерево';
       const qtyGroup = document.getElementById('qtyGroup');
       const qtyInput = document.getElementById('quantity');
       const qtyLabel = document.getElementById('quantityLabel');
-      if (isUnit || isMushroom) {
+      if (isUnit || isMushroom || isTree) {
         qtyGroup.classList.add('visible');
         qtyInput.value = 1;
-        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : 'Количество (шт.)';
-        qtyInput.max = isMushroom ? '1150' : '';
+        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : (isTree ? 'Количество дерева (шт., максимум 750)' : 'Количество (шт.)');
+        qtyInput.max = isMushroom ? '1150' : (isTree ? '750' : '');
       } else {
         qtyGroup.classList.remove('visible');
         qtyInput.value = 1;
@@ -860,8 +857,10 @@ html.lm-page-leaving body {
     window.calculateTotal = function() {
       const qtyInput = document.getElementById('quantity');
       let qty = parseInt(qtyInput.value, 10) || 1;
-      const isMushroom = document.getElementById('categorySelect').value === 'Грибы';
-      const maxQty = isMushroom ? 1150 : Infinity;
+      const selectedCategory = document.getElementById('categorySelect').value;
+      const isMushroom = selectedCategory === 'Грибы';
+      const isTree = selectedCategory === 'Дерево';
+      const maxQty = isMushroom ? 1150 : (isTree ? 750 : Infinity);
       qty = Math.max(1, Math.min(qty, maxQty));
       qtyInput.value = qty;
       const total = currentBasePrice * qty;
@@ -878,8 +877,11 @@ html.lm-page-leaving body {
       const reward = parseFloat(document.getElementById('reward').value);
       const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
       const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value, 10) : 1;
-      if (category === 'Грибы' && (!Number.isInteger(qty) || qty < 1 || qty > 1150)) {
-        statusMsg.textContent = 'Максимальное количество грибов в одной заявке — 1 150 шт.';
+      if ((category === 'Грибы' && (!Number.isInteger(qty) || qty < 1 || qty > 1150)) ||
+          (category === 'Дерево' && (!Number.isInteger(qty) || qty < 1 || qty > 750))) {
+        statusMsg.textContent = category === 'Грибы'
+          ? 'Максимальное количество грибов в одной заявке — 1 150 шт.'
+          : 'Максимальное количество дерева в одной заявке — 750 шт.';
         statusMsg.className = 'status-msg error';
         statusMsg.style.display = 'block';
         return;
