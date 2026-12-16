@@ -2754,8 +2754,8 @@ html.lm-page-leaving body {
 
       if ("Notification" in window && Notification.permission === "granted") {
         const isWorkshop = currentTimer?.timerType === 'workshop';
-        const noticeTitle = isWorkshop ? '🛠️ Крафт готов!' : '🍲 Блюдо готово!';
-        const noticeBody = isWorkshop ? `Крафт «${name}» завершён!` : `Ваше блюдо «${name}» приготовилось!`;
+        const noticeTitle = isWorkshop ? '🔧 Изготовление завершено!' : '🍲 Блюдо готово!';
+        const noticeBody = isWorkshop ? `Предмет «${name}» изготовлен. Можно забирать!` : `Ваше блюдо «${name}» приготовилось!`;
         navigator.serviceWorker?.getRegistration().then(reg => {
           if (reg?.active) return reg.showNotification(noticeTitle, { body: noticeBody });
           new Notification(noticeTitle, { body: noticeBody });
