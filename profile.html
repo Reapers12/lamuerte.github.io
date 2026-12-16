@@ -206,13 +206,6 @@
     .status-msg { font-size: 0.85rem; margin-top: 0.5rem; }
     .status-msg.error { color: var(--accent); }
     .status-msg.success { color: var(--green); }
-    .push-pref-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 0; border-bottom:1px solid var(--border); font-size:.9rem; cursor:pointer; }
-    .push-pref-row input { appearance:none; -webkit-appearance:none; flex-shrink:0; width:44px; height:24px; border:1px solid var(--border); border-radius:20px; background:var(--muted); position:relative; cursor:pointer; }
-    .push-pref-row input::after { content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .2s; }
-    .push-pref-row input:checked { background:var(--green); }
-    .push-pref-row input:checked::after { transform:translateX(20px); }
-    .push-pref-row input:disabled { opacity:.5; cursor:wait; }
-    .push-pref-row input:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     .empty-state { text-align: center; padding: 1.5rem; color: var(--muted); }
 
     .custom-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(5px); z-index: 10000; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
@@ -414,7 +407,6 @@
       .history-table th, .history-table td { font-size: 0.68rem; padding: 0.35rem 0.25rem; }
     }
   </style>
-  <link rel="stylesheet" href="header-layout.css?v=3">
 </head>
 <body>
   <!-- Модалка 2FA -->
@@ -481,7 +473,7 @@
         <input type="file" id="avatarInput" accept="image/*" style="display: none;" onchange="uploadAvatar(event)">
         <div class="profile-name skeleton" id="displayName">Загрузка...</div>
         <div class="profile-status skeleton" id="userRoleDisplay">Загрузка...</div>
-        <a href="admin.html" id="adminPanelBtn" class="btn-outline btn-admin" style="display: none;">⚙️ Управление участниками</a>
+        <a href="admin.html" id="adminPanelBtn" class="btn-outline btn-admin" style="display: none;">⚙️ Панель управления</a>
         <a href="#" id="logoutProfileBtn" class="btn-outline" onclick="logout(event)">Выйти из аккаунта</a>
       </div>
 
@@ -492,6 +484,7 @@
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
+          <button class="tab-btn" id="tabAdminBtn" data-tab="tab-admin" onclick="switchTab(event, 'tab-admin')" style="display: none; color: var(--gold);">🛡️ Админ-панель</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -525,7 +518,6 @@
             <a href="contracts.html" class="action-btn">📝 Подать заявку</a>
             <a href="#" onclick="switchTab(event, 'tab-giveaways')" class="action-btn">🎁 Розыгрыши</a>
           </div>
-
         </div>
 
         <div id="tab-history" class="tab-content">
@@ -533,7 +525,7 @@
           <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
           <div id="historyContent" style="display: none; overflow-x: auto; -webkit-overflow-scrolling: touch;">
             <table class="history-table">
-              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th></tr></thead>
+              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th><th style="text-align:center;">Действия</th></tr></thead>
               <tbody id="historyTableBody"></tbody>
             </table>
           </div>
@@ -632,17 +624,42 @@
           <div id="membersList" class="members-list" style="display: none;"></div>
         </div>
 
-        <div id="tab-settings" class="tab-content">
-          <div class="settings-accordion">
-            <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
-            <div class="settings-body">
-              <p style="color:var(--muted);font-size:.85rem;margin-bottom:.7rem">Настройки действуют для вашего аккаунта на всех устройствах.</p>
-              <label class="push-pref-row"><span>Мобильное приложение</span><input id="prefAndroid" type="checkbox" role="switch" disabled></label>
-              <label class="push-pref-row"><span>Компьютер</span><input id="prefDesktop" type="checkbox" role="switch" disabled></label>
-              <p id="pushPrefStatus" class="status-msg" role="status">Загрузка...</p>
-              <button id="pushPrefRetry" class="btn-outline" type="button" hidden style="display:none">Повторить загрузку</button>
+        <div id="tab-admin" class="tab-content">
+          <div class="stats-title" style="color: var(--gold);">🛡️ Панель управления</div>
+          <div class="admin-panel-grid">
+            <div class="admin-panel-block">
+              <div class="admin-panel-title">💰 Управление балансом</div>
+              <div class="form-group"><label>Выберите игрока</label><select id="adminSelectUserBalance"></select></div>
+              <div class="form-group"><label>Сумма ($)</label><input type="number" id="adminAmount" placeholder="Введите сумму" min="1"></div>
+              <div class="form-group"><label>Причина / Комментарий</label><input type="text" id="adminReason" placeholder="Например: Оплата контракта"></div>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn-save" style="background: var(--green); flex: 1;" onclick="adminChangeBalance(1)">Начислить</button>
+                <button class="btn-save" style="background: var(--accent); flex: 1;" onclick="adminChangeBalance(-1)">Списать</button>
+              </div>
+            </div>
+            <div class="admin-panel-block">
+              <div class="admin-panel-title">👑 Управление ролями</div>
+              <div class="form-group"><label>Выберите игрока</label><select id="adminSelectUserRole"></select></div>
+              <div class="form-group"><label>Новая роль</label>
+                <select id="adminNewRole">
+                  <option value="Боец">Боец</option>
+                  <option value="Стажер">Стажер</option>
+                  <option value="Кровь Семьи">Кровь Семьи</option>
+                  <option value="Заместитель">Заместитель</option>
+                  <option value="Глава">Глава</option>
+                  <option value="Администратор">Администратор</option>
+                </select>
+              </div>
+              <button class="btn-save" style="margin-top: 1rem;" onclick="adminChangeRole()">Изменить роль</button>
             </div>
           </div>
+          <div class="admin-panel-block" style="margin-top: 1.5rem;">
+            <div class="admin-panel-title">📋 Последние действия администрации</div>
+            <div id="adminLogsContainer" style="max-height: 250px; overflow-y: auto; padding-right: 0.5rem;"><div style="text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem;">Загрузка логов...</div></div>
+          </div>
+        </div>
+
+        <div id="tab-settings" class="tab-content">
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔒 Смена пароля</span><span>▼</span></div>
             <div class="settings-body">
@@ -693,6 +710,67 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
+
+    // Android FCM: MainActivity sends lm-android-device with token/deviceName.
+    // lamuerte-fcm-ready is also accepted for newer native builds.
+    let androidPushJob = Promise.resolve();
+    let androidPushLoggingOut = false;
+    let androidPushTokenCache = '';
+    let androidPushDeviceNameCache = 'Android';
+
+    function androidToken() {
+      const bridge = window.AndroidPush;
+      if (bridge && typeof bridge.getToken === 'function') {
+        const token = String(bridge.getToken() || '').trim();
+        if (token) return token;
+      }
+      return androidPushTokenCache;
+    }
+
+    function handleAndroidPushReady(event) {
+      const detail = event?.detail || {};
+      const token = String(detail.token || '').trim();
+      if (!token) return;
+      androidPushTokenCache = token;
+      androidPushDeviceNameCache = String(detail.deviceName || 'Android').slice(0, 150);
+      registerAndroidDevice();
+    }
+
+    function registerAndroidDevice() {
+      if (!currentUser || androidPushLoggingOut) return;
+      const userId = currentUser.id;
+      androidPushJob = androidPushJob.catch(() => {}).then(async () => {
+        if (androidPushLoggingOut || currentUser?.id !== userId) return;
+        const token = androidToken();
+        if (!token) return;
+        const { data: { user }, error: authError } = await supabase.auth.getUser();
+        if (authError || user?.id !== userId || androidPushLoggingOut) return;
+        const bridge = window.AndroidPush;
+        const deviceName = bridge && typeof bridge.getDeviceName === 'function'
+          ? String(bridge.getDeviceName() || androidPushDeviceNameCache || 'Android').slice(0, 150)
+          : androidPushDeviceNameCache;
+        const { error } = await supabase.from('android_push_devices').upsert({
+          user_id: userId, fcm_token: token, device_name: deviceName,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'fcm_token', defaultToNull: false });
+        if (error) throw error;
+      }).catch(error => console.warn('Android push registration failed:', error));
+    }
+
+    window.addEventListener('lm-android-device', handleAndroidPushReady);
+    window.addEventListener('lamuerte-fcm-ready', handleAndroidPushReady);
+    window.addEventListener('focus', registerAndroidDevice);
+
+    async function unregisterAndroidDevice() {
+      androidPushLoggingOut = true;
+      await androidPushJob;
+      const token = androidToken();
+      if (!token || !currentUser) return;
+      const { error } = await supabase.from('android_push_devices').delete()
+        .eq('user_id', currentUser.id).eq('fcm_token', token);
+      if (error) throw error;
+    }
+
     let targetUserId = null;
     let isViewingOther = false;
     let currentUserRole = '';
@@ -764,6 +842,7 @@
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
+      if (tabId === 'tab-admin' && ADMIN_ROLES.includes(myRole)) loadAdminPanel();
     };
 
     window.toggleSettingsAccordion = function(header) {
@@ -783,332 +862,17 @@
         setTimeout(() => { body.style.height = 'auto'; }, 300);
       }
     };
-    let androidRegistration = Promise.resolve();
-
-    const prefAndroid = document.getElementById('prefAndroid');
-    const prefDesktop = document.getElementById('prefDesktop');
-    const prefStatus = document.getElementById('pushPrefStatus');
-    const prefRetry = document.getElementById('pushPrefRetry');
-
-    let pushPrefsBusy = false;
-
-    function setPushPrefsBusy(busy) {
-      pushPrefsBusy = busy;
-      prefAndroid.disabled = prefDesktop.disabled = busy;
-    }
-
-    // Это публичный VAPID-ключ. Приватный ключ хранится только в Supabase Secrets.
-    const VAPID_PUBLIC_KEY =
-      'BOS2c-dVQMtlWe-sTkkLJlQF361Vp4dKxnFuiPkFAvMv5SxZrevYW0S5W5e-xtoGOPDq3qC3Opa5vK7QINZxEUY';
-
-    function urlBase64ToUint8Array(base64String) {
-      const padding = '='.repeat((4 - base64String.length % 4) % 4);
-      const base64 = (base64String + padding)
-        .replace(/-/g, '+')
-        .replace(/_/g, '/');
-      const rawData = atob(base64);
-
-      return Uint8Array.from(
-        Array.from(rawData, char => char.charCodeAt(0))
-      );
-    }
-
-    function sameApplicationServerKey(existingKey, expectedKey) {
-      if (!existingKey) return false;
-
-      const existing = new Uint8Array(existingKey);
-      if (existing.length !== expectedKey.length) return false;
-
-      return existing.every((byte, index) => byte === expectedKey[index]);
-    }
-
-    // Web Push для браузеров на компьютере и Android Chrome.
-    // Нативное Android-приложение продолжает использовать отдельный FCM.
-    async function registerDesktopPush() {
-      if (window.AndroidPush) return;
-
-      if (
-        !('serviceWorker' in navigator) ||
-        !('PushManager' in window) ||
-        !('Notification' in window)
-      ) {
-        throw new Error('Этот браузер не поддерживает Push-уведомления.');
-      }
-
-      if (!currentUser?.id) {
-        throw new Error('Необходимо войти в аккаунт.');
-      }
-
-      let permission = Notification.permission;
-
-      // Запрос разрешения выполняется непосредственно из клика по переключателю.
-      if (permission === 'default') {
-        permission = await Notification.requestPermission();
-      }
-
-      if (permission !== 'granted') {
-        throw new Error('Разрешите уведомления для сайта в настройках Chrome.');
-      }
-
-      const expectedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
-      const registration = await navigator.serviceWorker.register('./sw.js');
-      await navigator.serviceWorker.ready;
-
-      let subscription = await registration.pushManager.getSubscription();
-
-      // Если VAPID-ключ изменился, старая подписка несовместима.
-      if (
-        subscription &&
-        !sameApplicationServerKey(
-          subscription.options.applicationServerKey,
-          expectedKey
-        )
-      ) {
-        await subscription.unsubscribe();
-        subscription = null;
-      }
-
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: expectedKey
-        });
-      }
-
-      const subscriptionData = subscription.toJSON();
-
-      if (
-        !subscriptionData.endpoint ||
-        !subscriptionData.keys?.p256dh ||
-        !subscriptionData.keys?.auth
-      ) {
-        throw new Error('Chrome не вернул данные Push-подписки.');
-      }
-
-      const deviceType = /Android/i.test(navigator.userAgent)
-        ? 'android'
-        : 'desktop';
-
-      const row = {
-        user_id: currentUser.id,
-        endpoint: subscriptionData.endpoint,
-        p256dh: subscriptionData.keys.p256dh,
-        auth: subscriptionData.keys.auth,
-        device_type: deviceType
-      };
-
-      console.log('[PUSH] Saving subscription:', {
-        device_type: deviceType,
-        endpoint_length: row.endpoint.length,
-        has_p256dh: !!row.p256dh,
-        has_auth: !!row.auth
-      });
-
-      // Обновляем запись по endpoint или создаём новую.
-      const { data: existing, error: lookupError } = await supabase
-        .from('push_subscriptions')
-        .select('id')
-        .eq('endpoint', row.endpoint)
-        .maybeSingle();
-
-      if (lookupError) throw lookupError;
-
-      if (existing) {
-        const { error } = await supabase
-          .from('push_subscriptions')
-          .update(row)
-          .eq('id', existing.id);
-
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from('push_subscriptions')
-          .insert(row);
-
-        if (error) throw error;
-      }
-
-      console.log('[PUSH] Subscription saved successfully:', deviceType);
-    }
-
-    async function loadPushPreferences() {
-      if (!currentUser || isViewingOther || pushPrefsBusy) return;
-
-      setPushPrefsBusy(true);
-      prefRetry.hidden = true;
-      prefRetry.style.display = 'none';
-      prefStatus.className = 'status-msg';
-      prefStatus.textContent = 'Загрузка...';
-
-      try {
-        const { data, error } = await supabase
-          .from('notification_preferences')
-          .select('android_enabled,desktop_enabled')
-          .eq('user_id', currentUser.id)
-          .maybeSingle();
-
-        if (error) throw error;
-
-        // Без сохранённой записи оба канала считаются выключенными.
-        prefAndroid.checked = data?.android_enabled === true;
-        prefDesktop.checked = data?.desktop_enabled === true;
-        prefStatus.textContent = '';
-
-        // Восстанавливаем Web Push только для текущего типа браузера.
-        // Нативное приложение регистрируется отдельно через FCM.
-        const isAndroidBrowser = /Android/i.test(navigator.userAgent);
-        const thisDeviceEnabled = isAndroidBrowser
-          ? prefAndroid.checked
-          : prefDesktop.checked;
-
-        if (
-          thisDeviceEnabled &&
-          !window.AndroidPush &&
-          'Notification' in window &&
-          Notification.permission === 'granted'
-        ) {
-          registerDesktopPush().catch(error => {
-            console.warn('[PUSH] Subscription restore failed:', error);
-          });
-        }
-      } catch (error) {
-        console.error('Notification preferences:', error);
-        prefStatus.className = 'status-msg error';
-        prefStatus.textContent = 'Не удалось загрузить настройки.';
-        prefRetry.hidden = false;
-        prefRetry.style.display = 'flex';
-      } finally {
-        setPushPrefsBusy(false);
-      }
-    }
-
-    async function savePushPreference(event) {
-      if (!currentUser || isViewingOther || pushPrefsBusy) return;
-
-      const input = event.currentTarget;
-      const value = input.checked;
-      const isAndroidBrowser = /Android/i.test(navigator.userAgent);
-
-      // Веб-подписку создаём только для соответствующего браузера.
-      // Нативный Android использует window.AndroidPush и отдельную регистрацию FCM.
-      const shouldRegisterWebPush =
-        value &&
-        !window.AndroidPush &&
-        (
-          (input === prefAndroid && isAndroidBrowser) ||
-          (input === prefDesktop && !isAndroidBrowser)
-        );
-
-      const registrationPromise = shouldRegisterWebPush
-        ? registerDesktopPush()
-        : Promise.resolve();
-
-      setPushPrefsBusy(true);
-      prefStatus.className = 'status-msg';
-      prefStatus.textContent = 'Сохранение...';
-
-      try {
-        await registrationPromise;
-
-        // Сохраняем оба значения, чтобы не затереть соседний переключатель.
-        const { error } = await supabase
-          .from('notification_preferences')
-          .upsert(
-            {
-              user_id: currentUser.id,
-              android_enabled: prefAndroid.checked,
-              desktop_enabled: prefDesktop.checked
-            },
-            { onConflict: 'user_id' }
-          );
-
-        if (error) throw error;
-
-        prefStatus.className = 'status-msg success';
-        prefStatus.textContent = value
-          ? 'Устройство подключено. Настройки сохранены.'
-          : 'Настройки сохранены.';
-      } catch (error) {
-        input.checked = !value;
-        console.error('[PUSH] Preference error:', error);
-        prefStatus.className = 'status-msg error';
-        prefStatus.textContent =
-          error?.message || 'Не удалось сохранить настройки уведомлений.';
-      } finally {
-        setPushPrefsBusy(false);
-      }
-    }
-
-    prefAndroid.addEventListener('change', savePushPreference);
-    prefDesktop.addEventListener('change', savePushPreference);
-    prefRetry.addEventListener('click', loadPushPreferences);
-
-    let androidDeviceToken = null;
-    let androidLoggingOut = false;
-
-    function registerAndroidDevice() {
-      if (!currentUser || androidLoggingOut || !window.AndroidPush) return;
-
-      androidRegistration = androidRegistration.then(async () => {
-        if (androidLoggingOut) return;
-
-        const token = window.AndroidPush.getToken();
-        if (!token || token === androidDeviceToken) return;
-
-        const { error } = await supabase
-          .from('android_push_devices')
-          .upsert({
-            user_id: currentUser.id,
-            fcm_token: token,
-            device_name: window.AndroidPush.getDeviceName(),
-            updated_at: new Date().toISOString()
-          }, {
-            onConflict: 'fcm_token',
-            defaultToNull: false
-          });
-
-        if (error) throw error;
-        androidDeviceToken = token;
-      }).catch(error => {
-        console.warn('Android registration failed', error);
-      });
-    }
-
-    window.addEventListener('android-push-ready', registerAndroidDevice);
 
     window.logout = async function(evt) {
       if (evt) evt.preventDefault();
-
-      androidLoggingOut = true;
-      await androidRegistration;
-
-      try {
-        if (window.AndroidPush && currentUser) {
-          const token = androidDeviceToken || window.AndroidPush.getToken();
-
-          if (token) {
-            const { error } = await supabase
-              .from('android_push_devices')
-              .delete()
-              .eq('user_id', currentUser.id)
-              .eq('fcm_token', token);
-
-            if (error) throw error;
-          }
-        }
-
-        const { error } = await supabase.auth.signOut();
-        if (error) throw error;
-
-        localStorage.removeItem('activeProfileTab');
-        window.location.href = 'login.html';
-
-      } catch (error) {
-        androidLoggingOut = false;
-        androidDeviceToken = null;
-        console.error(error);
-        alert('Не удалось выйти. Попробуйте ещё раз.');
+      try { await unregisterAndroidDevice(); } catch (e) {
+        androidPushLoggingOut = false;
+        toast('Не удалось отвязать Android-устройство. Повторите выход.', 'error');
+        return;
       }
+      try { await supabase.auth.signOut(); } catch (e) { console.error(e); }
+      localStorage.removeItem('activeProfileTab');
+      window.location.href = 'login.html';
     };
 
     function removeSkeletons() {
@@ -1166,79 +930,21 @@
         return true;
     }
 
-    let mfaVerificationInProgress = false;
-
-    async function verifyMfaCode() {
-        const input = document.getElementById('mfaCodeInput');
+    document.getElementById('mfaVerifyBtn').addEventListener('click', async () => {
+        const code = document.getElementById('mfaCodeInput').value.trim();
+        if (!code || code.length !== 6) { toast('Введите 6-значный код', 'error'); return; }
         const btn = document.getElementById('mfaVerifyBtn');
-        const code = input.value.replace(/\D/g, '').slice(0, 6);
-        input.value = code;
-
-        if (mfaVerificationInProgress) return;
-        if (code.length !== 6) {
-            toast('Введите 6-значный код', 'error');
-            return;
-        }
-        if (!currentMfaFactorId) {
-            toast('Не удалось определить фактор 2FA. Обновите страницу и попробуйте снова.', 'error');
-            return;
-        }
-
-        mfaVerificationInProgress = true;
-        btn.disabled = true;
-        btn.textContent = 'Проверка...';
-        input.disabled = true;
-
-        try {
-            const { error } = await supabase.auth.mfa.challengeAndVerify({
-                factorId: currentMfaFactorId,
-                code
-            });
-
-            if (error) {
-                toast('Неверный код. Попробуйте снова.', 'error');
-                input.value = '';
-                input.disabled = false;
-                input.focus();
-                mfaVerificationInProgress = false;
-                btn.disabled = false;
-                btn.textContent = 'Подтвердить';
-                return;
-            }
-
+        btn.disabled = true; btn.textContent = 'Проверка...';
+        const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: currentMfaFactorId, code: code });
+        btn.disabled = false; btn.textContent = 'Подтвердить';
+        if (error) {
+            toast('Неверный код. Попробуйте снова.', 'error');
+            document.getElementById('mfaCodeInput').value = '';
+        } else {
             document.getElementById('mfaOverlay').classList.remove('active');
-            window.location.reload();
-        } catch (error) {
-            console.error('Ошибка проверки 2FA:', error);
-            toast('Не удалось проверить код. Попробуйте ещё раз.', 'error');
-            input.value = '';
-            input.disabled = false;
-            input.focus();
-            mfaVerificationInProgress = false;
-            btn.disabled = false;
-            btn.textContent = 'Подтвердить';
+            window.location.reload(); 
         }
-    }
-
-    document.getElementById('mfaVerifyBtn').addEventListener('click', verifyMfaCode);
-
-    // Автоматическая проверка сразу после ввода шестой цифры.
-    document.getElementById('mfaCodeInput').addEventListener('input', (event) => {
-        const input = event.currentTarget;
-        const digits = input.value.replace(/\D/g, '').slice(0, 6);
-        if (input.value !== digits) input.value = digits;
-        if (digits.length === 6) verifyMfaCode();
     });
-
-    // Вставка готового кода из буфера также запускает проверку.
-    document.getElementById('mfaCodeInput').addEventListener('paste', () => {
-        setTimeout(() => {
-            const input = document.getElementById('mfaCodeInput');
-            input.value = input.value.replace(/\D/g, '').slice(0, 6);
-            if (input.value.length === 6) verifyMfaCode();
-        }, 0);
-    });
-
 
     window.startMFAEnrollment = async function() {
         const { data, error } = await supabase.auth.mfa.enroll({ factorType: 'totp' });
@@ -1325,8 +1031,9 @@
         if (!canProceed) return; 
 
         currentUser = session.user;
-registerAndroidDevice();
-loadQuickAddSettings(currentUser);
+        registerAndroidDevice();
+        loadQuickAddSettings(currentUser);
+
         startRealtimeClock();
 
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
@@ -1376,6 +1083,7 @@ loadQuickAddSettings(currentUser);
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
+          document.getElementById('tabAdminBtn').style.display = 'block';
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
@@ -1405,13 +1113,13 @@ loadQuickAddSettings(currentUser);
           if (ov) ov.style.display = 'none';
           document.getElementById('avatarBox').style.cursor = 'default';
           document.getElementById('tabSettingsBtn').style.display = 'none';
+          document.getElementById('tabAdminBtn').style.display = 'none';
           document.getElementById('avatarUrlGroup').style.display = 'none';
           document.getElementById('tab-inventory').style.display = 'none';
         }
 
         if (!isViewingOther) {
             updateMFAStatusUI();
-            loadPushPreferences();
         }
 
         if (ADMIN_ROLES.includes(myRole) && !isViewingOther) {
@@ -2174,108 +1882,39 @@ loadQuickAddSettings(currentUser);
           let sc = 'status-pending', st = 'В ожидании';
           if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
           else if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
-          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td>`;
+          let actionsHtml = '—';
+          const isProcessed = req.status === 'approved' || req.status === 'rejected';
+          if (isAdmin && !isProcessed) {
+            actionsHtml = `<div style="display:flex; gap:0.3rem; justify-content:center;"><button onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--green); margin:0;" title="Одобрить">✅</button><button onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--accent); margin:0;" title="Отклонить">❌</button></div>`;
+          }
+          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td><td style="text-align:center;">${actionsHtml}</td>`;
           tbody.appendChild(tr);
         });
       } catch (err) { console.error(err); loader.textContent = '❌ Ошибка: ' + (err.message || ''); }
     }
 
     window.handleRequest = async function(reqId, action, userId, amount) {
-      if (!ADMIN_ROLES.includes(myRole)) {
-        toast('У вас нет прав на обработку заявок', 'error');
-        return;
-      }
-
-      const isApprove = action === 'approve';
-      if (!isApprove && action !== 'reject') {
-        toast('Неизвестное действие', 'error');
-        return;
-      }
-
-      const numericAmount = Number(amount);
-      if (!Number.isFinite(numericAmount) || numericAmount < 0) {
-        toast('Некорректная сумма заявки', 'error');
-        return;
-      }
-
-      const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
-      const text = isApprove
-        ? `Вы уверены, что хотите начислить игроку ${numericAmount.toLocaleString('ru-RU')} $ и засчитать 1 контракт?`
-        : `Вы уверены, что хотите отклонить заявку на ${numericAmount.toLocaleString('ru-RU')} $?`;
-
-      showCustomConfirm(title, text, isApprove ? 'approve' : 'danger', async () => {
-        const actionButtons = document.querySelectorAll(
-          `button[onclick*="handleRequest('${reqId}'"]`
-        );
-        actionButtons.forEach(button => { button.disabled = true; });
-
-        try {
-          // Сначала атомарно переводим заявку из pending в конечный статус,
-          // чтобы повторный клик не мог начислить выплату дважды.
-          const newStatus = isApprove ? 'approved' : 'rejected';
-          const { data: updatedRequest, error: requestError } = await supabase
-            .from('payout_requests')
-            .update({ status: newStatus })
-            .eq('id', reqId)
-            .eq('status', 'pending')
-            .select('id')
-            .maybeSingle();
-
-          if (requestError) throw requestError;
-          if (!updatedRequest) {
-            toast('Заявка уже обработана или у вас нет прав на её изменение', 'error');
-            await loadHistory();
-            return;
-          }
-
-          if (isApprove) {
-            const { data: profile, error: profileReadError } = await supabase
-              .from('profiles')
-              .select('balance, contracts')
-              .eq('id', userId)
-              .single();
-
-            if (profileReadError) throw profileReadError;
-
-            const newBalance = Number(profile?.balance || 0) + numericAmount;
-            const newContracts = Number(profile?.contracts || 0) + 1;
-            const { error: profileUpdateError } = await supabase
-              .from('profiles')
-              .update({ balance: newBalance, contracts: newContracts })
-              .eq('id', userId);
-
-            if (profileUpdateError) {
-              // Возвращаем заявку в ожидание, если начисление не удалось.
-              await supabase.from('payout_requests')
-                .update({ status: 'pending' })
-                .eq('id', reqId)
-                .eq('status', newStatus);
-              throw profileUpdateError;
+        const isApprove = action === 'approve';
+        const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
+        const text = isApprove ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?` : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
+        const type = isApprove ? 'approve' : 'danger';
+        showCustomConfirm(title, text, type, async () => {
+            const newStatus = isApprove ? 'approved' : 'rejected';
+            const { error: reqErr } = await supabase.from('payout_requests').update({ status: newStatus }).eq('id', reqId);
+            if (reqErr) { toast('Ошибка: ' + reqErr.message, 'error'); return; }
+            if (isApprove) {
+                const { data: profile } = await supabase.from('profiles').select('balance, contracts').eq('id', userId).single();
+                if (profile) {
+                    const newBalance = (profile.balance || 0) + amount;
+                    const newContracts = (profile.contracts || 0) + 1;
+                    await supabase.from('profiles').update({ balance: newBalance, contracts: newContracts }).eq('id', userId);
+                }
+                await supabase.from('admin_logs').insert([{ admin_id: currentUser.id, admin_nick: myNickname, target_user_id: userId, target_nick: 'Игрок', action: 'approve_contract', details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.` }]);
             }
-
-            const { error: logError } = await supabase.from('admin_logs').insert([{
-              admin_id: currentUser.id,
-              admin_nick: myNickname,
-              target_user_id: userId,
-              target_nick: 'Игрок',
-              action: 'approve_contract',
-              details: `Одобрена заявка на ${numericAmount} $. Начислено на баланс, +1 контракт.`
-            }]);
-            if (logError) console.warn('Не удалось записать admin_logs:', logError);
-          }
-
-          toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
-          await loadHistory();
-        } catch (error) {
-          console.error('Ошибка обработки заявки:', error);
-          toast('Не удалось обработать заявку: ' + (error.message || 'неизвестная ошибка'), 'error');
-          await loadHistory();
-        } finally {
-          actionButtons.forEach(button => { button.disabled = false; });
-        }
-      });
+            toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
+            loadHistory();
+        });
     };
-
 
     async function loadMembers() {
       const loader = document.getElementById('membersLoader');
@@ -2335,6 +1974,5 @@ loadQuickAddSettings(currentUser);
 
     initProfile();
   </script>
-  <script src="notifications.js"></script>
 </body>
 </html>
