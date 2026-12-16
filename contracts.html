@@ -463,9 +463,9 @@ html.lm-page-leaving body {
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Сосна</span></div><span class="contract-payment">140.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Берёза</span></div><span class="contract-payment">210.000$</span></div>
-          <div class="contract-item centered"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Дуб</span></div><span class="contract-payment">173.000$</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Сосна</span></div><span class="contract-payment">186,6 $/шт. · лимит 750 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Берёза</span></div><span class="contract-payment">280 $/шт. · лимит 750 шт.</span></div>
+          <div class="contract-item centered"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Дуб</span></div><span class="contract-payment">230,6 $/шт. · лимит 750 шт.</span></div>
         </div>
       </div>
     </div>
@@ -481,12 +481,12 @@ html.lm-page-leaving body {
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">44 25 $/шт. · лимит 2 000 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">364 20 $/шт. · лимит 280 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">480 00 $/шт. · лимит 250 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">636 30 $/шт. · лимит 220 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">970 50 $/шт. · лимит 170 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">1.187 50 $/шт. · лимит 160 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">44,25 $/шт. · лимит 2 000 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">364,2 $/шт. · лимит 280 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">480 $/шт. · лимит 250 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">636,3 $/шт. · лимит 220 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">970,5 $/шт. · лимит 170 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">1 187,5 $/шт. · лимит 160 шт.</span></div>
         </div>
       </div>
     </div>
@@ -785,8 +785,8 @@ html.lm-page-leaving body {
         { name: 'Подболотники', price: 147.8 }, { name: 'Подберезовики', price: 173.9 }
       ],
       'Дерево': [
-        { name: 'Сосна', price: 186.6 }, { name: 'Дуб', price: 230.6 },
-        { name: 'Берёза', price: 280.0 }
+        { name: 'Сосна', price: 186.6, max: 750 }, { name: 'Дуб', price: 230.6, max: 750 },
+        { name: 'Берёза', price: 280.0, max: 750 }
       ],
       'Ферма': [
         { name: 'Апельсины', price: 44.25, max: 2000 }, { name: 'Пшеница', price: 364.2, max: 280 },
@@ -820,7 +820,7 @@ html.lm-page-leaving body {
       items.forEach(item => {
         const opt = document.createElement('option');
         opt.value = item.name;
-        opt.textContent = `${item.name} (${item.price.toLocaleString('ru-RU', { minimumFractionDigits: Number.isInteger(item.price) ? 0 : 1, maximumFractionDigits: 1 })} $/шт.)`;
+        opt.textContent = `${item.name} (${item.price.toLocaleString('ru-RU', { useGrouping: false, minimumFractionDigits: Number.isInteger(item.price) ? 0 : 1, maximumFractionDigits: 2 })} $/шт.)`;
         opt.dataset.price = item.price;
         if (item.max) opt.dataset.max = item.max;
         if (item.unit) opt.dataset.unit = "true";
