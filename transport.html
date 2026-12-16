@@ -329,6 +329,44 @@ html.lm-page-leaving body {
     }
 
 </style>
+<style>
+    /* Management is separated from the car cards and collapsed by default */
+    .garage-layout { display:block !important; }
+    .garage-main { width:100%; min-width:0; }
+    .garage-sidebar.garage-management {
+      position:static !important;
+      display:block;
+      width:100%;
+      max-width:none;
+      margin:30px 0 0;
+      padding:0;
+      border:0;
+      background:transparent;
+    }
+    .management-toggle {
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      width:100%;padding:17px 20px;border:1px solid var(--border);
+      border-radius:13px;background:linear-gradient(110deg,rgba(192,57,43,.13),var(--panel) 55%);
+      color:var(--text);text-align:left;cursor:pointer;font:inherit;
+    }
+    .management-toggle>span:first-child {display:flex;align-items:center;gap:13px}
+    .management-icon {width:42px;height:42px;display:grid;place-items:center;border-radius:11px;background:rgba(192,57,43,.16);font-size:21px;color:var(--accent)}
+    .management-toggle strong {display:block;font-size:.98rem}
+    .management-toggle small {display:block;margin-top:3px;color:var(--muted);font-size:.78rem}
+    .management-arrow {font-size:22px;color:var(--accent);font-weight:600}
+    #adminFormWrap[hidden] {display:none !important}
+    .garage-management #adminFormWrap {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+    .garage-management .admin-panel {margin:0;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:13px;min-width:0}
+    .garage-management .upload-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .garage-management .form-group {min-width:0}
+    .garage-management input,.garage-management select {width:100%;min-width:0}
+    .garage-management .btn-upload {width:100%}
+    @media(max-width:760px) {
+      .garage-management #adminFormWrap {grid-template-columns:1fr}
+      .garage-management .upload-grid {grid-template-columns:1fr}
+      .management-toggle {padding:14px}
+    }
+</style>
 </head>
 <body>
   <header>
@@ -391,8 +429,12 @@ html.lm-page-leaving body {
     </div>
 
     </section>
-    <aside class="garage-sidebar" id="adminArea" style="display: none;">
-      <div id="adminFormWrap">
+    <section class="garage-sidebar garage-management" id="adminArea" style="display: none;">
+      <button class="management-toggle" id="managementToggle" type="button" aria-expanded="false" aria-controls="adminFormWrap">
+        <span><span class="management-icon">⚙</span><span><strong>Управление гаражом</strong><small>Добавление транспорта и история удалений</small></span></span>
+        <span class="management-arrow" id="managementArrow">＋</span>
+      </button>
+      <div id="adminFormWrap" hidden>
         <div class="admin-panel active">
           <h3>Добавить транспорт в гараж</h3>
           <div class="upload-grid">
@@ -432,7 +474,7 @@ html.lm-page-leaving body {
           </div>
         </div>
       </div>
-    </aside>
+    </section>
     </div>
   </main>
 
@@ -449,6 +491,15 @@ html.lm-page-leaving body {
     });
 
     document.getElementById('carSearch').addEventListener('input', renderCars);
+    document.getElementById('managementToggle').addEventListener('click', () => {
+      const panel = document.getElementById('adminFormWrap');
+      const button = document.getElementById('managementToggle');
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      panel.hidden = expanded;
+      button.setAttribute('aria-expanded', String(!expanded));
+      document.getElementById('managementArrow').textContent = expanded ? '＋' : '−';
+    });
+
 
     window.goToProfile = async function(e) {
       if (e) e.preventDefault();
