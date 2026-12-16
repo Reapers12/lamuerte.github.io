@@ -481,12 +481,12 @@ html.lm-page-leaving body {
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">88.500$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">102.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">120.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">140.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">165.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">190.000$</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">44 25 $/шт. · лимит 2 000 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">364 20 $/шт. · лимит 280 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">480 00 $/шт. · лимит 250 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">636 30 $/шт. · лимит 220 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">970 50 $/шт. · лимит 170 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">1.187 50 $/шт. · лимит 160 шт.</span></div>
         </div>
       </div>
     </div>
@@ -789,9 +789,9 @@ html.lm-page-leaving body {
         { name: 'Берёза', price: 280.0 }
       ],
       'Ферма': [
-        { name: 'Апельсины', price: 88500 }, { name: 'Пшеница', price: 102000 },
-        { name: 'Картофель', price: 120000 }, { name: 'Капуста', price: 140000 },
-        { name: 'Кукуруза', price: 165000 }, { name: 'Тыква', price: 190000 }
+        { name: 'Апельсины', price: 44.25, max: 2000 }, { name: 'Пшеница', price: 364.2, max: 280 },
+        { name: 'Картофель', price: 480.0, max: 250 }, { name: 'Капуста', price: 636.3, max: 220 },
+        { name: 'Кукуруза', price: 970.5, max: 170 }, { name: 'Тыква', price: 1187.5, max: 160 }
       ],
       'Рыба': [
         { name: '1 ранг', price: 78300 }, { name: '2 ранг', price: 102600 },
@@ -822,6 +822,7 @@ html.lm-page-leaving body {
         opt.value = item.name;
         opt.textContent = `${item.name} (${item.price.toLocaleString('ru-RU', { minimumFractionDigits: Number.isInteger(item.price) ? 0 : 1, maximumFractionDigits: 1 })} $/шт.)`;
         opt.dataset.price = item.price;
+        if (item.max) opt.dataset.max = item.max;
         if (item.unit) opt.dataset.unit = "true";
         resSelect.appendChild(opt);
       });
@@ -838,14 +839,16 @@ html.lm-page-leaving body {
       const selectedCategory = document.getElementById('categorySelect').value;
       const isMushroom = selectedCategory === 'Грибы';
       const isTree = selectedCategory === 'Дерево';
+      const isFarm = selectedCategory === 'Ферма';
       const qtyGroup = document.getElementById('qtyGroup');
       const qtyInput = document.getElementById('quantity');
       const qtyLabel = document.getElementById('quantityLabel');
-      if (isUnit || isMushroom || isTree) {
+      if (isUnit || isMushroom || isTree || isFarm) {
         qtyGroup.classList.add('visible');
         qtyInput.value = 1;
-        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : (isTree ? 'Количество дерева (шт., максимум 750)' : 'Количество (шт.)');
-        qtyInput.max = isMushroom ? '1150' : (isTree ? '750' : '');
+        const itemMax = selectedOption.dataset.max || '';
+        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : (isTree ? 'Количество дерева (шт., максимум 750)' : (isFarm ? `Количество ресурса (шт., максимум ${Number(itemMax).toLocaleString('ru-RU')})` : 'Количество (шт.)'));
+        qtyInput.max = isMushroom ? '1150' : (isTree ? '750' : itemMax);
       } else {
         qtyGroup.classList.remove('visible');
         qtyInput.value = 1;
@@ -860,7 +863,10 @@ html.lm-page-leaving body {
       const selectedCategory = document.getElementById('categorySelect').value;
       const isMushroom = selectedCategory === 'Грибы';
       const isTree = selectedCategory === 'Дерево';
-      const maxQty = isMushroom ? 1150 : (isTree ? 750 : Infinity);
+      const isFarm = selectedCategory === 'Ферма';
+      const selectedOption = document.getElementById('resourceSelect').selectedOptions[0];
+      const farmMax = isFarm ? (parseInt(selectedOption?.dataset.max, 10) || 1) : Infinity;
+      const maxQty = isMushroom ? 1150 : (isTree ? 750 : farmMax);
       qty = Math.max(1, Math.min(qty, maxQty));
       qtyInput.value = qty;
       const total = currentBasePrice * qty;
@@ -877,11 +883,16 @@ html.lm-page-leaving body {
       const reward = parseFloat(document.getElementById('reward').value);
       const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
       const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value, 10) : 1;
+      const selectedFarmItem = document.getElementById('resourceSelect').selectedOptions[0];
+      const farmLimit = category === 'Ферма' ? parseInt(selectedFarmItem?.dataset.max, 10) : null;
       if ((category === 'Грибы' && (!Number.isInteger(qty) || qty < 1 || qty > 1150)) ||
-          (category === 'Дерево' && (!Number.isInteger(qty) || qty < 1 || qty > 750))) {
+          (category === 'Дерево' && (!Number.isInteger(qty) || qty < 1 || qty > 750)) ||
+          (category === 'Ферма' && (!Number.isInteger(qty) || qty < 1 || qty > farmLimit))) {
         statusMsg.textContent = category === 'Грибы'
           ? 'Максимальное количество грибов в одной заявке — 1 150 шт.'
-          : 'Максимальное количество дерева в одной заявке — 750 шт.';
+          : (category === 'Дерево'
+            ? 'Максимальное количество дерева в одной заявке — 750 шт.'
+            : `Превышен лимит сдачи для выбранного ресурса: ${farmLimit} шт.`);
         statusMsg.className = 'status-msg error';
         statusMsg.style.display = 'block';
         return;
