@@ -2485,16 +2485,16 @@ html.lm-page-leaving body {
         if (data) return;
         const result = await supabaseClient.from('push_reminders').insert({
           user_id: userId, category: 'cooking_ready', dedupe_key: key, sent: false,
-          title: isWorkshop ? '🛠️ LA MUERTE — крафт скоро завершится' : '🍲 LA MUERTE — готовка скоро завершится',
-          body: isWorkshop ? `До завершения крафта «${timer.name}» осталось не более 5 минут.` : `До завершения приготовления «${timer.name}» осталось не более 5 минут.`,
-          send_at: new Date(Math.max(Date.now(), timer.endTime - 300000)).toISOString()
+          title: isWorkshop ? '🛠️ LA MUERTE — крафт готов!' : '🍲 LA MUERTE — блюдо готово!',
+          body: isWorkshop ? `Крафт «${timer.name}» завершён. Можно забирать!` : `Блюдо «${timer.name}» приготовлено. Можно забирать!`,
+          send_at: new Date(timer.endTime).toISOString()
         });
         if (result.error && result.error.code !== '23505') throw result.error;
         console.info('[PUSH] Cooking reminder scheduled', key);
       } catch (error) { console.error('[PUSH] Cooking reminder failed', error); syncDiag('Ошибка напоминания: ' + error.message); }
     }
 
-    async function clearTimerFromCloud(type = activeTimerType) {
+    async function clearTimerFromCloud(type = activeTimerType, preserveReminder = false) {
       const timerType = type === 'workshop' ? 'workshop' : 'cooking';
       return enqueueTimerCloudOperation(timerType, async () => {
         if (!supabaseClient || !TIMER_ROW_ID) {
@@ -2502,10 +2502,15 @@ html.lm-page-leaving body {
           return false;
         }
         try {
-          const reminder = await supabaseClient.from('push_reminders').delete()
-            .eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready')
-            .eq('sent', false).like('dedupe_key', timerType + '-%');
-          if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
+          // При ручной отмене удаляем ожидающее push-напоминание.
+          // При естественном завершении оставляем его: send-push должен успеть
+          // отправить уведомление на телефон после наступления send_at.
+          if (!preserveReminder) {
+            const reminder = await supabaseClient.from('push_reminders').delete()
+              .eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready')
+              .eq('sent', false).like('dedupe_key', timerType + '-%');
+            if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
+          }
 
           const { error } = await supabaseClient.from('site_timer_sync_v2')
             .delete().eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType);
@@ -2605,7 +2610,7 @@ html.lm-page-leaving body {
                 currentTimer = null;
                 document.getElementById('timerWidget')?.classList.remove('active');
               }
-              clearTimerFromCloud(type).catch(e => console.warn('[TIMER] Не удалось очистить завершённую realtime-запись:', e));
+              clearTimerFromCloud(type, true).catch(e => console.warn('[TIMER] Не удалось очистить завершённую realtime-запись:', e));
               return;
             }
             timersByType[type] = cloudTimer;
@@ -2647,7 +2652,7 @@ html.lm-page-leaving body {
               currentTimer = null;
               document.getElementById('timerWidget')?.classList.remove('active');
             }
-            await clearTimerFromCloud(type).catch(e => console.warn('[TIMER] Не удалось очистить просроченную облачную запись:', e));
+            await clearTimerFromCloud(type, true).catch(e => console.warn('[TIMER] Не удалось очистить просроченную облачную запись:', e));
             continue;
           }
           const changed = !local || local.name !== cloud.name || cloud.endTime !== local.endTime ||
@@ -2759,7 +2764,7 @@ html.lm-page-leaving body {
             document.getElementById('timerWidget')?.classList.remove('active');
           }
           // Удаляем просроченную запись и из облака, чтобы она не вернулась после F5.
-          clearTimerFromCloud(type).catch(e => console.warn('[TIMER] Не удалось удалить завершённый таймер:', e));
+          clearTimerFromCloud(type, true).catch(e => console.warn('[TIMER] Не удалось удалить завершённый таймер:', e));
           return;
         }
         timersByType[type] = t;
@@ -2825,7 +2830,7 @@ html.lm-page-leaving body {
           }
           localStorage.removeItem(timerStorageKeys[timerType]);
           timersByType[timerType] = null;
-          clearTimerFromCloud(timerType);
+          clearTimerFromCloud(timerType, true);
         } else if (activeTimerType === timerType) {
           updateTimerDisplay();
         }
