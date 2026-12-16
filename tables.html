@@ -345,6 +345,8 @@
     .accordion-header.active { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: rgba(192, 57, 43, 0.08); }
     .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease; border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; background: var(--panel); }
     .accordion-content.open { display: block; }
+    #tablesContainer > .accordion:first-child > .accordion-content { transition: height 380ms cubic-bezier(.25,.8,.25,1); }
+    @media (prefers-reduced-motion: reduce) { #tablesContainer > .accordion:first-child > .accordion-content { transition-duration: 1ms; } }
 
     .table-wrapper { overflow-x: auto; }
     .cook-table, .upgrade-table { width: 100%; border-collapse: collapse; min-width: 1000px; font-size: 0.8rem; }
@@ -2050,14 +2052,14 @@ html.lm-page-leaving body {
       });
     }
 
-    function buildTables() {
+    function buildTables(onlyFavorites = false) {
       const container = document.getElementById('tablesContainer');
       let html = '';
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
 
       const favoriteCategory = {title: 'Избранные блюда', icon: '⭐',
         rows: categories.flatMap(cat => cat.rows.filter(row => favorites.includes(row.name)))};
-      [favoriteCategory, ...categories].forEach((cat) => {
+      (onlyFavorites ? [favoriteCategory] : [favoriteCategory, ...categories]).forEach((cat) => {
         let rowsHtml = '';
         let cardsHtml = '';
 
@@ -2139,7 +2141,14 @@ html.lm-page-leaving body {
         `;
       });
 
-      container.innerHTML = html;
+      if (onlyFavorites) {
+        const template = document.createElement('template');
+        template.innerHTML = html.trim();
+        const panel = container.firstElementChild.querySelector('.accordion-content');
+        panel.innerHTML = template.content.querySelector('.accordion-content').innerHTML;
+      } else {
+        container.innerHTML = html;
+      }
       initializeCraftQuantityControls();
       initializeFavoriteQuantities();
       if (!favoriteCategory.rows.length) {
@@ -2147,6 +2156,10 @@ html.lm-page-leaving body {
           '<p style="padding:1rem;color:var(--muted)">Отметьте блюда звёздочкой, чтобы добавить их сюда.</p>';
       }
     }
+
+    document.getElementById('tablesContainer').addEventListener('transitionend', event => {
+      if (event.propertyName === 'height' && event.target.classList.contains('accordion-content') && event.target.classList.contains('open')) event.target.style.height = 'auto';
+    });
 
     window.toggleFav = function(btn, name) {
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
@@ -2159,16 +2172,28 @@ html.lm-page-leaving body {
       }
       localStorage.setItem('fav_recipes', JSON.stringify(favorites));
       const container = document.getElementById('tablesContainer');
-      const opened = [...container.children].map(el => el.querySelector('.accordion-header')?.classList.contains('active') || el.classList.contains('active'));
-      const quantities = [...container.querySelectorAll('select[id]')].map(el => [el.id, el.value]);
-      buildTables();
-      [...container.children].forEach((el, i) => {
-        if (opened[i]) window.toggleAccordion(el.querySelector('.accordion-header'));
+      const panel = container.firstElementChild.querySelector('.accordion-content');
+      const open = panel.classList.contains('open');
+      const oldHeight = panel.getBoundingClientRect().height;
+      const quantities = new Map([...panel.querySelectorAll('tr[data-name]')].map(row => [row.dataset.name, row.querySelector('select').value]));
+      panel.style.transition = 'none';
+      panel.style.height = open ? oldHeight + 'px' : '0px';
+      buildTables(true);
+      panel.querySelectorAll('tr[data-name]').forEach(row => {
+        if (quantities.has(row.dataset.name)) window.updateCraftQuantity(row.id, quantities.get(row.dataset.name));
       });
-      quantities.forEach(([id, value]) => {
-        if (!id.startsWith('qty-row-Избранныеблюда') && id.startsWith('qty-') && document.getElementById(id)) window.updateCraftQuantity(id.slice(4), value);
+      container.querySelectorAll('.fav-btn, .recipe-card-fav').forEach(star => {
+        const row = star.closest('[data-name]');
+        star.classList.toggle('active', favorites.some(n => n.toLowerCase() === row.dataset.name));
       });
       window.filterRecipes(document.getElementById('searchInput').value);
+      if (open) {
+        const target = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
+        void panel.offsetHeight;
+        panel.style.transition = '';
+        panel.style.height = target === oldHeight ? 'auto' : target + 'px';
+      } else panel.style.transition = '';
+
     };
 
     window.filterRecipes = function(query) {
