@@ -2323,18 +2323,10 @@ html.lm-page-leaving body {
           cooking: `lm_active_timer_${userId}_cooking`,
           workshop: `lm_active_timer_${userId}_workshop`
         };
-        // Однократная миграция старого единственного таймера в соответствующее хранилище.
-        const legacySaved = localStorage.getItem(ACTIVE_TIMER_STORAGE_KEY);
-        if (legacySaved) {
-          try {
-            const legacyTimer = JSON.parse(legacySaved);
-            const legacyType = timerTypeOf(legacyTimer);
-            if (!localStorage.getItem(timerStorageKeys[legacyType])) {
-              localStorage.setItem(timerStorageKeys[legacyType], JSON.stringify(legacyTimer));
-            }
-          } catch (migrationError) {
-            console.warn('[TIMER] Не удалось перенести старый таймер:', migrationError);
-          }
+        // Старые одиночные ключи больше не используются новой системой.
+        // Их нельзя мигрировать повторно: там может лежать уже отменённый таймер.
+        for (const obsoleteKey of new Set([ACTIVE_TIMER_STORAGE_KEY, 'lm_active_timer_guest'])) {
+          localStorage.removeItem(obsoleteKey);
         }
         COOLDOWN_STORAGE_KEY = `lm_speedup_cooldown_until_${userId}`;
         speedupCooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
@@ -2880,6 +2872,18 @@ html.lm-page-leaving body {
       currentTimer = null;
       timersByType[cancelledType] = null;
       localStorage.removeItem(timerStorageKeys[cancelledType]);
+      // Удаляем и старый одиночный ключ, если в нём сохранён таймер того же типа.
+      // Это исключает повторное восстановление после F5 из legacy-хранилища.
+      for (const legacyKey of [ACTIVE_TIMER_STORAGE_KEY, 'lm_active_timer_guest']) {
+        try {
+          const legacyValue = localStorage.getItem(legacyKey);
+          if (!legacyValue) continue;
+          const legacyTimer = JSON.parse(legacyValue);
+          if (timerTypeOf(legacyTimer) === cancelledType) localStorage.removeItem(legacyKey);
+        } catch (_) {
+          localStorage.removeItem(legacyKey);
+        }
+      }
 
       const widget = document.getElementById('timerWidget');
       if (widget) widget.classList.remove('active');
