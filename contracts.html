@@ -635,7 +635,7 @@ html.lm-page-leaving body {
         </div>
         <div class="form-group qty-group" id="qtyGroup">
           <label id="quantityLabel">Количество грибов (шт.)</label>
-          <input type="number" id="quantity" min="1" value="1" oninput="calculateTotal()">
+          <input type="number" id="quantity" min="1" max="1150" step="1" value="1" oninput="calculateTotal()">
         </div>
         <div class="form-group">
           <label>Сумма к выплате (автоматически)</label>
@@ -838,7 +838,7 @@ html.lm-page-leaving body {
     window.updateReward = function() {
       const resSelect = document.getElementById('resourceSelect');
       const selectedOption = resSelect.options[resSelect.selectedIndex];
-      currentBasePrice = parseInt(selectedOption.getAttribute('data-price')) || 0;
+      currentBasePrice = parseFloat(selectedOption.getAttribute('data-price')) || 0;
       const isUnit = selectedOption.getAttribute('data-unit') === 'true';
       const isMushroom = document.getElementById('categorySelect').value === 'Грибы';
       const qtyGroup = document.getElementById('qtyGroup');
@@ -847,18 +847,23 @@ html.lm-page-leaving body {
       if (isUnit || isMushroom) {
         qtyGroup.classList.add('visible');
         qtyInput.value = 1;
-        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт.)' : 'Количество (шт.)';
+        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : 'Количество (шт.)';
+        qtyInput.max = isMushroom ? '1150' : '';
       } else {
         qtyGroup.classList.remove('visible');
         qtyInput.value = 1;
+        qtyInput.removeAttribute('max');
       }
       calculateTotal();
     };
 
     window.calculateTotal = function() {
       const qtyInput = document.getElementById('quantity');
-      let qty = parseInt(qtyInput.value) || 1;
-      if (qty < 1) qty = 1;
+      let qty = parseInt(qtyInput.value, 10) || 1;
+      const isMushroom = document.getElementById('categorySelect').value === 'Грибы';
+      const maxQty = isMushroom ? 1150 : Infinity;
+      qty = Math.max(1, Math.min(qty, maxQty));
+      qtyInput.value = qty;
       const total = currentBasePrice * qty;
       document.getElementById('reward').value = total ? total.toFixed(1) : '';
     };
@@ -872,7 +877,13 @@ html.lm-page-leaving body {
       const resource = document.getElementById('resourceSelect').value;
       const reward = parseFloat(document.getElementById('reward').value);
       const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
-      const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value) : 1;
+      const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value, 10) : 1;
+      if (category === 'Грибы' && (!Number.isInteger(qty) || qty < 1 || qty > 1150)) {
+        statusMsg.textContent = 'Максимальное количество грибов в одной заявке — 1 150 шт.';
+        statusMsg.className = 'status-msg error';
+        statusMsg.style.display = 'block';
+        return;
+      }
       const screenshot = document.getElementById('screenshot').value.trim();
       const discordId = document.getElementById('discordId').value.trim();
       const comment = document.getElementById('comment').value.trim() || 'Нет';
