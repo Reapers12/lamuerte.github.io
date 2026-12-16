@@ -701,7 +701,17 @@ html.lm-page-leaving body {
       .accordion-content.lm-fast-panel.open { animation: none; }
     }
 </style>
-<style>#tab-workshop [hidden]{display:none!important}</style>
+<style>
+#tab-workshop [hidden]{display:none!important}
+#tab-workshop > .table-wrapper, #tab-workshop > .mobile-cards { width:calc(100% - 4rem); max-width:1300px; margin:0 auto .6rem; background:var(--panel); border:1px solid var(--border); border-radius:6px; }
+#tab-workshop .cook-table { min-width:0; table-layout:fixed; }
+#tab-workshop .cook-table th:nth-child(1){width:24%}
+#tab-workshop .cook-table th:nth-child(2){width:52%}
+#tab-workshop .cook-table th:nth-child(3),#tab-workshop .cook-table th:nth-child(4){width:12%}
+#tab-workshop .name-cell{display:table-cell;min-width:0;overflow-wrap:anywhere}
+#tab-workshop .craft-cell{min-width:0;overflow-wrap:anywhere}
+@media(max-width:768px){#tab-workshop > .table-wrapper{display:none}#tab-workshop > .mobile-cards{width:calc(100% - 2rem);border:0;background:transparent}}
+</style>
 </head>
 <body>
   <header>
