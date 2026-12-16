@@ -2430,24 +2430,51 @@ html.lm-page-leaving body {
       }
     }
 
+    // Последовательная очередь облачных операций для каждого типа таймера.
+    // Это не позволяет запоздавшему upsert восстановить отменённый таймер.
+    const timerCloudQueues = { cooking: Promise.resolve(), workshop: Promise.resolve() };
+    function enqueueTimerCloudOperation(type, operation) {
+      const key = type === 'workshop' ? 'workshop' : 'cooking';
+      const next = timerCloudQueues[key].catch(() => {}).then(operation);
+      timerCloudQueues[key] = next.catch(error => {
+        console.error('[TIMER SYNC] Ошибка очереди ' + key + ':', error);
+      });
+      return next;
+    }
+
     async function pushTimerToCloud(timer) {
-      if (!supabaseClient || !TIMER_ROW_ID) { syncDiag('Облачная запись пропущена: нет авторизованного пользователя. Локальный таймер продолжает работать.'); return; }
-      syncDiag('Отправляю таймер «' + timer.name + '» в Supabase…');
-      try {
-        const { error } = await supabaseClient.from('site_timer_sync_v2').upsert({
-          user_id: TIMER_ROW_ID,
-          timer_type: timerTypeOf(timer),
-          name: timer.name,
-          duration: timer.duration,
-          end_time: new Date(timer.endTime).toISOString(),
-          start_time: new Date(timer.startTime).toISOString(),
-          speedup_count: Number(timer.speedupCount || 0),
-          speedup_saved_ms: Number(timer.speedupSavedMs || 0),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'user_id,timer_type' });
-        if (error) { console.error('Ошибка записи таймера в Supabase:', error); syncDiag('ОШИБКА ЗАПИСИ: ' + error.message); }
-        else { syncDiag('Таймер «' + timer.name + '» успешно записан в облако.'); await scheduleCookingReminder(timer); }
-      } catch (e) { console.error('pushTimerToCloud failed', e); syncDiag('ОШИБКА ОТПРАВКИ: ' + (e.message || String(e))); }
+      const timerType = timerTypeOf(timer);
+      return enqueueTimerCloudOperation(timerType, async () => {
+        if (!supabaseClient || !TIMER_ROW_ID) {
+          syncDiag('Облачная запись пропущена: нет авторизованного пользователя. Локальный таймер продолжает работать.');
+          return;
+        }
+        syncDiag('Отправляю таймер «' + timer.name + '» в Supabase…');
+        try {
+          const { error } = await supabaseClient.from('site_timer_sync_v2').upsert({
+            user_id: TIMER_ROW_ID,
+            timer_type: timerType,
+            name: timer.name,
+            duration: timer.duration,
+            end_time: new Date(timer.endTime).toISOString(),
+            start_time: new Date(timer.startTime).toISOString(),
+            speedup_count: Number(timer.speedupCount || 0),
+            speedup_saved_ms: Number(timer.speedupSavedMs || 0),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id,timer_type' });
+          if (error) {
+            console.error('Ошибка записи таймера в Supabase:', error);
+            syncDiag('ОШИБКА ЗАПИСИ: ' + error.message);
+            throw error;
+          }
+          syncDiag('Таймер «' + timer.name + '» успешно записан в облако.');
+          await scheduleCookingReminder(timer);
+        } catch (e) {
+          console.error('pushTimerToCloud failed', e);
+          syncDiag('ОШИБКА ОТПРАВКИ: ' + (e.message || String(e)));
+          throw e;
+        }
+      });
     }
 
     async function scheduleCookingReminder(timer) {
@@ -2476,17 +2503,41 @@ html.lm-page-leaving body {
     }
 
     async function clearTimerFromCloud(type = activeTimerType) {
-      if (!supabaseClient || !TIMER_ROW_ID) return;
       const timerType = type === 'workshop' ? 'workshop' : 'cooking';
-      try {
-        const reminder = await supabaseClient.from('push_reminders').delete()
-          .eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready')
-          .eq('sent', false).like('dedupe_key', timerType + '-%');
-        if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
-        const { error } = await supabaseClient.from('site_timer_sync_v2')
-          .delete().eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType);
-        if (error) console.error('Ошибка удаления таймера из Supabase:', error.message);
-      } catch (e) { console.error('clearTimerFromCloud failed', e); }
+      return enqueueTimerCloudOperation(timerType, async () => {
+        if (!supabaseClient || !TIMER_ROW_ID) {
+          console.warn('[TIMER SYNC] Нет авторизованного пользователя: удалён только локальный таймер.');
+          return false;
+        }
+        try {
+          const reminder = await supabaseClient.from('push_reminders').delete()
+            .eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready')
+            .eq('sent', false).like('dedupe_key', timerType + '-%');
+          if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
+
+          const { error } = await supabaseClient.from('site_timer_sync_v2')
+            .delete().eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType);
+          if (error) {
+            console.error('Ошибка удаления таймера из Supabase:', error.message);
+            syncDiag('НЕ УДАЛЁН ТАЙМЕР ИЗ ОБЛАКА: ' + error.message);
+            throw error;
+          }
+          // Проверяем, что запись действительно отсутствует, прежде чем считать отмену завершённой.
+          const check = await supabaseClient.from('site_timer_sync_v2')
+            .select('timer_type').eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType).maybeSingle();
+          if (check.error) throw check.error;
+          if (check.data) {
+            const error = new Error('Supabase вернул запись таймера после удаления. Проверьте RLS-политику DELETE.');
+            syncDiag(error.message);
+            throw error;
+          }
+          syncDiag('Таймер ' + timerType + ' удалён из облака.');
+          return true;
+        } catch (e) {
+          console.error('clearTimerFromCloud failed', e);
+          throw e;
+        }
+      });
     }
 
     const WORKSHOP_TIMER_NAMES = ['п.с.с.и 1 уровня','серверная система 1 уровня','шифратор связи 1 уровня','турбо декодер','программатор эбу','куски рыбы','почки буйвола','мясо лобстера','пеллетсы','поппер-лягушка','колеблющаяся блесна','узкая блесна','тритон','свимбэйт','вертушка-пуля','промышленные металлы','обработанная древесина','отмычка','мука','п.с.с.и 2 уровня','серверная система 2 уровня','шифратор связи 2 уровня','термитная установка','глушилка gps сигнала','радар-детектор','базовый подсак','усиленный подсак','сверхпрочный подсак','профессиональный подсак','кусачки','п.с.с.и 3 уровня','серверная система 3 уровня','шифратор связи 3 уровня','сталь','стальная кирка','стальной топор','стальной нож грибника','стальная лейка фермера','набор опытного взломщика','рецепт "шамана"'];
@@ -2841,6 +2892,9 @@ html.lm-page-leaving body {
 
       const cloudResult = results[0];
       const reminderResult = results[1];
+      if (cloudResult.status === 'rejected') {
+        alert('Таймер удалён на этом устройстве, но не удалось удалить его из облака. После обновления он может восстановиться. Подробности смотрите в консоли браузера.');
+      }
       console.log('[TIMER] Cooking cancelled.', {
         dish: cancelledDishName,
         cloud_clear: cloudResult.status,
