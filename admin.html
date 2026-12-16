@@ -98,6 +98,29 @@
     html.dark .theme-btn .icon-moon { display: block; }
     .main-container { max-width: 1200px; margin: 0 auto; flex: 1; width: 100%; display: flex; flex-direction: column; }
 
+    /* Поиск участников — в существующем стиле админ-панели */
+    .admin-search-wrap { width: 100%; max-width: 1200px; margin: 0 auto 1.25rem !important; }
+    .admin-user-search {
+      display: block; width: 100%; padding: 0.9rem 1rem;
+      border-radius: 9px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text);
+      font: 600 0.95rem 'Overpass', sans-serif; outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .admin-user-search:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(192,57,43,.12);
+    }
+    .admin-user-search::placeholder { color: var(--muted); font-weight: 400; }
+    #adminUserSearchCount { padding-left: .25rem; }
+    .user-card { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+    .user-card:hover { border-color: rgba(192,57,43,.55); box-shadow: 0 6px 22px rgba(0,0,0,.18); }
+    @media (max-width: 768px) {
+      .admin-search-wrap { margin-bottom: 1rem !important; }
+      .admin-user-search { padding: .8rem .9rem; }
+    }
+
+
     /* TOAST */
     .toast-container { position: fixed; top: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.6rem; pointer-events: none; }
     .toast { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.85rem 1.1rem; min-width: 260px; max-width: 380px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); color: var(--text); font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem; pointer-events: auto; animation: toastIn 0.3s ease; transition: opacity 0.3s ease, transform 0.3s ease; }
@@ -172,6 +195,7 @@ html.lm-page-leaving body {
 <body>
   <div class="main-container">
     <h1>Управление участниками</h1>
+    <p style="text-align:center;color:var(--muted);margin:-.45rem auto 1.25rem;font-size:.9rem;">Поиск, заявки, баланс, роли и история каждого участника семьи</p>
 
     <div class="top-bar">
       <button class="btn-clear btn-logs" id="logsBtn" onclick="openLogs()" style="display: none;">
@@ -182,10 +206,10 @@ html.lm-page-leaving body {
       </button>
     </div>
 
-    <div class="admin-search-wrap" style="margin: 1rem 0 1.25rem;">
+    <div class="admin-search-wrap">
       <input type="search" id="adminUserSearch" aria-label="Поиск участника"
         placeholder="🔎 Поиск участника по никнейму или рангу..." autocomplete="off"
-        style="width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;outline:none;">
+        class="admin-user-search">
       <div id="adminUserSearchCount" style="color:var(--muted);font-size:.8rem;margin:7px 4px 0;"></div>
     </div>
     <div id="usersList">Загрузка...</div>
