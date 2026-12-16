@@ -489,7 +489,6 @@
         <div class="tabs-header" id="tabsHeader">
           <button class="tab-btn active" data-tab="tab-stats" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
-          <button class="tab-btn" id="tabContractApprovalsBtn" data-tab="tab-contract-approvals" onclick="switchTab(event, 'tab-contract-approvals')" style="display:none;">📑 Заявки семьи <span id="contractApprovalsBadge" class="status-badge status-pending" style="margin-left:4px;display:none;">0</span></button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
@@ -526,6 +525,27 @@
             <a href="contracts.html" class="action-btn">📝 Подать заявку</a>
             <a href="#" onclick="switchTab(event, 'tab-giveaways')" class="action-btn">🎁 Розыгрыши</a>
           </div>
+
+          <section id="familyApprovalsPanel" class="admin-form" style="display:none;margin-top:1.5rem;">
+            <div class="stats-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:0;">
+              <span>📑 Заявки участников семьи <span id="contractApprovalsBadge" class="status-badge status-pending" style="display:none;">0</span></span>
+              <button type="button" class="btn-outline" onclick="loadFamilyRequests()" style="width:auto;padding:.45rem .8rem;">↻ Обновить</button>
+            </div>
+            <p style="color:var(--muted);font-size:.85rem;margin:-.35rem 0 1rem;">Раздел доступен только администратору, главе семьи и заместителю.</p>
+            <div class="inv-summary" style="margin-bottom:1rem;">
+              <div class="inv-sum-item"><span class="inv-sum-label">⏳ Ожидают решения</span><span class="inv-sum-value" id="familyPendingCount">—</span></div>
+              <div class="inv-sum-item"><span class="inv-sum-label">📋 Всего заявок</span><span class="inv-sum-value" id="familyAllCount">—</span></div>
+            </div>
+            <div id="familyRequestsLoader" style="text-align:center;padding:1rem;color:var(--muted);display:none;">Загрузка заявок...</div>
+            <div id="familyRequestsError" class="status-msg error" style="display:none;" role="alert"></div>
+            <div id="familyRequestsEmpty" class="empty-state" style="display:none;"><p style="font-size:.9rem;">Ожидающих заявок нет.</p></div>
+            <div id="familyRequestsContent" style="display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;">
+              <table class="history-table">
+                <thead><tr><th>Дата</th><th>Участник</th><th>Ресурс / контракт</th><th>Сумма</th><th>Статус</th><th style="text-align:center;">Действия</th></tr></thead>
+                <tbody id="familyRequestsTableBody"></tbody>
+              </table>
+            </div>
+          </section>
         </div>
 
         <div id="tab-history" class="tab-content">
@@ -540,27 +560,6 @@
           <div id="historyEmpty" class="empty-state" style="display: none;">
             <p style="font-size: 0.9rem;">Заявок пока нет.</p>
             <a href="contracts.html" class="action-btn" style="margin-top: 1rem; display: inline-flex;">Перейти к контрактам →</a>
-          </div>
-        </div>
-
-        <div id="tab-contract-approvals" class="tab-content">
-          <div class="stats-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-            <span>📑 Заявки участников семьи</span>
-            <button type="button" class="btn-outline" onclick="loadFamilyRequests()" style="width:auto;padding:.45rem .8rem;">↻ Обновить</button>
-          </div>
-          <p style="color:var(--muted);font-size:.85rem;margin:-.35rem 0 1rem;">Доступно администратору, главе семьи и заместителю. Одобрение начисляет выплату и засчитывает один контракт.</p>
-          <div id="familyRequestsSummary" class="inv-summary" style="margin-bottom:1rem;">
-            <div class="inv-sum-item"><span class="inv-sum-label">⏳ Ожидают решения</span><span class="inv-sum-value" id="familyPendingCount">—</span></div>
-            <div class="inv-sum-item"><span class="inv-sum-label">📋 Всего заявок</span><span class="inv-sum-value" id="familyAllCount">—</span></div>
-          </div>
-          <div id="familyRequestsLoader" style="text-align:center;padding:1rem;color:var(--muted);display:none;">Загрузка заявок...</div>
-          <div id="familyRequestsError" class="status-msg error" style="display:none;" role="alert"></div>
-          <div id="familyRequestsEmpty" class="empty-state" style="display:none;"><p style="font-size:.9rem;">Ожидающих заявок нет.</p></div>
-          <div id="familyRequestsContent" style="display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;">
-            <table class="history-table">
-              <thead><tr><th>Дата</th><th>Участник</th><th>Ресурс / контракт</th><th>Сумма</th><th>Статус</th><th style="text-align:center;">Действия</th></tr></thead>
-              <tbody id="familyRequestsTableBody"></tbody>
-            </table>
           </div>
         </div>
 
@@ -773,10 +772,6 @@
 
     window.switchTab = function(evt, tabId) {
       if (evt) evt.preventDefault();
-      if (tabId === 'tab-contract-approvals' && !ADMIN_ROLES.includes(myRole)) {
-        toast('Раздел доступен только администратору, главе и заместителю', 'error');
-        return;
-      }
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       const tb = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
       if (tb) tb.classList.add('active');
@@ -786,7 +781,6 @@
       localStorage.setItem('activeProfileTab', tabId);
 
       if (tabId === 'tab-history') loadHistory();
-      if (tabId === 'tab-contract-approvals' && ADMIN_ROLES.includes(myRole)) loadFamilyRequests();
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
@@ -1344,7 +1338,7 @@ loadQuickAddSettings(currentUser);
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
           document.getElementById('tabMembersBtn').style.display = 'block';
-          document.getElementById('tabContractApprovalsBtn').style.display = 'inline-flex';
+          document.getElementById('familyApprovalsPanel').style.display = 'block';
           loadFamilyRequests(true);
         }
 
@@ -2299,8 +2293,10 @@ loadQuickAddSettings(currentUser);
         document.getElementById('familyAllCount').textContent = allRows.length.toLocaleString('ru-RU');
 
         const badge = document.getElementById('contractApprovalsBadge');
-        badge.textContent = pendingRows.length > 99 ? '99+' : String(pendingRows.length);
-        badge.style.display = pendingRows.length ? 'inline-block' : 'none';
+        if (badge) {
+          badge.textContent = pendingRows.length > 99 ? '99+' : String(pendingRows.length);
+          badge.style.display = pendingRows.length ? 'inline-block' : 'none';
+        }
 
         loader.style.display = 'none';
         tbody.innerHTML = '';
