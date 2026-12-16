@@ -755,7 +755,44 @@ html.lm-page-leaving body {
           });
         }
 
-        toast(isApprove ? 'Контракт одобрен, выплата начислена' : 'Заявка отклонена', 'success');
+        // Создаём запись в существующем центре уведомлений.
+        // Если в проекте настроен DB webhook/trigger на INSERT notifications,
+        // он же отправит Push на включённые устройства участника.
+        const resourceName = req.details || req.category || req.resource || 'контракт';
+        const notificationTitle = isApprove
+          ? 'Контракт одобрен'
+          : 'Контракт отклонён';
+        const notificationBody = isApprove
+          ? `Ваша заявка «${resourceName}» одобрена. Начислено ${amount.toLocaleString('ru-RU')} $.`
+          : `Ваша заявка «${resourceName}» отклонена. Для уточнения обратитесь к руководству семьи.`;
+
+        const { error: notificationError } = await supabase
+          .from('notifications')
+          .insert({
+            user_id: req.user_id,
+            title: notificationTitle,
+            body: notificationBody,
+            link: 'profile.html',
+            is_read: false
+          });
+
+        if (notificationError) {
+          console.error('[La Muerte] Контракт обработан, но уведомление не создано:', notificationError);
+          toast(
+            isApprove
+              ? 'Контракт одобрен и выплата начислена, но уведомление не создано. Проверьте SQL-политику INSERT.'
+              : 'Заявка отклонена, но уведомление не создано. Проверьте SQL-политику INSERT.',
+            'error'
+          );
+        } else {
+          toast(
+            isApprove
+              ? 'Контракт одобрен, выплата начислена, уведомление отправлено'
+              : 'Заявка отклонена, уведомление отправлено',
+            'success'
+          );
+        }
+
         await loadAdminContractRequests();
         if (selectedAdminUserId === req.user_id) await loadUsers();
       } catch (err) {
