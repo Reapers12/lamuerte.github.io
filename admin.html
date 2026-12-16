@@ -164,7 +164,74 @@
       .toast-container { top: auto; bottom: 1rem; right: 1rem; left: 1rem; }
       .toast { min-width: 0; max-width: none; }
     }
-  </style>
+  
+    .admin-screen-backdrop {
+      min-height: 100vh; display:flex; align-items:center; justify-content:center;
+      padding: 28px 18px; background: radial-gradient(ellipse at 50% 0%, rgba(150,35,28,.12), transparent 55%), rgba(0,0,0,.24);
+    }
+    .admin-workspace {
+      width:min(1220px, 100%); min-height: min(760px, calc(100vh - 56px));
+      margin:auto; padding:clamp(18px,2.5vw,32px); border-radius:20px;
+      background:var(--panel); border:1px solid var(--border);
+      box-shadow:0 24px 90px rgba(0,0,0,.48); display:flex; flex-direction:column; gap:20px;
+    }
+    .admin-workspace-header { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+    .admin-eyebrow { color:var(--accent); font-size:.68rem; letter-spacing:.18em; font-weight:800; margin-bottom:7px; }
+    .admin-workspace-header h1 { margin:0; text-align:left; font-size:clamp(1.45rem,2.5vw,2rem); }
+    .admin-workspace-header p { color:var(--muted); margin:7px 0 0; font-size:.9rem; }
+    .admin-header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .admin-back-link { color:var(--muted); text-decoration:none; padding:10px 13px; border:1px solid var(--border); border-radius:9px; font-size:.85rem; }
+    .admin-back-link:hover { color:var(--text); border-color:var(--accent); }
+    .admin-search-panel { padding:15px; border:1px solid var(--border); border-radius:13px; background:var(--panel); }
+    .admin-search-panel label { display:block; font-size:.82rem; font-weight:700; margin-bottom:8px; }
+    #adminUserSearch { width:100%; box-sizing:border-box; padding:13px 15px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; outline:none; }
+    #adminUserSearch:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(192,57,43,.12); }
+    #adminUserSearchCount { color:var(--muted); font-size:.75rem; margin:7px 2px 0; }
+    .admin-workspace-grid { display:grid; grid-template-columns:minmax(240px,.72fr) minmax(0,1.55fr); gap:16px; flex:1; min-height:440px; }
+    .admin-results-panel,.admin-details-panel { min-width:0; border:1px solid var(--border); border-radius:14px; background:var(--panel); overflow:hidden; }
+    .admin-panel-heading { display:flex; justify-content:space-between; align-items:center; padding:15px 16px; border-bottom:1px solid var(--border); }
+    .admin-panel-heading span { color:var(--muted); font-size:.75rem; }
+    .admin-user-results { padding:8px; max-height:610px; overflow:auto; }
+    .admin-result-user { display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:12px; border:1px solid transparent; border-radius:10px; background:transparent; color:var(--text); cursor:pointer; margin-bottom:5px; }
+    .admin-result-user:hover { background:rgba(255,255,255,.035); border-color:var(--border); }
+    .admin-result-user.active { background:rgba(192,57,43,.13); border-color:var(--accent); }
+    .admin-result-avatar { width:37px; height:37px; flex:0 0 37px; border-radius:10px; display:grid; place-items:center; background:rgba(192,57,43,.14); font-weight:800; color:var(--accent); }
+    .admin-result-meta { min-width:0; flex:1; }
+    .admin-result-name { display:block; font-weight:750; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .admin-result-role { display:block; color:var(--muted); font-size:.75rem; margin-top:3px; }
+    .admin-result-balance { color:#62b96c; font-size:.75rem; font-weight:800; white-space:nowrap; }
+    .admin-details-panel { padding:clamp(16px,2vw,24px); }
+    .admin-details-empty { min-height:390px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; color:var(--muted); }
+    .admin-empty-icon { font-size:2rem; }
+    .admin-empty-state strong { color:var(--text); }
+    .admin-detail-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; padding-bottom:16px; border-bottom:1px solid var(--border); }
+    .admin-detail-name { font-size:1.35rem; font-weight:850; margin:0; }
+    .admin-detail-sub { color:var(--muted); font-size:.82rem; margin-top:5px; }
+    .admin-role-pill { display:inline-flex; align-items:center; border-radius:999px; padding:6px 10px; background:rgba(192,57,43,.13); color:#e18a80; font-size:.75rem; font-weight:800; }
+    .admin-stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
+    .admin-stat { background:var(--bg); border:1px solid var(--border); border-radius:11px; padding:12px; min-width:0; }
+    .admin-stat-label { color:var(--muted); font-size:.72rem; margin-bottom:6px; }
+    .admin-stat-value { font-size:1rem; font-weight:800; overflow-wrap:anywhere; }
+    .admin-detail-section { border-top:1px solid var(--border); padding-top:15px; margin-top:15px; }
+    .admin-detail-section h3 { font-size:.9rem; margin:0 0 12px; }
+    .admin-detail-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .admin-detail-actions input,.admin-detail-actions select { min-width:130px; flex:1; padding:10px 11px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+    .admin-detail-actions button { padding:10px 13px; border:0; border-radius:8px; cursor:pointer; font:inherit; font-weight:750; }
+    .admin-detail-actions .is-add { background:#4caf60; color:white; }
+    .admin-detail-actions .is-reset { background:#b93830; color:white; }
+    .admin-detail-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .admin-detail-links button,.admin-detail-links a { border:1px solid var(--border); color:var(--text); background:transparent; text-decoration:none; border-radius:8px; padding:9px 11px; font-size:.8rem; cursor:pointer; }
+    .admin-note-preview { color:var(--muted); font-size:.82rem; line-height:1.5; white-space:pre-wrap; }
+    @media(max-width:850px) {
+      .admin-screen-backdrop { align-items:flex-start; padding:10px; }
+      .admin-workspace { min-height:calc(100vh - 20px); padding:15px; border-radius:14px; }
+      .admin-workspace-grid { grid-template-columns:1fr; }
+      .admin-user-results { max-height:230px; }
+      .admin-details-empty { min-height:220px; }
+    }
+    @media(max-width:480px) { .admin-stat-grid { grid-template-columns:1fr 1fr; } .admin-workspace-header h1 { font-size:1.35rem; } }
+
+</style>
 
 <style>
 
@@ -193,30 +260,49 @@ html.lm-page-leaving body {
 </style>
 </head>
 <body>
-  <div class="main-container">
-    <h1>Управление участниками</h1>
-    <p style="text-align:center;color:var(--muted);margin:-.45rem auto 1.25rem;font-size:.9rem;">Поиск, заявки, баланс, роли и история каждого участника семьи</p>
+  <div class="admin-screen-backdrop">
+    <main class="admin-workspace">
+      <header class="admin-workspace-header">
+        <div>
+          <div class="admin-eyebrow">LA MUERTE · ADMINISTRATION</div>
+          <h1>Управление участниками</h1>
+          <p>Поиск, подробная информация и управление аккаунтом участника</p>
+        </div>
+        <div class="admin-header-actions">
+          <button class="btn-clear btn-logs" id="logsBtn" onclick="openLogs()" style="display:none;">📜 Журнал действий</button>
+          <button class="btn-clear" onclick="clearRejectedRequests()">🗑️ Очистить отклонённые</button>
+          <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
+        </div>
+      </header>
 
-    <div class="top-bar">
-      <button class="btn-clear btn-logs" id="logsBtn" onclick="openLogs()" style="display: none;">
-        📜 Журнал действий
-      </button>
-      <button class="btn-clear" onclick="clearRejectedRequests()">
-        🗑️ Очистить отклонённые
-      </button>
-    </div>
+      <section class="admin-search-panel">
+        <label for="adminUserSearch">Найти участника</label>
+        <input type="search" id="adminUserSearch" placeholder="🔎 Никнейм, ранг или заметка..." autocomplete="off">
+        <div id="adminUserSearchCount">Загрузка списка участников...</div>
+      </section>
 
-    <div class="admin-search-wrap">
-      <input type="search" id="adminUserSearch" aria-label="Поиск участника"
-        placeholder="🔎 Поиск участника по никнейму или рангу..." autocomplete="off"
-        class="admin-user-search">
-      <div id="adminUserSearchCount" style="color:var(--muted);font-size:.8rem;margin:7px 4px 0;"></div>
-    </div>
-    <div id="usersList">Загрузка...</div>
-    
-    <div style="text-align: center; margin-top: 2rem; margin-bottom: 2rem;">
-      <a href="profile.html" class="btn-back">← Вернуться в личный кабинет</a>
-    </div>
+      <section class="admin-workspace-grid">
+        <aside class="admin-results-panel">
+          <div class="admin-panel-heading">
+            <strong>Участники семьи</strong>
+            <span id="adminResultsCount">—</span>
+          </div>
+          <div id="adminUserResults" class="admin-user-results">
+            <div class="admin-empty-state">Загрузка участников...</div>
+          </div>
+        </aside>
+
+        <section class="admin-details-panel" id="adminDetailsPanel">
+          <div class="admin-empty-state admin-details-empty">
+            <span class="admin-empty-icon">👤</span>
+            <strong>Выберите участника</strong>
+            <span>Найдите человека через поиск или выберите его в списке слева.</span>
+          </div>
+        </section>
+      </section>
+
+      <div id="usersList" style="display:none!important" aria-hidden="true"></div>
+    </main>
   </div>
 
   <!-- Модалки -->
@@ -312,6 +398,9 @@ html.lm-page-leaving body {
     let currentRole = '';
     let isSuperAdmin = false;
     let allPayouts = []; 
+    let adminUsers = [];
+    let latestLoginByUser = {};
+    let selectedAdminUserId = null;
 
     // === TOAST ===
     window.toast = function(message, type = 'success', duration = 3500) {
@@ -471,109 +560,157 @@ html.lm-page-leaving body {
 
       users.sort((a, b) => (rolePriority[a.role] ?? 99) - (rolePriority[b.role] ?? 99));
       
-      users.forEach(user => {
-        const card = document.createElement('div');
-        card.className = 'user-card';
-        card.dataset.searchText = `${user.nickname || ''} ${user.role || ''} ${user.admin_notes || ''}`.toLocaleLowerCase('ru-RU');
-        
-        let displayName = user.nickname || 'Без имени';
-        if (displayName.includes('@')) displayName = displayName.split('@')[0];
-
-        const userPayouts = allPayouts.filter(p => p.user_id === user.id);
-        const pendingCount = userPayouts.filter(p => p.status === 'pending').length;
-        let badgeHtml = pendingCount > 0 ? `<span class="badge">${pendingCount}</span>` : '';
-
-        let roleHtml = '';
-        if (['Глава', 'Администратор'].includes(currentRole)) {
-          let roleOptions = '';
-          if (isSuperAdmin) {
-            roleOptions += `<option value="Администратор" ${user.role === 'Администратор' ? 'selected' : ''}>⭐ Администратор</option>`;
-          }
-          roleOptions += `
-            <option value="Глава" ${user.role === 'Глава' ? 'selected' : ''}>Глава</option>
-            <option value="Заместитель" ${user.role === 'Заместитель' ? 'selected' : ''}>Заместитель</option>
-            <option value="Кровь Семьи" ${user.role === 'Кровь Семьи' ? 'selected' : ''}>Кровь Семьи</option>
-            <option value="Стажер" ${user.role === 'Стажер' ? 'selected' : ''}>Стажер</option>
-          `;
-          roleHtml = `<select onchange="changeRole('${user.id}', this.value)">${roleOptions}</select>`;
-        } else {
-          roleHtml = `<span style="color: var(--muted); font-size: 0.9rem;">Роль: ${user.role}</span>`;
-        }
-
-        // Блок заметки (пункт 4)
-        let noteHtml = user.admin_notes 
-          ? `<div class="admin-note-box"><span class="admin-note-text">📝 ${user.admin_notes}</span><button class="btn-edit-note" onclick="editNote('${user.id}', \`${user.admin_notes.replace(/`/g, '')}\`)">✎ Изменить</button></div>`
-          : `<button class="btn-edit-note" style="text-align:left; margin-top:5px;" onclick="editNote('${user.id}', '')">+ Добавить заметку</button>`;
-
-        card.innerHTML = `
-          <div class="user-main">
-            <div class="user-info">
-              
-              <div class="user-name-row">
-                <input type="text" class="name-input" id="nick-${user.id}" value="${displayName}">
-                <button class="btn-save-name" onclick="saveNickname('${user.id}')">💾 Сохранить</button>
-                <span class="user-role">(${user.role})</span>
-                
-                <div class="balance-box">
-                  <span class="balance-text">${user.balance || 0} $</span>
-                  <a href="profile.html?view_id=${user.id}" class="btn-edit-note" style="text-decoration:none;">История →</a>
-                </div>
-
-                <button class="btn-payouts" onclick="togglePayouts('${user.id}', '${displayName}')">
-                  📋 Заявки ${badgeHtml}
-                </button>
-              </div>
-
-              ${noteHtml}
-
-              <div class="admin-actions-row">
-                <button class="btn-action blue" onclick="openLoginHistory('${user.id}', '${displayName}')">🔐 История входов</button>
-                <a href="profile.html?view_id=${user.id}" class="btn-action green">👁 Профиль</a>
-              </div>
-            </div>
-
-            <div>${roleHtml}</div>
-          </div>
-
-          <div class="money-controls">
-            <span class="money-label">Управление балансом:</span>
-            <input type="number" id="money-${user.id}" class="money-input" placeholder="Сумма">
-            <button class="btn-money btn-add" onclick="addMoney('${user.id}', '${displayName}', this)">Начислить (+)</button>
-            <button class="btn-money btn-reset" onclick="resetMoney('${user.id}', '${displayName}', this)">Обнулить (0)</button>
-          </div>
-
-          <div class="payouts-block" id="payouts-block-${user.id}">
-            <div class="payouts-title">
-              <span>📋 История выплат от ${displayName}</span>
-              <button class="btn-close-payouts" onclick="closePayouts('${user.id}')">✖ Закрыть</button>
-            </div>
-            <div id="payouts-content-${user.id}"></div>
-          </div>
-        `;
-        list.appendChild(card);
-      });
+      adminUsers = users || [];
+      latestLoginByUser = {};
+      const { data: loginRows, error: loginError } = await supabase
+        .from('login_history')
+        .select('user_id, created_at')
+        .order('created_at', { ascending: false });
+      if (!loginError && loginRows) {
+        loginRows.forEach(row => {
+          if (!latestLoginByUser[row.user_id]) latestLoginByUser[row.user_id] = row.created_at;
+        });
+      }
       filterAdminUsers();
+      if (selectedAdminUserId && adminUsers.some(u => u.id === selectedAdminUserId)) {
+        renderAdminUserDetails(selectedAdminUserId);
+      } else if (adminUsers.length) {
+        selectAdminUser(adminUsers[0].id);
+      } else {
+        document.getElementById('adminDetailsPanel').innerHTML = '<div class="admin-details-empty">Участников пока нет.</div>';
+      }
+    }
+
+    function formatAdminDate(value) {
+      if (!value) return 'Нет данных';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? 'Нет данных' : date.toLocaleString('ru-RU', { dateStyle:'medium', timeStyle:'short' });
+    }
+
+    function safeAdminText(value) {
+      return String(value ?? '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     }
 
     window.filterAdminUsers = function() {
       const input = document.getElementById('adminUserSearch');
-      const list = document.getElementById('usersList');
-      const counter = document.getElementById('adminUserSearchCount');
-      if (!input || !list) return;
+      const results = document.getElementById('adminUserResults');
+      if (!input || !results) return;
       const query = input.value.trim().toLocaleLowerCase('ru-RU');
-      const cards = [...list.querySelectorAll('.user-card')];
-      let visible = 0;
-      cards.forEach(card => {
-        const match = !query || (card.dataset.searchText || '').includes(query);
-        card.style.display = match ? '' : 'none';
-        if (match) visible++;
+      const filtered = adminUsers.filter(user =>
+        `${user.nickname || ''} ${user.role || ''} ${user.admin_notes || ''} ${user.id || ''}`.toLocaleLowerCase('ru-RU').includes(query)
+      );
+      document.getElementById('adminUserSearchCount').textContent = query
+        ? `Найдено: ${filtered.length} из ${adminUsers.length}`
+        : `Всего участников: ${adminUsers.length}`;
+      document.getElementById('adminResultsCount').textContent = filtered.length;
+      results.innerHTML = '';
+      if (!filtered.length) {
+        results.innerHTML = '<div class="admin-empty-state" style="padding:24px 10px;">Ничего не найдено</div>';
+        return;
+      }
+      filtered.forEach(user => {
+        const name = (user.nickname || 'Без имени').split('@')[0];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'admin-result-user' + (user.id === selectedAdminUserId ? ' active' : '');
+        button.innerHTML = `<span class="admin-result-avatar">${safeAdminText(name.slice(0,1).toUpperCase())}</span>
+          <span class="admin-result-meta"><span class="admin-result-name">${safeAdminText(name)}</span><span class="admin-result-role">${safeAdminText(user.role || 'Без ранга')}</span></span>
+          <span class="admin-result-balance">${Number(user.balance || 0).toLocaleString('ru-RU')} $</span>`;
+        button.addEventListener('click', () => selectAdminUser(user.id));
+        results.appendChild(button);
       });
-      if (counter) counter.textContent = query
-        ? `Найдено участников: ${visible} из ${cards.length}`
-        : `Всего участников: ${cards.length}`;
     };
 
+    window.selectAdminUser = function(userId) {
+      selectedAdminUserId = userId;
+      filterAdminUsers();
+      renderAdminUserDetails(userId);
+    };
+
+    function renderAdminUserDetails(userId) {
+      const user = adminUsers.find(item => item.id === userId);
+      const panel = document.getElementById('adminDetailsPanel');
+      if (!user || !panel) return;
+      const name = (user.nickname || 'Без имени').split('@')[0];
+      const safeName = safeAdminText(name);
+      const createdAt = user.created_at || user.registration_date || user.registered_at || null;
+      const lastLogin = latestLoginByUser[user.id] || null;
+      const isRoleManager = ['Глава','Администратор'].includes(currentRole);
+      let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
+      if (isRoleManager) {
+        const roles = (isSuperAdmin ? ['Администратор'] : []).concat(['Глава','Заместитель','Кровь Семьи','Стажер']);
+        roleControl = `<select aria-label="Ранг участника" onchange="changeRole('${user.id}',this.value)">${roles.map(role => `<option value="${role}" ${user.role===role?'selected':''}>${role}</option>`).join('')}</select>`;
+      }
+      const pendingCount = allPayouts.filter(p => p.user_id === user.id && p.status === 'pending').length;
+      const note = user.admin_notes ? safeAdminText(user.admin_notes) : 'Заметок пока нет.';
+      panel.innerHTML = `
+        <div class="admin-detail-top">
+          <div><h2 class="admin-detail-name">${safeName}</h2><div class="admin-detail-sub">ID: ${safeAdminText(user.id)}</div></div>
+          <div>${roleControl}</div>
+        </div>
+        <div class="admin-stat-grid">
+          <div class="admin-stat"><div class="admin-stat-label">Баланс</div><div class="admin-stat-value" style="color:#62b96c">${Number(user.balance||0).toLocaleString('ru-RU')} $</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Выполнено контрактов</div><div class="admin-stat-value">${Number(user.contracts||0).toLocaleString('ru-RU')}</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Дата регистрации</div><div class="admin-stat-value">${formatAdminDate(createdAt)}</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Последний вход</div><div class="admin-stat-value">${formatAdminDate(lastLogin)}</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Заявки в ожидании</div><div class="admin-stat-value">${pendingCount}</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Ранг</div><div class="admin-stat-value">${safeAdminText(user.role || '—')}</div></div>
+        </div>
+        <div class="admin-detail-section">
+          <h3>💰 Управление балансом</h3>
+          <div class="admin-detail-actions">
+            <input type="number" id="money-${user.id}" min="1" step="1" placeholder="Сумма начисления">
+            <button type="button" class="is-add" onclick="addMoney('${user.id}','${safeName}',this)">Начислить (+)</button>
+            <button type="button" class="is-reset" onclick="resetMoney('${user.id}','${safeName}',this)">Обнулить (0)</button>
+          </div>
+        </div>
+        <div class="admin-detail-section">
+          <h3>👤 Данные участника</h3>
+          <div class="admin-detail-actions">
+            <input type="text" id="nick-${user.id}" value="${safeName}" aria-label="Никнейм участника">
+            <button type="button" class="is-add" onclick="saveNickname('${user.id}')">Сохранить ник</button>
+          </div>
+          <div class="admin-detail-links">
+            <button type="button" onclick="openLoginHistory('${user.id}','${safeName}')">🔐 История входов</button>
+            <a href="profile.html?view_id=${encodeURIComponent(user.id)}">👁 Открыть профиль</a>
+            <button type="button" onclick="togglePayouts('${user.id}','${safeName}')">📋 Заявки (${pendingCount})</button>
+            <button type="button" onclick="editNote('${user.id}',${JSON.stringify(user.admin_notes || '')})">📝 Заметка</button>
+          </div>
+          <div class="admin-note-preview" style="margin-top:10px">${note}</div>
+          <div class="payouts-block" id="payouts-block-${user.id}" style="display:none">
+            <div class="payouts-title"><span>📋 История выплат от ${safeName}</span><button class="btn-close-payouts" onclick="closePayouts('${user.id}')">✖ Закрыть</button></div>
+            <div id="payouts-content-${user.id}"></div>
+          </div>
+        </div>`;
+    }
+
     document.getElementById('adminUserSearch')?.addEventListener('input', filterAdminUsers);
+
+    window.togglePayouts = function(userId, nickname) {
+      const block = document.getElementById(`payouts-block-${userId}`);
+      const content = document.getElementById(`payouts-content-${userId}`);
+      if (!block || !content) return;
+      const isVisible = block.style.display !== 'none';
+      if (isVisible) { block.style.display = 'none'; return; }
+      block.style.display = 'block';
+      const rows = allPayouts.filter(item => item.user_id === userId)
+        .sort((a,b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      if (!rows.length) {
+        content.innerHTML = '<p style="color:var(--muted);padding:10px 0">Заявок пока нет.</p>';
+        return;
+      }
+      content.innerHTML = `<div style="overflow:auto"><table class="payouts-table"><thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th></tr></thead><tbody>${
+        rows.map(item => {
+          const status = item.status === 'approved' ? 'Одобрено' : item.status === 'rejected' ? 'Отклонено' : 'В ожидании';
+          const date = item.created_at ? new Date(item.created_at).toLocaleString('ru-RU') : '—';
+          return `<tr><td>${safeAdminText(date)}</td><td>${safeAdminText(item.resource || item.item_name || item.category || '—')}</td><td>${Number(item.amount || 0).toLocaleString('ru-RU')} $</td><td>${status}</td></tr>`;
+        }).join('')
+      }</tbody></table></div>`;
+    };
+    window.closePayouts = function(userId) {
+      const block = document.getElementById(`payouts-block-${userId}`);
+      if (block) block.style.display = 'none';
+    };
 
     // === ЗАМЕТКИ (Пункт 4) ===
     window.editNote = function(userId, currentNote) {
@@ -695,7 +832,7 @@ html.lm-page-leaving body {
         await logAction('balance_add', userId, nickname, { amount, before: currentBalance, after: newBalance });
         toast(`Начислено ${amount} $ для ${nickname}`, 'success');
         btn.disabled = false;
-        loadUsers();
+        await loadUsers();
       }
     };
 
@@ -722,7 +859,7 @@ html.lm-page-leaving body {
         await logAction('balance_reset', userId, nickname, { before, after: 0 });
         toast(`Баланс ${nickname} обнулён`, 'success');
         btn.disabled = false;
-        loadUsers();
+        await loadUsers();
       }
     };
 
