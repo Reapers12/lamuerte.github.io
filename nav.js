@@ -111,6 +111,38 @@
     style.id = 'lmNotificationStyles';
 
     style.textContent = `
+      /* Распределяем шапку: ссылки слева, личный кабинет рядом с колокольчиком справа */
+      #siteHeader .header-right {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin-left: auto;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      #siteHeader .header-right > nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-width: 0;
+      }
+
+      #siteHeader .header-right > nav > .nav-link:first-child {
+        margin-left: auto;
+      }
+
+      #siteHeader .header-right > nav > .profile-btn {
+        margin-left: auto;
+        margin-right: 0 !important;
+        flex: 0 0 auto;
+      }
+
+      #siteHeader .header-right > nav > .lm-notification-wrap,
+      #siteHeader .header-right > nav > .theme-btn {
+        flex: 0 0 auto;
+      }
+
       .lm-notification-wrap {
         position: relative;
         display: inline-flex;
@@ -278,6 +310,10 @@
       }
 
       @media(max-width:700px) {
+        #siteHeader .header-right > nav { gap: 5px; }
+        #siteHeader .header-right > nav > .nav-link:first-child { margin-left: 0; }
+        #siteHeader .header-right > nav > .profile-btn { margin-left: 4px; padding-left: .75rem !important; padding-right: .75rem !important; }
+
         .lm-notification-panel {
           position: fixed;
           top: 70px;
