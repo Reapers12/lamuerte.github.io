@@ -252,8 +252,74 @@ html.lm-page-leaving body {
   }
 }
 
-</style>
-  <link rel="stylesheet" href="header-layout.css?v=3">
+
+    /* ===== LA MUERTE CONTRACTS REDESIGN ===== */
+    .page-hero { padding: 3.2rem 1.5rem 1.25rem; }
+    .page-hero h1 { letter-spacing: -.6px; }
+    .page-hero p { margin-top: .15rem; }
+    .contracts-toolbar {
+      max-width: 1180px; margin: 1.4rem auto 1.25rem; padding: 0 2rem;
+      display: grid; grid-template-columns: minmax(240px,1fr) minmax(190px,260px) auto;
+      gap: 12px; align-items: center;
+    }
+    .contracts-search-wrap { position:relative; }
+    .contracts-search-wrap::before { content:"⌕"; position:absolute; left:14px; top:5px; font-size:25px; color:var(--muted); pointer-events:none; }
+    .contracts-search, .contracts-category-filter {
+      width:100%; height:46px; border:1px solid var(--border); border-radius:11px;
+      background:var(--panel); color:var(--text); font:inherit; outline:none;
+    }
+    .contracts-search { padding:0 14px 0 42px; }
+    .contracts-category-filter { padding:0 13px; }
+    .contracts-search:focus, .contracts-category-filter:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(192,57,43,.12); }
+    .contracts-total { color:var(--muted); font-size:.82rem; white-space:nowrap; text-align:right; }
+    section.block { max-width:1180px; padding:0 2rem; margin:0 auto 13px; }
+    .accordion { max-width:none; margin:0; }
+    .accordion-header {
+      min-height:62px; padding: .85rem 1.15rem; border-radius:12px;
+      border-left-width:4px; font-size:1rem; letter-spacing:.2px;
+      box-shadow:0 5px 18px rgba(0,0,0,.08);
+    }
+    .accordion-header:hover { transform:translateY(-1px); }
+    .accordion-header .header-left { gap:.8rem; }
+    .accordion-header .icon {
+      width:38px; height:38px; display:grid; place-items:center;
+      border-radius:10px; background:rgba(192,57,43,.12); font-size:1.2rem;
+    }
+    .accordion-header .arrow { width:28px; height:28px; display:grid; place-items:center; border-radius:8px; background:rgba(192,57,43,.1); }
+    .accordion-content.open { margin-top:8px; }
+    .contracts-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .contracts-list { gap:10px; }
+    .contract-item {
+      min-height:62px; padding:.8rem 1rem; border-radius:11px;
+      border-left-width:3px; box-shadow:0 4px 14px rgba(0,0,0,.06);
+    }
+    .contract-item:hover { transform:translateY(-2px); }
+    .contract-info { gap:.8rem; }
+    .contract-icon {
+      width:36px; height:36px; display:grid; place-items:center;
+      border-radius:9px; background:rgba(128,128,128,.1); font-size:1.15rem;
+    }
+    .contract-name { font-size:.91rem; }
+    .contract-payment { padding:5px 9px; border-radius:7px; background:rgba(212,175,55,.09); font-size:.85rem; }
+    .job-card { border-radius:12px; padding:1rem 1.15rem; }
+    .back-block { padding-top:2rem; }
+    @media(max-width:760px) {
+      .contracts-toolbar { grid-template-columns:1fr 1fr; padding:0 14px; gap:9px; }
+      .contracts-search-wrap { grid-column:1/-1; }
+      .contracts-total { text-align:left; }
+      section.block { padding:0 14px; }
+      .page-hero { padding:2.2rem 1rem 1rem; }
+    }
+    @media(max-width:560px) {
+      .contracts-grid { grid-template-columns:1fr; }
+      .contract-item { flex-direction:row; align-items:center; }
+      .contract-payment { align-self:center; }
+      .contracts-toolbar { grid-template-columns:1fr; }
+      .contracts-search-wrap { grid-column:auto; }
+      .contracts-total { text-align:left; }
+    }
+
+  </style>
 </head>
 <body>
   <header>
@@ -289,6 +355,16 @@ html.lm-page-leaving body {
     <button onclick="openForm()" style="display: inline-block; margin-top: 1.5rem; padding: 0.8rem 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; text-decoration: none; font-weight: 700; font-family: inherit; font-size: 1rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
       📝 Подать заявку на выплаты
     </button>
+  </section>
+
+  <section class="contracts-toolbar" aria-label="Поиск контрактов">
+    <div class="contracts-search-wrap">
+      <input class="contracts-search" id="contractSearch" type="search" placeholder="Поиск контракта или ресурса..." autocomplete="off">
+    </div>
+    <select class="contracts-category-filter" id="contractCategory" aria-label="Категория контрактов">
+      <option value="">Все категории</option>
+    </select>
+    <div class="contracts-total" id="contractsTotal">Загрузка списка…</div>
   </section>
 
   <!-- МЕТАЛЛУРГИЯ -->
@@ -586,6 +662,68 @@ html.lm-page-leaving body {
         });
       }
     }
+
+
+    // Поиск и фильтрация только отображения: исходные данные контрактов не меняются.
+    function initContractFilters() {
+      const sections = [...document.querySelectorAll('section.block')];
+      const search = document.getElementById('contractSearch');
+      const category = document.getElementById('contractCategory');
+      const total = document.getElementById('contractsTotal');
+      const norm = value => String(value || '').toLocaleLowerCase('ru-RU').trim();
+
+      sections.forEach((section, index) => {
+        const header = section.querySelector('.accordion-header');
+        const title = header?.querySelector('.header-left span:last-child')?.textContent.trim() || `Категория ${index + 1}`;
+        section.dataset.contractCategory = title;
+        const option = document.createElement('option');
+        option.value = title;
+        option.textContent = title;
+        category.appendChild(option);
+      });
+
+      function applyFilters() {
+        const query = norm(search.value);
+        const selectedCategory = category.value;
+        let visibleCount = 0;
+        let visibleCategories = 0;
+
+        sections.forEach(section => {
+          const matchesCategory = !selectedCategory || section.dataset.contractCategory === selectedCategory;
+          // В обычных категориях фильтруем позиции, в «Дополнительном заработке» — карточки работ.
+          const items = [...section.querySelectorAll('.contract-item, .job-card')];
+          let sectionMatches = 0;
+
+          items.forEach(item => {
+            const matchesText = !query || norm(item.textContent).includes(query);
+            item.hidden = !(matchesCategory && matchesText);
+            if (!item.hidden) sectionMatches++;
+          });
+
+          const visible = matchesCategory && (sectionMatches > 0 || (!query && section.querySelector('.job-card')));
+          section.hidden = !visible;
+          if (visible) {
+            visibleCount += sectionMatches;
+            visibleCategories++;
+          }
+          const content = section.querySelector('.accordion-content');
+          const header = section.querySelector('.accordion-header');
+          if (content && header && !visible) {
+            content.style.height = '0px';
+            content.classList.remove('open');
+            header.classList.remove('active');
+          }
+        });
+
+        total.textContent = `${visibleCount} позиций · ${visibleCategories} категорий`;
+      }
+
+      search.addEventListener('input', applyFilters);
+      category.addEventListener('change', applyFilters);
+      applyFilters();
+    }
+
+    initContractFilters();
 
     window.goToProfile = function(e) {
       if (e) e.preventDefault();
