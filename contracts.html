@@ -840,15 +840,16 @@ html.lm-page-leaving body {
       const isMushroom = selectedCategory === 'Грибы';
       const isTree = selectedCategory === 'Дерево';
       const isFarm = selectedCategory === 'Ферма';
+      const isAtelier = selectedCategory === 'Ателье';
       const qtyGroup = document.getElementById('qtyGroup');
       const qtyInput = document.getElementById('quantity');
       const qtyLabel = document.getElementById('quantityLabel');
-      if (isUnit || isMushroom || isTree || isFarm) {
+      if (isUnit || isMushroom || isTree || isFarm || isAtelier) {
         qtyGroup.classList.add('visible');
         qtyInput.value = 1;
         const itemMax = selectedOption.dataset.max || '';
-        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : (isTree ? 'Количество дерева (шт., максимум 750)' : (isFarm ? `Количество ресурса (шт., максимум ${Number(itemMax).toLocaleString('ru-RU')})` : 'Количество (шт.)'));
-        qtyInput.max = isMushroom ? '1150' : (isTree ? '750' : itemMax);
+        qtyLabel.textContent = isMushroom ? 'Количество грибов (шт., максимум 1 150)' : (isTree ? 'Количество дерева (шт., максимум 750)' : (isFarm ? `Количество ресурса (шт., максимум ${Number(itemMax).toLocaleString('ru-RU')})` : (isAtelier ? 'Количество форм (шт., максимум 115)' : 'Количество (шт.)')));
+        qtyInput.max = isMushroom ? '1150' : (isTree ? '750' : (isAtelier ? '115' : itemMax));
       } else {
         qtyGroup.classList.remove('visible');
         qtyInput.value = 1;
@@ -864,9 +865,10 @@ html.lm-page-leaving body {
       const isMushroom = selectedCategory === 'Грибы';
       const isTree = selectedCategory === 'Дерево';
       const isFarm = selectedCategory === 'Ферма';
+      const isAtelier = selectedCategory === 'Ателье';
       const selectedOption = document.getElementById('resourceSelect').selectedOptions[0];
       const farmMax = isFarm ? (parseInt(selectedOption?.dataset.max, 10) || 1) : Infinity;
-      const maxQty = isMushroom ? 1150 : (isTree ? 750 : farmMax);
+      const maxQty = isMushroom ? 1150 : (isTree ? 750 : (isAtelier ? 115 : farmMax));
       qty = Math.max(1, Math.min(qty, maxQty));
       qtyInput.value = qty;
       const total = currentBasePrice * qty;
@@ -887,12 +889,15 @@ html.lm-page-leaving body {
       const farmLimit = category === 'Ферма' ? parseInt(selectedFarmItem?.dataset.max, 10) : null;
       if ((category === 'Грибы' && (!Number.isInteger(qty) || qty < 1 || qty > 1150)) ||
           (category === 'Дерево' && (!Number.isInteger(qty) || qty < 1 || qty > 750)) ||
-          (category === 'Ферма' && (!Number.isInteger(qty) || qty < 1 || qty > farmLimit))) {
+          (category === 'Ферма' && (!Number.isInteger(qty) || qty < 1 || qty > farmLimit)) ||
+          (category === 'Ателье' && (!Number.isInteger(qty) || qty < 1 || qty > 115))) {
         statusMsg.textContent = category === 'Грибы'
           ? 'Максимальное количество грибов в одной заявке — 1 150 шт.'
           : (category === 'Дерево'
             ? 'Максимальное количество дерева в одной заявке — 750 шт.'
-            : `Превышен лимит сдачи для выбранного ресурса: ${farmLimit} шт.`);
+            : (category === 'Ферма'
+              ? `Превышен лимит сдачи для выбранного ресурса: ${farmLimit} шт.`
+              : 'Максимальное количество для ателье в одной заявке — 115 шт.'));
         statusMsg.className = 'status-msg error';
         statusMsg.style.display = 'block';
         return;
