@@ -3550,7 +3550,7 @@ refresh();
   'набор опытного взломщика':60, 'рецепт "шамана"':10*60
  };
  const instant=new Set(['стальная кирка','стальной топор','стальной нож грибника','стальная лейка фермера']);
- const craftLimits={'турбо декодер':5,'программатор эбу':2,'промышленные металлы':10,'обработанная древесина':10,'термитная установка':2,'глушилка gps сигнала':2,'сталь':10};
+ const craftLimits={'турбо декодер':5,'программатор эбу':2,'промышленные металлы':10,'обработанная древесина':10,'термитная установка':2,'глушилка gps сигнала':2,'сталь':10,'стальная кирка':10,'стальной топор':10,'стальной нож грибника':10,'стальная лейка фермера':10};
  const rows=[...root.querySelectorAll('table tbody tr[data-work-name]')];
  const cards=[...root.querySelectorAll('.recipe-card[data-work-name]')];
  const fmt=seconds=>{
@@ -3606,7 +3606,7 @@ refresh();
    const info=document.createElement('div'); info.className='work-time-info';
    const label=document.createElement('span'); label.className='work-time-value';
    label.textContent=seconds===undefined?'Время не указано':fmt(seconds); info.append(label);
-   const maxQty=craftLimits[key]||10;
+   const maxQty=craftLimits[key]??1;
    let qtySelect=null;
    if(maxQty>1){
      qtySelect=document.createElement('select'); qtySelect.className='work-qty-select';
