@@ -345,8 +345,6 @@
     .accordion-header.active { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: rgba(192, 57, 43, 0.08); }
     .accordion-content { overflow: hidden; height: 0; transition: height 0.3s ease; border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; background: var(--panel); }
     .accordion-content.open { display: block; }
-    #tablesContainer > .accordion:first-child > .accordion-content { transition: height 380ms cubic-bezier(.25,.8,.25,1); }
-    @media (prefers-reduced-motion: reduce) { #tablesContainer > .accordion:first-child > .accordion-content { transition-duration: 1ms; } }
 
     .table-wrapper { overflow-x: auto; }
     .cook-table, .upgrade-table { width: 100%; border-collapse: collapse; min-width: 1000px; font-size: 0.8rem; }
@@ -689,29 +687,6 @@ html.lm-page-leaving body {
   transition: none;
 }
 </style>
-<style>
-    .accordion-content.lm-fast-panel {
-      height: auto !important;
-      transition: none;
-    }
-    .accordion-content.lm-fast-panel:not(.open) { display: none; }
-    .accordion-content.lm-fast-panel.open { display: block; animation: lmPanelIn 150ms ease-out; }
-    @keyframes lmPanelIn { from { opacity: .35; } to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) {
-      .accordion-content.lm-fast-panel.open { animation: none; }
-    }
-</style>
-<style>
-#tab-workshop [hidden]{display:none!important}
-#tab-workshop > .table-wrapper, #tab-workshop > .mobile-cards { width:calc(100% - 4rem); max-width:1300px; margin:0 auto .6rem; background:var(--panel); border:1px solid var(--border); border-radius:6px; }
-#tab-workshop .cook-table { min-width:0; table-layout:fixed; }
-#tab-workshop .cook-table th:nth-child(1){width:24%}
-#tab-workshop .cook-table th:nth-child(2){width:52%}
-#tab-workshop .cook-table th:nth-child(3),#tab-workshop .cook-table th:nth-child(4){width:12%}
-#tab-workshop .name-cell{display:table-cell;min-width:0;overflow-wrap:anywhere}
-#tab-workshop .craft-cell{min-width:0;overflow-wrap:anywhere}
-@media(max-width:768px){#tab-workshop > .table-wrapper{display:none}#tab-workshop > .mobile-cards{width:calc(100% - 2rem);border:0;background:transparent}}
-</style>
 </head>
 <body>
   <header>
@@ -748,18 +723,19 @@ html.lm-page-leaving body {
 
   <div class="tabs-container">
     <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
-    <button class="tab-toggle" onclick="switchTableTab('tab-workshop', this)">🛠️ Мастерская</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
   </div>
 
   <div id="tab-cooking" class="tab-pane active">
     <div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
+      <button class="btn-favorites" onclick="toggleFavoritesView()">
+        ⭐ <span id="favBtnText">Показать избранное</span>
+      </button>
     </div>
     <div id="tablesContainer"></div>
   </div>
 
-<div id="tab-workshop" class="tab-pane"><div class="search-wrapper"><input class="search-input" type="search" placeholder="🔍 Поиск по названию крафта..." oninput="document.querySelectorAll('#tab-workshop [data-work-name]').forEach(el=>el.hidden=!el.dataset.workName.includes(this.value.trim().toLowerCase()))"></div><div class="table-wrapper"><table class="cook-table"><thead><tr><th>Название</th><th>Крафт</th><th>Количество</th><th>Стоимость</th></tr></thead><tbody><tr data-work-name="п.с.с.и 1 уровня"><td class="name-cell">П.С.С.И 1 уровня</td><td class="craft-cell"><div id="work-craft-0">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-0').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="серверная система 1 уровня"><td class="name-cell">Серверная система 1 уровня</td><td class="craft-cell"><div id="work-craft-1">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-1').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="шифратор связи 1 уровня"><td class="name-cell">Шифратор связи 1 уровня</td><td class="craft-cell"><div id="work-craft-2">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-2').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="турбо декодер"><td class="name-cell">Турбо декодер</td><td class="craft-cell"><div id="work-craft-3">x1 Металлолом, x1 Ржавый механизм</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-3').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="программатор эбу"><td class="name-cell">Программатор ЭБУ</td><td class="craft-cell"><div id="work-craft-4">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-4').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="куски рыбы"><td class="name-cell">Куски рыбы</td><td class="craft-cell"><div id="work-craft-5">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-5').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="почки буйвола"><td class="name-cell">Почки буйвола</td><td class="craft-cell"><div id="work-craft-6">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-6').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></td><td>1 шт</td><td style="color:var(--green);font-weight:700">$ 100</td></tr></tbody></table></div><div class="mobile-cards"><div class="recipe-card" data-work-name="п.с.с.и 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 1 000</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-0').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div><div class="recipe-card" data-work-name="серверная система 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 1 000</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-1').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div><div class="recipe-card" data-work-name="шифратор связи 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 1 000</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-2').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div><div class="recipe-card" data-work-name="турбо декодер"><div class="recipe-card-header"><div class="recipe-card-title">Турбо декодер</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Металлолом, x1 Ржавый механизм</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 50</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-3').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div><div class="recipe-card" data-work-name="программатор эбу"><div class="recipe-card-header"><div class="recipe-card-title">Программатор ЭБУ</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 50</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-4').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div><div class="recipe-card" data-work-name="куски рыбы"><div class="recipe-card-header"><div class="recipe-card-title">Куски рыбы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 50</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-5').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div><div class="recipe-card" data-work-name="почки буйвола"><div class="recipe-card-header"><div class="recipe-card-title">Почки буйвола</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</span></div><div class="recipe-card-row"><span>1 шт</span><strong style="color:var(--green)">$ 100</strong></div><button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('work-craft-6').textContent).then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='📋 Скопировать',1200)}).catch(()=>alert('Не удалось скопировать'))">📋 Скопировать</button></div></div></div>
   <div id="tab-upgrades" class="tab-pane">
     <section class="block">
       <div class="section-divider"><span>🏠 Дом и Яхта</span></div>
@@ -769,30 +745,30 @@ html.lm-page-leaving body {
           <div class="header-left"><span class="icon">🏠</span><span>Кухня Дома</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel">
+        <div class="accordion-content">
 <div id="kitchen-upgrades" class="garage-house-content">
 <div class="garage-features-panel">Уровень 1 — базовый: 50 КГ + 60 слотов; готовка 85%.</div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>2-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="2"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 150 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>2-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card" data-kitchen-level="2"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 150 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 1 уровня"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 1 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul><div>Время улучшения: 4 часа</div></div></div></div></div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>3-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="3"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 400 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>3-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card" data-kitchen-level="3"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 400 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 1 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 2 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 2 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>4-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="4"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 900 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>4-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card" data-kitchen-level="4"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 900 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 2 уровня"></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 2 уровня"></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 3 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>12 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul><div>Время улучшения: 12 часов</div></div></div></div></div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>5-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="5"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 100 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>5-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card" data-kitchen-level="5"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 100 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 2 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 3 уровня"></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>20 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
@@ -807,28 +783,28 @@ html.lm-page-leaving body {
           <div class="header-left"><span class="icon">🎒</span><span>Кладовка Дома</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel">
+        <div class="accordion-content">
           <div id="pantry-upgrades" class="garage-house-content">
 <div class="garage-features-panel">Уровень 1 — базовый.</div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>2-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 200 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>2-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 200 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительные материалы 1 уровня"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительные материалы 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Строительное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительное оборудование 1 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительное оборудование 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>14 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>10 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>750 КГ — вместимость кладовки</li><li>Разгрузка из авто</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>3-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 200 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>3-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 200 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительные материалы 2 уровня"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительные материалы 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Строительное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительное оборудование 1 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительное оборудование 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>20 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>14 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>1000 КГ — вместимость кладовки</li></ul><div>Время улучшения: 12 часов</div></div></div></div></div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>4-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 500 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>4-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 500 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительные материалы 3 уровня"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительные материалы 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Строительное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительное оборудование 2 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительное оборудование 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>26 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>18 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 </div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>1250 КГ — вместимость кладовки</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
-<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>5-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 700 000</strong></div><div class="garage-material-list">
+<div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>5-й уровень кладовки</span></div><span class="arrow">▼</span></div><div class="accordion-content garage-level-content"><div class="garage-build-card"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Улучшение кладовки: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 700 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительные материалы 3 уровня"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительные материалы 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Строительное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Строительное оборудование 3 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Строительное оборудование 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>34 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
@@ -843,25 +819,58 @@ html.lm-page-leaving body {
           <div class="header-left"><span class="icon">⛵</span><span>Кухня Яхты</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel"><div id="yacht-kitchen" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul><div>Время улучшения: 2 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 250 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul><div>Время улучшения: 4 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 3-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="3"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul><div>Время улучшения: 8 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 4-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="4"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 700 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul><div>Время улучшения: 12 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 5-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="5"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 900 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>10 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">500.000$</span></td><td class="features-cell"><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul></td><td class="time-cell">2 часа</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">250.000$</span>Генератор 1 ур. — 1 шт<br>Металлы — 2 шт</td><td class="features-cell"><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Генератор 1 ур. — 1 шт<br>Генератор 2 ур. — 1 шт</td><td class="features-cell"><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">700.000$</span>Генератор 2 ур. — 1 шт<br>Генератор 3 ур. — 1 шт</td><td class="features-cell"><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">900.000$</span>Генератор 3 ур. — 3 шт<br>Оборудование 3 ур. — 5 шт</td><td class="features-cell"><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul></td><td class="time-cell">16 часов</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🎒</span><span>Склад Яхты</span></div>
+          <div class="header-left"><span class="icon">🎒</span><span>Шкаф Яхты</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel"><div id="yacht-storage" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>Склад Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Склад Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 000 000</strong></div><div class="garage-material-list"></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Базовое значение</li></ul><div>Время улучшения: Базовое</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>Склад Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Склад Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 000 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🛠️</div><div class="garage-material-name">Строительное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>750 Кг склад</li><li>Разгрузка из авто</li></ul><div>Время улучшения: 8 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>Склад Яхты: 3-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="3"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Склад Яхты: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 200 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🛠️</div><div class="garage-material-name">Строительное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>10 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>1000 Кг склад</li></ul><div>Время улучшения: 12 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>Склад Яхты: 4-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="4"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Склад Яхты: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🛠️</div><div class="garage-material-name">Строительное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>13 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>9 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>1250 Кг склад</li></ul><div>Время улучшения: 16 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">📦</span><span>Склад Яхты: 5-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="5"><div class="garage-build-heading"><div class="garage-build-icon">📦</div><div class="garage-build-title">Склад Яхты: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 700 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🛠️</div><div class="garage-material-name">Строительное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>16 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>12 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>1500 Кг склад</li></ul><div>Время улучшения: 24 часа</div></div></div></div></div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">Базовое значение</span></td><td class="features-cell"><ul><li>Базовое значение</li></ul></td><td class="time-cell">Базовое</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 1 ур. — 2 шт<br>Металлы — 14 шт</td><td class="features-cell"><ul><li>750 Кг шкаф</li><li>Разгрузка из авто</li></ul></td><td class="time-cell">8 часов</td></tr>
+                <tr><td class="level-cell">3 Уровень</td><td class="cost-cell"><span class="price">1.200.000$</span>Материалы 2 ур. — 2 шт<br>Металлы — 20 шт</td><td class="features-cell"><ul><li>1000 Кг шкаф</li></ul></td><td class="time-cell">12 часов</td></tr>
+                <tr><td class="level-cell">4 Уровень</td><td class="cost-cell"><span class="price">1.500.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 26 шт</td><td class="features-cell"><ul><li>1250 Кг шкаф</li></ul></td><td class="time-cell">16 часов</td></tr>
+                <tr><td class="level-cell">5 Уровень</td><td class="cost-cell"><span class="price">1.700.000$</span>Материалы 3 ур. — 2 шт<br>Металлы — 34 шт</td><td class="features-cell"><ul><li>1500 Кг шкаф</li></ul></td><td class="time-cell">24 часа</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
       <div class="accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">⚓</span><span>Марина Яхты</span></div>
+          <div class="header-left"><span class="icon">⚓</span><span>Яхта Марина</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel"><div id="yacht-marina" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">⚓</span><span>Марина Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">⚓</div><div class="garage-build-title">Марина Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 300 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🔩</div><div class="garage-material-name">Сталь</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Сталь" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Сталь" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Даёт вызвать личный водный транспорт</li></ul><div>Время улучшения: 4 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">⚓</span><span>Марина Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">⚓</div><div class="garage-build-title">Марина Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🔩</div><div class="garage-material-name">Сталь</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Сталь" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Сталь" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Даёт вызвать личный вертолёт</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
+        <div class="accordion-content">
+          <div class="table-wrapper">
+            <table class="upgrade-table">
+              <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+              <tbody>
+                <tr><td class="level-cell">1 Уровень</td><td class="cost-cell"><span class="price">300.000$</span>Оборудование 1 ур. — 3 шт<br>Оборудование 2 ур. — 3 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный водный транспорт</li></ul></td><td class="time-cell">4 часа</td></tr>
+                <tr><td class="level-cell">2 Уровень</td><td class="cost-cell"><span class="price">500.000$</span>Оборудование 2 ур. — 3 шт<br>Оборудование 3 ур. — 2 шт</td><td class="features-cell"><ul><li>Даёт вызвать личный вертолёт</li></ul></td><td class="time-cell">8 часов</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -984,598 +993,6 @@ html.lm-page-leaving body {
           </div>
         </div>
       </div>
-<div class="accordion garage-house-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🚗</span><span>4 Гаражный дом</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-house-content lm-fast-panel"><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>2-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">4 гаражных мест, Уровень 2</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 400 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>3-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">4 гаражных мест, Уровень 3</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 800 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div></div>
-</div>
-<div class="accordion garage-house-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🚗</span><span>6 Гаражный дом</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-house-content lm-fast-panel"><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>2-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">6 гаражных мест, Уровень 2</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 800 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>3-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">6 гаражных мест, Уровень 3</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 1 200 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>8 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>8 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div></div>
-</div>
-<div class="accordion garage-house-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🚗</span><span>8 Гаражный дом</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-house-content lm-fast-panel"><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>2-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">8 гаражных мест, Уровень 2</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 1 200 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>8 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>8 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>3-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">8 гаражных мест, Уровень 3</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 1 800 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>10 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>10 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div></div>
-</div>
-<div class="accordion garage-house-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🚗</span><span>10 Гаражный дом</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-house-content lm-fast-panel"><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>2-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">10 гаражных мест, Уровень 2</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 1 800 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>1 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>10 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>10 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>3-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">10 гаражных мест, Уровень 3</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 2 400 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>8 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>8 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>4 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>2 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>12 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>12 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>4-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">10 гаражных мест, Уровень 4</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 3 200 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>12 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>3 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>12 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>3 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>14 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>14 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
-</div></div>
-</div>
 
     </section>
 
@@ -1790,18 +1207,6 @@ html.lm-page-leaving body {
       const isOpen = content.classList.contains('open');
       const titleText = header.innerText.trim();
       let closedAccordions = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
-
-      if (content.classList.contains('lm-fast-panel')) {
-        content.classList.toggle('open', !isOpen);
-        content.style.height = '';
-        if (isOpen) {
-          if (!closedAccordions.includes(titleText)) closedAccordions.push(titleText);
-        } else {
-          closedAccordions = closedAccordions.filter(t => t !== titleText);
-        }
-        localStorage.setItem('lm_closed_accordions', JSON.stringify(closedAccordions));
-        return;
-      }
 
       if (isOpen) {
         content.style.height = content.scrollHeight + 'px';
@@ -2065,14 +1470,12 @@ html.lm-page-leaving body {
       });
     }
 
-    function buildTables(onlyFavorites = false) {
+    function buildTables() {
       const container = document.getElementById('tablesContainer');
       let html = '';
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
 
-      const favoriteCategory = {title: 'Избранные блюда', icon: '⭐',
-        rows: categories.flatMap(cat => cat.rows.filter(row => favorites.includes(row.name)))};
-      (onlyFavorites ? [favoriteCategory] : [favoriteCategory, ...categories]).forEach((cat) => {
+      categories.forEach((cat) => {
         let rowsHtml = '';
         let cardsHtml = '';
 
@@ -2108,7 +1511,7 @@ html.lm-page-leaving body {
             <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
               <div class="recipe-card-header">
                 <div class="recipe-card-title">${row.name}</div>
-                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')">⭐</button>
+                <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}'); this.classList.toggle('active')">⭐</button>
               </div>
               <div class="recipe-card-row">
                 <span class="recipe-card-label">Крафт:</span>
@@ -2154,25 +1557,9 @@ html.lm-page-leaving body {
         `;
       });
 
-      if (onlyFavorites) {
-        const template = document.createElement('template');
-        template.innerHTML = html.trim();
-        const panel = container.firstElementChild.querySelector('.accordion-content');
-        panel.innerHTML = template.content.querySelector('.accordion-content').innerHTML;
-      } else {
-        container.innerHTML = html;
-      }
+      container.innerHTML = html;
       initializeCraftQuantityControls();
-      initializeFavoriteQuantities();
-      if (!favoriteCategory.rows.length) {
-        container.firstElementChild.querySelector('.accordion-content').innerHTML =
-          '<p style="padding:1rem;color:var(--muted)">Отметьте блюда звёздочкой, чтобы добавить их сюда.</p>';
-      }
     }
-
-    document.getElementById('tablesContainer').addEventListener('transitionend', event => {
-      if (event.propertyName === 'height' && event.target.classList.contains('accordion-content') && event.target.classList.contains('open')) event.target.style.height = 'auto';
-    });
 
     window.toggleFav = function(btn, name) {
       let favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
@@ -2184,29 +1571,6 @@ html.lm-page-leaving body {
         btn.classList.add('active');
       }
       localStorage.setItem('fav_recipes', JSON.stringify(favorites));
-      const container = document.getElementById('tablesContainer');
-      const panel = container.firstElementChild.querySelector('.accordion-content');
-      const open = panel.classList.contains('open');
-      const oldHeight = panel.getBoundingClientRect().height;
-      const quantities = new Map([...panel.querySelectorAll('tr[data-name]')].map(row => [row.dataset.name, row.querySelector('select').value]));
-      panel.style.transition = 'none';
-      panel.style.height = open ? oldHeight + 'px' : '0px';
-      buildTables(true);
-      panel.querySelectorAll('tr[data-name]').forEach(row => {
-        if (quantities.has(row.dataset.name)) window.updateCraftQuantity(row.id, quantities.get(row.dataset.name));
-      });
-      container.querySelectorAll('.fav-btn, .recipe-card-fav').forEach(star => {
-        const row = star.closest('[data-name]');
-        star.classList.toggle('active', favorites.some(n => n.toLowerCase() === row.dataset.name));
-      });
-      window.filterRecipes(document.getElementById('searchInput').value);
-      if (open) {
-        const target = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
-        void panel.offsetHeight;
-        panel.style.transition = '';
-        panel.style.height = target === oldHeight ? 'auto' : target + 'px';
-      } else panel.style.transition = '';
-
     };
 
     window.filterRecipes = function(query) {
@@ -2219,17 +1583,20 @@ html.lm-page-leaving body {
       });
     };
 
-    function initializeFavoriteQuantities() {
+    let favoritesView = false;
+    window.toggleFavoritesView = function() {
+      favoritesView = !favoritesView;
       const favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
-      categories.flatMap(cat => cat.rows).filter(row => favorites.includes(row.name)).forEach((row, index) => {
-        const id = `row-Избранныеблюда-${index}`;
-        ['craft-', 'mob-craft-'].forEach(prefix => {
-          const el = document.getElementById(prefix + id);
-          if (el) el.dataset.baseCraft = row.craft;
-        });
-        window.updateCraftQuantity(id, 1);
+      document.getElementById('favBtnText').textContent = favoritesView ? 'Показать все' : 'Показать избранное';
+      document.querySelectorAll('.cook-table tbody tr').forEach(tr => {
+        const name = tr.querySelector('.name-cell')?.textContent.replace('⭐', '').trim();
+        tr.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
       });
-    }
+      document.querySelectorAll('.recipe-card').forEach(card => {
+        const name = card.querySelector('.recipe-card-title')?.textContent.trim();
+        card.style.display = (!favoritesView || favorites.includes(name)) ? '' : 'none';
+      });
+    };
 
     window.copyCraft = function(id) {
       const el = document.getElementById('craft-' + id);
