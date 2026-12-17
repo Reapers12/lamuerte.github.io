@@ -893,8 +893,8 @@ html.lm-page-leaving body {
       if (!user || !panel) return;
       const name = (user.nickname || 'Без имени').split('@')[0];
       const safeName = safeAdminText(name);
-      const createdAt = user.created_at || user.registration_date || user.registered_at || null;
-      const lastLogin = latestLoginByUser[user.id] || null;
+      const createdAt = user.registered_at || user.created_at || user.registration_date || null;
+      const lastLogin = user.last_login_at || latestLoginByUser[user.id] || null;
       const isRoleManager = ['Глава','Администратор'].includes(currentRole);
       let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
       if (isRoleManager) {
