@@ -671,16 +671,30 @@ function gwDemo(root,admin,db,user,userName){
       submit.disabled=false;submit.textContent=originalText;
     }
   });
-  function isHistory(item){return item.status==='cancelled'||new Date(item.end_at).getTime()<=Date.now();}
+  function isHistory(item){
+    const status=String(item.status||'').toLowerCase();
+    return ['cancelled','canceled','completed','finished','ended'].includes(status)
+      || new Date(item.end_at).getTime()<=Date.now();
+  }
   function renderCard(item,history){
     const joined=!!item.joined_by_me;
     const isOrganizer=item.organizer_id===userId;
-    const cancelled=item.status==='cancelled';
+    const status=String(item.status||'').toLowerCase();
+    const cancelled=['cancelled','canceled'].includes(status);
+    const completed=!cancelled&&(isHistory(item)||['completed','finished','ended'].includes(status));
+    const statusText=cancelled?'Отменён':completed?'Завершён':'Активный';
+    const statusClass=cancelled?'cancelled':completed?'completed':'active';
     const left=Math.max(0,Math.ceil((new Date(item.end_at).getTime()-Date.now())/1000));
     const time=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0'));
     const prizes=Array.isArray(item.prizes)?item.prizes:[];
     const cancelButton=(!history&&admin)?`<button type="button" class="gw-cancel" data-cancel="${esc(item.id)}">✕ Отменить розыгрыш</button>`:'';
     const winner=item.winner_nick||item.winner_name||'Победитель не определён';
+    const winnerRows=Array.isArray(item.winners)?item.winners:[];
+    const winnerCards=winnerRows.length?winnerRows.map((entry,i)=>{
+      const name=entry&&(entry.nickname||entry.nick||entry.name||entry.username);
+      const prize=entry&&(entry.prize_amount??entry.prize??entry.amount);
+      return `<div class="gw-winner-row"><span class="gw-winner-medal">${['🥇','🥈','🥉'][i]||'🏅'}</span><span class="gw-winner-name">${esc(name||`Победитель ${i+1}`)}</span>${prize!=null?`<strong>${money(prize)}</strong>`:''}</div>`;
+    }).join(''):(item.winner_nick||item.winner_name?`<div class="gw-winner-row"><span class="gw-winner-medal">🏆</span><span class="gw-winner-name">${esc(winner)}</span></div>`:'<div class="gw-winners-empty">Победитель ещё не определён</div>');
     const finishedAt=item.finished_at||item.cancelled_at||item.end_at;
     const finishedLabel=finishedAt&&!Number.isNaN(new Date(finishedAt).getTime())
       ?new Date(finishedAt).toLocaleString('ru-RU')
@@ -690,16 +704,19 @@ function gwDemo(root,admin,db,user,userName){
         <summary><span class="gw-show-label">Показать результаты</span><span class="gw-hide-label">Свернуть результаты</span></summary>
         <div class="gw-results-content">
           <div class="gw-result-row"><span>Статус</span><strong>${cancelled?'Отменён':'Завершён'}</strong></div>
-          <div class="gw-result-row"><span>Победитель</span><strong>${esc(cancelled?'Розыгрыш отменён':winner)}</strong></div>
+          <div class="gw-winners-panel">
+            <div class="gw-winners-heading">🏆 ${cancelled?'Розыгрыш отменён':'Победители'}</div>
+            ${cancelled?'<div class="gw-winners-empty">Результаты не подводились</div>':winnerCards}
+          </div>
           <div class="gw-result-row"><span>Участников</span><strong>${Number(item.participant_count||0)}</strong></div>
           <div class="gw-result-row"><span>Дата завершения</span><strong>${esc(finishedLabel)}</strong></div>
           ${prizes.length?`<div class="gw-result-row"><span>Призовые места</span><strong>${prizes.map((value,i)=>`${i+1}: ${money(value)}`).join(' · ')}</strong></div>`:''}
         </div>
       </details>`:'';
     return `<details class="gw-card-collapse" open data-gw-collapse="${esc(item.id)}">
-      <summary><span>${esc(item.title)}<span class="gw-card-summary-meta">${cancelled?'Отменён':history?'Завершён':'Активный розыгрыш'} · Призовой фонд ${money(item.fund)}</span></span></summary>
-      <div class="gw-card-content"><article class="gw-hero ${cancelled?'is-cancelled':''}" data-gw-id="${esc(item.id)}">
-      <div class="gw-note">${cancelled?'РОЗЫГРЫШ ОТМЕНЁН':history?'ЗАВЕРШЁННЫЙ РОЗЫГРЫШ':'АКТИВНЫЙ РОЗЫГРЫШ'}</div>
+      <summary><span class="gw-card-summary-main">${esc(item.title)}<span class="gw-card-summary-meta">${statusText} · Призовой фонд ${money(item.fund)}</span></span><span class="gw-status-badge ${statusClass}">${statusText}</span></summary>
+      <div class="gw-card-content"><article class="gw-hero ${cancelled?'is-cancelled':''} ${completed?'is-completed':''}" data-gw-id="${esc(item.id)}">
+      <div class="gw-hero-topline"><div class="gw-note">${cancelled?'РОЗЫГРЫШ ОТМЕНЁН':completed?'РОЗЫГРЫШ ЗАВЕРШЁН':'АКТИВНЫЙ РОЗЫГРЫШ'}</div><span class="gw-status-badge ${statusClass}">${statusText}</span></div>
       ${cancelled?'<div class="gw-cancelled-label">ОТМЕНЁН АДМИНИСТРАЦИЕЙ</div>':''}
       <h3>${esc(item.title)}</h3>
       <div class="gw-note">ПРИЗОВОЙ ФОНД</div>
@@ -725,7 +742,70 @@ function gwDemo(root,admin,db,user,userName){
   tabs.forEach((button,i)=>button.addEventListener('click',()=>{index=i;render();}));
   fields();load();if(timer)clearInterval(timer);let lastSync=Date.now();timer=setInterval(async()=>{if(!root.isConnected){clearInterval(timer);return;}if(Date.now()-lastSync>=15000){lastSync=Date.now();await load(true);render();}body.querySelectorAll('[data-gw-id]').forEach(card=>{const item=items.find(entry=>entry.id===card.dataset.gwId);if(!item||isHistory(item)){if(index===0)render();return;}const left=Math.max(0,Math.ceil((new Date(item.end_at).getTime()-Date.now())/1000)),time=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')),clock=card.querySelector('.gw-time');if(clock)clock.textContent=`${time[0]}д ${time[1]}:${time[2]}:${time[3]}`;});},1000);
 }
-</script></head>
+</script>
+<style id="gw-family-design-enhancements">
+/* La Muerte: статусные карточки, победители, анимации и mobile */
+.gw-card-collapse{animation:gwCardIn .48s cubic-bezier(.2,.75,.25,1) both;transform-origin:top center}
+.gw-card-collapse:nth-child(2){animation-delay:.06s}
+.gw-card-collapse:nth-child(3){animation-delay:.12s}
+@keyframes gwCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.gw-card-collapse>summary{display:flex;align-items:center;gap:12px}
+.gw-card-summary-main{display:block;min-width:0;overflow-wrap:anywhere}
+.gw-card-summary-meta{line-height:1.45}
+.gw-status-badge{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.gw-status-badge.active{color:#e8c85b;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.38)}
+.gw-status-badge.active:before{content:"";width:6px;height:6px;border-radius:50%;background:#d4af37;box-shadow:0 0 9px #d4af37}
+.gw-status-badge.completed{color:#d8d8d8;background:rgba(190,190,190,.1);border:1px solid rgba(190,190,190,.28)}
+.gw-status-badge.cancelled{color:#e39a94;background:rgba(169,50,50,.13);border:1px solid rgba(192,57,43,.4)}
+.gw-hero-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.gw-hero{animation:gwHeroIn .42s ease both}
+@keyframes gwHeroIn{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.gw-hero.is-completed{border-left-color:#b9a15b;background:linear-gradient(115deg,rgba(212,175,55,.09),var(--gw-panel,#171313) 75%)}
+.gw-hero.is-cancelled{border-left-color:#8f3939;background:linear-gradient(115deg,rgba(169,50,50,.08),var(--gw-panel,#171313) 75%)}
+.gw-winners-panel{margin:14px 0;padding:14px;border:1px solid rgba(212,175,55,.25);border-radius:10px;background:linear-gradient(120deg,rgba(212,175,55,.07),rgba(15,15,15,.2))}
+.gw-winners-heading{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#d4af37;font-weight:800;margin-bottom:9px}
+.gw-winner-row{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 2px;border-bottom:1px solid rgba(212,175,55,.13)}
+.gw-winner-row:last-child{border-bottom:0}
+.gw-winner-medal{font-size:21px;width:28px;text-align:center;flex:0 0 28px}
+.gw-winner-name{min-width:0;overflow-wrap:anywhere;color:var(--gw-text,#eee);font-weight:700;flex:1}
+.gw-winner-row strong{color:#d4af37;white-space:nowrap}
+.gw-winners-empty{color:var(--gw-muted,#999);font-size:13px;padding:8px 0}
+.custom-modal-overlay.gw-confirm-style .custom-modal{background:radial-gradient(ellipse at top,rgba(169,50,50,.12),transparent 65%),#101010;border:1px solid #49302f;border-left:3px solid #a93232;border-radius:14px;max-width:440px;padding:30px 28px 26px;box-shadow:0 22px 70px #000c}
+.custom-modal-overlay.gw-confirm-style .custom-modal h3{color:#f3e7e5}
+.custom-modal-overlay.gw-confirm-style .custom-modal p{color:#b9aaaa}
+.custom-modal-overlay.gw-confirm-style .custom-modal-btn.confirm{background:linear-gradient(135deg,#bd3d37,#8f2428);border-color:#bd3d37;box-shadow:0 5px 18px rgba(169,50,50,.22)}
+.custom-modal-overlay.gw-confirm-style .custom-modal-btn.cancel{background:#090909;border-color:#393030}
+@media(max-width:600px){
+  .gw-preview{padding:10px!important}
+  .gw-top{align-items:flex-start;gap:10px}
+  .gw-top h2{font-size:19px}
+  .gw-top>button{padding:10px 12px!important;font-size:12px!important;max-width:48%}
+  .gw-nav{margin:12px 0}
+  .gw-nav button{padding:9px 12px!important}
+  .gw-card-collapse>summary{padding:11px 12px!important;align-items:flex-start}
+  .gw-card-summary-meta{font-size:11px}
+  .gw-status-badge{font-size:9px;padding:4px 7px}
+  .gw-hero{padding:16px 13px!important}
+  .gw-fund{font-size:clamp(30px,10vw,42px)!important}
+  .gw-grid{grid-template-columns:1fr!important;gap:10px!important;margin:14px 0!important}
+  .gw-grid>div{min-width:0}
+  .gw-time{font-size:22px!important;letter-spacing:1px!important}
+  .gw-rank{gap:8px}
+  .gw-join,.gw-cancel{width:100%;min-height:44px}
+  .gw-results summary{padding:12px}
+  .gw-results-content{padding:0 10px 10px!important}
+  .gw-result-row{align-items:flex-start;gap:8px}
+  .gw-result-row strong{text-align:right;max-width:62%;overflow-wrap:anywhere}
+  .custom-modal-overlay.gw-confirm-style .custom-modal{width:calc(100% - 28px);padding:25px 18px 20px}
+  .custom-modal-overlay.gw-confirm-style .custom-modal-btns{flex-direction:column}
+  .custom-modal-overlay.gw-confirm-style .custom-modal-btn{width:100%;min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  .gw-card-collapse,.gw-hero{animation:none!important}
+}
+</style>
+
+</head>
 <body>
   <!-- Модалка 2FA -->
   <div class="mfa-overlay" id="mfaOverlay">
