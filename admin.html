@@ -266,6 +266,9 @@
     .announcement-form textarea{min-height:120px;resize:vertical}
     .announcement-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
     .announcement-history{display:grid;gap:8px}
+    .announcement-history-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .announcement-history-toggle{padding:7px 11px;font-size:.78rem;white-space:nowrap}
+    .announcement-history-section{min-width:0}
     .announcement-item{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);display:grid;gap:5px}
     .announcement-item strong{font-size:.92rem}
     .announcement-item p{font-size:.85rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -329,7 +332,18 @@ html.lm-page-leaving body {
           <div class="full"><label for="announcementBody">Текст сообщения</label><textarea id="announcementBody" maxlength="5000" required placeholder="Напишите сообщение для участников..."></textarea></div>
           <div class="full announcement-actions"><button type="submit" class="btn-clear" id="publishAnnouncementBtn">📢 Опубликовать</button><span class="announcement-muted" id="announcementStatus" role="status"></span></div>
         </form>
-        <div><div class="announcement-head"><strong>🗂️ История публикаций</strong><span class="announcement-muted" id="announcementHistoryCount"></span></div><div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div></div>
+        <div class="announcement-history-section">
+          <div class="announcement-head announcement-history-heading">
+            <strong>🗂️ История публикаций</strong>
+            <div class="announcement-history-controls">
+              <span class="announcement-muted" id="announcementHistoryCount"></span>
+              <button type="button" class="btn-clear announcement-history-toggle" id="toggleAnnouncementHistoryBtn" aria-expanded="true" aria-controls="announcementHistoryContent">Скрыть ▲</button>
+            </div>
+          </div>
+          <div id="announcementHistoryContent">
+            <div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div>
+          </div>
+        </div>
       </section>
 
       <section class="admin-approval-panel">
@@ -661,6 +675,23 @@ html.lm-page-leaving body {
       } finally { announcementPublishBtn.disabled=false; }
     });
     document.getElementById('refreshAnnouncementsBtn').addEventListener('click',loadAnnouncementHistory);
+
+    // Историю публикаций можно сворачивать; состояние сохраняется в этом браузере.
+    const announcementHistoryContent = document.getElementById('announcementHistoryContent');
+    const toggleAnnouncementHistoryBtn = document.getElementById('toggleAnnouncementHistoryBtn');
+    const ANNOUNCEMENT_HISTORY_COLLAPSED_KEY = 'lm_admin_announcement_history_collapsed';
+    function setAnnouncementHistoryCollapsed(collapsed) {
+      announcementHistoryContent.hidden = collapsed;
+      toggleAnnouncementHistoryBtn.setAttribute('aria-expanded', String(!collapsed));
+      toggleAnnouncementHistoryBtn.textContent = collapsed ? 'Показать ▼' : 'Скрыть ▲';
+      try { localStorage.setItem(ANNOUNCEMENT_HISTORY_COLLAPSED_KEY, collapsed ? '1' : '0'); } catch (_) {}
+    }
+    let announcementHistoryInitiallyCollapsed = false;
+    try { announcementHistoryInitiallyCollapsed = localStorage.getItem(ANNOUNCEMENT_HISTORY_COLLAPSED_KEY) === '1'; } catch (_) {}
+    setAnnouncementHistoryCollapsed(announcementHistoryInitiallyCollapsed);
+    toggleAnnouncementHistoryBtn.addEventListener('click', () => {
+      setAnnouncementHistoryCollapsed(!announcementHistoryContent.hidden);
+    });
 
 
     async function init() {
