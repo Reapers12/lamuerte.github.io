@@ -32,8 +32,13 @@
     #notificationPrefsForm .notify-section { display:grid; gap:.75rem; padding:1rem; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
     #notificationPrefsForm .notify-section h3 { color:var(--gold); font-size:1rem; }
     #notificationPrefsForm .notify-hint { color:var(--muted); font-size:.82rem; margin-top:-.35rem; }
-    #notificationPrefsForm .notify-category { display:grid; gap:.55rem; padding:.8rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); }
-    #notificationPrefsForm .notify-category h4 { font-size:.9rem; color:var(--text); margin-bottom:.1rem; }
+    #notificationPrefsForm .notify-category { display:block; padding:0; border:1px solid var(--border); border-radius:10px; background:var(--panel); overflow:hidden; }
+    #notificationPrefsForm .notify-category > summary { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding:.9rem 1rem; color:var(--text); font-size:.92rem; font-weight:700; cursor:pointer; list-style:none; user-select:none; }
+    #notificationPrefsForm .notify-category > summary::-webkit-details-marker { display:none; }
+    #notificationPrefsForm .notify-category > summary::after { content:'＋'; color:var(--gold); font-size:1.05rem; font-weight:700; }
+    #notificationPrefsForm .notify-category[open] > summary::after { content:'−'; }
+    #notificationPrefsForm .notify-category[open] > summary { border-bottom:1px solid var(--border); }
+    #notificationPrefsForm .notify-category-content { display:grid; gap:.55rem; padding:.75rem; }
     #notificationPrefsForm .notify-category .push-switch-row { padding:.65rem .75rem; background:var(--bg); }
     #notificationPrefsForm .push-switch-row span { font-size:.88rem; }
     @media(max-width:520px){ #notificationPrefsForm .notify-section{padding:.75rem} #notificationPrefsForm .notify-category{padding:.65rem} }
@@ -870,36 +875,39 @@ function gwDemo(root,admin){
                 <section class="notify-section">
                   <h3>🔔 События и оповещения</h3>
                   <p class="notify-hint">Настройте, о каких событиях вы хотите получать уведомления.</p>
-                  <div class="notify-category"><h4>🎁 Розыгрыши</h4>
+                  <details class="notify-category"><summary>🎁 Розыгрыши</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Создан новый розыгрыш</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_created" disabled></label>
                     <label class="push-switch-row"><span>Я выиграл в розыгрыше</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_won" disabled></label>
                     <label class="push-switch-row"><span>Объявлены победители</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_winners" disabled></label>
+                  </div></details>
                   </div>
-                  <div class="notify-category"><h4>📢 Объявления администрации</h4>
+                  <details class="notify-category"><summary>📢 Объявления администрации</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Новые объявления</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_announcement" disabled></label>
                     <label class="push-switch-row"><span>Персональные сообщения</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_personal" disabled></label>
                     <label class="push-switch-row"><span>Важные новости</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_important" disabled></label>
+                  </div></details>
                   </div>
-                  <div class="notify-category"><h4>🔐 Безопасность аккаунта</h4>
+                  <details class="notify-category"><summary>🔐 Безопасность аккаунта</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Вход с нового устройства</span><input class="push-switch event-pref" type="checkbox" data-event-pref="new_device_login" disabled></label>
                     <label class="push-switch-row"><span>Изменение пароля</span><input class="push-switch event-pref" type="checkbox" data-event-pref="password_changed" disabled></label>
                     <label class="push-switch-row"><span>Изменение настроек безопасности</span><input class="push-switch event-pref" type="checkbox" data-event-pref="security_changed" disabled></label>
                     <label class="push-switch-row"><span>Включение или отключение 2FA</span><input class="push-switch event-pref" type="checkbox" data-event-pref="mfa_changed" disabled></label>
+                  </div></details>
                   </div>
-                  <div class="notify-category"><h4>💰 Контракты и выплаты</h4>
+                  <details class="notify-category"><summary>💰 Контракты и выплаты</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Получена выплата за контракт</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_paid" disabled></label>
                     <label class="push-switch-row"><span>Контракт принят</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_accepted" disabled></label>
                     <label class="push-switch-row"><span>Контракт отклонён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_rejected" disabled></label>
-                    <label class="push-switch-row"><span>Изменён статус контракта</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_status" disabled></label>
+                  </div></details>
                   </div>
-                  <div class="notify-category"><h4>👥 Семья</h4>
-                    <label class="push-switch-row"><span>Новый участник</span><input class="push-switch event-pref" type="checkbox" data-event-pref="family_new_member" disabled></label>
-                    <label class="push-switch-row"><span>Изменена моя роль или права</span><input class="push-switch event-pref" type="checkbox" data-event-pref="family_role_changed" disabled></label>
+                  <details class="notify-category"><summary>👥 Семья</summary><div class="notify-category-content">
+                  </div></details>
                   </div>
-                  <div class="notify-category"><h4>🍳 Кулинария и мастерская</h4>
+                  <details class="notify-category"><summary>🍳 Кулинария и мастерская</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Готовка завершена</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_ready" disabled></label>
                     <label class="push-switch-row"><span>Крафт завершён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="workshop_ready" disabled></label>
                     <label class="push-switch-row"><span>Осталось 5 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_soon" disabled></label>
+                  </div></details>
                   </div>
                 </section>
                 <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
