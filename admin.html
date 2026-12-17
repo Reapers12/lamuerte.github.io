@@ -253,6 +253,25 @@
     .admin-approval-table .approval-reject { background:#bd3b32; }
     @media(max-width:650px) { .admin-approval-panel { padding:12px; } .admin-approval-table { min-width:680px; } }
 
+
+    /* Центр объявлений администрации */
+    .announcement-panel{width:100%;margin:0 0 1.25rem;padding:clamp(14px,2vw,22px);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:14px;background:var(--panel);display:grid;gap:14px}
+    .announcement-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .announcement-head h2{font-size:1.08rem;margin:0 0 5px;color:var(--text)}
+    .announcement-head p,.announcement-muted{font-size:.84rem;color:var(--muted);line-height:1.45}
+    .announcement-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .announcement-form .full{grid-column:1/-1}
+    .announcement-form label{display:block;color:var(--muted);font-size:.82rem;font-weight:700;margin-bottom:6px}
+    .announcement-form input,.announcement-form select,.announcement-form textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font:inherit}
+    .announcement-form textarea{min-height:120px;resize:vertical}
+    .announcement-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+    .announcement-history{display:grid;gap:8px}
+    .announcement-item{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);display:grid;gap:5px}
+    .announcement-item strong{font-size:.92rem}
+    .announcement-item p{font-size:.85rem;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+    .announcement-meta{font-size:.74rem;color:var(--muted)}
+    @media(max-width:650px){.announcement-form{grid-template-columns:1fr}.announcement-form .full{grid-column:auto}.announcement-panel{padding:13px}}
+
 </style>
 
 <style>
@@ -296,6 +315,22 @@ html.lm-page-leaving body {
           <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
         </div>
       </header>
+
+
+      <section class="announcement-panel" id="announcementPanel">
+        <div class="announcement-head">
+          <div><h2>📢 Центр объявлений администрации</h2><p>Публикуйте новости для всех участников или отправляйте персональные сообщения.</p></div>
+          <button type="button" class="btn-clear btn-logs" id="refreshAnnouncementsBtn">↻ Обновить историю</button>
+        </div>
+        <form id="announcementForm" class="announcement-form">
+          <div><label for="announcementCategory">Категория</label><select id="announcementCategory" required><option value="admin_announcement">📢 Обычное объявление</option><option value="admin_important">⭐ Важная новость</option><option value="admin_personal">✉️ Персональное сообщение</option></select></div>
+          <div><label for="announcementAudience">Получатель</label><select id="announcementAudience"><option value="all">Все участники</option></select></div>
+          <div class="full"><label for="announcementTitle">Заголовок</label><input id="announcementTitle" maxlength="120" required placeholder="Например: Важное объявление"></div>
+          <div class="full"><label for="announcementBody">Текст сообщения</label><textarea id="announcementBody" maxlength="5000" required placeholder="Напишите сообщение для участников..."></textarea></div>
+          <div class="full announcement-actions"><button type="submit" class="btn-clear" id="publishAnnouncementBtn">📢 Опубликовать</button><span class="announcement-muted" id="announcementStatus" role="status"></span></div>
+        </form>
+        <div><div class="announcement-head"><strong>🗂️ История публикаций</strong><span class="announcement-muted" id="announcementHistoryCount"></span></div><div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div></div>
+      </section>
 
       <section class="admin-approval-panel">
         <div class="admin-approval-heading">
@@ -539,6 +574,95 @@ html.lm-page-leaving body {
       if (error) console.error('Audit log failed:', error.message);
     }
 
+
+    // === ЦЕНТР ОБЪЯВЛЕНИЙ ===
+    const announcementCategory = document.getElementById('announcementCategory');
+    const announcementAudience = document.getElementById('announcementAudience');
+    const announcementForm = document.getElementById('announcementForm');
+    const announcementStatus = document.getElementById('announcementStatus');
+    const announcementHistory = document.getElementById('announcementHistory');
+    const announcementHistoryCount = document.getElementById('announcementHistoryCount');
+    const announcementPublishBtn = document.getElementById('publishAnnouncementBtn');
+
+    function announcementCategoryLabel(key) {
+      return ({admin_announcement:'📢 Объявление',admin_important:'⭐ Важная новость',admin_personal:'✉️ Личное сообщение'})[key] || 'Объявление';
+    }
+    function formatAnnouncementDate(value) {
+      if (!value) return 'Дата неизвестна';
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? 'Дата неизвестна' : d.toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+    }
+    async function loadAnnouncementRecipients() {
+      const {data,error} = await supabase.from('profiles').select('id,nickname,role').order('nickname');
+      if (error) { console.warn('Не удалось загрузить список получателей:',error.message); return; }
+      const current = announcementAudience.value;
+      announcementAudience.innerHTML = '<option value="all">Все участники</option>';
+      (data || []).forEach(user => {
+        const option = document.createElement('option');
+        option.value = user.id;
+        option.textContent = `${user.nickname || 'Игрок'} · ${user.role || 'Участник'}`;
+        announcementAudience.appendChild(option);
+      });
+      if ([...announcementAudience.options].some(o=>o.value===current)) announcementAudience.value=current;
+    }
+    async function loadAnnouncementHistory() {
+      announcementHistory.innerHTML = '<div class="announcement-muted">Загрузка истории...</div>';
+      const {data,error} = await supabase.from('admin_announcements').select('id,title,body,category,target_user_id,created_at').order('created_at',{ascending:false}).limit(30);
+      if (error) {
+        announcementHistory.innerHTML = '<div class="announcement-muted">Не удалось загрузить историю. Проверьте SQL-миграцию и права доступа.</div>';
+        console.error('Announcement history:',error.message); return;
+      }
+      announcementHistoryCount.textContent = `${data.length} последних`;
+      if (!data.length) { announcementHistory.innerHTML='<div class="announcement-muted">Публикаций пока нет.</div>'; return; }
+      announcementHistory.replaceChildren();
+      data.forEach(item => {
+        const card=document.createElement('article'); card.className='announcement-item';
+        const top=document.createElement('div'); top.className='announcement-head';
+        const title=document.createElement('strong'); title.textContent=item.title;
+        const category=document.createElement('span'); category.className='announcement-meta'; category.textContent=announcementCategoryLabel(item.category);
+        top.append(title,category);
+        const body=document.createElement('p'); body.textContent=item.body;
+        const meta=document.createElement('div'); meta.className='announcement-meta';
+        const recipient=item.target_user_id ? (adminUsers.find(u=>u.id===item.target_user_id)?.nickname || 'Выбранный участник') : 'Все участники';
+        meta.textContent=`${formatAnnouncementDate(item.created_at)} · ${recipient}`;
+        card.append(top,body,meta); announcementHistory.appendChild(card);
+      });
+    }
+    announcementCategory.addEventListener('change',()=>{
+      if (announcementCategory.value==='admin_personal') announcementAudience.value = announcementAudience.value==='all' ? (announcementAudience.options[1]?.value || 'all') : announcementAudience.value;
+      if (announcementCategory.value!=='admin_personal') announcementAudience.value='all';
+    });
+    announcementAudience.addEventListener('change',()=>{
+      if (announcementAudience.value!=='all') announcementCategory.value='admin_personal';
+    });
+    announcementForm.addEventListener('submit',async event=>{
+      event.preventDefault();
+      const title=document.getElementById('announcementTitle').value.trim();
+      const body=document.getElementById('announcementBody').value.trim();
+      const category=announcementCategory.value;
+      const audience=announcementAudience.value;
+      if (!title || !body) { announcementStatus.textContent='Заполните заголовок и текст.'; return; }
+      if (category==='admin_personal' && audience==='all') { announcementStatus.textContent='Для персонального сообщения выберите конкретного участника.'; return; }
+      const ok=await confirmModal({title:'Опубликовать объявление?',text:audience==='all'?'Сообщение будет опубликовано для всех участников, которые включили эту категорию уведомлений.':'Сообщение будет отправлено выбранному участнику, если он включил персональные уведомления.',okText:'Опубликовать',safe:true});
+      if (!ok) return;
+      announcementPublishBtn.disabled=true; announcementStatus.textContent='Публикация...';
+      try {
+        const {data,error}=await supabase.rpc('publish_admin_announcement',{
+          p_title:title,p_body:body,p_category:category,p_target_user_id:audience==='all'?null:audience
+        });
+        if (error) throw error;
+        announcementForm.reset(); announcementCategory.value='admin_announcement'; announcementAudience.value='all';
+        announcementStatus.textContent='Объявление опубликовано. Уведомления созданы для получателей с включённой категорией.';
+        toast('Объявление опубликовано','success');
+        await loadAnnouncementHistory();
+      } catch(error) {
+        console.error(error); announcementStatus.textContent='Ошибка публикации: '+error.message;
+        toast('Не удалось опубликовать объявление','error');
+      } finally { announcementPublishBtn.disabled=false; }
+    });
+    document.getElementById('refreshAnnouncementsBtn').addEventListener('click',loadAnnouncementHistory);
+
+
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
@@ -560,6 +684,8 @@ html.lm-page-leaving body {
 
       loadUsers();
       loadAdminContractRequests();
+      loadAnnouncementRecipients();
+      loadAnnouncementHistory();
     }
 
     window.clearRejectedRequests = async function() {
@@ -893,8 +1019,8 @@ html.lm-page-leaving body {
       if (!user || !panel) return;
       const name = (user.nickname || 'Без имени').split('@')[0];
       const safeName = safeAdminText(name);
-      const createdAt = user.registered_at || user.created_at || user.registration_date || null;
-      const lastLogin = user.last_login_at || latestLoginByUser[user.id] || null;
+      const createdAt = user.created_at || user.registration_date || user.registered_at || null;
+      const lastLogin = latestLoginByUser[user.id] || null;
       const isRoleManager = ['Глава','Администратор'].includes(currentRole);
       let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
       if (isRoleManager) {
