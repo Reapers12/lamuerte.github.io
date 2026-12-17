@@ -940,6 +940,7 @@ function gwDemo(root,admin,db,user,userName){
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
+          <button class="tab-btn" id="tabMoneyPayoutBtn" data-tab="tab-money-payout" onclick="switchTab(event, 'tab-money-payout')">💸 Подать заявку на выплату</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -1077,6 +1078,30 @@ function gwDemo(root,admin,db,user,userName){
           <div class="stats-title">Участники семьи</div>
           <div id="membersLoader" style="text-align: center; padding: 1rem; color: var(--muted);">Загрузка...</div>
           <div id="membersList" class="members-list" style="display: none;"></div>
+        </div>
+
+        <div id="tab-money-payout" class="tab-content">
+          <div class="stats-title">💸 Заявка на выплату денег</div>
+          <p style="color:var(--muted);margin:0 0 1.2rem;">Укажите сумму, которую хотите вывести со своего баланса, и реквизиты для получения денег. Заявка поступит администрации на рассмотрение.</p>
+          <form id="moneyPayoutForm" style="display:grid;gap:1rem;max-width:620px;">
+            <div class="form-group">
+              <label for="moneyPayoutAmount">Сумма выплаты ($)</label>
+              <input id="moneyPayoutAmount" type="number" min="1" step="1" required placeholder="Например, 500">
+            </div>
+            <div class="form-group">
+              <label for="moneyPayoutDetails">Реквизиты / способ получения</label>
+              <textarea id="moneyPayoutDetails" required rows="3" maxlength="1000" placeholder="Укажите способ и реквизиты для перевода"></textarea>
+            </div>
+            <div id="moneyPayoutBalanceHint" style="color:var(--muted);font-size:.9rem;"></div>
+            <button type="submit" class="action-btn" id="moneyPayoutSubmitBtn">Отправить заявку на выплату</button>
+            <div id="moneyPayoutFormMessage" role="status" style="font-size:.9rem;"></div>
+          </form>
+          <div class="stats-title" style="margin-top:2rem;">Мои заявки на выплату</div>
+          <div id="moneyPayoutHistoryLoading" style="color:var(--muted);">Загрузка...</div>
+          <div id="moneyPayoutHistoryEmpty" class="empty-state" style="display:none;">Заявок на выплату пока нет.</div>
+          <div id="moneyPayoutHistoryWrap" style="display:none;overflow-x:auto;">
+            <table class="history-table"><thead><tr><th>Дата</th><th>Сумма</th><th>Реквизиты</th><th>Статус</th></tr></thead><tbody id="moneyPayoutHistoryBody"></tbody></table>
+          </div>
         </div>
 
         <div id="tab-settings" class="tab-content">
@@ -1306,6 +1331,7 @@ function gwDemo(root,admin,db,user,userName){
       localStorage.setItem('activeProfileTab', tabId);
 
       if (tabId === 'tab-history') loadHistory();
+      if (tabId === 'tab-money-payout') loadMoneyPayoutRequests();
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
       if (tabId === 'tab-giveaways') loadGiveaways();
@@ -1656,6 +1682,7 @@ function gwDemo(root,admin,db,user,userName){
         }
 
         if (isViewingOther) {
+        const moneyTab = document.getElementById('tabMoneyPayoutBtn'); if (moneyTab) moneyTab.style.display = 'none';
           document.getElementById('mainProfileCard').style.borderTopColor = 'var(--gold)';
           const lp = document.getElementById('logoutProfileBtn');
           if (lp) lp.style.display = 'none';
@@ -2357,6 +2384,72 @@ function gwDemo(root,admin,db,user,userName){
           else { toast('Удалено', 'success'); loadInventory(); }
       });
     };
+
+    async function loadMoneyPayoutRequests() {
+      const loading = document.getElementById('moneyPayoutHistoryLoading');
+      const empty = document.getElementById('moneyPayoutHistoryEmpty');
+      const wrap = document.getElementById('moneyPayoutHistoryWrap');
+      const tbody = document.getElementById('moneyPayoutHistoryBody');
+      if (!targetUserId || !tbody) return;
+      loading.style.display = 'block'; empty.style.display = 'none'; wrap.style.display = 'none';
+      try {
+        const { data, error } = await supabase.from('money_payout_requests').select('*')
+          .eq('user_id', targetUserId).order('created_at', { ascending: false });
+        if (error) throw error;
+        loading.style.display = 'none';
+        tbody.innerHTML = '';
+        if (!data || !data.length) { empty.style.display = 'block'; return; }
+        data.forEach(req => {
+          const tr = document.createElement('tr');
+          const statusMap = { pending: ['В ожидании', 'status-pending'], approved: ['Выплачено', 'status-approved'], rejected: ['Отклонено', 'status-rejected'] };
+          const [label, cls] = statusMap[req.status] || ['—', ''];
+          const date = req.created_at ? new Date(req.created_at).toLocaleString('ru-RU') : '—';
+          const safe = value => String(value ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+          tr.innerHTML = `<td>${safe(date)}</td><td>${Number(req.amount || 0).toLocaleString('ru-RU')} $</td><td>${safe(req.payment_details)}</td><td><span class="${cls}">${label}</span></td>`;
+          tbody.appendChild(tr);
+        });
+        wrap.style.display = 'block';
+      } catch (err) {
+        loading.textContent = 'Не удалось загрузить заявки. Выполните SQL-миграцию money-payout-requests.sql.';
+        console.error('[La Muerte] Ошибка истории выплат:', err);
+      }
+    }
+
+    document.getElementById('moneyPayoutForm')?.addEventListener('submit', async event => {
+      event.preventDefault();
+      const amountInput = document.getElementById('moneyPayoutAmount');
+      const detailsInput = document.getElementById('moneyPayoutDetails');
+      const button = document.getElementById('moneyPayoutSubmitBtn');
+      const message = document.getElementById('moneyPayoutFormMessage');
+      const amount = Number(amountInput.value);
+      const details = detailsInput.value.trim();
+      if (!currentUser || !targetUserId || currentUser.id !== targetUserId) {
+        message.textContent = 'Подать заявку можно только из собственного личного кабинета.';
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0 || !details) {
+        message.textContent = 'Укажите корректную сумму и реквизиты.';
+        return;
+      }
+      button.disabled = true; message.textContent = 'Отправка...';
+      try {
+        const { data: member, error: memberError } = await supabase.from('profiles').select('balance,nickname').eq('id', currentUser.id).single();
+        if (memberError) throw memberError;
+        if (amount > Number(member.balance || 0)) throw new Error('На балансе недостаточно средств.');
+        const { error } = await supabase.from('money_payout_requests').insert([{
+          user_id: currentUser.id, nickname: member.nickname || myNickname, amount,
+          payment_details: details, status: 'pending'
+        }]);
+        if (error) throw error;
+        amountInput.value = ''; detailsInput.value = '';
+        message.textContent = 'Заявка отправлена администрации.';
+        toast('Заявка на выплату отправлена', 'success');
+        await loadMoneyPayoutRequests();
+      } catch (err) {
+        message.textContent = err.message || 'Не удалось отправить заявку.';
+        toast(message.textContent, 'error');
+      } finally { button.disabled = false; }
+    });
 
     async function loadHistory() {
       if (!targetUserId) return;

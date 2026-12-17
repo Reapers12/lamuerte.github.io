@@ -356,8 +356,8 @@ html.lm-page-leaving body {
       <section class="admin-approval-panel">
         <div class="admin-approval-heading">
           <div>
-            <div class="admin-approval-title">💰 Запросы на выплаты <span id="adminContractBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Заявки, отправленные участниками из раздела «Контракты». Здесь можно проверить подтверждение, одобрить выплату или отклонить запрос.</p>
+            <div class="admin-approval-title">📑 Заявки на принятие контрактов <span id="adminContractBadge" class="admin-approval-badge" style="display:none;">0</span></div>
+            <p>Заявки на сдачу контрактов из раздела «Контракты». При одобрении участнику начисляется награда и засчитывается выполненный контракт.</p>
           </div>
           <button type="button" class="btn-clear" onclick="loadAdminContractRequests()">↻ Обновить</button>
         </div>
@@ -399,6 +399,37 @@ html.lm-page-leaving body {
               <tbody id="contractHistoryTableBody"></tbody>
             </table>
           </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="admin-approval-panel" style="margin-top:22px;">
+        <div class="admin-approval-heading">
+          <div>
+            <div class="admin-approval-title">💸 Заявки на выплаты <span id="moneyPayoutAdminBadge" class="admin-approval-badge" style="display:none;">0</span></div>
+            <p>Запросы на вывод денег с баланса участников. После одобрения сумма списывается с баланса.</p>
+          </div>
+          <button type="button" class="btn-clear" onclick="loadMoneyPayoutAdminRequests()">↻ Обновить</button>
+        </div>
+        <div class="admin-approval-stats"><div><span>⏳ Ожидают решения</span><strong id="moneyPayoutPendingCount">—</strong></div></div>
+        <div id="moneyPayoutAdminLoader" class="admin-approval-message" style="display:none;">Загрузка заявок...</div>
+        <div id="moneyPayoutAdminError" class="admin-approval-error" style="display:none;" role="alert"></div>
+        <div id="moneyPayoutAdminEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
+        <div id="moneyPayoutAdminTableWrap" style="display:none;overflow-x:auto;">
+          <table class="admin-approval-table"><thead><tr><th>Дата</th><th>Участник</th><th>Сумма</th><th>Реквизиты</th><th>Действия</th></tr></thead><tbody id="moneyPayoutAdminTableBody"></tbody></table>
+        </div>
+        <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
+          <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
+            <span style="display:flex;flex-direction:column;gap:4px;"><strong class="admin-approval-title">🗂️ История выплаченных денег</strong><span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю выплат</span></span>
+            <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;">⌄</span>
+          </summary>
+          <div style="padding-top:16px;">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:14px;"><button type="button" class="btn-clear" id="refreshMoneyPayoutHistoryBtn">↻ Обновить историю</button></div>
+            <div class="admin-approval-stats" style="margin-bottom:14px;"><div><span>💸 Всего выплачено</span><strong id="moneyPayoutHistoryTotal">—</strong></div><div><span>✅ Количество выплат</span><strong id="moneyPayoutHistoryCount">—</strong></div></div>
+            <div id="moneyPayoutHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
+            <div id="moneyPayoutHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
+            <div id="moneyPayoutHistoryEmpty" class="admin-approval-message" style="display:none;">Выплат пока нет.</div>
+            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Дата</th><th>Сумма</th><th>Реквизиты</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
           </div>
         </details>
       </section>
@@ -751,6 +782,8 @@ html.lm-page-leaving body {
 
       loadUsers();
       loadAdminContractRequests();
+        loadMoneyPayoutAdminRequests();
+        loadMoneyPayoutHistory();
       loadContractHistory();
       loadAnnouncementRecipients();
       loadAnnouncementHistory();
@@ -876,12 +909,86 @@ html.lm-page-leaving body {
         });
         wrap.style.display = 'block';
       } catch (err) {
-        console.error('Ошибка загрузки запросов на выплаты:', err);
+        console.error('Ошибка загрузки заявок на принятие контрактов:', err);
         loader.style.display = 'none';
         errorBox.textContent = 'Не удалось загрузить заявки: ' + (err.message || 'неизвестная ошибка') + '. Проверьте политики доступа Supabase.';
         errorBox.style.display = 'block';
       }
     }
+    async function loadMoneyPayoutAdminRequests() {
+      if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) return;
+      const loader=document.getElementById('moneyPayoutAdminLoader'), wrap=document.getElementById('moneyPayoutAdminTableWrap');
+      const empty=document.getElementById('moneyPayoutAdminEmpty'), errBox=document.getElementById('moneyPayoutAdminError');
+      const tbody=document.getElementById('moneyPayoutAdminTableBody');
+      if (!tbody) return;
+      loader.style.display='block'; wrap.style.display='none'; empty.style.display='none'; errBox.style.display='none';
+      try {
+        const {data,error}=await supabase.from('money_payout_requests').select('*').order('created_at',{ascending:false});
+        if(error) throw error;
+        const pending=(data||[]).filter(r=>r.status==='pending');
+        const ids=[...new Set(pending.map(r=>r.user_id).filter(Boolean))], map={};
+        if(ids.length){const {data:profiles,error:pe}=await supabase.from('profiles').select('id,nickname,role,balance').in('id',ids);if(pe)throw pe;(profiles||[]).forEach(p=>map[p.id]=p);}
+        document.getElementById('moneyPayoutPendingCount').textContent=pending.length.toLocaleString('ru-RU');
+        const badge=document.getElementById('moneyPayoutAdminBadge'); badge.textContent=pending.length>99?'99+':String(pending.length); badge.style.display=pending.length?'inline-flex':'none';
+        tbody.innerHTML=''; loader.style.display='none';
+        if(!pending.length){empty.style.display='block';return;}
+        const esc=escapeApprovalHtml;
+        pending.forEach(req=>{
+          const member=map[req.user_id]||{}, tr=document.createElement('tr');
+          const date=req.created_at?new Date(req.created_at).toLocaleString('ru-RU'):'—';
+          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span style="font-size:.75rem;color:var(--muted)">Баланс: ${Number(member.balance||0).toLocaleString('ru-RU')} $</span></td><td style="color:var(--gold);font-weight:800">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td style="white-space:pre-wrap">${esc(req.payment_details)}</td><td><button class="approval-action approval-accept" type="button">✓ Выплачено</button> <button class="approval-action approval-reject" type="button">✕ Отклонить</button></td>`;
+          const buttons=tr.querySelectorAll('button');
+          buttons[0].addEventListener('click',()=>processMoneyPayoutRequest(req,'approved',buttons[0]));
+          buttons[1].addEventListener('click',()=>processMoneyPayoutRequest(req,'rejected',buttons[1]));
+          tbody.appendChild(tr);
+        });
+        wrap.style.display='block';
+      }catch(e){loader.style.display='none';errBox.textContent='Не удалось загрузить заявки: '+(e.message||'ошибка')+'. Выполните SQL-миграцию money-payout-requests.sql.';errBox.style.display='block';}
+    }
+    window.loadMoneyPayoutAdminRequests=loadMoneyPayoutAdminRequests;
+
+    async function processMoneyPayoutRequest(req,status,button){
+      if(!['approved','rejected'].includes(status))return;
+      const approve=status==='approved', amount=Number(req.amount||0);
+      const confirmed=await confirmModal({title:approve?'Подтвердить выплату?':'Отклонить заявку?',text:approve?`Подтвердите, что участнику фактически выплачено ${amount.toLocaleString('ru-RU')} $. Эта сумма будет списана с баланса.`:'Отклонить запрос на вывод денег?',okText:approve?'Да, выплачено':'Отклонить',safe:!approve});
+      if(!confirmed)return;
+      button.disabled=true;
+      try{
+        const {data:changed,error:updateError}=await supabase.from('money_payout_requests').update({status,processed_at:new Date().toISOString(),processed_by:currentAdmin.id,processed_by_nick:currentAdminNick||currentAdmin.email||'Администратор'}).eq('id',req.id).eq('status','pending').select('id').maybeSingle();
+        if(updateError)throw updateError;if(!changed)throw new Error('Заявка уже обработана.');
+        if(approve){
+          const {data:member,error:readError}=await supabase.from('profiles').select('balance,nickname').eq('id',req.user_id).single();if(readError)throw readError;
+          if(Number(member.balance||0)<amount){
+            await supabase.from('money_payout_requests').update({status:'pending',processed_at:null,processed_by:null,processed_by_nick:null}).eq('id',req.id);
+            throw new Error('На балансе участника недостаточно средств. Заявка возвращена в ожидание.');
+          }
+          const {error:balanceError}=await supabase.from('profiles').update({balance:Number(member.balance||0)-amount}).eq('id',req.user_id);
+          if(balanceError){await supabase.from('money_payout_requests').update({status:'pending',processed_at:null,processed_by:null,processed_by_nick:null}).eq('id',req.id);throw balanceError;}
+          await supabase.from('admin_logs').insert([{admin_id:currentAdmin.id,admin_nick:currentAdminNick,target_user_id:req.user_id,target_nick:member.nickname||req.nickname||'Участник',action:'money_payout',details:`Подтверждена выплата ${amount} $.`}]);
+        }
+        toast(approve?'Выплата отмечена как выполненная, сумма списана с баланса.':'Заявка отклонена.','success');
+        await loadMoneyPayoutAdminRequests(); await loadMoneyPayoutHistory();
+      }catch(e){toast(e.message||'Ошибка обработки заявки.','error');button.disabled=false;}
+    }
+
+    async function loadMoneyPayoutHistory(){
+      const loading=document.getElementById('moneyPayoutHistoryLoading'), errorBox=document.getElementById('moneyPayoutHistoryError');
+      const empty=document.getElementById('moneyPayoutHistoryEmpty'), wrap=document.getElementById('moneyPayoutHistoryTableWrap'), tbody=document.getElementById('moneyPayoutHistoryTableBody');
+      if(!tbody)return; loading.style.display='block';errorBox.style.display='none';empty.style.display='none';wrap.style.display='none';
+      try{
+        const {data,error}=await supabase.from('money_payout_requests').select('*').eq('status','approved').order('processed_at',{ascending:false}).limit(500);
+        if(error)throw error;
+        const rows=data||[], ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))], map={};
+        if(ids.length){const {data:profiles,error:pe}=await supabase.from('profiles').select('id,nickname').in('id',ids);if(pe)throw pe;(profiles||[]).forEach(p=>map[p.id]=p);}
+        document.getElementById('moneyPayoutHistoryCount').textContent=rows.length.toLocaleString('ru-RU');
+        document.getElementById('moneyPayoutHistoryTotal').textContent=rows.reduce((a,r)=>a+Number(r.amount||0),0).toLocaleString('ru-RU')+' $';
+        loading.style.display='none'; if(!rows.length){empty.style.display='block';return;}
+        tbody.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:var(--gold);font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td>${escapeApprovalHtml(r.payment_details)}</td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;tbody.appendChild(tr);});
+        wrap.style.display='block';
+      }catch(e){loading.style.display='none';errorBox.textContent='Не удалось загрузить историю выплат: '+(e.message||'ошибка');errorBox.style.display='block';}
+    }
+    document.getElementById('refreshMoneyPayoutHistoryBtn')?.addEventListener('click',loadMoneyPayoutHistory);
+
     window.loadAdminContractRequests = loadAdminContractRequests;
 
     async function loadContractHistory() {
@@ -995,10 +1102,10 @@ html.lm-page-leaving body {
       }
 
       const confirmed = await confirmModal({
-        title: isApprove ? 'Одобрить запрос на выплату?' : 'Отклонить запрос на выплату?',
+        title: isApprove ? 'Одобрить контракт?' : 'Отклонить заявку на контракт?',
         text: isApprove
           ? `Начислить участнику ${amount.toLocaleString('ru-RU')} $ и добавить 1 выполненный контракт?`
-          : 'Отклонить этот запрос на выплату?',
+          : 'Отклонить эту заявку на контракт?',
         okText: isApprove ? 'Да, одобрить' : 'Да, отклонить',
         safe: isApprove
       });
