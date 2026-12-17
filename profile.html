@@ -415,6 +415,13 @@
       .history-table th, .history-table td { font-size: 0.68rem; padding: 0.35rem 0.25rem; }
     }
   </style>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+  .notification-settings { font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif; }
+  .notification-settings > .settings-header { font-size: 13px; font-weight: 600; padding: 10px 14px; }
+  #notificationPrefsForm { gap: 8px !important; padding-top: 10px !important; }
+  #notificationPrefsForm .push-switch-row { padding: 8px 12px; font-size: 12px; font-weight: 500; line-height: 1.4; }
+</style>
 </head>
 <body>
   <!-- Модалка 2FA -->
@@ -631,7 +638,7 @@
         </div>
 
         <div id="tab-settings" class="tab-content">
-          <div class="settings-accordion">
+          <div class="settings-accordion notification-settings">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
             <div class="settings-body">
               <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:1rem;">
