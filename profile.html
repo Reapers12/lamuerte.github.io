@@ -2448,6 +2448,9 @@ function gwDemo(root,admin,db,user,userName){
         if (amount > Number(member.balance || 0)) throw new Error('На балансе недостаточно средств.');
         const { error } = await supabase.from('money_payout_requests').insert([{
           user_id: currentUser.id, nickname: member.nickname || myNickname, amount,
+          // Совместимость со старой схемой БД: колонка payment_details ещё NOT NULL.
+          // Поле реквизитов скрыто в интерфейсе, поэтому передаём пустую строку.
+          payment_details: '',
           status: 'pending'
         }]);
         if (error) throw error;
