@@ -498,6 +498,9 @@
 }
 .gw-preview dialog input:focus,.gw-preview dialog select:focus{border-color:var(--gw-gold);box-shadow:0 0 0 2px rgba(212,175,55,.13)}
 .gw-preview dialog [data-ranks]{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.gw-preview dialog .gw-duration{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gw-preview dialog .gw-duration label{min-width:0}
+@media(max-width:520px){.gw-preview dialog .gw-duration{gap:8px}.gw-preview dialog .gw-duration input{padding:9px 8px}}
 .gw-preview dialog [data-total]{margin:12px 0 14px;color:var(--gw-gold);font-size:13px}
 .gw-preview dialog form>[type=submit]{display:block;width:100%;min-height:48px;margin-top:10px;background:var(--gw-red);color:#fff;border-radius:8px;font-weight:800}
 .gw-preview .gw-close{background:transparent;font-size:24px;padding:4px 12px}
@@ -566,7 +569,11 @@ function gwDemo(root,admin,db,user,userName){
   const money=n=>'$ '+Number(n||0).toLocaleString('ru-RU');
   const userId=String(user?.id||'');
   let items=[],index=0,timer=null,loading=false;
-  root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button type="button" data-create>+ Создать розыгрыш</button>':''}</div><nav class="gw-nav"><button type="button" class="active">Активные</button><button type="button">История</button></nav><div data-error></div><div data-body><div class="gw-empty">Загрузка розыгрышей...</div></div><dialog><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required maxlength="100" placeholder="Например, Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" step="1" required placeholder="Укажите призовой фонд"></label><label>Количество победителей<select name="count"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div data-ranks></div><label>Длительность (часов)<input name="hours" type="number" min="1" max="8760" required value="24"></label><label>Условия<input name="rules" maxlength="300" placeholder="Условия участия" value="Для участников семьи"></label><div data-modal-error role="alert" aria-live="assertive"></div><p data-total aria-live="polite"></p><button type="submit">Создать розыгрыш</button></form></dialog>`;
+  root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button type="button" data-create>+ Создать розыгрыш</button>':''}</div><nav class="gw-nav"><button type="button" class="active">Активные</button><button type="button">История</button></nav><div data-error></div><div data-body><div class="gw-empty">Загрузка розыгрышей...</div></div><dialog><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required maxlength="100" placeholder="Например, Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" step="1" required placeholder="Укажите призовой фонд"></label><label>Количество победителей<select name="count"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div data-ranks></div><div class="gw-duration" role="group" aria-label="Длительность розыгрыша">
+  <label>Дни<input name="days" type="number" min="0" max="365" step="1" required value="1"></label>
+  <label>Часы<input name="hours" type="number" min="0" max="23" step="1" required value="0"></label>
+  <label>Минуты<input name="minutes" type="number" min="0" max="59" step="1" required value="0"></label>
+</div><label>Условия<input name="rules" maxlength="300" placeholder="Условия участия" value="Для участников семьи"></label><div data-modal-error role="alert" aria-live="assertive"></div><p data-total aria-live="polite"></p><button type="submit">Создать розыгрыш</button></form></dialog>`;
   const q=selector=>root.querySelector(selector),body=q('[data-body]'),dialog=q('dialog'),form=q('form'),ranks=q('[data-ranks]'),total=q('[data-total]'),tabs=[...root.querySelectorAll('.gw-nav button')],errorBox=q('[data-error]'),modalError=q('[data-modal-error]');
   function showError(message){const html=message?`<div class="gw-error">${esc(message)}</div>`:'';if(errorBox)errorBox.innerHTML=html;if(modalError)modalError.innerHTML=html;}
   function fields(){
@@ -604,7 +611,7 @@ function gwDemo(root,admin,db,user,userName){
     return diff===0&&values.every(value=>Number.isSafeInteger(value)&&value>0);
   }
   form.elements.count.addEventListener('change',fields);form.addEventListener('input',updateTotal);
-  if(admin)q('[data-create]').addEventListener('click',()=>{form.reset();form.elements.fund.value='';form.elements.count.value='1';form.elements.hours.value='24';fields();dialog.showModal();});
+  if(admin)q('[data-create]').addEventListener('click',()=>{form.reset();form.elements.fund.value='';form.elements.count.value='1';form.elements.days.value='1';form.elements.hours.value='0';form.elements.minutes.value='0';fields();dialog.showModal();});
   q('.gw-close').addEventListener('click',()=>dialog.close());
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -613,14 +620,23 @@ function gwDemo(root,admin,db,user,userName){
     if(!db||typeof db.rpc!=='function'){showError('Не удалось подключиться к Supabase. Обновите страницу и попробуйте снова.');return;}
     if(!form.reportValidity())return;
     if(!updateTotal()){showError('Заполните хотя бы одно призовое место. Сумма заполненных призов должна совпадать с призовым фондом; остальные места можно оставить пустыми.');return;}
+    const days=Number(form.elements.days.value);
     const hours=Number(form.elements.hours.value);
-    if(!Number.isInteger(hours)||hours<1||hours>8760){showError('Укажите длительность от 1 до 8760 часов.');return;}
+    const minutes=Number(form.elements.minutes.value);
+    if(!Number.isInteger(days)||days<0||days>365
+      ||!Number.isInteger(hours)||hours<0||hours>23
+      ||!Number.isInteger(minutes)||minutes<0||minutes>59
+      ||days*1440+hours*60+minutes<1
+      ||days*1440+hours*60+minutes>525600){
+      showError('Укажите длительность от 1 минуты до 365 дней: дни 0–365, часы 0–23, минуты 0–59.');
+      return;
+    }
     const submit=form.querySelector('[type="submit"]');
     const originalText=submit.textContent;
     submit.disabled=true;submit.textContent='Сохранение...';
     try{
-      const payload={p_title:form.elements.title.value.trim(),p_fund:Number(form.elements.fund.value),p_prizes:prizeValues(),p_rules:form.elements.rules.value.trim(),p_hours:hours,p_organizer_name:userName||'Участник'};
-      const {data,error}=await db.rpc('create_giveaway',payload);
+      const payload={p_title:form.elements.title.value.trim(),p_fund:Number(form.elements.fund.value),p_prizes:prizeValues(),p_rules:form.elements.rules.value.trim(),p_days:days,p_hours:hours,p_minutes:minutes,p_organizer_name:userName||'Участник'};
+      const {data,error}=await db.rpc('create_giveaway_custom_duration',payload);
       if(error)throw error;
       if(!data)throw new Error('Supabase не вернул ID созданного розыгрыша. Проверьте функцию create_giveaway.');
       dialog.close();
