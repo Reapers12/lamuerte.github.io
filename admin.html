@@ -1129,12 +1129,11 @@ html.lm-page-leaving body {
       users.sort((a, b) => (rolePriority[a.role] ?? 99) - (rolePriority[b.role] ?? 99));
       
       adminUsers = users || [];
-      // login.html сохраняет время успешной авторизации в profiles.last_login_at.
-      // Используем это поле напрямую, чтобы не зависеть от login_history.
+      // Время последнего посещения сайта записывается общим скриптом notifications.js.
       latestLoginByUser = {};
       (adminUsers || []).forEach(user => {
-        if (user.id && user.last_login_at) {
-          latestLoginByUser[user.id] = user.last_login_at;
+        if (user.id && user.last_site_visit_at) {
+          latestLoginByUser[user.id] = user.last_site_visit_at;
         }
       });
       filterAdminUsers();
@@ -1200,7 +1199,7 @@ html.lm-page-leaving body {
       const name = (user.nickname || 'Без имени').split('@')[0];
       const safeName = safeAdminText(name);
       const createdAt = user.created_at || user.registration_date || user.registered_at || null;
-      const lastLogin = latestLoginByUser[user.id] || null;
+      const lastSiteVisit = latestLoginByUser[user.id] || null;
       const isRoleManager = ['Глава','Администратор'].includes(currentRole);
       let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
       if (isRoleManager) {
@@ -1218,7 +1217,7 @@ html.lm-page-leaving body {
           <div class="admin-stat"><div class="admin-stat-label">Баланс</div><div class="admin-stat-value" style="color:#62b96c">${Number(user.balance||0).toLocaleString('ru-RU')} $</div></div>
           <div class="admin-stat"><div class="admin-stat-label">Выполнено контрактов</div><div class="admin-stat-value">${Number(user.contracts||0).toLocaleString('ru-RU')}</div></div>
           <div class="admin-stat"><div class="admin-stat-label">Дата регистрации</div><div class="admin-stat-value">${formatAdminDate(createdAt)}</div></div>
-          <div class="admin-stat"><div class="admin-stat-label">Последний вход</div><div class="admin-stat-value">${formatAdminDate(lastLogin)}</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Последний раз на сайте</div><div class="admin-stat-value">${formatAdminDate(lastSiteVisit)}</div></div>
           <div class="admin-stat"><div class="admin-stat-label">Заявки в ожидании</div><div class="admin-stat-value">${pendingCount}</div></div>
           <div class="admin-stat"><div class="admin-stat-label">Ранг</div><div class="admin-stat-value">${safeAdminText(user.role || '—')}</div></div>
         </div>
