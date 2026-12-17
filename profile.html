@@ -458,7 +458,25 @@
 .gw-results .gw-result-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2b2c30}
 .gw-results .gw-result-row:last-child{border-bottom:0}
 .gw-results strong{color:#f0d18a;text-align:right}
-.gw-error{color:#ffaaaa;padding:12px;border:1px solid #74383d;border-radius:5px;margin:10px 0}@media(max-width:520px){.gw-grid{grid-template-columns:1fr;gap:12px}.gw-preview{padding:12px}.gw-top{flex-wrap:wrap}.gw-nav button{padding:10px 7px}}
+.gw-error{color:#ffaaaa;padding:12px;border:1px solid #74383d;border-radius:5px;margin:10px 0}
+.custom-modal-overlay.gw-confirm-style .custom-modal{background:#101010;border:1px solid #303030;border-radius:13px;padding:30px 28px 26px;max-width:430px;width:calc(100% - 32px);text-align:center;box-shadow:0 18px 55px #000b;transform:none;animation:fadeIn .18s ease}
+.custom-modal-overlay.gw-confirm-style .custom-modal h3{font-size:23px;font-weight:800;margin:0 0 16px;color:#f2f2f2}
+.custom-modal-overlay.gw-confirm-style .custom-modal p{font-size:15px;line-height:1.55;color:#aaa;margin:0 0 28px}
+.custom-modal-overlay.gw-confirm-style .custom-modal-btns{display:flex;flex-direction:row;gap:12px}
+.custom-modal-overlay.gw-confirm-style .custom-modal-btn{min-height:44px;border-radius:8px;font-size:14px}
+.custom-modal-overlay.gw-confirm-style .custom-modal-btn.cancel{background:#090909;border:1px solid #292929;color:#eee}
+.custom-modal-overlay.gw-confirm-style .custom-modal-btn.confirm{background:#bd382e;border:1px solid #bd382e;color:white}
+@media(max-width:520px){.custom-modal-overlay.gw-confirm-style .custom-modal{padding:26px 18px 20px}.custom-modal-overlay.gw-confirm-style .custom-modal-btns{flex-direction:row}.custom-modal-overlay.gw-confirm-style .custom-modal-btn{width:50%}}
+.gw-card-collapse{margin:0 0 16px;border:0;background:transparent}
+.gw-card-collapse>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;background:#191a1e;border:1px solid #303136;border-radius:7px;color:#eee;cursor:pointer;font-weight:700}
+.gw-card-collapse>summary::-webkit-details-marker{display:none}
+.gw-card-collapse>summary::after{content:'＋';color:#d7b66d;font-size:19px;flex:0 0 auto}
+.gw-card-collapse[open]>summary{border-radius:7px 7px 0 0;border-bottom-color:#393a3f}
+.gw-card-collapse[open]>summary::after{content:'−'}
+.gw-card-collapse .gw-card-summary-meta{display:block;color:#a5a6ac;font-size:12px;font-weight:400;margin-top:3px}
+.gw-card-collapse>.gw-card-content{padding-top:0}
+@media(max-width:520px){.gw-card-collapse>summary{padding:11px 12px}}
+@media(max-width:520px){.gw-grid{grid-template-columns:1fr;gap:12px}.gw-preview{padding:12px}.gw-top{flex-wrap:wrap}.gw-nav button{padding:10px 7px}}
 </style><script>
 function gwDemo(root,admin,db,user,userName){
   root.classList.add('gw-preview');
@@ -466,7 +484,7 @@ function gwDemo(root,admin,db,user,userName){
   const money=n=>'$ '+Number(n||0).toLocaleString('ru-RU');
   const userId=String(user?.id||'');
   let items=[],index=0,timer=null,loading=false;
-  root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button type="button" data-create>+ Создать розыгрыш</button>':''}</div><nav class="gw-nav"><button type="button" class="active">Активные</button><button type="button">История</button></nav><div data-error></div><div data-body><div class="gw-empty">Загрузка розыгрышей...</div></div><dialog><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required maxlength="100" placeholder="Например, Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" step="1" required value="1000000"></label><label>Количество победителей<select name="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><div data-ranks></div><label>Длительность (часов)<input name="hours" type="number" min="1" max="8760" required value="24"></label><label>Условия<input name="rules" maxlength="300" placeholder="Условия участия" value="Для участников семьи"></label><div data-modal-error role="alert" aria-live="assertive"></div><p data-total aria-live="polite"></p><button type="submit">Создать розыгрыш</button></form></dialog>`;
+  root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button type="button" data-create>+ Создать розыгрыш</button>':''}</div><nav class="gw-nav"><button type="button" class="active">Активные</button><button type="button">История</button></nav><div data-error></div><div data-body><div class="gw-empty">Загрузка розыгрышей...</div></div><dialog><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required maxlength="100" placeholder="Например, Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" step="1" required placeholder="Укажите призовой фонд"></label><label>Количество победителей<select name="count"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div data-ranks></div><label>Длительность (часов)<input name="hours" type="number" min="1" max="8760" required value="24"></label><label>Условия<input name="rules" maxlength="300" placeholder="Условия участия" value="Для участников семьи"></label><div data-modal-error role="alert" aria-live="assertive"></div><p data-total aria-live="polite"></p><button type="submit">Создать розыгрыш</button></form></dialog>`;
   const q=selector=>root.querySelector(selector),body=q('[data-body]'),dialog=q('dialog'),form=q('form'),ranks=q('[data-ranks]'),total=q('[data-total]'),tabs=[...root.querySelectorAll('.gw-nav button')],errorBox=q('[data-error]'),modalError=q('[data-modal-error]');
   function showError(message){const html=message?`<div class="gw-error">${esc(message)}</div>`:'';if(errorBox)errorBox.innerHTML=html;if(modalError)modalError.innerHTML=html;}
   function fields(){
@@ -504,7 +522,7 @@ function gwDemo(root,admin,db,user,userName){
     return diff===0&&values.every(value=>Number.isSafeInteger(value)&&value>0);
   }
   form.elements.count.addEventListener('change',fields);form.addEventListener('input',updateTotal);
-  if(admin)q('[data-create]').addEventListener('click',()=>{form.reset();form.elements.fund.value='1000000';form.elements.count.value='3';form.elements.hours.value='24';fields();dialog.showModal();});
+  if(admin)q('[data-create]').addEventListener('click',()=>{form.reset();form.elements.fund.value='';form.elements.count.value='1';form.elements.hours.value='24';fields();dialog.showModal();});
   q('.gw-close').addEventListener('click',()=>dialog.close());
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -560,7 +578,9 @@ function gwDemo(root,admin,db,user,userName){
           ${prizes.length?`<div class="gw-result-row"><span>Призовые места</span><strong>${prizes.map((value,i)=>`${i+1}: ${money(value)}`).join(' · ')}</strong></div>`:''}
         </div>
       </details>`:'';
-    return `<article class="gw-hero ${cancelled?'is-cancelled':''}" data-gw-id="${esc(item.id)}">
+    return `<details class="gw-card-collapse" open data-gw-collapse="${esc(item.id)}">
+      <summary><span>${esc(item.title)}<span class="gw-card-summary-meta">${cancelled?'Отменён':history?'Завершён':'Активный розыгрыш'} · Призовой фонд ${money(item.fund)}</span></span></summary>
+      <div class="gw-card-content"><article class="gw-hero ${cancelled?'is-cancelled':''}" data-gw-id="${esc(item.id)}">
       <div class="gw-note">${cancelled?'РОЗЫГРЫШ ОТМЕНЁН':history?'ЗАВЕРШЁННЫЙ РОЗЫГРЫШ':'АКТИВНЫЙ РОЗЫГРЫШ'}</div>
       ${cancelled?'<div class="gw-cancelled-label">ОТМЕНЁН АДМИНИСТРАЦИЕЙ</div>':''}
       <h3>${esc(item.title)}</h3>
@@ -580,9 +600,9 @@ function gwDemo(root,admin,db,user,userName){
         </div>
       </div>
       ${history?`${cancelled?'<div class="gw-note">Участие закрыто. Розыгрыш отменён.</div>':'<div class="gw-note">Приём участников завершён.</div>'}${historyResults}`:`<button type="button" class="gw-join" data-join="${esc(item.id)}" ${joined||isOrganizer?'disabled':''}>${isOrganizer?'Организатор не участвует':joined?'Вы участвуете':'Участвовать'}</button>${cancelButton}`}
-    </article>`;
+    </article></div></details>`;
   }
-  function render(){tabs.forEach((button,i)=>button.classList.toggle('active',i===index));const active=items.filter(item=>!isHistory(item)).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at)),history=items.filter(isHistory).sort((a,b)=>new Date(b.cancelled_at||b.end_at)-new Date(a.cancelled_at||a.end_at)),list=index===1?history:active;if(!list.length){body.innerHTML=`<div class="gw-empty">${index===1?'История пока пуста. Завершённые и отменённые розыгрыши появятся здесь.':'Сейчас нет активных розыгрышей.'}</div>`;return;}body.innerHTML=list.map(item=>renderCard(item,index===1)).join('');body.querySelectorAll('[data-join]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;const {error}=await db.rpc('join_giveaway',{p_giveaway_id:button.dataset.join});if(error){button.disabled=false;window.toast?.(error.message||'Не удалось присоединиться','error');return;}window.toast?.('Вы участвуете в розыгрыше','success');await load(true);render();}));body.querySelectorAll('[data-cancel]').forEach(button=>button.addEventListener('click',()=>{if(!admin)return;const id=button.dataset.cancel;const cancel=async()=>{button.disabled=true;const {error}=await db.rpc('cancel_giveaway',{p_giveaway_id:id});if(error){button.disabled=false;window.toast?.(error.message||'Не удалось отменить розыгрыш','error');return;}window.toast?.('Розыгрыш отменён и перенесён в историю','success');await load(true);render();};if(typeof window.showCustomConfirm==='function')window.showCustomConfirm('Отменить розыгрыш?','Розыгрыш будет закрыт для всех участников и перемещён в историю. Данные и список участников сохранятся.','danger',cancel);else if(window.confirm('Отменить розыгрыш?'))cancel();}));}
+  function render(){tabs.forEach((button,i)=>button.classList.toggle('active',i===index));const active=items.filter(item=>!isHistory(item)).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at)),history=items.filter(isHistory).sort((a,b)=>new Date(b.cancelled_at||b.end_at)-new Date(a.cancelled_at||a.end_at)),list=index===1?history:active;if(!list.length){body.innerHTML=`<div class="gw-empty">${index===1?'История пока пуста. Завершённые и отменённые розыгрыши появятся здесь.':'Сейчас нет активных розыгрышей.'}</div>`;return;}body.innerHTML=list.map(item=>renderCard(item,index===1)).join('');body.querySelectorAll('[data-join]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;const {error}=await db.rpc('join_giveaway',{p_giveaway_id:button.dataset.join});if(error){button.disabled=false;window.toast?.(error.message||'Не удалось присоединиться','error');return;}window.toast?.('Вы участвуете в розыгрыше','success');await load(true);render();}));body.querySelectorAll('[data-cancel]').forEach(button=>button.addEventListener('click',()=>{if(!admin)return;const id=button.dataset.cancel;const cancel=async()=>{button.disabled=true;const {error}=await db.rpc('cancel_giveaway',{p_giveaway_id:id});if(error){button.disabled=false;window.toast?.(error.message||'Не удалось отменить розыгрыш','error');return;}window.toast?.('Розыгрыш отменён и перенесён в историю','success');await load(true);render();};if(typeof window.showCustomConfirm==='function'){document.getElementById('confirmModal')?.classList.add('gw-confirm-style');window.showCustomConfirm('Отменить розыгрыш?','Розыгрыш будет закрыт для всех участников и перемещён в историю. Данные и список участников сохранятся.','danger',cancel);}else if(window.confirm('Отменить розыгрыш?'))cancel();}));}
   async function load(silent=false){if(loading)return;loading=true;if(!silent)body.innerHTML='<div class="gw-empty">Загрузка розыгрышей...</div>';const {data,error}=await db.rpc('get_giveaways');loading=false;if(error){showError('Не удалось загрузить розыгрыши: '+error.message);if(!silent)body.innerHTML='<div class="gw-empty">Не удалось загрузить данные.</div>';return;}showError('');items=data||[];if(!silent)render();}
   tabs.forEach((button,i)=>button.addEventListener('click',()=>{index=i;render();}));
   fields();load();if(timer)clearInterval(timer);let lastSync=Date.now();timer=setInterval(async()=>{if(!root.isConnected){clearInterval(timer);return;}if(Date.now()-lastSync>=15000){lastSync=Date.now();await load(true);render();}body.querySelectorAll('[data-gw-id]').forEach(card=>{const item=items.find(entry=>entry.id===card.dataset.gwId);if(!item||isHistory(item)){if(index===0)render();return;}const left=Math.max(0,Math.ceil((new Date(item.end_at).getTime()-Date.now())/1000)),time=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')),clock=card.querySelector('.gw-time');if(clock)clock.textContent=`${time[0]}д ${time[1]}:${time[2]}:${time[3]}`;});},1000);
@@ -1100,7 +1120,7 @@ function gwDemo(root,admin,db,user,userName){
     };
 
     window.closeConfirmModal = function() {
-        document.getElementById('confirmModal').classList.remove('active');
+        document.getElementById('confirmModal').classList.remove('active','gw-confirm-style');
         modalConfirmCallback = null;
     };
 
