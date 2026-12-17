@@ -366,7 +366,7 @@ html.lm-page-leaving body {
         <div id="adminContractEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
         <div id="adminContractTableWrap" style="display:none;overflow-x:auto;">
           <table class="admin-approval-table">
-            <thead><tr><th>Дата</th><th>Участник</th><th>Ресурс / контракт</th><th>Скриншот</th><th>Сумма</th><th>Действия</th></tr></thead>
+            <thead><tr><th>Дата</th><th>Участник</th><th>Ресурс / контракт</th><th>Сумма</th><th>Скриншот</th><th>Действия</th></tr></thead>
             <tbody id="adminContractTableBody"></tbody>
           </table>
         </div>
@@ -821,7 +821,7 @@ html.lm-page-leaving body {
             try {
               const parsedScreenshotUrl = new URL(screenshotUrl);
               if (parsedScreenshotUrl.protocol === 'https:' || parsedScreenshotUrl.protocol === 'http:') {
-                screenshotLink = `<a class="approval-screenshot-link" href="${escapeApprovalHtml(parsedScreenshotUrl.href)}" target="_blank" rel="noopener noreferrer">Открыть ↗</a>`;
+                screenshotLink = `<a class="approval-screenshot-link" href="${escapeApprovalHtml(parsedScreenshotUrl.href)}" target="_blank" rel="noopener noreferrer">Просмотреть ↗</a>`;
               }
             } catch (_) { /* Некорректную ссылку не делаем кликабельной. */ }
           }
@@ -830,8 +830,8 @@ html.lm-page-leaving body {
             <td>${escapeApprovalHtml(date)}</td>
             <td><strong>${escapeApprovalHtml(nickname)}</strong><br><span style="color:var(--muted);font-size:.74rem;">${escapeApprovalHtml(member.role || 'Участник')}</span></td>
             <td>${escapeApprovalHtml(resource)}</td>
-            <td>${screenshotLink || '<span style="color:var(--muted);font-size:.78rem;">Не прикреплён</span>'}</td>
             <td style="color:var(--gold);font-weight:800;white-space:nowrap;">${amount.toLocaleString('ru-RU')} $</td>
+            <td>${screenshotLink || '<span style="color:var(--muted);font-size:.78rem;">Не прикреплён</span>'}</td>
             <td>
               <button type="button" class="approval-action approval-accept" data-req-id="${escapeApprovalHtml(req.id)}" data-action="approve">✓ Принять</button>
               <button type="button" class="approval-action approval-reject" data-req-id="${escapeApprovalHtml(req.id)}" data-action="reject">✕ Отклонить</button>
