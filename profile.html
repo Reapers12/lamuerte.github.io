@@ -2376,23 +2376,89 @@ function gwDemo(root,admin,db,user,userName){
     window.handleRequest = async function(reqId, action, userId, amount) {
         const isApprove = action === 'approve';
         const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
-        const text = isApprove ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?` : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
+        const confirmText = isApprove
+          ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?`
+          : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
         const type = isApprove ? 'approve' : 'danger';
-        showCustomConfirm(title, text, type, async () => {
+
+        showCustomConfirm(title, confirmText, type, async () => {
+          try {
             const newStatus = isApprove ? 'approved' : 'rejected';
-            const { error: reqErr } = await supabase.from('payout_requests').update({ status: newStatus }).eq('id', reqId);
-            if (reqErr) { toast('Ошибка: ' + reqErr.message, 'error'); return; }
-            if (isApprove) {
-                const { data: profile } = await supabase.from('profiles').select('balance, contracts').eq('id', userId).single();
-                if (profile) {
-                    const newBalance = (profile.balance || 0) + amount;
-                    const newContracts = (profile.contracts || 0) + 1;
-                    await supabase.from('profiles').update({ balance: newBalance, contracts: newContracts }).eq('id', userId);
-                }
-                await supabase.from('admin_logs').insert([{ admin_id: currentUser.id, admin_nick: myNickname, target_user_id: userId, target_nick: 'Игрок', action: 'approve_contract', details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.` }]);
+            const { data: changed, error: reqErr } = await supabase
+              .from('payout_requests')
+              .update({ status: newStatus })
+              .eq('id', reqId)
+              .eq('status', 'pending')
+              .select('id')
+              .maybeSingle();
+
+            if (reqErr) throw reqErr;
+            if (!changed) {
+              toast('Заявка уже обработана или недоступна.', 'error');
+              await loadHistory();
+              return;
             }
-            toast(isApprove ? 'Заявка успешно одобрена!' : 'Заявка отклонена', 'success');
-            loadHistory();
+
+            if (isApprove) {
+              const { data: member, error: memberError } = await supabase
+                .from('profiles')
+                .select('balance, contracts, nickname')
+                .eq('id', userId)
+                .single();
+
+              if (memberError) throw memberError;
+
+              const { error: balanceError } = await supabase
+                .from('profiles')
+                .update({
+                  balance: Number(member.balance || 0) + Number(amount || 0),
+                  contracts: Number(member.contracts || 0) + 1
+                })
+                .eq('id', userId);
+
+              if (balanceError) {
+                await supabase.from('payout_requests')
+                  .update({ status: 'pending' })
+                  .eq('id', reqId)
+                  .eq('status', newStatus);
+                throw balanceError;
+              }
+
+              const { error: logError } = await supabase.from('admin_logs').insert([{
+                admin_id: currentUser.id,
+                admin_nick: myNickname,
+                target_user_id: userId,
+                target_nick: member.nickname || 'Игрок',
+                action: 'approve_contract',
+                details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.`
+              }]);
+              if (logError) console.warn('[La Muerte] Не удалось записать admin_log:', logError);
+            }
+
+            const { data: queuedCount, error: queueError } = await supabase.rpc(
+              'enqueue_payout_status_notifications',
+              { p_request_id: reqId }
+            );
+
+            if (queueError) {
+              console.error('[La Muerte] Не удалось поставить уведомление в очередь:', queueError);
+              toast('Статус заявки сохранён, но уведомление не поставлено в очередь.', 'error');
+            } else if (Number(queuedCount || 0) > 0) {
+              toast(isApprove
+                ? 'Заявка одобрена, выплата начислена. Уведомления поставлены в очередь.'
+                : 'Заявка отклонена. Уведомление поставлено в очередь.', 'success');
+            } else {
+              toast(isApprove
+                ? 'Заявка одобрена и выплата начислена. Уведомления отключены в настройках.'
+                : 'Заявка отклонена. Уведомления отключены в настройках.', 'success');
+            }
+
+            await loadHistory();
+          } catch (error) {
+            console.error('[La Muerte] Ошибка обработки заявки:', error);
+            toast('Не удалось обработать заявку: ' + (error?.message || 'неизвестная ошибка'), 'error');
+            await loadHistory();
+          }
         });
     };
 
