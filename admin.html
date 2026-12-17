@@ -12,6 +12,10 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+      .contract-history-dropdown > summary::-webkit-details-marker { display:none; }
+      .contract-history-dropdown[open] .contract-history-chevron { transform:rotate(180deg); }
+      .contract-history-dropdown > summary:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root { --bg: #f4f4f7; --panel: #fff; --border: #e0e0e6; --text: #1a1a1a; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32; --blue: #3498db; --muted: #666; --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9); }
     html.dark { --bg: #0a0a0a; --panel: #111; --border: #222; --text: #eaeaea; --gold: #d4af37; --green: #4caf50; --muted: #999; --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80'); --bg-overlay: rgba(0, 0, 0, 0.85); }
@@ -359,7 +363,6 @@ html.lm-page-leaving body {
         </div>
         <div class="admin-approval-stats">
           <div><span>⏳ Ожидают решения</span><strong id="adminContractPendingCount">—</strong></div>
-          <div><span>📋 Всего заявок</span><strong id="adminContractAllCount">—</strong></div>
         </div>
         <div id="adminContractLoader" class="admin-approval-message" style="display:none;">Загрузка заявок...</div>
         <div id="adminContractError" class="admin-approval-error" style="display:none;" role="alert"></div>
@@ -371,14 +374,18 @@ html.lm-page-leaving body {
           </table>
         </div>
 
-        <div class="contract-history-section" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border,rgba(255,255,255,.12));">
-          <div class="admin-approval-heading" style="margin-bottom:14px;">
-            <div>
-              <div class="admin-approval-title">🗂️ История выполненных контрактов</div>
-              <p>Все одобренные заявки, выплаченные суммы и кто подтвердил выполнение.</p>
+        <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
+          <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
+            <span style="display:flex;flex-direction:column;gap:4px;">
+              <strong class="admin-approval-title">🗂️ История выполненных контрактов</strong>
+              <span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобрений</span>
+            </span>
+            <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
+          </summary>
+          <div class="contract-history-content" style="padding-top:16px;">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+              <button type="button" class="btn-clear" id="refreshContractHistoryBtn">↻ Обновить историю</button>
             </div>
-            <button type="button" class="btn-clear" id="refreshContractHistoryBtn">↻ Обновить историю</button>
-          </div>
           <div class="admin-approval-stats" style="margin-bottom:14px;">
             <div><span>✅ Одобрено контрактов</span><strong id="contractHistoryCount">—</strong></div>
             <div><span>💰 Всего выплачено</span><strong id="contractHistoryTotal">—</strong></div>
@@ -392,7 +399,8 @@ html.lm-page-leaving body {
               <tbody id="contractHistoryTableBody"></tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </details>
       </section>
 
       <section class="admin-search-panel">
@@ -819,7 +827,6 @@ html.lm-page-leaving body {
         }
 
         document.getElementById('adminContractPendingCount').textContent = pendingRows.length.toLocaleString('ru-RU');
-        document.getElementById('adminContractAllCount').textContent = allRows.length.toLocaleString('ru-RU');
         if (badge) {
           badge.textContent = pendingRows.length > 99 ? '99+' : String(pendingRows.length);
           badge.style.display = pendingRows.length ? 'inline-flex' : 'none';
