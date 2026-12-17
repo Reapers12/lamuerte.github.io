@@ -624,7 +624,43 @@ function gwDemo(root,admin,db,user,userName){
       if(error)throw error;
       if(!data)throw new Error('Supabase не вернул ID созданного розыгрыша. Проверьте функцию create_giveaway.');
       dialog.close();
-      window.toast?.('Розыгрыш создан','success');
+
+      // Уведомление об успешном создании розыгрыша.
+      // Если общий window.toast ещё недоступен, показываем уведомление самостоятельно.
+      try {
+        if (typeof window.toast === 'function') {
+          window.toast('Розыгрыш успешно создан!', 'success', 5000);
+        } else {
+          let toastContainer = document.getElementById('toastContainer');
+
+          if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.id = 'toastContainer';
+            toastContainer.className = 'toast-container';
+            document.body.appendChild(toastContainer);
+          }
+
+          const notification = document.createElement('div');
+          notification.className = 'toast success';
+
+          const icon = document.createElement('span');
+          icon.textContent = '🎉';
+
+          const message = document.createElement('span');
+          message.textContent = 'Розыгрыш успешно создан!';
+
+          notification.append(icon, message);
+          toastContainer.appendChild(notification);
+
+          window.setTimeout(() => {
+            notification.classList.add('hide');
+            window.setTimeout(() => notification.remove(), 300);
+          }, 5000);
+        }
+      } catch (notificationError) {
+        console.warn('[LA MUERTE] Не удалось показать уведомление:', notificationError);
+      }
+
       await load(true);
       index=0;
       render();
