@@ -417,15 +417,222 @@
   </style>
 <style>
 .gw-preview{font:14px 'Roboto Condensed',Arial,sans-serif;color:#eee;background:#151619;padding:18px;border-radius:6px}.gw-preview *{box-sizing:border-box}.gw-preview button{font:inherit;cursor:pointer;border:0;background:#a52b32;color:white;padding:12px 16px;border-radius:4px}.gw-preview button:disabled{opacity:.55;cursor:default}.gw-top,.gw-rank,.gw-nav{display:flex;align-items:center;justify-content:space-between;gap:10px}.gw-nav{justify-content:flex-start;flex-wrap:wrap;border-bottom:1px solid #36373b;margin:18px 0}.gw-nav button{background:transparent;color:#aaa;border-bottom:2px solid transparent;border-radius:0}.gw-nav button.active{color:white;border-color:#d94b50}.gw-hero{padding:24px 18px;background:linear-gradient(115deg,#292a30,#18191d 75%);border-left:3px solid #b8323b}.gw-note{color:#a5a6ac;font-size:12px;letter-spacing:.5px}.gw-fund{font-size:clamp(30px,6vw,48px);font-weight:800;color:#f1d08a;overflow-wrap:anywhere}.gw-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}.gw-rank{padding:12px 0;border-bottom:1px solid #35363a}.gw-rank span{color:#aaa}.gw-time{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:2px}.gw-preview dialog{position:fixed;inset:0;margin:auto;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);color:#eee;background:#202126;border:1px solid #45464c;border-radius:8px;width:min(480px,92vw);max-height:min(85vh,calc(100dvh - 24px));overflow:auto;padding:20px}.gw-preview dialog::backdrop{background:#000b}.gw-preview label{display:block;margin:12px 0;color:#bbb}.gw-preview input,.gw-preview select{display:block;width:100%;padding:10px;margin-top:5px;background:#151619;color:#eee;border:1px solid #45464c;border-radius:4px;font:inherit}.gw-preview .gw-close{background:transparent;font-size:24px;padding:4px 12px}.gw-preview h2,.gw-preview h3{margin:0 0 10px;color:#eee}.gw-join{width:100%}@media(max-width:520px){.gw-grid{grid-template-columns:1fr;gap:12px}.gw-preview{padding:12px}.gw-top{flex-wrap:wrap}.gw-nav button{padding:10px 7px}}
+
+.gw-empty{padding:54px 18px;text-align:center;border:1px dashed #414248;background:linear-gradient(135deg,#202126,#17181b);border-radius:6px}
+.gw-empty-mark{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border:1px solid #9e3038;border-radius:50%;color:#d7b66d;font-weight:800;letter-spacing:2px}
+.gw-empty h3{color:#eee;margin:0 0 7px;font-size:18px}.gw-empty p{color:#999;font-size:13px}
+.gw-history{display:grid;gap:10px}.gw-history-item{padding:16px;border:1px solid #38393e;background:#1d1e22;border-radius:5px}
+.gw-history-title{color:#eee}.gw-history-status{font-size:11px;color:#d7b66d;text-transform:uppercase}.gw-history-fund{font-size:22px;font-weight:800;color:#d7b66d;margin:8px 0}
 </style><script>
 function gwDemo(root,admin){
-root.classList.add('gw-preview');root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button data-create>+ Создать розыгрыш</button>':''}</div><div class="gw-note">ТЕСТОВЫЙ РЕЖИМ · данные не отправляются на сервер</div><nav class="gw-nav"><button>Активные</button><button>История</button></nav><div data-body></div><dialog><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required value="Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" required value="1000000"></label><label>Количество победителей<select name="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><div data-ranks></div><label>Длительность (часов)<input name="hours" type="number" min="1" max="8760" required value="24"></label><label>Условия<input name="rules" required value="Для участников семьи"></label><p data-total aria-live="polite"></p><button>Применить предпросмотр</button></form></dialog>`;
-const q=s=>root.querySelector(s), body=q('[data-body]'), dialog=q('dialog'), f=q('form'), ranks=q('[data-ranks]'), total=q('[data-total]'), tabs=[...root.querySelectorAll('.gw-nav button')];let joined=false, end=Date.now()+86400000, prizes=[500000,300000,200000], title='Розыгрыш La Muerte', rules='Для участников семьи', index=0;const money=n=>'$ '+Number(n).toLocaleString('ru-RU');
-function fields(){let old=[...ranks.querySelectorAll('input')].map(x=>x.value);ranks.replaceChildren();for(let i=0;i<Number(f.elements.count.value);i++){let l=document.createElement('label'),x=document.createElement('input');l.textContent=(i+1)+'-е место ($)';x.type='number';x.min=1;x.required=true;x.value=old[i]??prizes[i]??'';l.append(x);ranks.append(l)}sum()}
-function values(){return [...ranks.querySelectorAll('input')].map(x=>Number(x.value))}function sum(){let s=values().reduce((a,b)=>a+b,0),d=Number(f.elements.fund.value)-s;total.textContent='Распределено: '+money(s)+(d===0?' · сумма совпадает':' · разница '+money(d));return d===0}fields();f.elements.count.onchange=fields;f.oninput=sum;if(admin)q('[data-create]').onclick=()=>dialog.showModal();q('.gw-close').onclick=()=>dialog.close();f.onsubmit=e=>{e.preventDefault();if(!sum())return;title=f.elements.title.value;rules=f.elements.rules.value;prizes=values();end=Date.now()+Number(f.elements.hours.value)*3600000;joined=false;dialog.close();show(0)};
-function tick(){const t=q('[data-time]');if(!t)return;let s=Math.max(0,Math.ceil((end-Date.now())/1000));t.textContent=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');if(!s){const b=q('.gw-join');if(b){b.disabled=true;b.textContent='Розыгрыш завершён'}}}
-function show(i){index=i;tabs.forEach((b,j)=>b.classList.toggle('active',i===j));if(i===1){body.textContent='История пока пуста. Здесь появятся результаты.';return}body.innerHTML=`<section class="gw-hero"><div class="gw-note">СОБЫТИЕ / 01</div><h3 data-title></h3><div class="gw-note">ПРИЗОВОЙ ФОНД</div><div class="gw-fund">${money(prizes.reduce((a,b)=>a+b,0))}</div></section><div class="gw-grid"><div><div class="gw-note">ПРИЗОВЫЕ МЕСТА</div>${prizes.map((n,j)=>`<div class="gw-rank"><span>0${j+1} / Место</span><strong>${money(n)}</strong></div>`).join('')}</div><div><div class="gw-note">ДО ЗАВЕРШЕНИЯ</div><div class="gw-time" data-time></div><div class="gw-rank"><span>Участники (демо)</span><strong>${joined?25:24}</strong></div><p data-rules></p></div></div><button class="gw-join" ${joined||admin?'disabled':''}>${admin?'Организатор не участвует':joined?'Вы участвуете':'Участвовать (демо)'}</button>`;q('[data-title]').textContent=title;q('[data-rules]').textContent=rules;q('.gw-join').onclick=()=>{if(Date.now()<end&&!admin){joined=true;show(index)}};tick()}
-tabs.forEach((b,i)=>b.onclick=()=>show(i));show(0);const timer=setInterval(()=>{if(!root.isConnected||!dialog.isConnected)clearInterval(timer);else tick()},1000);
+  const STORAGE_KEY = 'laMuerteGiveawaysDemoV2';
+  root.classList.add('gw-preview');
+  root.innerHTML = `
+    <div class="gw-top">
+      <div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>
+      ${admin ? '<button type="button" data-create>+ Создать розыгрыш</button>' : ''}
+    </div>
+    <div class="gw-note">ДЕМО-РЕЖИМ · данные сохраняются только в этом браузере</div>
+    <nav class="gw-nav" aria-label="Разделы розыгрышей">
+      <button type="button" class="active">Активные</button>
+      <button type="button">История</button>
+    </nav>
+    <div data-body></div>
+    <dialog>
+      <form>
+        <div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div>
+        <label>Название<input name="title" required value="Розыгрыш La Muerte"></label>
+        <label>Общий призовой фонд ($)<input name="fund" type="number" min="1" required value="1000000"></label>
+        <label>Количество победителей<select name="count"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+        <div data-ranks></div>
+        <label>Длительность (часов)<input name="hours" type="number" min="1" max="8760" required value="24"></label>
+        <label>Условия<input name="rules" required value="Для участников семьи"></label>
+        <p data-total aria-live="polite"></p>
+        <button type="submit">Создать предпросмотр</button>
+      </form>
+    </dialog>`;
+  const q = selector => root.querySelector(selector);
+  const body = q('[data-body]');
+  const dialog = q('dialog');
+  const form = q('form');
+  const ranks = q('[data-ranks]');
+  const total = q('[data-total]');
+  const tabs = [...root.querySelectorAll('.gw-nav button')];
+  let activeTab = 0;
+  let state = { active: null, history: [] };
+
+  const money = n => '$ ' + Number(n || 0).toLocaleString('ru-RU');
+  const safeRead = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (parsed && Array.isArray(parsed.history)) {
+        state = { active: parsed.active || null, history: parsed.history };
+      }
+    } catch (error) {
+      console.warn('Не удалось прочитать демо-розыгрыши:', error);
+    }
+  };
+  const save = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (error) { console.warn('Не удалось сохранить демо-розыгрыши:', error); }
+  };
+  const archiveIfExpired = () => {
+    if (state.active && Number(state.active.endAt) <= Date.now()) {
+      const finished = { ...state.active, finishedAt: Date.now(), status: 'Завершён' };
+      state.history.unshift(finished);
+      state.active = null;
+      save();
+    }
+  };
+
+  function prizeInputs() {
+    const previous = [...ranks.querySelectorAll('input')].map(input => input.value);
+    ranks.replaceChildren();
+    for (let i = 0; i < Number(form.elements.count.value); i++) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      label.textContent = (i + 1) + '-е место ($)';
+      input.type = 'number';
+      input.min = '1';
+      input.step = '1';
+      input.required = true;
+      input.value = previous[i] ?? ([500000, 300000, 200000, 0, 0][i] ?? '');
+      label.append(input);
+      ranks.append(label);
+    }
+    updateTotal();
+  }
+  const prizeValues = () => [...ranks.querySelectorAll('input')].map(input => Number(input.value));
+  function updateTotal() {
+    const sum = prizeValues().reduce((a, b) => a + b, 0);
+    const difference = Number(form.elements.fund.value) - sum;
+    total.textContent = 'Распределено: ' + money(sum) +
+      (difference === 0 ? ' · сумма совпадает' : ' · разница ' + money(difference));
+    return difference === 0 && sum > 0;
+  }
+
+  function renderActive() {
+    archiveIfExpired();
+    const giveaway = state.active;
+    if (!giveaway) {
+      body.innerHTML = '<div class="gw-empty"><div class="gw-empty-mark">LM</div><h3>Нет активных розыгрышей</h3><p>Когда администрация создаст розыгрыш, он появится здесь.</p></div>';
+      return;
+    }
+    body.innerHTML = `
+      <section class="gw-hero">
+        <div class="gw-note">АКТИВНОЕ СОБЫТИЕ</div>
+        <h3 data-title></h3>
+        <div class="gw-note">ПРИЗОВОЙ ФОНД</div>
+        <div class="gw-fund">${money(giveaway.prizes.reduce((a,b)=>a+b,0))}</div>
+      </section>
+      <div class="gw-grid">
+        <div><div class="gw-note">ПРИЗОВЫЕ МЕСТА</div>
+          ${giveaway.prizes.map((amount, i) => `<div class="gw-rank"><span>${String(i+1).padStart(2,'0')} / место</span><strong>${money(amount)}</strong></div>`).join('')}
+        </div>
+        <div><div class="gw-note">ДО ЗАВЕРШЕНИЯ</div>
+          <div class="gw-time" data-time>--:--:--</div>
+          <div class="gw-rank"><span>Участники</span><strong>${giveaway.participants || 0}</strong></div>
+          <p data-rules></p>
+        </div>
+      </div>
+      <button type="button" class="gw-join" ${giveaway.joined || admin ? 'disabled' : ''}>
+        ${admin ? 'Организатор не участвует' : giveaway.joined ? 'Вы участвуете' : 'Участвовать (демо)'}
+      </button>`;
+    q('[data-title]').textContent = giveaway.title;
+    q('[data-rules]').textContent = giveaway.rules;
+    q('.gw-join').onclick = () => {
+      if (!state.active || Date.now() >= Number(state.active.endAt) || state.active.joined || admin) return;
+      state.active.joined = true;
+      state.active.participants = Number(state.active.participants || 0) + 1;
+      save();
+      renderActive();
+    };
+    tick();
+  }
+
+  function renderHistory() {
+    archiveIfExpired();
+    if (!state.history.length) {
+      body.innerHTML = '<div class="gw-empty"><div class="gw-empty-mark">LM</div><h3>История пока пуста</h3><p>Завершённые розыгрыши будут сохраняться здесь.</p></div>';
+      return;
+    }
+    body.innerHTML = `<div class="gw-history">${state.history.map(item => `
+      <article class="gw-history-item">
+        <div class="gw-top"><strong class="gw-history-title"></strong><span class="gw-history-status">Завершён</span></div>
+        <div class="gw-history-fund">${money((item.prizes || []).reduce((a,b)=>a+b,0))}</div>
+        <div class="gw-note">Завершён: ${new Date(item.finishedAt || item.endAt).toLocaleString('ru-RU')}</div>
+        <div class="gw-note">${(item.prizes || []).length} призовых мест · ${item.participants || 0} участников</div>
+      </article>`).join('')}</div>`;
+    [...body.querySelectorAll('.gw-history-item')].forEach((card, i) => {
+      card.querySelector('.gw-history-title').textContent = state.history[i].title || 'Розыгрыш';
+    });
+  }
+
+  function show(index) {
+    activeTab = index;
+    tabs.forEach((button, i) => button.classList.toggle('active', i === index));
+    if (index === 1) renderHistory();
+    else renderActive();
+  }
+  function tick() {
+    archiveIfExpired();
+    if (activeTab === 0 && !state.active) {
+      renderActive();
+      return;
+    }
+    const timer = q('[data-time]');
+    if (!timer || !state.active) return;
+    const remaining = Math.max(0, Math.ceil((Number(state.active.endAt) - Date.now()) / 1000));
+    const hours = Math.floor(remaining / 3600);
+    const minutes = Math.floor((remaining % 3600) / 60);
+    const seconds = remaining % 60;
+    timer.textContent = [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
+    if (remaining === 0) show(activeTab);
+  }
+
+  prizeInputs();
+  form.elements.count.addEventListener('change', prizeInputs);
+  form.addEventListener('input', updateTotal);
+  if (admin) q('[data-create]').addEventListener('click', () => {
+    if (state.active) {
+      alert('Сначала дождитесь завершения текущего розыгрыша. В демо-версии доступен один активный розыгрыш.');
+      return;
+    }
+    dialog.showModal();
+  });
+  q('.gw-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity() || !updateTotal()) {
+      alert('Сумма распределения по местам должна совпадать с общим призовым фондом.');
+      return;
+    }
+    const hours = Number(form.elements.hours.value);
+    if (!Number.isFinite(hours) || hours < 1 || hours > 8760) return;
+    state.active = {
+      id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+      title: form.elements.title.value.trim(),
+      rules: form.elements.rules.value.trim(),
+      prizes: prizeValues(),
+      endAt: Date.now() + hours * 60 * 60 * 1000,
+      participants: 0,
+      joined: false,
+      createdAt: Date.now()
+    };
+    save();
+    dialog.close();
+    show(0);
+  });
+  tabs.forEach((button, index) => button.addEventListener('click', () => show(index)));
+
+  safeRead();
+  archiveIfExpired();
+  show(0);
+  const timerId = setInterval(() => {
+    if (!root.isConnected) clearInterval(timerId);
+    else tick();
+  }, 1000);
 }
 </script></head>
 <body>
