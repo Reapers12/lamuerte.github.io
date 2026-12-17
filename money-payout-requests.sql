@@ -66,3 +66,6 @@ create policy "Admins can update money payout requests"
 
 grant select, insert, update on public.money_payout_requests to authenticated;
 grant usage, select on sequence public.money_payout_requests_id_seq to authenticated;
+
+-- Реквизиты больше не запрашиваются; старое поле оставлено для совместимости.
+alter table public.money_payout_requests alter column payment_details drop not null;

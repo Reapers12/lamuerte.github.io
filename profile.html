@@ -1082,17 +1082,16 @@ function gwDemo(root,admin,db,user,userName){
 
         <div id="tab-money-payout" class="tab-content">
           <div class="stats-title">💸 Заявка на выплату денег</div>
-          <p style="color:var(--muted);margin:0 0 1.2rem;">Укажите сумму, которую хотите вывести со своего баланса, и реквизиты для получения денег. Заявка поступит администрации на рассмотрение.</p>
+          <p style="color:var(--muted);margin:0 0 1.2rem;">Укажите сумму, которую хотите вывести со своего баланса. Заявка поступит администрации на рассмотрение.</p>
           <form id="moneyPayoutForm" style="display:grid;gap:1rem;max-width:620px;">
+            <div class="form-group">
+              <label>Твой баланс и сумма</label>
+              <div id="moneyPayoutBalanceHint" style="color:var(--gold);font-weight:700;padding:.75rem 0;">Загрузка баланса...</div>
+            </div>
             <div class="form-group">
               <label for="moneyPayoutAmount">Сумма выплаты ($)</label>
               <input id="moneyPayoutAmount" type="number" min="1" step="1" required placeholder="Например, 500">
             </div>
-            <div class="form-group">
-              <label for="moneyPayoutDetails">Реквизиты / способ получения</label>
-              <textarea id="moneyPayoutDetails" required rows="3" maxlength="1000" placeholder="Укажите способ и реквизиты для перевода"></textarea>
-            </div>
-            <div id="moneyPayoutBalanceHint" style="color:var(--muted);font-size:.9rem;"></div>
             <button type="submit" class="action-btn" id="moneyPayoutSubmitBtn">Отправить заявку на выплату</button>
             <div id="moneyPayoutFormMessage" role="status" style="font-size:.9rem;"></div>
           </form>
@@ -1100,7 +1099,7 @@ function gwDemo(root,admin,db,user,userName){
           <div id="moneyPayoutHistoryLoading" style="color:var(--muted);">Загрузка...</div>
           <div id="moneyPayoutHistoryEmpty" class="empty-state" style="display:none;">Заявок на выплату пока нет.</div>
           <div id="moneyPayoutHistoryWrap" style="display:none;overflow-x:auto;">
-            <table class="history-table"><thead><tr><th>Дата</th><th>Сумма</th><th>Реквизиты</th><th>Статус</th></tr></thead><tbody id="moneyPayoutHistoryBody"></tbody></table>
+            <table class="history-table"><thead><tr><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="moneyPayoutHistoryBody"></tbody></table>
           </div>
         </div>
 
@@ -2391,6 +2390,19 @@ function gwDemo(root,admin,db,user,userName){
       const wrap = document.getElementById('moneyPayoutHistoryWrap');
       const tbody = document.getElementById('moneyPayoutHistoryBody');
       if (!targetUserId || !tbody) return;
+      const balanceHint = document.getElementById('moneyPayoutBalanceHint');
+      if (balanceHint) {
+        balanceHint.textContent = 'Загрузка баланса...';
+        try {
+          const { data: balanceProfile, error: balanceError } = await supabase.from('profiles')
+            .select('balance').eq('id', targetUserId).single();
+          if (balanceError) throw balanceError;
+          balanceHint.textContent = `Текущий баланс: ${Number(balanceProfile.balance || 0).toLocaleString('ru-RU')} $`;
+        } catch (balanceError) {
+          balanceHint.textContent = 'Не удалось загрузить баланс.';
+          console.error('[La Muerte] Ошибка загрузки баланса:', balanceError);
+        }
+      }
       loading.style.display = 'block'; empty.style.display = 'none'; wrap.style.display = 'none';
       try {
         const { data, error } = await supabase.from('money_payout_requests').select('*')
@@ -2405,7 +2417,7 @@ function gwDemo(root,admin,db,user,userName){
           const [label, cls] = statusMap[req.status] || ['—', ''];
           const date = req.created_at ? new Date(req.created_at).toLocaleString('ru-RU') : '—';
           const safe = value => String(value ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-          tr.innerHTML = `<td>${safe(date)}</td><td>${Number(req.amount || 0).toLocaleString('ru-RU')} $</td><td>${safe(req.payment_details)}</td><td><span class="${cls}">${label}</span></td>`;
+          tr.innerHTML = `<td>${safe(date)}</td><td>${Number(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="${cls}">${label}</span></td>`;
           tbody.appendChild(tr);
         });
         wrap.style.display = 'block';
@@ -2418,17 +2430,15 @@ function gwDemo(root,admin,db,user,userName){
     document.getElementById('moneyPayoutForm')?.addEventListener('submit', async event => {
       event.preventDefault();
       const amountInput = document.getElementById('moneyPayoutAmount');
-      const detailsInput = document.getElementById('moneyPayoutDetails');
       const button = document.getElementById('moneyPayoutSubmitBtn');
       const message = document.getElementById('moneyPayoutFormMessage');
       const amount = Number(amountInput.value);
-      const details = detailsInput.value.trim();
       if (!currentUser || !targetUserId || currentUser.id !== targetUserId) {
         message.textContent = 'Подать заявку можно только из собственного личного кабинета.';
         return;
       }
-      if (!Number.isFinite(amount) || amount <= 0 || !details) {
-        message.textContent = 'Укажите корректную сумму и реквизиты.';
+      if (!Number.isFinite(amount) || amount <= 0) {
+        message.textContent = 'Укажите корректную сумму выплаты.';
         return;
       }
       button.disabled = true; message.textContent = 'Отправка...';
@@ -2438,10 +2448,10 @@ function gwDemo(root,admin,db,user,userName){
         if (amount > Number(member.balance || 0)) throw new Error('На балансе недостаточно средств.');
         const { error } = await supabase.from('money_payout_requests').insert([{
           user_id: currentUser.id, nickname: member.nickname || myNickname, amount,
-          payment_details: details, status: 'pending'
+          status: 'pending'
         }]);
         if (error) throw error;
-        amountInput.value = ''; detailsInput.value = '';
+        amountInput.value = '';
         message.textContent = 'Заявка отправлена администрации.';
         toast('Заявка на выплату отправлена', 'success');
         await loadMoneyPayoutRequests();

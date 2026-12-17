@@ -416,7 +416,7 @@ html.lm-page-leaving body {
         <div id="moneyPayoutAdminError" class="admin-approval-error" style="display:none;" role="alert"></div>
         <div id="moneyPayoutAdminEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
         <div id="moneyPayoutAdminTableWrap" style="display:none;overflow-x:auto;">
-          <table class="admin-approval-table"><thead><tr><th>Дата</th><th>Участник</th><th>Сумма</th><th>Реквизиты</th><th>Действия</th></tr></thead><tbody id="moneyPayoutAdminTableBody"></tbody></table>
+          <table class="admin-approval-table"><thead><tr><th>Дата</th><th>Участник</th><th>Сумма</th><th>Действия</th></tr></thead><tbody id="moneyPayoutAdminTableBody"></tbody></table>
         </div>
         <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
           <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
@@ -429,7 +429,7 @@ html.lm-page-leaving body {
             <div id="moneyPayoutHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
             <div id="moneyPayoutHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
             <div id="moneyPayoutHistoryEmpty" class="admin-approval-message" style="display:none;">Выплат пока нет.</div>
-            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Дата</th><th>Сумма</th><th>Реквизиты</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
+            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Дата</th><th>Сумма</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
           </div>
         </details>
       </section>
@@ -936,7 +936,7 @@ html.lm-page-leaving body {
         pending.forEach(req=>{
           const member=map[req.user_id]||{}, tr=document.createElement('tr');
           const date=req.created_at?new Date(req.created_at).toLocaleString('ru-RU'):'—';
-          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span style="font-size:.75rem;color:var(--muted)">Баланс: ${Number(member.balance||0).toLocaleString('ru-RU')} $</span></td><td style="color:var(--gold);font-weight:800">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td style="white-space:pre-wrap">${esc(req.payment_details)}</td><td><button class="approval-action approval-accept" type="button">✓ Выплачено</button> <button class="approval-action approval-reject" type="button">✕ Отклонить</button></td>`;
+          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span style="font-size:.75rem;color:var(--muted)">Баланс: ${Number(member.balance||0).toLocaleString('ru-RU')} $</span></td><td style="color:var(--gold);font-weight:800">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td><button class="approval-action approval-accept" type="button">✓ Выплачено</button> <button class="approval-action approval-reject" type="button">✕ Отклонить</button></td>`;
           const buttons=tr.querySelectorAll('button');
           buttons[0].addEventListener('click',()=>processMoneyPayoutRequest(req,'approved',buttons[0]));
           buttons[1].addEventListener('click',()=>processMoneyPayoutRequest(req,'rejected',buttons[1]));
@@ -983,7 +983,7 @@ html.lm-page-leaving body {
         document.getElementById('moneyPayoutHistoryCount').textContent=rows.length.toLocaleString('ru-RU');
         document.getElementById('moneyPayoutHistoryTotal').textContent=rows.reduce((a,r)=>a+Number(r.amount||0),0).toLocaleString('ru-RU')+' $';
         loading.style.display='none'; if(!rows.length){empty.style.display='block';return;}
-        tbody.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:var(--gold);font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td>${escapeApprovalHtml(r.payment_details)}</td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;tbody.appendChild(tr);});
+        tbody.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:var(--gold);font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;tbody.appendChild(tr);});
         wrap.style.display='block';
       }catch(e){loading.style.display='none';errorBox.textContent='Не удалось загрузить историю выплат: '+(e.message||'ошибка');errorBox.style.display='block';}
     }
