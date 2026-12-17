@@ -927,40 +927,32 @@ html.lm-page-leaving body {
           });
         }
 
-        // Создаём запись в существующем центре уведомлений.
-        // Если в проекте настроен DB webhook/trigger на INSERT notifications,
-        // он же отправит Push на включённые устройства участника.
-        const resourceName = req.details || req.category || req.resource || 'контракт';
-        const notificationTitle = isApprove
-          ? 'Контракт одобрен'
-          : 'Контракт отклонён';
-        const notificationBody = isApprove
-          ? `Ваша заявка «${resourceName}» одобрена. Начислено ${amount.toLocaleString('ru-RU')} $.`
-          : `Ваша заявка «${resourceName}» отклонена. Для уточнения обратитесь к руководству семьи.`;
+        // Создаём серверные Push-задачи. Центр уведомлений заполняет send-push
+        // по push_reminder_id, поэтому прямую INSERT-запись здесь не создаём:
+        // это исключает дубликаты в колокольчике.
+        const { data: queuedCount, error: queueError } = await supabase.rpc(
+          'enqueue_payout_status_notifications',
+          { p_request_id: req.id }
+        );
 
-        const { error: notificationError } = await supabase
-          .from('notifications')
-          .insert({
-            user_id: req.user_id,
-            title: notificationTitle,
-            body: notificationBody,
-            link: 'profile.html',
-            is_read: false
-          });
-
-        if (notificationError) {
-          console.error('[La Muerte] Контракт обработан, но уведомление не создано:', notificationError);
+        if (queueError) {
+          console.error('[La Muerte] Статус изменён, но очередь уведомлений не создана:', queueError);
           toast(
             isApprove
-              ? 'Контракт одобрен и выплата начислена, но уведомление не создано. Проверьте SQL-политику INSERT.'
-              : 'Заявка отклонена, но уведомление не создано. Проверьте SQL-политику INSERT.',
+              ? 'Контракт одобрен и выплата начислена, но уведомление не поставлено в очередь. Проверьте миграцию уведомлений.'
+              : 'Заявка отклонена, но уведомление не поставлено в очередь. Проверьте миграцию уведомлений.',
             'error'
           );
         } else {
+          const queued = Number(queuedCount || 0);
           toast(
-            isApprove
-              ? 'Контракт одобрен, выплата начислена, уведомление отправлено'
-              : 'Заявка отклонена, уведомление отправлено',
+            queued > 0
+              ? (isApprove
+                  ? 'Контракт одобрен, выплата начислена. Уведомления поставлены в очередь.'
+                  : 'Заявка отклонена. Уведомление поставлено в очередь.')
+              : (isApprove
+                  ? 'Контракт одобрен и выплата начислена. Уведомления отключены в настройках участника.'
+                  : 'Заявка отклонена. Уведомления отключены в настройках участника.'),
             'success'
           );
         }
