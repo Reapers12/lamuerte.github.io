@@ -638,8 +638,7 @@
               <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:1rem;">
                 <label class="push-switch-row"><span>Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
                 <label class="push-switch-row"><span>Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
-                <button type="submit" class="btn-save" id="prefSave" disabled>Сохранить настройки</button>
-                <button type="button" class="btn-outline" id="prefRetry">Обновить настройки</button>
+                <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
                 <p class="status-msg" id="prefStatus" role="status"></p>
               </form>
             </div>
@@ -1001,15 +1000,14 @@
 
     const prefAndroid = document.getElementById('prefAndroid');
     const prefDesktop = document.getElementById('prefDesktop');
-    const prefSave = document.getElementById('prefSave');
     const prefRetry = document.getElementById('prefRetry');
     const prefStatus = document.getElementById('prefStatus');
     function lockPrefs(locked) {
-      prefAndroid.disabled = prefDesktop.disabled = prefSave.disabled = locked;
+      prefAndroid.disabled = prefDesktop.disabled = locked;
     }
     async function loadNotificationPreferences() {
       if (!currentUser || isViewingOther) return;
-      lockPrefs(true); prefRetry.disabled = true;
+      lockPrefs(true); prefRetry.disabled = true; prefRetry.hidden = true; prefRetry.style.display = 'none';
       prefStatus.textContent = 'Загрузка...'; prefStatus.className = 'status-msg';
       try {
         const {data,error} = await supabase.from('notification_preferences')
@@ -1021,12 +1019,15 @@
       } catch(error) {
         console.error(error); prefStatus.textContent = 'Не удалось загрузить настройки: ' + error.message;
         prefStatus.className = 'status-msg error';
+        prefRetry.hidden = false; prefRetry.style.display = '';
       } finally { prefRetry.disabled = false; }
     }
     prefRetry.addEventListener('click',loadNotificationPreferences);
-    document.getElementById('notificationPrefsForm').addEventListener('submit',async event => {
-      event.preventDefault();
-      if (!currentUser || isViewingOther || prefSave.disabled) return;
+    document.getElementById('notificationPrefsForm').addEventListener('submit', event => event.preventDefault());
+    async function saveNotificationPreference(event) {
+      const input = event.currentTarget;
+      if (!currentUser || isViewingOther || input.disabled) return;
+      const previous = !input.checked;
       lockPrefs(true); prefRetry.disabled = true;
       prefStatus.textContent = 'Сохранение...'; prefStatus.className = 'status-msg';
       try {
@@ -1036,10 +1037,13 @@
         if (error) throw error;
         prefStatus.textContent = 'Настройки сохранены'; prefStatus.className = 'status-msg success';
       } catch(error) {
+        input.checked = previous;
         console.error(error); prefStatus.textContent = 'Не удалось сохранить: ' + error.message;
         prefStatus.className = 'status-msg error';
       } finally { lockPrefs(false); prefRetry.disabled = false; }
-    });
+    }
+    prefAndroid.addEventListener('change', saveNotificationPreference);
+    prefDesktop.addEventListener('change', saveNotificationPreference);
 
     async function initProfile() {
       try {
