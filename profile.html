@@ -186,6 +186,10 @@
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
     .form-group input, .form-group select { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.9rem; outline: none; }
     .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .password-input-wrap { position: relative; width: 100%; }
+    .password-input-wrap input { width: 100%; padding-right: 3rem; }
+    .password-visibility-btn { position: absolute; top: 50%; right: .55rem; transform: translateY(-50%); width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 1.05rem; }
+    .password-visibility-btn:hover, .password-visibility-btn:focus-visible { color: var(--text); background: rgba(255,255,255,.07); outline: none; }
     .btn-save { width: 100%; padding: 0.7rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.9rem; margin-top: 0.5rem; }
     .btn-save:hover { background: #a93226; }
     .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -914,8 +918,8 @@ function gwDemo(root,admin){
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔒 Смена пароля</span><span>▼</span></div>
             <div class="settings-body">
               <form id="changePasswordForm" style="padding-top: 1rem;">
-                <div class="form-group"><label>Новый пароль</label><input type="password" id="newPassword" placeholder="Минимум 6 символов" required minlength="6"></div>
-                <div class="form-group"><label>Повторите пароль</label><input type="password" id="confirmPassword" placeholder="Еще раз" required minlength="6"></div>
+                <div class="form-group"><label for="newPassword">Новый пароль</label><div class="password-input-wrap"><input type="password" id="newPassword" placeholder="Минимум 6 символов" required minlength="6" autocomplete="new-password"><button type="button" class="password-visibility-btn" data-password-target="newPassword" aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">👁</button></div></div>
+                <div class="form-group"><label for="confirmPassword">Повторите пароль</label><div class="password-input-wrap"><input type="password" id="confirmPassword" placeholder="Еще раз" required minlength="6" autocomplete="new-password"><button type="button" class="password-visibility-btn" data-password-target="confirmPassword" aria-label="Показать пароль" aria-pressed="false" title="Показать пароль">👁</button></div></div>
                 <button type="submit" class="btn-save" id="savePassBtn">Обновить пароль</button>
                 <p class="status-msg" id="passStatusMsg"></p>
               </form>
@@ -953,6 +957,19 @@ function gwDemo(root,admin){
   <div class="toast-container" id="toastContainer"></div>
 
   <script type="module">
+    // Показать/скрыть пароль только по нажатию на глазик.
+    document.querySelectorAll('.password-visibility-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.passwordTarget);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
+        button.title = show ? 'Скрыть пароль' : 'Показать пароль';
+        button.textContent = show ? '🙈' : '👁';
+      });
+    });
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
