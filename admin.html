@@ -370,6 +370,29 @@ html.lm-page-leaving body {
             <tbody id="adminContractTableBody"></tbody>
           </table>
         </div>
+
+        <div class="contract-history-section" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border,rgba(255,255,255,.12));">
+          <div class="admin-approval-heading" style="margin-bottom:14px;">
+            <div>
+              <div class="admin-approval-title">🗂️ История выполненных контрактов</div>
+              <p>Все одобренные заявки, выплаченные суммы и кто подтвердил выполнение.</p>
+            </div>
+            <button type="button" class="btn-clear" id="refreshContractHistoryBtn">↻ Обновить историю</button>
+          </div>
+          <div class="admin-approval-stats" style="margin-bottom:14px;">
+            <div><span>✅ Одобрено контрактов</span><strong id="contractHistoryCount">—</strong></div>
+            <div><span>💰 Всего выплачено</span><strong id="contractHistoryTotal">—</strong></div>
+          </div>
+          <div id="contractHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
+          <div id="contractHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
+          <div id="contractHistoryEmpty" class="admin-approval-message" style="display:none;">Одобренных контрактов пока нет.</div>
+          <div id="contractHistoryTableWrap" style="display:none;overflow-x:auto;">
+            <table class="admin-approval-table">
+              <thead><tr><th>Участник</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Выплачено</th><th>Одобрил</th></tr></thead>
+              <tbody id="contractHistoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section class="admin-search-panel">
@@ -492,6 +515,7 @@ html.lm-page-leaving body {
     };
 
     let currentAdmin = null;
+    let currentAdminNick = '';
     let currentRole = '';
     let isSuperAdmin = false;
     let allPayouts = []; 
@@ -702,9 +726,10 @@ html.lm-page-leaving body {
       if (!session) { window.location.href = 'login.html'; return; }
       currentAdmin = session.user;
 
-      const { data: profile } = await supabase.from('profiles').select('role').eq('id', currentAdmin.id).single();
+      const { data: profile } = await supabase.from('profiles').select('role,nickname').eq('id', currentAdmin.id).single();
 
       if (profile) {
+        currentAdminNick = profile.nickname || currentAdmin.email || 'Администратор';
         currentRole = profile.role;
         if (currentRole === 'Администратор') isSuperAdmin = true;
       }
@@ -718,6 +743,7 @@ html.lm-page-leaving body {
 
       loadUsers();
       loadAdminContractRequests();
+      loadContractHistory();
       loadAnnouncementRecipients();
       loadAnnouncementHistory();
     }
@@ -851,6 +877,102 @@ html.lm-page-leaving body {
     }
     window.loadAdminContractRequests = loadAdminContractRequests;
 
+    async function loadContractHistory() {
+      if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) return;
+
+      const loading = document.getElementById('contractHistoryLoading');
+      const errorBox = document.getElementById('contractHistoryError');
+      const empty = document.getElementById('contractHistoryEmpty');
+      const wrap = document.getElementById('contractHistoryTableWrap');
+      const tbody = document.getElementById('contractHistoryTableBody');
+      const countEl = document.getElementById('contractHistoryCount');
+      const totalEl = document.getElementById('contractHistoryTotal');
+      if (!tbody) return;
+
+      loading.style.display = 'block';
+      errorBox.style.display = 'none';
+      empty.style.display = 'none';
+      wrap.style.display = 'none';
+
+      try {
+        const { data: rows, error } = await supabase
+          .from('payout_requests')
+          .select('id,user_id,nickname,created_at,category,details,screenshot,amount,approved_at,approved_by,approved_by_nick')
+          .eq('status', 'approved')
+          .order('approved_at', { ascending: false, nullsFirst: false })
+          .order('created_at', { ascending: false })
+          .limit(500);
+
+        if (error) throw error;
+
+        const approvedRows = rows || [];
+        const userIds = [...new Set(approvedRows.map(row => row.user_id).filter(Boolean))];
+        const profilesById = {};
+
+        if (userIds.length) {
+          const { data: profiles, error: profilesError } = await supabase
+            .from('profiles')
+            .select('id,nickname')
+            .in('id', userIds);
+          if (profilesError) throw profilesError;
+          (profiles || []).forEach(profile => { profilesById[profile.id] = profile; });
+        }
+
+        const totalPaid = approvedRows.reduce((sum, row) => sum + Number(row.amount || 0), 0);
+        countEl.textContent = approvedRows.length.toLocaleString('ru-RU');
+        totalEl.textContent = `${totalPaid.toLocaleString('ru-RU')} $`;
+        loading.style.display = 'none';
+
+        if (!approvedRows.length) {
+          empty.style.display = 'block';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        approvedRows.forEach(row => {
+          const profile = profilesById[row.user_id] || {};
+          const memberName = row.nickname || profile.nickname || 'Неизвестный участник';
+          const submittedAt = row.created_at
+            ? new Date(row.created_at).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })
+            : '—';
+          const contractName = row.details || row.category || '—';
+          const screenshotUrl = String(row.screenshot || '').trim();
+          let screenshotLink = '<span style="color:var(--muted);font-size:.78rem;">Не прикреплён</span>';
+
+          if (screenshotUrl) {
+            try {
+              const parsed = new URL(screenshotUrl);
+              if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                screenshotLink = `<a class="approval-screenshot-link" href="${escapeApprovalHtml(parsed.href)}" target="_blank" rel="noopener noreferrer">Просмотреть ↗</a>`;
+              }
+            } catch (_) {}
+          }
+
+          const amount = Number(row.amount || 0);
+          const approver = row.approved_by_nick || 'Нет данных';
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${escapeApprovalHtml(memberName)}</strong></td>
+            <td style="white-space:nowrap;">${escapeApprovalHtml(submittedAt)}</td>
+            <td>${escapeApprovalHtml(contractName)}</td>
+            <td>${screenshotLink}</td>
+            <td style="color:var(--gold);font-weight:800;white-space:nowrap;">${amount.toLocaleString('ru-RU')} $</td>
+            <td>${escapeApprovalHtml(approver)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        wrap.style.display = 'block';
+      } catch (err) {
+        console.error('[La Muerte] Ошибка загрузки истории контрактов:', err);
+        loading.style.display = 'none';
+        errorBox.textContent = 'Не удалось загрузить историю: ' + (err.message || 'неизвестная ошибка') + '. Сначала выполните SQL-миграцию истории контрактов.';
+        errorBox.style.display = 'block';
+      }
+    }
+
+    document.getElementById('refreshContractHistoryBtn')?.addEventListener('click', loadContractHistory);
+
     async function processAdminContractRequest(req, action, button) {
       if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) {
         toast('Недостаточно прав для обработки заявок', 'error');
@@ -881,9 +1003,18 @@ html.lm-page-leaving body {
 
       try {
         const newStatus = isApprove ? 'approved' : 'rejected';
+        const approvalFields = isApprove
+          ? {
+              status: newStatus,
+              approved_at: new Date().toISOString(),
+              approved_by: currentAdmin.id,
+              approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
+            }
+          : { status: newStatus };
+
         const { data: changed, error: updateError } = await supabase
           .from('payout_requests')
-          .update({ status: newStatus })
+          .update(approvalFields)
           .eq('id', req.id)
           .eq('status', 'pending')
           .select('id')
@@ -913,7 +1044,12 @@ html.lm-page-leaving body {
             .eq('id', req.user_id);
 
           if (balanceError) {
-            await supabase.from('payout_requests').update({ status:'pending' }).eq('id', req.id).eq('status', newStatus);
+            await supabase.from('payout_requests').update({
+              status: 'pending',
+              approved_at: null,
+              approved_by: null,
+              approved_by_nick: null
+            }).eq('id', req.id).eq('status', newStatus);
             throw balanceError;
           }
 
@@ -958,6 +1094,7 @@ html.lm-page-leaving body {
         }
 
         await loadAdminContractRequests();
+        await loadContractHistory();
         if (selectedAdminUserId === req.user_id) await loadUsers();
       } catch (err) {
         console.error('Ошибка обработки контракта:', err);
