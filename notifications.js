@@ -569,6 +569,25 @@
       .subscribe();
   }
 
+  async function recordSiteVisit(supabase, user) {
+    if (!user?.id) return;
+
+    const key = `lm_site_visit_${user.id}`;
+    const now = Date.now();
+    try {
+      const previous = Number(localStorage.getItem(key) || 0);
+      if (previous && now - previous < 2 * 60 * 1000) return;
+    } catch (_) {}
+
+    const { error } = await supabase.rpc('record_site_visit');
+    if (error) {
+      console.warn('[La Muerte] Не удалось записать посещение сайта:', error.message);
+      return;
+    }
+
+    try { localStorage.setItem(key, String(now)); } catch (_) {}
+  }
+
   async function initialize() {
     try {
       const supabase = await getSupabase();
@@ -579,6 +598,7 @@
       bellButton.hidden = !currentUser;
 
       if (currentUser) {
+        await recordSiteVisit(supabase, currentUser);
         await refreshNotifications();
         subscribeToNotifications(supabase, currentUser.id);
       }
@@ -599,6 +619,9 @@
         }
 
         if (currentUser) {
+          recordSiteVisit(supabase, currentUser).catch(error =>
+            console.warn('[La Muerte] Ошибка записи посещения:', error)
+          );
           refreshNotifications();
           subscribeToNotifications(supabase, currentUser.id);
         } else {
