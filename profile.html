@@ -23,10 +23,10 @@
     html:not(.dark) { background-color: #f4f4f7; }
   
     #notificationPrefsForm .push-switch-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); cursor:pointer; }
-    #notificationPrefsForm .push-switch { appearance:none; -webkit-appearance:none; position:relative; flex:0 0 48px; width:48px; height:28px; margin:0; border:0; border-radius:99px; background:#777; cursor:pointer; transition:background .2s; }
-    #notificationPrefsForm .push-switch::before { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0004; transition:transform .2s; }
-    #notificationPrefsForm .push-switch:checked { background:var(--green, #2e7d32); }
-    #notificationPrefsForm .push-switch:checked::before { transform:translateX(20px); }
+    #notificationPrefsForm input.push-switch[type="checkbox"] { appearance:none !important; -webkit-appearance:none !important; display:block !important; position:relative; flex:0 0 48px !important; width:48px !important; min-width:48px !important; max-width:48px !important; height:28px !important; min-height:28px !important; margin:0 !important; padding:0 !important; border:0 !important; border-radius:99px !important; background:#777 !important; box-shadow:none !important; cursor:pointer; transition:background .2s; }
+    #notificationPrefsForm input.push-switch[type="checkbox"]::before { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0004; transition:transform .2s; }
+    #notificationPrefsForm input.push-switch[type="checkbox"]:checked { background:var(--green, #2e7d32) !important; }
+    #notificationPrefsForm input.push-switch[type="checkbox"]:checked::before { transform:translateX(20px); }
     #notificationPrefsForm .push-switch:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     #notificationPrefsForm .push-switch:disabled { opacity:.5; cursor:not-allowed; }
     #notificationPrefsForm .notify-section { display:grid; gap:.75rem; padding:1rem; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
@@ -880,29 +880,25 @@ function gwDemo(root,admin){
                     <label class="push-switch-row"><span>Я выиграл в розыгрыше</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_won" disabled></label>
                     <label class="push-switch-row"><span>Объявлены победители</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_winners" disabled></label>
                   </div></details>
-                  </div>
                   <details class="notify-category"><summary>📢 Объявления администрации</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Новые объявления</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_announcement" disabled></label>
                     <label class="push-switch-row"><span>Персональные сообщения</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_personal" disabled></label>
                     <label class="push-switch-row"><span>Важные новости</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_important" disabled></label>
                   </div></details>
-                  </div>
                   <details class="notify-category"><summary>🔐 Безопасность аккаунта</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Вход с нового устройства</span><input class="push-switch event-pref" type="checkbox" data-event-pref="new_device_login" disabled></label>
                     <label class="push-switch-row"><span>Изменение пароля</span><input class="push-switch event-pref" type="checkbox" data-event-pref="password_changed" disabled></label>
                     <label class="push-switch-row"><span>Изменение настроек безопасности</span><input class="push-switch event-pref" type="checkbox" data-event-pref="security_changed" disabled></label>
                     <label class="push-switch-row"><span>Включение или отключение 2FA</span><input class="push-switch event-pref" type="checkbox" data-event-pref="mfa_changed" disabled></label>
                   </div></details>
-                  </div>
                   <details class="notify-category"><summary>💰 Контракты и выплаты</summary><div class="notify-category-content">
+                    <a href="contracts.html" class="btn-outline" style="display:flex;align-items:center;justify-content:center;gap:.5rem;text-decoration:none;">📝 Открыть форму контрактов</a>
                     <label class="push-switch-row"><span>Получена выплата за контракт</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_paid" disabled></label>
                     <label class="push-switch-row"><span>Контракт принят</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_accepted" disabled></label>
                     <label class="push-switch-row"><span>Контракт отклонён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_rejected" disabled></label>
                   </div></details>
-                  </div>
                   <details class="notify-category"><summary>👥 Семья</summary><div class="notify-category-content">
                   </div></details>
-                  </div>
                   <details class="notify-category"><summary>🍳 Кулинария и мастерская</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Готовка завершена</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_ready" disabled></label>
                     <label class="push-switch-row"><span>Крафт завершён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="workshop_ready" disabled></label>
