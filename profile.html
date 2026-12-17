@@ -21,7 +21,15 @@
   <style>
     html { background-color: #0a0a0a; }
     html:not(.dark) { background-color: #f4f4f7; }
-  </style>
+  
+    #notificationPrefsForm .push-switch-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); cursor:pointer; }
+    #notificationPrefsForm .push-switch { appearance:none; -webkit-appearance:none; position:relative; flex:0 0 48px; width:48px; height:28px; margin:0; border:0; border-radius:99px; background:#777; cursor:pointer; transition:background .2s; }
+    #notificationPrefsForm .push-switch::before { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0004; transition:transform .2s; }
+    #notificationPrefsForm .push-switch:checked { background:var(--green, #2e7d32); }
+    #notificationPrefsForm .push-switch:checked::before { transform:translateX(20px); }
+    #notificationPrefsForm .push-switch:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    #notificationPrefsForm .push-switch:disabled { opacity:.5; cursor:not-allowed; }
+</style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -628,8 +636,8 @@
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
             <div class="settings-body">
               <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:1rem;">
-                <label style="display:flex; align-items:center; gap:.7rem;"><input type="checkbox" id="prefDesktop" disabled> Компьютер (Web Push)</label>
-                <label style="display:flex; align-items:center; gap:.7rem;"><input type="checkbox" id="prefAndroid" disabled> Android (приложение)</label>
+                <label class="push-switch-row"><span>Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
+                <label class="push-switch-row"><span>Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
                 <button type="submit" class="btn-save" id="prefSave" disabled>Сохранить настройки</button>
                 <button type="button" class="btn-outline" id="prefRetry">Обновить настройки</button>
                 <p class="status-msg" id="prefStatus" role="status"></p>
