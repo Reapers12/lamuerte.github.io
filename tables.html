@@ -1666,7 +1666,7 @@ html.lm-page-leaving body {
           <label>минуты</label>
         </div>
       </div>
-      <label class="adjust-toggle">
+      <label class="adjust-toggle" id="adjustCooldownOption">
         <div class="adjust-toggle-text">
           <h4>Я ускорил прямо сейчас</h4>
           <p>Кулдаун ускорения пойдёт с этой минуты</p>
@@ -2282,6 +2282,7 @@ html.lm-page-leaving body {
       const nextType = type === 'workshop' ? 'workshop' : 'cooking';
       if (!force && activeTimerType === nextType) return;
       activeTimerType = nextType;
+      window.restoreTimerWidgetSize?.();
       currentTimer = timersByType[nextType] || null;
       timerInterval = timerIntervals[nextType] || null;
       const widget = document.getElementById('timerWidget');
@@ -2963,7 +2964,10 @@ html.lm-page-leaving body {
         console.error('[PUSH] Could not confirm reminder cancellation:', reminderResult.reason);
       }
     };
-    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
+    window.openAdjustModal = function() {
+      document.getElementById('adjustCooldownOption').style.display = currentTimer?.timerType === 'workshop' ? 'none' : '';
+      document.getElementById('adjustModal').classList.add('active');
+    };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
     window.saveAdjustedTime = function() {
       if (!currentTimer) return;
@@ -3198,6 +3202,7 @@ html.lm-page-leaving body {
       if (!widget || !handle) return;
 
       const STORAGE_KEY = 'lm_timer_widget_size_v1';
+      const sizeKey = () => `${STORAGE_KEY}_${activeTimerType}`;
       const MIN_WIDTH = 240;
       const MIN_HEIGHT = 110;
       let drag = null;
@@ -3223,7 +3228,7 @@ html.lm-page-leaving body {
 
         if (persist) {
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            localStorage.setItem(sizeKey(), JSON.stringify({
               width: safeWidth,
               height: safeHeight
             }));
@@ -3235,7 +3240,8 @@ html.lm-page-leaving body {
 
       function restoreSize() {
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          widget.style.width = ''; widget.style.height = ''; widget.style.maxWidth = ''; widget.style.maxHeight = '';
+          const saved = JSON.parse(localStorage.getItem(sizeKey()) || localStorage.getItem(STORAGE_KEY) || 'null');
           if (saved && Number.isFinite(saved.width) && Number.isFinite(saved.height)) {
             applySize(saved.width, saved.height, false);
           }
@@ -3284,9 +3290,12 @@ html.lm-page-leaving body {
 
       window.addEventListener('resize', () => {
         const rect = widget.getBoundingClientRect();
-        if (rect.width && rect.height) applySize(rect.width, rect.height, true);
+        if (rect.width && rect.height && !widget.classList.contains('collapsed')) applySize(rect.width, rect.height, false);
       });
 
+      window.restoreTimerWidgetSize = () => {
+        drag = null; widget.classList.remove('is-resizing'); restoreSize();
+      };
       restoreSize();
     })();
 
