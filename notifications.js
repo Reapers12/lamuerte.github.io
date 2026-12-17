@@ -487,17 +487,16 @@
     button.disabled = true;
     try {
       const supabase = await getSupabase();
-      const { error } = await supabase
-        .from('notifications')
-        .delete()
-        .eq('id', id)
-        .eq('user_id', currentUser.id);
+      // RPC атомарно удаляет уведомление и помечает связанное push_reminders.sent = true.
+      const { error } = await supabase.rpc('delete_notification_and_cancel_reminder', {
+        p_notification_id: id
+      });
       if (error) throw error;
       await refreshNotifications();
     } catch (error) {
       console.error('[La Muerte] Ошибка удаления уведомления:', error);
       button.disabled = false;
-      alert('Не удалось удалить уведомление. Проверьте RLS-политику DELETE в Supabase.');
+      alert('Не удалось удалить уведомление. Сначала выполните notifications-delete-and-cancel.sql в Supabase SQL Editor.');
     }
   }
 
@@ -514,16 +513,14 @@
     deleteAllButton.disabled = true;
     try {
       const supabase = await getSupabase();
-      const { error } = await supabase
-        .from('notifications')
-        .delete()
-        .eq('user_id', currentUser.id);
+      // RPC отменяет все связанные напоминания пользователя и удаляет его уведомления.
+      const { error } = await supabase.rpc('delete_all_notifications_and_cancel_reminders');
       if (error) throw error;
       await refreshNotifications();
     } catch (error) {
       console.error('[La Muerte] Ошибка удаления всех уведомлений:', error);
       deleteAllButton.disabled = false;
-      alert('Не удалось удалить уведомления. Проверьте RLS-политику DELETE в Supabase.');
+      alert('Не удалось удалить уведомления. Сначала выполните notifications-delete-and-cancel.sql в Supabase SQL Editor.');
     }
   }
 
