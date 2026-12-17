@@ -2493,10 +2493,12 @@ html.lm-page-leaving body {
       const soonKey = `${key}-soon`;
       const reminders = [
         { dedupe_key: key,
+          category: isWorkshop ? 'workshop_ready' : 'cooking_ready',
           title: isWorkshop ? '🛠️ LA MUERTE — крафт готов!' : '🍲 LA MUERTE — блюдо готово!',
           body: isWorkshop ? `Крафт «${timer.name}» завершён. Можно забирать!` : `Блюдо «${timer.name}» приготовлено. Можно забирать!`,
           send_at: new Date(timer.endTime).toISOString() },
         { dedupe_key: soonKey,
+          category: 'timer_soon',
           title: isWorkshop ? '🛠️ LA MUERTE — крафт скоро завершится' : '🍲 LA MUERTE — готовка скоро завершится',
           body: isWorkshop ? `До завершения крафта «${timer.name}» осталось не более 5 минут.` : `До завершения приготовления «${timer.name}» осталось не более 5 минут.`,
           send_at: new Date(Math.max(Date.now(), timer.endTime - 300000)).toISOString() }
@@ -2504,7 +2506,7 @@ html.lm-page-leaving body {
       try {
         // Keep both current reminders, including already sent rows; remove only obsolete pending rows.
         const cleanup = await supabaseClient.from('push_reminders').delete()
-          .eq('user_id', userId).eq('category', 'cooking_ready').eq('sent', false)
+          .eq('user_id', userId).eq('sent', false)
           .like('dedupe_key', prefix + '%').neq('dedupe_key', key).neq('dedupe_key', soonKey);
         if (cleanup.error) throw cleanup.error;
         for (const reminder of reminders) {
@@ -2513,7 +2515,7 @@ html.lm-page-leaving body {
           if (error) throw error;
           if (data) continue;
           const result = await supabaseClient.from('push_reminders').insert({
-            user_id: userId, category: 'cooking_ready', sent: false, ...reminder
+            user_id: userId, sent: false, ...reminder
           });
           if (result.error && result.error.code !== '23505') throw result.error;
           console.info('[PUSH] Cooking reminder scheduled', reminder.dedupe_key);
@@ -2534,8 +2536,8 @@ html.lm-page-leaving body {
           // отправить уведомление на телефон после наступления send_at.
           if (!preserveReminder) {
             const reminder = await supabaseClient.from('push_reminders').delete()
-              .eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready')
-              .eq('sent', false).like('dedupe_key', timerType + '-%');
+              .eq('user_id', TIMER_ROW_ID).eq('sent', false)
+              .like('dedupe_key', timerType + '-%');
             if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
           }
 
