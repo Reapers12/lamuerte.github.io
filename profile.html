@@ -415,21 +415,15 @@
       .history-table th, .history-table td { font-size: 0.68rem; padding: 0.35rem 0.25rem; }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-<style>
-  .notification-settings { font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif; }
-  .notification-settings > .settings-header { font-size: 13px; font-weight: 600; padding: 10px 14px; }
-  #notificationPrefsForm { gap: 8px !important; padding-top: 10px !important; }
-  #notificationPrefsForm .push-switch-row { padding: 8px 12px; font-size: 12px; font-weight: 500; line-height: 1.4; }
-</style>
-<style>
-#tab-settings > .settings-accordion { font-family: 'Roboto Condensed', 'Arial Narrow', Arial, sans-serif; }
-#tab-settings > .settings-accordion > .settings-header { font-size: 13px; font-weight: 600; padding: 10px 14px; }
-#changePasswordForm, #mfaStatusContainer { font-size: 12px; }
-#changePasswordForm label, #changePasswordForm button, #mfaStatusContainer button, #mfaStatusContainer p { font-family: inherit; font-size: 12px !important; }
-#changePasswordForm input, #mfaStatusContainer input { font-family: inherit; }
-</style>
-</head>
+<style>.gw-preview{font-size:14px}.gw-card{border:1px solid var(--border);border-radius:12px;padding:16px;margin:12px 0;background:var(--panel);border-top:3px solid #a52b2b}.gw-card h3{margin:0 0 10px}.gw-fund{font-size:28px;color:var(--gold);font-weight:800}.gw-rank{display:flex;justify-content:space-between;padding:9px;border-bottom:1px solid var(--border)}.gw-nav{display:flex;gap:6px;flex-wrap:wrap}.gw-preview button{cursor:pointer;border:1px solid var(--border);border-radius:7px;padding:9px 13px;background:#9b2525;color:white;font:inherit}.gw-preview input,.gw-preview select{box-sizing:border-box;width:100%;padding:9px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px}.gw-preview label{display:block;margin:9px 0}.gw-note{color:var(--muted);font-size:12px}.gw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}</style><script>
+function gwDemo(root,admin){
+ const money=n=>'$ '+Number(n).toLocaleString('ru-RU');
+ const el=(tag,text)=>{const x=document.createElement(tag);x.textContent=text;return x};
+ root.className='gw-preview';root.innerHTML='<p class="gw-note">ДЕМО • только проверка дизайна, данные не отправляются на сервер</p>';
+ if(admin){const f=document.createElement('form');f.className='gw-card';f.innerHTML='<h3>🎁 Создать розыгрыш</h3><label>Название<input required value="Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input id="demoFund" type="number" min="1" required value="1000000"></label><label>Победители<select id="demoCount">'+[1,2,3,4,5].map(n=>`<option ${n===3?'selected':''}>${n}</option>`).join('')+'</select></label><div id="demoRanks"></div><label>Длительность (часов)<input id="demoHours" type="number" min="1" value="24" required></label><label>Условия<input id="demoRules" value="Для участников семьи"></label><p id="demoTotal"></p><button>Предпросмотр розыгрыша</button>';root.append(f);const ranks=f.querySelector('#demoRanks'),count=f.querySelector('#demoCount'),fund=f.querySelector('#demoFund'),total=f.querySelector('#demoTotal');const sum=()=>{const s=[...ranks.querySelectorAll('input')].reduce((a,b)=>a+Number(b.value),0);total.textContent='Распределено: '+money(s)+' / '+money(fund.value);return s};function fields(){ranks.innerHTML='';for(let i=0;i<Number(count.value);i++){const l=el('label',(i+1)+'-е место ($)');const x=document.createElement('input');x.type='number';x.min=1;x.required=true;x.value=[500000,300000,200000,0,0][i];l.append(x);ranks.append(l)}sum()}count.onchange=fields;f.oninput=sum;fields();f.onsubmit=e=>{e.preventDefault();if(sum()!==Number(fund.value)){total.textContent+=' — суммы не совпадают';return}total.textContent+=' — проверка пройдена (демо, не опубликовано)'};return}
+ const nav=el('div','');nav.className='gw-nav';root.append(nav);const body=el('div','');root.append(body);let joined=false;let end=Date.now()+86400000;function show(i){body.replaceChildren();const c=el('div','');c.className='gw-card';body.append(c);if(i===2){c.append(el('h3','История розыгрышей'),el('p','Здесь появятся победители и суммы выигрышей.'));return}if(i===1&&!joined){c.append(el('p','Вы пока не участвуете в розыгрышах.'));return}c.append(el('h3','🎁 Розыгрыш La Muerte'));const fund=el('div',money(1000000));fund.className='gw-fund';c.append(fund,el('p','Призовой фонд • 3 победителя'));[500000,300000,200000].forEach((n,j)=>{const r=el('div','');r.className='gw-rank';r.style.color=['#d4af37','#999','#b87948'][j];r.append(el('span',['🥇','🥈','🥉'][j]+' '+(j+1)+'-е место'),el('strong',money(n)));c.append(r)});const t=el('p','');c.append(t);function tick(){let s=Math.max(0,Math.floor((end-Date.now())/1000));t.textContent='До завершения: '+[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')}tick();const timer=setInterval(()=>{if(!t.isConnected)clearInterval(timer);else tick()},1000);c.append(el('p','Участников (демо): '+(joined?25:24)),el('p','Условия: для участников семьи. Организатор не участвует.'));const b=el('button',joined?'✓ Вы участвуете':'Участвовать (демо)');b.disabled=joined;b.onclick=()=>{joined=true;show(i)};c.append(b)}['Активные','Мои розыгрыши','История'].forEach((s,i)=>{const b=el('button',s);b.onclick=()=>show(i);nav.append(b)});show(0)
+}
+</script></head>
 <body>
   <!-- Модалка 2FA -->
   <div class="mfa-overlay" id="mfaOverlay">
@@ -505,6 +499,7 @@
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
+          <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -645,7 +640,7 @@
         </div>
 
         <div id="tab-settings" class="tab-content">
-          <div class="settings-accordion notification-settings">
+          <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
             <div class="settings-body">
               <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:1rem;">
@@ -825,7 +820,6 @@
     };
 
     window.switchTab = function(evt, tabId) {
-      if (tabId === 'tab-members') tabId = 'tab-stats';
       if (evt) evt.preventDefault();
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       const tb = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
@@ -1125,6 +1119,7 @@
 
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
+          document.getElementById('tabMembersBtn').style.display = 'block';
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
@@ -1923,35 +1918,12 @@
       });
     }
 
-    function renderGiveawayAdminForm() {
-      const c = document.getElementById('giveawayContent');
-      c.innerHTML = `<div class="admin-form"><h3 style="margin-bottom: 0.5rem; color: var(--accent); font-size: 1rem;">Создать розыгрыш</h3><div class="form-group"><label>Название</label><input type="text" id="gwTitle" placeholder="Причина"></div><div class="form-group"><label>Сумма ($)</label><input type="number" id="gwPrize" placeholder="50000"></div><button class="btn-save" onclick="createGiveaway()">🎁 Начать</button></div>`;
-      c.style.display = 'block';
-    }
-
     async function loadGiveaways() {
-      const loader = document.getElementById('giveawayLoader');
-      const content = document.getElementById('giveawayContent');
-      const empty = document.getElementById('giveawayEmpty');
-      loader.style.display = 'block'; content.style.display = 'none'; empty.style.display = 'none';
-      try {
-        const { data: giveaways, error } = await supabase.from('giveaways').select('*').order('created_at', { ascending: false }).limit(1);
-        if (error) throw error;
-        loader.style.display = 'none';
-        const isAdmin = ['Глава', 'Администратор'].includes(myRole);
-        if (!giveaways || !giveaways.length) {
-          if (isAdmin) renderGiveawayAdminForm(); else empty.style.display = 'block';
-          return;
-        }
-        const gw = giveaways[0];
-        content.style.display = 'block';
-        let hasJoined = false, pc = 0;
-        const { data: parts } = await supabase.from('giveaway_participants').select('user_id, nickname').eq('giveaway_id', gw.id);
-        if (parts) { pc = parts.length; hasJoined = parts.some(p => p.user_id === currentUser.id); }
-        // ... остальной код розыгрышей без изменений
-      } catch (err) {
-        loader.textContent = '❌ Ошибка: ' + (err.message || '');
-      }
+      document.getElementById('giveawayLoader').style.display='none';
+      document.getElementById('giveawayEmpty').style.display='none';
+      const c=document.getElementById('giveawayContent');c.style.display='block';
+      window.gwDemo(c,false);
+      if (ADMIN_ROLES.includes(myRole) && !isViewingOther) { const b=document.createElement("button"); b.textContent="Создать розыгрыш — демо"; b.onclick=()=>window.gwDemo(c,true); c.prepend(b); }
     }
 
     initProfile();
