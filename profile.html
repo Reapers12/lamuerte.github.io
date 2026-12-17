@@ -601,7 +601,7 @@ function gwDemo(root,admin){
     dialog.showModal();
   });
   q('.gw-close').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('cancel', event => event.preventDefault());
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (!form.reportValidity() || !updateTotal()) {
