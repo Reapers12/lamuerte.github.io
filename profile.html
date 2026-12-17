@@ -491,7 +491,6 @@
           <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
-          <button class="tab-btn" id="tabMembersBtn" data-tab="tab-members" onclick="switchTab(event, 'tab-members')" style="display: none;">👥 Участники</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -812,6 +811,7 @@
     };
 
     window.switchTab = function(evt, tabId) {
+      if (tabId === 'tab-members') tabId = 'tab-stats';
       if (evt) evt.preventDefault();
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       const tb = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
@@ -1111,7 +1111,6 @@
 
         if (!isViewingOther && ADMIN_ROLES.includes(data.role)) {
           document.getElementById('adminPanelBtn').style.display = 'flex';
-          document.getElementById('tabMembersBtn').style.display = 'block';
         }
 
         const avatarLetter = document.getElementById('avatarLetter');
