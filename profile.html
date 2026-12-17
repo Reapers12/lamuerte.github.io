@@ -1112,6 +1112,11 @@ function gwDemo(root,admin,db,user,userName){
                   <h3>📱 Устройства</h3>
                   <p class="notify-hint">Выберите, на какие устройства доставлять уведомления.</p>
                   <label class="push-switch-row"><span>💻 Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
+                  <div style="display:grid;gap:.55rem;padding:.25rem .25rem .5rem;">
+                    <p class="notify-hint" id="desktopPushStatus" role="status" aria-live="polite">Проверка Push-подписки...</p>
+                    <button type="button" class="btn-outline" id="enableDesktopPush">🔔 Подключить этот браузер</button>
+                    <button type="button" class="btn-outline" id="disableDesktopPush" hidden>Отключить Push на этом браузере</button>
+                  </div>
                   <label class="push-switch-row"><span>📱 Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
                 </section>
                 <section class="notify-section">
@@ -1511,7 +1516,179 @@ function gwDemo(root,admin,db,user,userName){
 
     const prefAndroid = document.getElementById('prefAndroid');
     const prefDesktop = document.getElementById('prefDesktop');
+    const desktopPushStatus = document.getElementById('desktopPushStatus');
+    const enableDesktopPushButton = document.getElementById('enableDesktopPush');
+    const disableDesktopPushButton = document.getElementById('disableDesktopPush');
     const prefRetry = document.getElementById('prefRetry');
+
+    // Public VAPID key only. The private key remains in Supabase Edge Function Secrets.
+    const VAPID_PUBLIC_KEY = 'BIxVTrsjng0Zs-dhxT3J3Wds8A7S_9v9gPOklNtd0sJYkQ7tA2z3y9RTmY72kW7UZz775kBmo6Fy8t5t66lUbuU';
+
+    function base64UrlToUint8Array(value) {
+      const padding = '='.repeat((4 - value.length % 4) % 4);
+      const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
+      const raw = window.atob(base64);
+      const output = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) output[i] = raw.charCodeAt(i);
+      return output;
+    }
+
+    async function getLaMuerteServiceWorker() {
+      if (!('serviceWorker' in navigator)) throw new Error('Этот браузер не поддерживает Service Worker.');
+      if (!('PushManager' in window)) throw new Error('Этот браузер не поддерживает Web Push.');
+      if (!window.isSecureContext) throw new Error('Push-уведомления работают только через HTTPS.');
+
+      const workerUrl = new URL('./sw.js', window.location.href);
+      const scopeUrl = new URL('./', window.location.href);
+      const registration = await navigator.serviceWorker.register(workerUrl.href, {
+        scope: scopeUrl.pathname,
+        updateViaCache: 'none'
+      });
+      await navigator.serviceWorker.ready;
+      return registration;
+    }
+
+    function setDesktopPushStatus(message, type = 'info') {
+      if (!desktopPushStatus) return;
+      desktopPushStatus.textContent = message;
+      desktopPushStatus.style.color = type === 'error'
+        ? 'var(--accent)'
+        : type === 'success' ? 'var(--green, #2e7d32)' : 'var(--muted)';
+    }
+
+    async function refreshDesktopPushStatus() {
+      if (!currentUser || isViewingOther) return;
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+        setDesktopPushStatus('Этот браузер не поддерживает системные Web Push-уведомления.', 'error');
+        enableDesktopPushButton.disabled = true;
+        disableDesktopPushButton.hidden = true;
+        return;
+      }
+
+      try {
+        const scopeUrl = new URL('./', window.location.href);
+        const registration = await navigator.serviceWorker.getRegistration(scopeUrl.href);
+        const subscription = registration ? await registration.pushManager.getSubscription() : null;
+        if (!subscription) {
+          setDesktopPushStatus(Notification.permission === 'denied'
+            ? 'Уведомления заблокированы в настройках браузера. Разрешите их для сайта, затем повторите подключение.'
+            : 'Этот браузер ещё не подключён для системных Push-уведомлений.');
+          enableDesktopPushButton.hidden = false;
+          enableDesktopPushButton.disabled = Notification.permission === 'denied';
+          disableDesktopPushButton.hidden = true;
+          return;
+        }
+
+        const { data, error } = await supabase.from('push_subscriptions')
+          .select('id')
+          .eq('user_id', currentUser.id)
+          .eq('endpoint', subscription.endpoint)
+          .eq('device_type', 'desktop')
+          .maybeSingle();
+        if (error) throw error;
+
+        if (data) {
+          setDesktopPushStatus('Этот браузер подключён. Чтобы получать уведомления, включите переключатель «Компьютер (Web Push)».', 'success');
+          enableDesktopPushButton.hidden = true;
+          disableDesktopPushButton.hidden = false;
+        } else {
+          setDesktopPushStatus('Подписка браузера найдена, но ещё не сохранена в Supabase. Нажмите «Подключить этот браузер».');
+          enableDesktopPushButton.hidden = false;
+          enableDesktopPushButton.disabled = false;
+          disableDesktopPushButton.hidden = false;
+        }
+      } catch (error) {
+        console.error('[La Muerte Push] Не удалось проверить подписку:', error);
+        setDesktopPushStatus('Не удалось проверить Push-подписку: ' + (error.message || error), 'error');
+        enableDesktopPushButton.hidden = false;
+        enableDesktopPushButton.disabled = false;
+      }
+    }
+
+    async function enableDesktopPush() {
+      if (!currentUser || isViewingOther) return;
+      enableDesktopPushButton.disabled = true;
+      setDesktopPushStatus('Подключение браузера...');
+      try {
+        if (!('Notification' in window)) throw new Error('Этот браузер не поддерживает уведомления.');
+        let permission = Notification.permission;
+        if (permission === 'default') permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+          throw new Error(permission === 'denied'
+            ? 'Разрешение на уведомления заблокировано. Разрешите уведомления для сайта в настройках браузера.'
+            : 'Разрешение на уведомления не получено.');
+        }
+
+        const registration = await getLaMuerteServiceWorker();
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) {
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: base64UrlToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        }
+
+        const payload = subscription.toJSON();
+        const p256dh = payload?.keys?.p256dh;
+        const auth = payload?.keys?.auth;
+        if (!subscription.endpoint || !p256dh || !auth) {
+          throw new Error('Браузер вернул неполную Push-подписку.');
+        }
+
+        const { data: authData, error: authError } = await supabase.auth.getUser();
+        if (authError || authData?.user?.id !== currentUser.id) {
+          throw new Error('Сессия пользователя изменилась. Обновите страницу и войдите снова.');
+        }
+
+        const { error: saveError } = await supabase.from('push_subscriptions').upsert({
+          user_id: currentUser.id,
+          endpoint: subscription.endpoint,
+          p256dh,
+          auth,
+          device_type: 'desktop'
+        }, { onConflict: 'user_id,endpoint' });
+        if (saveError) throw saveError;
+
+        setDesktopPushStatus('Браузер успешно подключён к Push-уведомлениям. Теперь можно включить переключатель «Компьютер (Web Push)».', 'success');
+        toast('Этот браузер подключён для Push-уведомлений', 'success');
+        await refreshDesktopPushStatus();
+      } catch (error) {
+        console.error('[La Muerte Push] Ошибка подключения браузера:', error);
+        setDesktopPushStatus(error.message || 'Не удалось подключить браузер.', 'error');
+        toast(error.message || 'Не удалось подключить браузер', 'error');
+      } finally {
+        enableDesktopPushButton.disabled = false;
+      }
+    }
+
+    async function disableDesktopPush() {
+      if (!currentUser || isViewingOther) return;
+      disableDesktopPushButton.disabled = true;
+      setDesktopPushStatus('Отключение Push на этом браузере...');
+      try {
+        const scopeUrl = new URL('./', window.location.href);
+        const registration = await navigator.serviceWorker.getRegistration(scopeUrl.href);
+        const subscription = registration ? await registration.pushManager.getSubscription() : null;
+        if (subscription) {
+          const { error } = await supabase.from('push_subscriptions').delete()
+            .eq('user_id', currentUser.id)
+            .eq('endpoint', subscription.endpoint)
+            .eq('device_type', 'desktop');
+          if (error) throw error;
+          await subscription.unsubscribe();
+        }
+        setDesktopPushStatus('Push-подписка этого браузера отключена. Общий переключатель компьютера не изменён.');
+        await refreshDesktopPushStatus();
+      } catch (error) {
+        console.error('[La Muerte Push] Ошибка отключения браузера:', error);
+        setDesktopPushStatus('Не удалось отключить Push: ' + (error.message || error), 'error');
+      } finally {
+        disableDesktopPushButton.disabled = false;
+      }
+    }
+
+    enableDesktopPushButton.addEventListener('click', enableDesktopPush);
+    disableDesktopPushButton.addEventListener('click', disableDesktopPush);
     const prefStatus = document.getElementById('prefStatus');
     const eventPrefInputs = [...document.querySelectorAll('#notificationPrefsForm [data-event-pref]')];
     const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, false]));
@@ -1701,6 +1878,7 @@ function gwDemo(root,admin,db,user,userName){
         if (!isViewingOther) {
             updateMFAStatusUI();
             loadNotificationPreferences();
+            refreshDesktopPushStatus();
         }
 
         if (ADMIN_ROLES.includes(myRole) && !isViewingOther) {
