@@ -2435,6 +2435,7 @@ html.lm-page-leaving body {
     }
 
     async function pushTimerToCloud(timer) {
+      timer = { ...timer };
       const timerType = timerTypeOf(timer);
       return enqueueTimerCloudOperation(timerType, async () => {
         if (!supabaseClient || !TIMER_ROW_ID) {
@@ -2743,7 +2744,7 @@ html.lm-page-leaving body {
       if (normalizedType === 'cooking') {
         cloudTasks.push(pushSpeedupCooldownToCloud(), cancelSpeedupPushReminder());
       }
-      Promise.all(cloudTasks);
+      Promise.all(cloudTasks).catch(e => console.error("[TIMER SYNC] Start failed", e));
 
       restoreTimerUI(currentTimer);
       startTimerTick(timerType);
@@ -2862,6 +2863,7 @@ html.lm-page-leaving body {
       document.getElementById('timerMiniProgress').style.width = `${percent}%`;
     }
 
+    const locallyFinishedTimers = new Set();
     function showFinishedState(name) {
       updateTimerModeControls(currentTimer);
       document.getElementById('timerStatus').textContent = 'Готово';
@@ -2873,7 +2875,10 @@ html.lm-page-leaving body {
       document.getElementById('timerMiniProgress').style.width = '0%';
       document.getElementById('timerFooter').textContent = currentTimer?.timerType === 'workshop' ? 'Крафт завершён!' : 'Кулинария завершена!';
 
-      if ("Notification" in window && Notification.permission === "granted") {
+      const finishKey = `${timerTypeOf(currentTimer)}-${currentTimer?.startTime}-${currentTimer?.endTime}`;
+      const firstFinish = !locallyFinishedTimers.has(finishKey);
+      locallyFinishedTimers.add(finishKey);
+      if (firstFinish && !TIMER_ROW_ID && "Notification" in window && Notification.permission === "granted") {
         const isWorkshop = currentTimer?.timerType === 'workshop';
         const noticeTitle = isWorkshop ? '🛠️ Крафт готов!' : '🍲 Блюдо готово!';
         const noticeBody = isWorkshop ? `Крафт «${name}» завершён!` : `Ваше блюдо «${name}» приготовилось!`;
@@ -2882,7 +2887,7 @@ html.lm-page-leaving body {
           new Notification(noticeTitle, { body: noticeBody });
         }).catch(e => console.error("[PUSH] Finish notification failed", e));
       }
-      try { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play(); } catch(e) {}
+      if (firstFinish) { try { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play().catch(() => {}); } catch(e) {} }
 
       // После уведомления скрываем виджет: завершённый крафт не должен
       // оставаться на экране с 00:00:00.
@@ -2925,13 +2930,18 @@ html.lm-page-leaving body {
         }
       }
 
+      if (cancelledType === "cooking") {
+        speedupCooldownUntil = 0;
+        localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+        updateSpeedupCooldownUI();
+      }
       const widget = document.getElementById('timerWidget');
       if (widget) widget.classList.remove('active');
       closeCancelModal();
 
       const results = await Promise.allSettled([
         clearTimerFromCloud(cancelledType),
-        ...(cancelledType === 'cooking' ? [cancelSpeedupPushReminder()] : [])
+        ...(cancelledType === 'cooking' ? [cancelSpeedupPushReminder(), pushSpeedupCooldownToCloud()] : [])
       ]);
 
       const cloudResult = results[0];
@@ -3005,6 +3015,8 @@ html.lm-page-leaving body {
         }
 
         const userId = session.user.id;
+        const cookingTimer = timersByType.cooking;
+        if (!cookingTimer || cookingTimer.endTime <= Number(cooldownUntil)) return;
         const sendAtMs = Number(cooldownUntil) - 5 * 60 * 1000;
         const dedupeKey = `speedup-ready-${Number(cooldownUntil)}`;
 
@@ -3029,9 +3041,7 @@ html.lm-page-leaving body {
           .eq('user_id', userId)
           .eq('category', 'speedup_ready')
           .eq('sent', false);
-        const { error: cleanupError } = existing
-          ? await cleanup.neq('dedupe_key', dedupeKey)
-          : await cleanup;
+        const { error: cleanupError } = await cleanup.neq('dedupe_key', dedupeKey);
         if (cleanupError) throw cleanupError;
 
         if (existing) {
@@ -3049,7 +3059,7 @@ html.lm-page-leaving body {
           .insert({
             user_id: userId,
             title: '⚡ LA MUERTE — скоро доступно ускорение',
-            body: `Через 5 минут снова можно будет ускорить приготовление блюда «${currentTimer?.name || 'Ваше блюдо'}».`,
+            body: `Через 5 минут снова можно будет ускорить приготовление блюда «${cookingTimer.name || 'Ваше блюдо'}».`,
             send_at: sendAt.toISOString(),
             sent: false,
             category: 'speedup_ready',
@@ -3112,12 +3122,13 @@ html.lm-page-leaving body {
 
     // === УСКОРЕНИЕ: -15% времени + синхронизация на оба устройства ===
     window.applySpeedup = async function() {
-      if (!currentTimer) return;
+      if (!currentTimer || timerTypeOf(currentTimer) !== "cooking") return;
       if (speedupCooldownUntil > Date.now()) {
         updateSpeedupCooldownUI();
         return;
       }
-      const remaining = currentTimer.endTime - Date.now();
+      const now = Date.now();
+      const remaining = currentTimer.endTime - now;
       if (remaining <= 0) return;
 
       const savedMs = Math.round(remaining * 0.15);
@@ -3125,12 +3136,15 @@ html.lm-page-leaving body {
       currentTimer.duration = Math.max(1000, currentTimer.duration - savedMs);
       currentTimer.speedupCount = Number(currentTimer.speedupCount || 0) + 1;
       currentTimer.speedupSavedMs = Number(currentTimer.speedupSavedMs || 0) + savedMs;
-      speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
+      speedupCooldownUntil = now + 60 * 60 * 1000;
       localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
       persistActiveTimer();
       updateSpeedupCooldownUI();
-      await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
-      await scheduleSpeedupPushReminder(speedupCooldownUntil);
+      const cooldown = speedupCooldownUntil;
+      try {
+        await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
+        if (speedupCooldownUntil === cooldown) await scheduleSpeedupPushReminder(cooldown);
+      } catch (error) { console.error("[TIMER SYNC] Speedup failed", error); }
 
       updateSpeedupStatsUI();
       updateTimerDisplay();
