@@ -29,6 +29,14 @@
     #notificationPrefsForm .push-switch:checked::before { transform:translateX(20px); }
     #notificationPrefsForm .push-switch:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     #notificationPrefsForm .push-switch:disabled { opacity:.5; cursor:not-allowed; }
+    #notificationPrefsForm .notify-section { display:grid; gap:.75rem; padding:1rem; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+    #notificationPrefsForm .notify-section h3 { color:var(--gold); font-size:1rem; }
+    #notificationPrefsForm .notify-hint { color:var(--muted); font-size:.82rem; margin-top:-.35rem; }
+    #notificationPrefsForm .notify-category { display:grid; gap:.55rem; padding:.8rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); }
+    #notificationPrefsForm .notify-category h4 { font-size:.9rem; color:var(--text); margin-bottom:.1rem; }
+    #notificationPrefsForm .notify-category .push-switch-row { padding:.65rem .75rem; background:var(--bg); }
+    #notificationPrefsForm .push-switch-row span { font-size:.88rem; }
+    @media(max-width:520px){ #notificationPrefsForm .notify-section{padding:.75rem} #notificationPrefsForm .notify-category{padding:.65rem} }
 </style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -853,8 +861,47 @@ function gwDemo(root,admin){
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
             <div class="settings-body">
               <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:1rem;">
-                <label class="push-switch-row"><span>Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
-                <label class="push-switch-row"><span>Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
+                <section class="notify-section">
+                  <h3>📱 Устройства</h3>
+                  <p class="notify-hint">Выберите, на какие устройства доставлять уведомления.</p>
+                  <label class="push-switch-row"><span>💻 Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
+                  <label class="push-switch-row"><span>📱 Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
+                </section>
+                <section class="notify-section">
+                  <h3>🔔 События и оповещения</h3>
+                  <p class="notify-hint">Настройте, о каких событиях вы хотите получать уведомления.</p>
+                  <div class="notify-category"><h4>🎁 Розыгрыши</h4>
+                    <label class="push-switch-row"><span>Создан новый розыгрыш</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_created" disabled></label>
+                    <label class="push-switch-row"><span>Я выиграл в розыгрыше</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_won" disabled></label>
+                    <label class="push-switch-row"><span>Объявлены победители</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_winners" disabled></label>
+                  </div>
+                  <div class="notify-category"><h4>📢 Объявления администрации</h4>
+                    <label class="push-switch-row"><span>Новые объявления</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_announcement" disabled></label>
+                    <label class="push-switch-row"><span>Персональные сообщения</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_personal" disabled></label>
+                    <label class="push-switch-row"><span>Важные новости</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_important" disabled></label>
+                  </div>
+                  <div class="notify-category"><h4>🔐 Безопасность аккаунта</h4>
+                    <label class="push-switch-row"><span>Вход с нового устройства</span><input class="push-switch event-pref" type="checkbox" data-event-pref="new_device_login" disabled></label>
+                    <label class="push-switch-row"><span>Изменение пароля</span><input class="push-switch event-pref" type="checkbox" data-event-pref="password_changed" disabled></label>
+                    <label class="push-switch-row"><span>Изменение настроек безопасности</span><input class="push-switch event-pref" type="checkbox" data-event-pref="security_changed" disabled></label>
+                    <label class="push-switch-row"><span>Включение или отключение 2FA</span><input class="push-switch event-pref" type="checkbox" data-event-pref="mfa_changed" disabled></label>
+                  </div>
+                  <div class="notify-category"><h4>💰 Контракты и выплаты</h4>
+                    <label class="push-switch-row"><span>Получена выплата за контракт</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_paid" disabled></label>
+                    <label class="push-switch-row"><span>Контракт принят</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_accepted" disabled></label>
+                    <label class="push-switch-row"><span>Контракт отклонён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_rejected" disabled></label>
+                    <label class="push-switch-row"><span>Изменён статус контракта</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_status" disabled></label>
+                  </div>
+                  <div class="notify-category"><h4>👥 Семья</h4>
+                    <label class="push-switch-row"><span>Новый участник</span><input class="push-switch event-pref" type="checkbox" data-event-pref="family_new_member" disabled></label>
+                    <label class="push-switch-row"><span>Изменена моя роль или права</span><input class="push-switch event-pref" type="checkbox" data-event-pref="family_role_changed" disabled></label>
+                  </div>
+                  <div class="notify-category"><h4>🍳 Кулинария и мастерская</h4>
+                    <label class="push-switch-row"><span>Готовка завершена</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_ready" disabled></label>
+                    <label class="push-switch-row"><span>Крафт завершён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="workshop_ready" disabled></label>
+                    <label class="push-switch-row"><span>Осталось 5 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_soon" disabled></label>
+                  </div>
+                </section>
                 <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
                 <p class="status-msg" id="prefStatus" role="status"></p>
               </form>
@@ -1220,8 +1267,17 @@ function gwDemo(root,admin){
     const prefDesktop = document.getElementById('prefDesktop');
     const prefRetry = document.getElementById('prefRetry');
     const prefStatus = document.getElementById('prefStatus');
+    const eventPrefInputs = [...document.querySelectorAll('#notificationPrefsForm [data-event-pref]')];
+    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, false]));
     function lockPrefs(locked) {
-      prefAndroid.disabled = prefDesktop.disabled = locked;
+      [prefAndroid, prefDesktop, ...eventPrefInputs].forEach(input => { input.disabled = locked; });
+    }
+    function readEventPreferences() {
+      return Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, input.checked]));
+    }
+    function applyEventPreferences(value) {
+      const prefs = value && typeof value === 'object' ? value : {};
+      eventPrefInputs.forEach(input => { input.checked = prefs[input.dataset.eventPref] === true; });
     }
     async function loadNotificationPreferences() {
       if (!currentUser || isViewingOther) return;
@@ -1229,13 +1285,14 @@ function gwDemo(root,admin){
       prefStatus.textContent = 'Загрузка...'; prefStatus.className = 'status-msg';
       try {
         const {data,error} = await supabase.from('notification_preferences')
-          .select('android_enabled,desktop_enabled').eq('user_id',currentUser.id).maybeSingle();
+          .select('android_enabled,desktop_enabled,event_preferences').eq('user_id',currentUser.id).maybeSingle();
         if (error) throw error;
         prefAndroid.checked = data?.android_enabled === true;
         prefDesktop.checked = data?.desktop_enabled === true;
+        applyEventPreferences(data?.event_preferences || eventPrefDefaults);
         prefStatus.textContent = ''; lockPrefs(false);
       } catch(error) {
-        console.error(error); prefStatus.textContent = 'Не удалось загрузить настройки: ' + error.message;
+        console.error(error); prefStatus.textContent = 'Не удалось загрузить настройки. Проверьте SQL-обновление таблицы notification_preferences: ' + error.message;
         prefStatus.className = 'status-msg error';
         prefRetry.hidden = false; prefRetry.style.display = '';
       } finally { prefRetry.disabled = false; }
@@ -1250,7 +1307,10 @@ function gwDemo(root,admin){
       prefStatus.textContent = 'Сохранение...'; prefStatus.className = 'status-msg';
       try {
         const {error} = await supabase.from('notification_preferences').upsert({
-          user_id:currentUser.id, android_enabled:prefAndroid.checked, desktop_enabled:prefDesktop.checked
+          user_id:currentUser.id,
+          android_enabled:prefAndroid.checked,
+          desktop_enabled:prefDesktop.checked,
+          event_preferences:readEventPreferences()
         },{onConflict:'user_id'});
         if (error) throw error;
         prefStatus.textContent = 'Настройки сохранены'; prefStatus.className = 'status-msg success';
@@ -1260,8 +1320,7 @@ function gwDemo(root,admin){
         prefStatus.className = 'status-msg error';
       } finally { lockPrefs(false); prefRetry.disabled = false; }
     }
-    prefAndroid.addEventListener('change', saveNotificationPreference);
-    prefDesktop.addEventListener('change', saveNotificationPreference);
+    [prefAndroid, prefDesktop, ...eventPrefInputs].forEach(input => input.addEventListener('change', saveNotificationPreference));
 
     async function initProfile() {
       try {
