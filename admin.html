@@ -985,16 +985,14 @@ html.lm-page-leaving body {
       users.sort((a, b) => (rolePriority[a.role] ?? 99) - (rolePriority[b.role] ?? 99));
       
       adminUsers = users || [];
+      // login.html сохраняет время успешной авторизации в profiles.last_login_at.
+      // Используем это поле напрямую, чтобы не зависеть от login_history.
       latestLoginByUser = {};
-      const { data: loginRows, error: loginError } = await supabase
-        .from('login_history')
-        .select('user_id, created_at')
-        .order('created_at', { ascending: false });
-      if (!loginError && loginRows) {
-        loginRows.forEach(row => {
-          if (!latestLoginByUser[row.user_id]) latestLoginByUser[row.user_id] = row.created_at;
-        });
-      }
+      (adminUsers || []).forEach(user => {
+        if (user.id && user.last_login_at) {
+          latestLoginByUser[user.id] = user.last_login_at;
+        }
+      });
       filterAdminUsers();
       if (selectedAdminUserId && adminUsers.some(u => u.id === selectedAdminUserId)) {
         renderAdminUserDetails(selectedAdminUserId);
