@@ -513,7 +513,8 @@ function gwDemo(root,admin,db,user,userName){
       dialog.close();
       window.toast?.('Розыгрыш создан','success');
       await load(true);
-      show(0);
+      index = 0;
+      render();
     }catch(error){
       console.error('[LA MUERTE] create_giveaway failed:',error);
       showError(error?.message||error?.details||'Не удалось создать розыгрыш. Проверьте подключение и SQL-функцию create_giveaway.');
