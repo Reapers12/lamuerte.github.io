@@ -1,21 +1,10 @@
-
 (function () {
   'use strict';
 
   const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-
-  const ALLOWED_PAGES = new Set([
-    'tables.html',
-    'profile.html',
-    'login.html',
-    'register.html',
-    'reset-password.html'
-  ]);
-
-  const basename = (
-    location.pathname.split('/').filter(Boolean).pop() || 'index.html'
-  ).toLowerCase();
+  const ALLOWED_PAGES = new Set(['tables.html', 'profile.html', 'login.html', 'register.html', 'reset-password.html']);
+  const basename = (location.pathname.split('/').filter(Boolean).pop() || 'index.html').toLowerCase();
 
   function readSession() {
     try {
@@ -23,46 +12,32 @@
         key === 'sb-drumwcypxzwmwmtozrhd-auth-token' ||
         (key.startsWith('sb-') && key.endsWith('-auth-token'))
       );
-
       for (const key of keys) {
         const value = JSON.parse(localStorage.getItem(key) || 'null');
-        if (value && value.access_token && value.user && value.user.id) {
-          return value;
-        }
+        if (value && value.access_token && value.user && value.user.id) return value;
       }
     } catch (error) {
-      console.warn('[La Muerte guest access]', error);
+      console.warn('[La Muerte guest access] Не удалось прочитать сессию:', error);
     }
     return null;
   }
 
   function applyGuestNavigation() {
     document.documentElement.classList.add('lm-guest-mode');
-
     document.querySelectorAll('.nav-container .nav-row nav').forEach(nav => {
       const link = nav.querySelector('a[href]');
       if (!link) return;
-
-      const href = (link.getAttribute('href') || '')
-        .split('?')[0].split('#')[0].toLowerCase();
-
+      const href = (link.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
       const page = href.split('/').pop();
-
-      const keep = page === 'tables.html' ||
-        page === 'profile.html' ||
+      const keep = page === 'tables.html' || page === 'profile.html' ||
         link.classList.contains('logout-btn-profile');
-
       if (!keep) nav.style.display = 'none';
     });
-
     document.querySelectorAll('.nav-container .nav-row').forEach(row => {
-      if (![...row.querySelectorAll('nav')].some(
-        nav => nav.style.display !== 'none'
-      )) {
+      if (![...row.querySelectorAll('nav')].some(nav => nav.style.display !== 'none')) {
         row.style.display = 'none';
       }
     });
-
     window.dispatchEvent(new CustomEvent('lm-guest-mode'));
   }
 
@@ -82,18 +57,17 @@
           cache: 'no-store'
         }
       );
-
       if (!response.ok) return;
-
       const profiles = await response.json();
       const role = profiles && profiles[0] && profiles[0].role;
-
       if (role !== 'Гость') return;
 
       window.__LM_GUEST_MODE = true;
       applyGuestNavigation();
 
-      if (!ALLOWED_PAGES.has(basename)) {
+      // Гостю разрешены только Таблицы и Личный кабинет.
+      // Если он открыл любую другую вкладку напрямую — возвращаем в Таблицы.
+      if (!ALLOWED_PAGES.has(basename) && !AUTH_PAGES.has(basename)) {
         location.replace('tables.html');
       }
     } catch (error) {
