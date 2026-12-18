@@ -641,8 +641,8 @@ html.lm-page-leaving body {
           <input type="url" id="screenshot" placeholder="https://imgur.com/..." required>
         </div>
         <div class="form-group">
-          <label>Ваш Discord ID (цифры, не ник)</label>
-          <input type="text" id="discordId" placeholder="Например: 123456789012345678" required>
+          <label>Ваш статический ID</label>
+          <input type="text" id="discordId" inputmode="numeric" pattern="[0-9]+" autocomplete="off" placeholder="Например: 123456" required>
         </div>
         <div class="form-group">
           <label>Комментарий (необязательно)</label>
@@ -659,6 +659,12 @@ html.lm-page-leaving body {
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const supabase = createClient('https://drumwcypxzwmwmtozrhd.supabase.co', 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY');
+
+    const staticIdInput = document.getElementById('discordId');
+    staticIdInput.addEventListener('input', () => {
+      staticIdInput.value = staticIdInput.value.replace(/[^0-9]/g, '');
+    });
+
 
     const toggleBtn = document.getElementById('themeToggle');
     if (toggleBtn) {
@@ -904,6 +910,13 @@ html.lm-page-leaving body {
       }
       const screenshot = document.getElementById('screenshot').value.trim();
       const discordId = document.getElementById('discordId').value.trim();
+      if (!/^[0-9]+$/.test(discordId)) {
+        statusMsg.textContent = '❌ Статический ID должен содержать только цифры.';
+        statusMsg.className = 'status-msg error';
+        statusMsg.style.display = 'block';
+        document.getElementById('discordId').focus();
+        return;
+      }
       const comment = document.getElementById('comment').value.trim() || 'Нет';
 
       btn.disabled = true;
