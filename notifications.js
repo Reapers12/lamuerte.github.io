@@ -7,8 +7,12 @@
   const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
 
+  console.info('[LM_BELL_DIAG] notifications.js started', location.pathname);
   const header = document.querySelector('header') || document.querySelector('.top-bar');
-  if (!header) return;
+  if (!header) {
+    console.error('[LM_BELL_DIAG] Header not found; notification center not mounted');
+    return;
+  }
 
   // Если на странице уже есть колокольчик (например, index.html), используем его.
   // На остальных страницах создаём такой же интерфейс, не заменяя существующую шапку.
@@ -232,25 +236,8 @@
           top: 72px;
           right: 12px;
           width: min(370px, calc(100vw - 24px));
-          z-index: 2147483000;
-          pointer-events: auto;
-          max-height: calc(100dvh - 90px);
-          overflow-y: auto;
-          -webkit-overflow-scrolling: touch;
         }
-        .notification-wrap {
-          margin: 0 3px;
-          position: relative;
-          z-index: 2147482000;
-          pointer-events: auto;
-        }
-        .notification-btn {
-          min-width: 44px;
-          min-height: 44px;
-          touch-action: manipulation;
-          -webkit-tap-highlight-color: transparent;
-          pointer-events: auto;
-        }
+        .notification-wrap { margin: 0 3px; }
         .notification-head { gap: 6px; }
         .notification-actions { gap: 5px; }
         .notification-read-all, .notification-delete-all { font-size: 10px; }
@@ -365,6 +352,7 @@
 
   function setPanelOpen(open) {
     panelOpen = Boolean(open);
+    console.info('[LM_BELL_DIAG] setPanelOpen', panelOpen, 'button=', !!bellButton, 'panel=', !!panel);
     panel.hidden = !panelOpen;
     bellButton.setAttribute('aria-expanded', String(panelOpen));
     if (panelOpen) refreshNotifications();
@@ -559,23 +547,13 @@
     }
   }
 
-  // Android WebView: handle physical touch directly and suppress the synthetic click.
-  let lastTouchActivation = 0;
-  bellButton.addEventListener('touchend', event => {
-    lastTouchActivation = Date.now();
-    if (event.cancelable) event.preventDefault();
-    event.stopPropagation();
-    setPanelOpen(!panelOpen);
-  }, { passive: false });
-
   bellButton.addEventListener('click', event => {
-    if (Date.now() - lastTouchActivation < 800) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
+    console.info('[LM_BELL_DIAG] bell click received', event.target?.tagName);
     setPanelOpen(!panelOpen);
   });
+  bellButton.addEventListener('touchend', event => {
+    console.info('[LM_BELL_DIAG] bell touchend received', event.target?.tagName);
+  }, { passive: true });
   readAllButton.addEventListener('click', markAllAsRead);
   deleteAllButton.addEventListener('click', deleteAllNotifications);
 
@@ -625,6 +603,7 @@
       if (error) throw error;
 
       currentUser = session?.user || null;
+      console.info('[LM_BELL_DIAG] Supabase session loaded', !!currentUser, currentUser?.id || 'no-user');
       bellButton.hidden = !currentUser;
 
       if (currentUser) {
@@ -659,6 +638,7 @@
         }
       });
     } catch (error) {
+      console.error('[LM_BELL_DIAG] initialization failed', error?.message || error, error);
       console.error('[La Muerte] Ошибка инициализации центра уведомлений:', error);
       bellButton.hidden = true;
     }
