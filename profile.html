@@ -3017,7 +3017,7 @@ function gwDemo(root,admin,db,user,userName){
 
 
     // Раздел управления мобильным приложением доступен только роли «Администратор».
-    const mobileAppAdminOnly = () => myRole === 'Администратор' && !isViewingOther;
+    const mobileAppAdminOnly = () => ADMIN_ROLES.includes(myRole) && !isViewingOther;
     const mamDialog = document.getElementById('mobileAppManagerDialog');
 
     // В Android WebView fixed-элемент внутри tab-content может получить
@@ -3137,7 +3137,11 @@ function gwDemo(root,admin,db,user,userName){
     const mamRoleTimer = setInterval(() => {
       if (myRole) {
         clearInterval(mamRoleTimer);
-        if (mobileAppAdminOnly() && mamButton) mamButton.style.display = '';
+        if (mobileAppAdminOnly() && mamButton) {
+          mamButton.style.display = '';
+          mamButton.disabled = false;
+          mamButton.removeAttribute('aria-hidden');
+        }
       }
     }, 150);
 
