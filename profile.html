@@ -3034,12 +3034,20 @@ function gwDemo(root,admin,db,user,userName){
       preview.innerHTML = `Загрузка включена${version ? ' · версия ' + mamEscape(version) : ''}. <a href="${mamEscape(url)}" target="_blank" rel="noopener">Проверить ссылку на APK ↗</a>`;
     }
 
-    window.openMobileAppManager = async function() {
+    async function openMobileAppManager() {
       if (!mobileAppAdminOnly()) { toast('Раздел доступен только администратору.', 'error'); return; }
+
+      // Android WebView: не полагаемся на inline onclick и атрибут hidden.
       mamDialog.hidden = false;
+      mamDialog.removeAttribute('hidden');
       mamDialog.classList.add('active');
+      mamDialog.style.display = 'flex';
+      mamDialog.style.position = 'fixed';
+      mamDialog.style.inset = '0';
+      mamDialog.style.zIndex = '2147483000';
+      mamDialog.style.visibility = 'visible';
       document.body.style.overflow = 'hidden';
-      document.getElementById('mamCloseBtn').focus();
+
       mamStatus.textContent = 'Загрузка данных…';
       document.getElementById('mamSaveBtn').disabled = true;
       try {
@@ -3062,6 +3070,7 @@ function gwDemo(root,admin,db,user,userName){
 
     function closeMobileAppManager() {
       mamDialog.classList.remove('active');
+      mamDialog.style.display = 'none';
       mamDialog.hidden = true;
       document.body.style.overflow = '';
     }
@@ -3103,12 +3112,25 @@ function gwDemo(root,admin,db,user,userName){
       }finally{btn.disabled=false;}
     });
 
-    // Скрываем кнопку до получения роли из profiles.
-    const mamButton=document.getElementById('tabMobileAppBtn');
-    if(mamButton)mamButton.style.display='none';
-    const mamRoleTimer=setInterval(()=>{
-      if(myRole){clearInterval(mamRoleTimer);if(mobileAppAdminOnly()&&mamButton)mamButton.style.display='';}
-    },150);
+    // Прямой обработчик надёжнее inline onclick в Android WebView.
+    const mamButton = document.getElementById('tabMobileAppBtn');
+    if (mamButton) {
+      mamButton.removeAttribute('onclick');
+      mamButton.addEventListener('click', (event) => {
+        event.preventDefault();
+        openMobileAppManager().catch(error => {
+          console.error('[LM_APP_MANAGER] open:', error);
+          toast('Не удалось открыть раздел мобильного приложения.', 'error', 6000);
+        });
+      });
+      mamButton.style.display = 'none';
+    }
+    const mamRoleTimer = setInterval(() => {
+      if (myRole) {
+        clearInterval(mamRoleTimer);
+        if (mobileAppAdminOnly() && mamButton) mamButton.style.display = '';
+      }
+    }, 150);
 
     initProfile();
   </script>
