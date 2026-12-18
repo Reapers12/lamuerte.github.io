@@ -3,7 +3,9 @@
 
   const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-  const ALLOWED_PAGES = new Set(['tables.html', 'profile.html', 'login.html', 'register.html', 'reset-password.html']);
+  // Гость может открыть главную (только поиск) и сами таблицы.
+  const ALLOWED_PAGES = new Set(['index.html', 'tables.html']);
+  const AUTH_PAGES = new Set(['login.html', 'register.html', 'reset-password.html']);
   const basename = (location.pathname.split('/').filter(Boolean).pop() || 'index.html').toLowerCase();
 
   function readSession() {
@@ -24,20 +26,52 @@
 
   function applyGuestNavigation() {
     document.documentElement.classList.add('lm-guest-mode');
-    document.querySelectorAll('.nav-container .nav-row nav').forEach(nav => {
-      const link = nav.querySelector('a[href]');
-      if (!link) return;
-      const href = (link.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
-      const page = href.split('/').pop();
-      const keep = page === 'tables.html' || page === 'profile.html' ||
-        link.classList.contains('logout-btn-profile');
-      if (!keep) nav.style.display = 'none';
-    });
-    document.querySelectorAll('.nav-container .nav-row').forEach(row => {
-      if (![...row.querySelectorAll('nav')].some(nav => nav.style.display !== 'none')) {
-        row.style.display = 'none';
-      }
-    });
+
+    // На главной для гостя оставляем только строку поиска.
+    if (basename === 'index.html') {
+      const style = document.createElement('style');
+      style.id = 'lm-guest-home-only-style';
+      style.textContent = `
+        html.lm-guest-mode body > :not(#searchSection):not(script):not(style) {
+          display: none !important;
+        }
+        html.lm-guest-mode #searchSection {
+          display: block !important;
+          visibility: visible !important;
+          width: 100%;
+          max-width: 900px;
+          margin: clamp(7rem, 22vh, 12rem) auto 0 !important;
+          padding: 0 1rem !important;
+          position: relative;
+          z-index: 20;
+        }
+        html.lm-guest-mode #searchSection .search-form {
+          display: flex !important;
+        }
+        @media (max-width: 700px) {
+          html.lm-guest-mode #searchSection {
+            margin-top: 20vh !important;
+            padding: 0 14px !important;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+    } else {
+      // В самих таблицах оставляем только навигацию к таблицам.
+      document.querySelectorAll('.nav-container .nav-row nav').forEach(nav => {
+        const link = nav.querySelector('a[href]');
+        if (!link) return;
+        const href = (link.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
+        const page = href.split('/').pop();
+        if (page !== 'tables.html') nav.style.display = 'none';
+      });
+      document.querySelectorAll('.nav-container .nav-row').forEach(row => {
+        if (![...row.querySelectorAll('nav')].some(nav => nav.style.display !== 'none')) {
+          row.style.display = 'none';
+        }
+      });
+    }
+
     window.dispatchEvent(new CustomEvent('lm-guest-mode'));
   }
 
@@ -65,8 +99,7 @@
       window.__LM_GUEST_MODE = true;
       applyGuestNavigation();
 
-      // Гостю разрешены только Таблицы и Личный кабинет.
-      // Если он открыл любую другую вкладку напрямую — возвращаем в Таблицы.
+      // Прямые ссылки на любые другие разделы для гостя закрыты.
       if (!ALLOWED_PAGES.has(basename) && !AUTH_PAGES.has(basename)) {
         location.replace('tables.html');
       }
