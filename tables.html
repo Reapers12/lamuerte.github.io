@@ -718,9 +718,11 @@ html.lm-page-leaving body {
 <style>#tab-workshop [hidden]{display:none!important}</style>
 
 <style id="lm-recipe-icons-ui">
-.recipe-name-wrap,.recipe-card-title-wrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-align:center}
-.recipe-thumb{width:62px;height:62px;object-fit:contain;object-position:center center;padding:3px;box-sizing:border-box;border-radius:10px;border:1px solid var(--border);flex:0 0 62px;background:var(--panel)}
-.recipe-card-title-wrap .recipe-thumb{width:68px;height:68px;flex-basis:68px}
+.recipe-name-wrap,.recipe-card-title-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;text-align:center}
+.recipe-name-wrap .fav-btn{order:2}
+.recipe-name-wrap>span,.recipe-card-title-wrap .recipe-card-title{order:3;text-align:center;width:100%}
+.recipe-thumb{order:1;width:76px;height:76px;object-fit:contain;object-position:center center;padding:3px;box-sizing:border-box;border-radius:10px;border:1px solid var(--border);flex:0 0 76px;background:var(--panel)}
+.recipe-card-title-wrap .recipe-thumb{width:82px;height:82px;flex-basis:82px}
 .recipe-card-header{align-items:center}.recipe-card-title{text-align:center}
 #lmRecipeIconAdminButton{position:fixed;right:18px;bottom:22px;z-index:9000;border:1px solid var(--accent);background:var(--panel);color:var(--text);border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 8px 28px #0005;cursor:pointer;display:none}
 #lmRecipeIconOverlay{position:fixed;inset:0;z-index:10000;background:#0009;backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
@@ -738,7 +740,7 @@ html.lm-page-leaving body {
 #lmRecipeSave{background:var(--accent);color:#fff;border-color:var(--accent)}#lmRecipeReset{background:transparent;color:var(--text)}
 #lmRecipeStatus{font-size:.82rem;min-height:1.2em;margin-top:10px;color:var(--muted)}
 #tab-cooking .cook-table td.name-cell,#tab-workshop .cook-table td.name-cell,#tab-workshop .cook-table td.craft-cell{text-align:center!important}
-@media(max-width:600px){#lmRecipeIconAdminButton{right:12px;bottom:14px;padding:10px 13px;font-size:.82rem}#lmRecipeIconSheet{padding:16px 14px}.recipe-thumb{width:56px;height:56px;flex-basis:56px}.recipe-card-title-wrap .recipe-thumb{width:62px;height:62px;flex-basis:62px}}
+@media(max-width:600px){#lmRecipeIconAdminButton{right:12px;bottom:14px;padding:10px 13px;font-size:.82rem}#lmRecipeIconSheet{padding:16px 14px}.recipe-name-wrap,.recipe-card-title-wrap{gap:7px}.recipe-thumb{width:68px;height:68px;flex-basis:68px}.recipe-card-title-wrap .recipe-thumb{width:74px;height:74px;flex-basis:74px}}
 </style>
 
 </head>
