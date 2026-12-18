@@ -111,6 +111,11 @@
         background: transparent;
         color: inherit;
         cursor: pointer;
+        pointer-events: auto;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        position: relative;
+        z-index: 10003;
       }
       .notification-btn:hover { border-color: var(--accent, #c9a84c); }
       .notification-btn svg { width: 21px; height: 21px; }
@@ -229,11 +234,28 @@
       @media(max-width:700px) {
         .notification-panel {
           position: fixed;
-          top: 72px;
+          top: max(12px, env(safe-area-inset-top));
           right: 12px;
           width: min(370px, calc(100vw - 24px));
+          max-height: calc(100dvh - 90px);
+          z-index: 2147483000;
+          pointer-events: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
         }
-        .notification-wrap { margin: 0 3px; }
+        .notification-wrap {
+          margin: 0 3px;
+          position: relative;
+          z-index: 2147482000;
+          pointer-events: auto;
+        }
+        .notification-btn { min-width: 44px; min-height: 44px; }
+        .notification-head button,
+        .notification-item,
+        .notification-delete {
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: transparent;
+        }
         .notification-head { gap: 6px; }
         .notification-actions { gap: 5px; }
         .notification-read-all, .notification-delete-all { font-size: 10px; }
@@ -542,7 +564,24 @@
     }
   }
 
-  bellButton.addEventListener('click', () => setPanelOpen(!panelOpen));
+  // Android WebView: handle both pointer and click activation.
+  // The short guard prevents the synthetic click after pointerup from toggling twice.
+  let lastBellActivation = 0;
+  function activateBell(event) {
+    const now = Date.now();
+    if (event.type === 'click' && now - lastBellActivation < 700) return;
+    if (event.type === 'pointerup') lastBellActivation = now;
+    if (event.cancelable) event.preventDefault();
+    setPanelOpen(!panelOpen);
+  }
+  bellButton.addEventListener('pointerup', activateBell);
+  bellButton.addEventListener('click', activateBell);
+  bellButton.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setPanelOpen(!panelOpen);
+    }
+  });
   readAllButton.addEventListener('click', markAllAsRead);
   deleteAllButton.addEventListener('click', deleteAllNotifications);
 
@@ -627,7 +666,14 @@
       });
     } catch (error) {
       console.error('[La Muerte] Ошибка инициализации центра уведомлений:', error);
-      bellButton.hidden = true;
+      bellButton.hidden = false;
+      panel.hidden = false;
+      panelOpen = true;
+      list.replaceChildren();
+      const message = document.createElement('div');
+      message.className = 'notification-empty';
+      message.textContent = 'Не удалось подключить уведомления. Проверьте интернет и войдите в аккаунт заново.';
+      list.appendChild(message);
     }
   }
 
