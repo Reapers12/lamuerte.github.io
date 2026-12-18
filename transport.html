@@ -387,6 +387,43 @@ html.lm-page-leaving body {
   header > .nav-container { min-width:0; margin-left:0 !important; }
 }
 </style>
+
+  <style id="lm-transport-card-bottom-info">
+    .car-card { overflow: hidden; }
+    .car-image-wrapper { height: 185px; }
+    .car-image { filter: none !important; }
+    .car-card:hover .car-image { transform: scale(1.035); filter: none !important; }
+    .car-overlay { display: none !important; }
+    .car-info {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      padding: 15px 16px 16px;
+    }
+    .car-name {
+      margin: 0;
+      text-align: left;
+      font-size: 1.08rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .car-meta { display: flex; gap: 8px; flex-wrap: wrap; }
+    .car-chip { max-width: 100%; white-space: normal; line-height: 1.35; }
+    .btn-delete-hover {
+      width: 100%;
+      display: none;
+      margin-top: 2px;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+    body.is-admin .btn-delete-hover { display: block; }
+    @media (max-width: 560px) {
+      .car-image-wrapper { height: 175px; }
+      .car-info { padding: 13px; gap: 10px; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -473,7 +510,7 @@ html.lm-page-leaving body {
               <label>Доступно с ранга</label>
               <select id="carRank">
                 <option value="" disabled selected>Выберите ранг...</option>
-                <option value="1">1 ранг — Гость</option><option value="2">2 ранг — Друг семьи</option><option value="3">3 ранг — Новичок</option><option value="4">4 ранг — Стажер</option><option value="5">5 ранг — Кровь семьи</option><option value="6">6 ранг — Доверенный</option><option value="7">7 ранг — Заместитель главы</option><option value="8">8 ранг — Глава семьи</option><option value="9">9 ранг — ⭐ Администратор</option>
+                <option value="3">3 ранг — Новичок</option><option value="4">4 ранг — Стажер</option><option value="5">5 ранг — Кровь семьи</option><option value="6">6 ранг — Доверенный</option><option value="7">7 ранг — Заместитель главы</option><option value="8">8 ранг — Глава семьи</option>
               </select>
             </div>
           </div>
@@ -603,20 +640,14 @@ html.lm-page-leaving body {
         card.innerHTML = `
           <div class="car-image-wrapper">
             <img src="${image}" class="car-image" alt="${name}" loading="lazy">
-            <div class="car-overlay">
-              <div class="overlay-specs">
-                <div class="overlay-row"><span class="overlay-label">⛽ Топливо</span><span class="overlay-value fuel">${fuelText}</span></div>
-                <div class="overlay-row"><span class="overlay-label">🏅 Доступ</span><span class="overlay-value rank">${escapeHTML(car.min_rank)} р. (${escapeHTML(rankText)})</span></div>
-              </div>
-              ${isAdmin ? '<button class="btn-delete-hover" type="button">✖ Удалить</button>' : ''}
-            </div>
           </div>
           <div class="car-info">
             <div class="car-name">${name}</div>
             <div class="car-meta">
-              <span class="car-chip fuel">⛽ ${fuelText}</span>
-              <span class="car-chip rank">🏅 С ${escapeHTML(car.min_rank)} ранга</span>
+              <span class="car-chip fuel">⛽ Топливо: ${fuelText}</span>
+              <span class="car-chip rank">🏅 Доступ: ${escapeHTML(car.min_rank)} р. — ${escapeHTML(rankText)}</span>
             </div>
+            ${isAdmin ? '<button class="btn-delete-hover" type="button">✖ Удалить</button>' : ''}
           </div>`;
         if (isAdmin) card.querySelector('.btn-delete-hover').addEventListener('click', () => window.deleteCar(car.id, car.image_url, car.name));
         grid.appendChild(card);
