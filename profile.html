@@ -864,6 +864,62 @@ function gwDemo(root,admin,db,user,userName){
 @media(prefers-reduced-motion:reduce){.gw-card-collapse{animation:none!important}}
 </style>
 
+
+<style id="mobile-giveaway-inventory-fix">
+/* Mobile WebView: keep the giveaway dialog full-sized and scrollable. */
+@media (max-width: 700px) {
+  .gw-preview dialog[open] {
+    position: fixed !important;
+    inset: 12px auto auto 50% !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100dvh - 24px) !important;
+    margin: 0 !important;
+    padding: 22px 16px 18px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+    border-radius: 14px !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .gw-preview dialog[open] form {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .gw-preview dialog[open] form > * {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .gw-preview dialog[open] .gw-duration {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+/* Center only the inventory type and quantity controls on mobile. */
+@media (max-width: 700px) {
+  .inventory-form .type-group select#invType {
+    text-align: center !important;
+    text-align-last: center !important;
+    -webkit-text-align-last: center;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+  .inventory-form .qty-group input#invQty {
+    text-align: center !important;
+    text-align-last: center !important;
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    direction: ltr;
+  }
+}
+</style>
+
 </head>
 <body>
   <!-- Модалка 2FA -->
