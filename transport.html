@@ -503,6 +503,35 @@ html.lm-page-leaving body {
     }
   </style>
 
+
+  <style id="lm-fuel-click-filter">
+    .fuel-breakdown-item[data-fuel-filter] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    }
+    .fuel-breakdown-item[data-fuel-filter]:hover {
+      border-color: var(--accent);
+      background: rgba(192,57,43,.12);
+    }
+    .fuel-breakdown-item[data-fuel-filter]:active { transform: scale(.98); }
+    .fuel-breakdown-item[data-fuel-filter].is-active,
+    .fuel-breakdown-item[data-fuel-filter][aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(192,57,43,.2);
+      box-shadow: 0 0 0 1px rgba(192,57,43,.18) inset;
+    }
+    .fuel-breakdown-item[data-fuel-filter]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -548,11 +577,11 @@ html.lm-page-leaving body {
       <div class="garage-stat fuel-breakdown-card">
         <div class="fuel-breakdown-title"><span class="garage-stat-icon">⛽</span><span>Автомобили по типу топлива</span></div>
         <div class="fuel-breakdown-grid">
-          <div class="fuel-breakdown-item"><span>Regular</span><strong id="fuelCountRegular">0 машин</strong></div>
-          <div class="fuel-breakdown-item"><span>Plus</span><strong id="fuelCountPlus">0 машин</strong></div>
-          <div class="fuel-breakdown-item"><span>Premium</span><strong id="fuelCountPremium">0 машин</strong></div>
-          <div class="fuel-breakdown-item"><span>Diesel</span><strong id="fuelCountDiesel">0 машин</strong></div>
-          <div class="fuel-breakdown-item electro"><span>Electro</span><strong id="fuelCountElectro">0 машин</strong></div>
+          <button type="button" class="fuel-breakdown-item" data-fuel-filter="Regular" aria-pressed="false" title="Показать автомобили на топливе Regular"><span>Regular</span><strong id="fuelCountRegular">0 машин</strong></button>
+          <button type="button" class="fuel-breakdown-item" data-fuel-filter="Plus" aria-pressed="false" title="Показать автомобили на топливе Plus"><span>Plus</span><strong id="fuelCountPlus">0 машин</strong></button>
+          <button type="button" class="fuel-breakdown-item" data-fuel-filter="Premium" aria-pressed="false" title="Показать автомобили на топливе Premium"><span>Premium</span><strong id="fuelCountPremium">0 машин</strong></button>
+          <button type="button" class="fuel-breakdown-item" data-fuel-filter="Diesel" aria-pressed="false" title="Показать автомобили на топливе Diesel"><span>Diesel</span><strong id="fuelCountDiesel">0 машин</strong></button>
+          <button type="button" class="fuel-breakdown-item electro" data-fuel-filter="Electro" aria-pressed="false" title="Показать автомобили на топливе Electro"><span>Electro</span><strong id="fuelCountElectro">0 машин</strong></button>
         </div>
       </div>
     </section>
@@ -651,6 +680,28 @@ html.lm-page-leaving body {
     });
 
     document.getElementById('carSearch').addEventListener('input', renderCars);
+
+    window.clearFuelFilter = function() {
+      selectedFuelFilter = null;
+      document.querySelectorAll('[data-fuel-filter]').forEach(button => {
+        button.classList.remove('is-active');
+        button.setAttribute('aria-pressed', 'false');
+      });
+      renderCars();
+    };
+
+    document.querySelectorAll('[data-fuel-filter]').forEach(button => {
+      button.addEventListener('click', () => {
+        const fuel = button.dataset.fuelFilter;
+        selectedFuelFilter = selectedFuelFilter === fuel ? null : fuel;
+        document.querySelectorAll('[data-fuel-filter]').forEach(item => {
+          const active = item.dataset.fuelFilter === selectedFuelFilter;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+        renderCars();
+      });
+    });
     document.getElementById('managementToggle').addEventListener('click', () => {
       const panel = document.getElementById('adminFormWrap');
       const button = document.getElementById('managementToggle');
@@ -696,6 +747,7 @@ html.lm-page-leaving body {
     }
 
     let allCars = [];
+    let selectedFuelFilter = null;
     const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Заместитель главы', 6: 'Глава семьи' };
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
@@ -720,16 +772,18 @@ html.lm-page-leaving body {
       const grid = document.getElementById('carsGrid');
       const query = (document.getElementById('carSearch')?.value || '').trim().toLowerCase();
       
-      const cars = allCars.filter(car =>
-        !query || String(car.name || '').toLowerCase().includes(query)
-      );
+      const cars = allCars.filter(car => {
+        const matchesName = !query || String(car.name || '').toLowerCase().includes(query);
+        const matchesFuel = !selectedFuelFilter || String(car.fuel || '').trim().toLowerCase() === selectedFuelFilter.toLowerCase();
+        return matchesName && matchesFuel;
+      });
       document.getElementById('carsCount').textContent = `Показано ${cars.length} из ${allCars.length}`;
       if (!allCars.length) {
         grid.innerHTML = '<div class="empty-garage" style="grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)"><div style="font-size:38px;margin-bottom:10px">🚘</div><strong style="color:var(--text)">Гараж пока пуст</strong><p>Когда транспорт добавят, он появится здесь.</p></div>';
         return;
       }
       if (!cars.length) {
-        grid.innerHTML = '<p style="color:var(--muted);text-align:center;grid-column:1/-1;padding:30px">По вашему запросу ничего не найдено.</p>';
+        grid.innerHTML = `<p style="color:var(--muted);text-align:center;grid-column:1/-1;padding:30px">${selectedFuelFilter ? `Автомобилей на топливе ${escapeHTML(selectedFuelFilter)} не найдено.` : 'По вашему запросу ничего не найдено.'}<br><button type="button" class="btn-upload" style="margin-top:12px;padding:9px 16px" onclick="window.clearFuelFilter()">Показать весь автопарк</button></p>`;
         return;
       }
       grid.innerHTML = '';
