@@ -314,6 +314,17 @@ html.lm-page-leaving body {
 }
 
 </style>
+
+<style id="money-payout-admin-table-layout">
+#moneyPayoutAdminTableWrap .money-payout-admin-table{width:100%;min-width:860px;table-layout:fixed;border-collapse:collapse}
+#moneyPayoutAdminTableWrap .money-payout-admin-table th,
+#moneyPayoutAdminTableWrap .money-payout-admin-table td{box-sizing:border-box;vertical-align:middle}
+#moneyPayoutAdminTableWrap .money-payout-admin-table th:nth-child(5),
+#moneyPayoutAdminTableWrap .money-payout-admin-table td:nth-child(5){text-align:center}
+#moneyPayoutAdminTableWrap .money-payout-actions{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+#moneyPayoutAdminTableWrap .money-payout-actions .approval-action{margin:0}
+</style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -421,7 +432,11 @@ html.lm-page-leaving body {
         <div id="moneyPayoutAdminError" class="admin-approval-error" style="display:none;" role="alert"></div>
         <div id="moneyPayoutAdminEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
         <div id="moneyPayoutAdminTableWrap" style="display:none;overflow-x:auto;">
-          <table class="admin-approval-table"><thead><tr><th>Дата</th><th>Участник</th><th>Сумма</th><th>Действия</th></tr></thead><tbody id="moneyPayoutAdminTableBody"></tbody></table>
+          <table class="admin-approval-table money-payout-admin-table">
+            <colgroup><col style="width:21%"><col style="width:25%"><col style="width:17%"><col style="width:14%"><col style="width:23%"></colgroup>
+            <thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Сумма</th><th>Действия</th></tr></thead>
+            <tbody id="moneyPayoutAdminTableBody"></tbody>
+          </table>
         </div>
         <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
           <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
@@ -939,7 +954,7 @@ html.lm-page-leaving body {
         if(error) throw error;
         const pending=(data||[]).filter(r=>r.status==='pending');
         const ids=[...new Set(pending.map(r=>r.user_id).filter(Boolean))], map={};
-        if(ids.length){const {data:profiles,error:pe}=await supabase.from('profiles').select('id,nickname,role,balance').in('id',ids);if(pe)throw pe;(profiles||[]).forEach(p=>map[p.id]=p);}
+        if(ids.length){const {data:profiles,error:pe}=await supabase.from('profiles').select('id,nickname,role').in('id',ids);if(pe)throw pe;(profiles||[]).forEach(p=>map[p.id]=p);}
         document.getElementById('moneyPayoutPendingCount').textContent=pending.length.toLocaleString('ru-RU');
         const badge=document.getElementById('moneyPayoutAdminBadge'); badge.textContent=pending.length>99?'99+':String(pending.length); badge.style.display=pending.length?'inline-flex':'none';
         tbody.innerHTML=''; loader.style.display='none';
@@ -948,7 +963,7 @@ html.lm-page-leaving body {
         pending.forEach(req=>{
           const member=map[req.user_id]||{}, tr=document.createElement('tr');
           const date=req.created_at?new Date(req.created_at).toLocaleString('ru-RU'):'—';
-          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span>Имя: ${esc(req.applicant_name||"—")} · ID: ${esc(req.static_id||"—")}</span><br><span style="font-size:.75rem;color:var(--muted)">Баланс: ${Number(member.balance||0).toLocaleString('ru-RU')} $</span></td><td style="color:var(--gold);font-weight:800">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td><button class="approval-action approval-accept" type="button">✓ Выплачено</button> <button class="approval-action approval-reject" type="button">✕ Отклонить</button></td>`;
+          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span>Имя: ${esc(req.applicant_name||"—")}</span></td><td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${esc(req.static_id||"—")}</td><td style="color:var(--gold);font-weight:800;white-space:nowrap">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td class="money-payout-actions-cell"><div class="money-payout-actions"><button class="approval-action approval-accept" type="button">✓ Выплачено</button><button class="approval-action approval-reject" type="button">✕ Отклонить</button></div></td>`;
           const buttons=tr.querySelectorAll('button');
           buttons[0].addEventListener('click',()=>processMoneyPayoutRequest(req,'approved',buttons[0]));
           buttons[1].addEventListener('click',()=>processMoneyPayoutRequest(req,'rejected',buttons[1]));
