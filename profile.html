@@ -975,6 +975,17 @@ function gwDemo(root,admin,db,user,userName){
 .mobile-app-manager-dialog.active{display:flex}
 .mobile-app-manager-dialog[hidden]{display:none!important}
 .mam-shell{
+  /* Принудительно показываем саму панель поверх затемняющего слоя WebView. */
+  display:flex !important;
+  position:relative !important;
+  z-index:1 !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  filter:none !important;
+  width:min(720px, calc(100vw - 24px)) !important;
+  min-height:220px;
+  background:#171211 !important;
+  color:#eeeeee !important;
   /* Не наследуем эффекты размытия/прозрачности от внешних контейнеров. */
   filter:none !important;
   opacity:1 !important;
@@ -3096,7 +3107,10 @@ function gwDemo(root,admin,db,user,userName){
           clientHeight: document.documentElement.clientHeight,
           rectHeight: rect.height,
           computedHeight: getComputedStyle(mamDialog).height,
-          parent: mamDialog.parentElement && mamDialog.parentElement.tagName
+          parent: mamDialog.parentElement && mamDialog.parentElement.tagName,
+          shellRect: mamDialog.querySelector('.mam-shell')?.getBoundingClientRect().toJSON(),
+          shellDisplay: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).display : 'missing',
+          shellVisibility: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).visibility : 'missing'
         });
       });
 
