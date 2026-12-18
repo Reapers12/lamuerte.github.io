@@ -189,8 +189,42 @@
     .admin-workspace-header h1 { margin:0; text-align:left; font-size:clamp(1.45rem,2.5vw,2rem); }
     .admin-workspace-header p { color:var(--muted); margin:7px 0 0; font-size:.9rem; }
     .admin-header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-    .admin-back-link { color:var(--muted); text-decoration:none; padding:10px 13px; border:1px solid var(--border); border-radius:9px; font-size:.85rem; }
-    .admin-back-link:hover { color:var(--text); border-color:var(--accent); }
+    /* Акцентная кнопка возврата в личный кабинет */
+    .admin-back-link {
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      color:#f1d27a;
+      text-decoration:none;
+      padding:10px 16px;
+      border:1px solid rgba(194,150,62,.72);
+      border-radius:10px;
+      font-size:.85rem;
+      font-weight:800;
+      letter-spacing:.01em;
+      background:linear-gradient(135deg,rgba(139,38,31,.42),rgba(73,34,22,.34) 58%,rgba(120,88,34,.20));
+      box-shadow:inset 0 1px 0 rgba(255,230,160,.10),0 3px 14px rgba(120,35,25,.16);
+      transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease,color .2s ease;
+      white-space:nowrap;
+    }
+    .admin-back-link::before {
+      content:"←";
+      font-size:1.05rem;
+      line-height:1;
+      color:#e8b94f;
+    }
+    .admin-back-link:hover {
+      color:#fff0bd;
+      border-color:#d5aa4e;
+      background:linear-gradient(135deg,rgba(174,48,38,.72),rgba(105,48,27,.58) 58%,rgba(148,108,39,.34));
+      box-shadow:inset 0 1px 0 rgba(255,235,180,.16),0 0 0 2px rgba(192,57,43,.12),0 5px 18px rgba(170,48,35,.24);
+      transform:translateY(-1px);
+    }
+    .admin-back-link:focus-visible {
+      outline:2px solid #e4bd61;
+      outline-offset:3px;
+    }
     .admin-search-panel { padding:15px; border:1px solid var(--border); border-radius:13px; background:var(--panel); }
     .admin-search-panel label { display:block; font-size:.82rem; font-weight:700; margin-bottom:8px; }
     #adminUserSearch { width:100%; box-sizing:border-box; padding:13px 15px; border-radius:9px; border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; outline:none; }
@@ -1154,15 +1188,18 @@ html.lm-page-leaving body {
 
       try {
         const newStatus = isApprove ? 'approved' : 'rejected';
-        // Сохраняем обработавшего администратора для ОБОИХ исходов заявки.
-        // Раньше в ветке отклонения эти поля могли не записываться,
-        // из-за чего в истории вместо имени отображалось «—».
-        const approvalFields = {
-          status: newStatus,
-          approved_by: currentAdmin.id,
-          approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор',
-          ...(isApprove ? { approved_at: new Date().toISOString() } : {})
-        };
+        const approvalFields = isApprove
+          ? {
+              status: newStatus,
+              approved_at: new Date().toISOString(),
+              approved_by: currentAdmin.id,
+              approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
+            }
+          : {
+              status: newStatus,
+              approved_by: currentAdmin.id,
+              approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
+            };
 
         const { data: changed, error: updateError } = await supabase
           .from('payout_requests')
