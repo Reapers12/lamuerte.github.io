@@ -1546,8 +1546,9 @@ function gwDemo(root,admin,db,user,userName){
     let pendingMfaFactorId = null; 
     let currentMfaFactorId = null; 
 
-    const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
-    const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
+    const rolePriority = { 'Администратор': 0, 'Глава семьи': 1, 'Заместитель главы': 2, 'Доверенный': 3, 'Кровь семьи': 4, 'Стажер': 5, 'Новичок': 6, 'Друг семьи': 7, 'Гость': 8 };
+    // Полный доступ к панели управления для трёх управляющих ролей.
+    const ADMIN_ROLES = ['Администратор', 'Глава семьи', 'Заместитель главы'];
 
     function getLocalDateString() {
       const d = new Date();
