@@ -2925,27 +2925,7 @@ function gwDemo(root,admin,db,user,userName){
     }
 
 
-<script id="lm-recipe-icons-logic">
-(function(){
- const URL='https://drumwcypxzwmwmtozrhd.supabase.co', KEY='sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY', BUCKET='recipe-icons';
- const button=document.getElementById('lmRecipeIconAdminButton'), overlay=document.getElementById('lmRecipeIconOverlay'), select=document.getElementById('lmRecipeSelect'), fileInput=document.getElementById('lmRecipeImageFile'), preview=document.getElementById('lmRecipePreview'), previewName=document.getElementById('lmRecipePreviewName'), status=document.getElementById('lmRecipeStatus');
- let client=null, admin=false, iconMap={}, selectedFile=null, previewObjectUrl=null;
- const say=(m,bad=false)=>{status.textContent=m;status.style.color=bad?'#e06b6b':'var(--muted)'};
- const recipes=()=>[...new Set(categories.flatMap(c=>c.rows.map(r=>r.name)))].sort((a,b)=>a.localeCompare(b,'ru'));
- function render(){document.querySelectorAll('[data-recipe-thumb]').forEach(img=>{const u=iconMap[img.dataset.recipeThumb];if(u){img.src=u;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}})}
- async function load(){const {data,error}=await client.from('recipe_icons').select('recipe_name,image_url');if(error)throw error;iconMap={};(data||[]).forEach(x=>iconMap[x.recipe_name]=x.image_url);render()}
- function setPreview(){if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}const n=select.value;previewName.textContent=n||'Выберите рецепт';if(selectedFile){previewObjectUrl=URL.createObjectURL(selectedFile);preview.src=previewObjectUrl}else if(iconMap[n])preview.src=iconMap[n];else preview.removeAttribute('src')}
- function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}
- async function init(){try{if(!window.supabase?.createClient)return;client=window.supabase.createClient(URL,KEY);const {data:{user}}=await client.auth.getUser();if(!user)return;const {data:p,error}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();if(error)throw error;if(p?.role!=='Администратор')return;admin=true;button.style.display='block';select.innerHTML='<option value="">Выберите блюдо…</option>'+recipes().map(n=>`<option value="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${n.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');await load()}catch(e){console.warn('[LM recipe icons]',e)}}
- button.addEventListener('click',()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setPreview()});
- overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- select.addEventListener('change',()=>{selectedFile=null;fileInput.value='';setPreview();say('')});
- fileInput.addEventListener('change',()=>{const f=fileInput.files?.[0];selectedFile=f||null;if(f&&!['image/png','image/jpeg','image/webp'].includes(f.type)){selectedFile=null;fileInput.value='';say('Разрешены PNG, JPG и WebP.',true)}else if(f&&f.size>5*1024*1024){selectedFile=null;fileInput.value='';say('Максимальный размер — 5 МБ.',true)}setPreview()});
- document.getElementById('lmRecipeSave').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n||!selectedFile){say('Выберите рецепт и изображение.',true);return}say('Загружаю изображение…');try{const ext=selectedFile.type==='image/png'?'png':selectedFile.type==='image/webp'?'webp':'jpg',path=`${encodeURIComponent(n).replace(/%/g,'_')}-${Date.now()}.${ext}`;const {error:u}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type});if(u)throw u;const {data:{publicUrl}}=client.storage.from(BUCKET).getPublicUrl(path);const {error:d}=await client.from('recipe_icons').upsert({recipe_name:n,image_url:publicUrl,storage_path:path,updated_at:new Date().toISOString()},{onConflict:'recipe_name'});if(d)throw d;iconMap[n]=publicUrl;render();selectedFile=null;fileInput.value='';setPreview();say('Иконка сохранена!')}catch(e){say('Ошибка сохранения: '+(e.message||e),true)}});
- document.getElementById('lmRecipeReset').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n){say('Выберите рецепт.',true);return}say('Восстанавливаю…');try{const {data:r}=await client.from('recipe_icons').select('storage_path').eq('recipe_name',n).maybeSingle();const {error}=await client.from('recipe_icons').delete().eq('recipe_name',n);if(error)throw error;if(r?.storage_path)await client.storage.from(BUCKET).remove([r.storage_path]);delete iconMap[n];selectedFile=null;fileInput.value='';render();setPreview();say('Стандартная иконка восстановлена.')}catch(e){say('Ошибка: '+(e.message||e),true)}});
- init();
-})();
-</script>
+
 
 
     // Раздел управления мобильным приложением доступен только роли «Администратор».
@@ -3035,7 +3015,29 @@ function gwDemo(root,admin,db,user,userName){
     initProfile();
   </script>
 
-  <script id="avatar-url-blur-script">
+  <script id="lm-recipe-icons-logic">
+(function(){
+ const URL='https://drumwcypxzwmwmtozrhd.supabase.co', KEY='sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY', BUCKET='recipe-icons';
+ const button=document.getElementById('lmRecipeIconAdminButton'), overlay=document.getElementById('lmRecipeIconOverlay'), select=document.getElementById('lmRecipeSelect'), fileInput=document.getElementById('lmRecipeImageFile'), preview=document.getElementById('lmRecipePreview'), previewName=document.getElementById('lmRecipePreviewName'), status=document.getElementById('lmRecipeStatus');
+ let client=null, admin=false, iconMap={}, selectedFile=null, previewObjectUrl=null;
+ const say=(m,bad=false)=>{status.textContent=m;status.style.color=bad?'#e06b6b':'var(--muted)'};
+ const recipes=()=>[...new Set(categories.flatMap(c=>c.rows.map(r=>r.name)))].sort((a,b)=>a.localeCompare(b,'ru'));
+ function render(){document.querySelectorAll('[data-recipe-thumb]').forEach(img=>{const u=iconMap[img.dataset.recipeThumb];if(u){img.src=u;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}})}
+ async function load(){const {data,error}=await client.from('recipe_icons').select('recipe_name,image_url');if(error)throw error;iconMap={};(data||[]).forEach(x=>iconMap[x.recipe_name]=x.image_url);render()}
+ function setPreview(){if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}const n=select.value;previewName.textContent=n||'Выберите рецепт';if(selectedFile){previewObjectUrl=URL.createObjectURL(selectedFile);preview.src=previewObjectUrl}else if(iconMap[n])preview.src=iconMap[n];else preview.removeAttribute('src')}
+ function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}
+ async function init(){try{if(!window.supabase?.createClient)return;client=window.supabase.createClient(URL,KEY);const {data:{user}}=await client.auth.getUser();if(!user)return;const {data:p,error}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();if(error)throw error;if(p?.role!=='Администратор')return;admin=true;button.style.display='block';select.innerHTML='<option value="">Выберите блюдо…</option>'+recipes().map(n=>`<option value="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${n.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');await load()}catch(e){console.warn('[LM recipe icons]',e)}}
+ button.addEventListener('click',()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setPreview()});
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ select.addEventListener('change',()=>{selectedFile=null;fileInput.value='';setPreview();say('')});
+ fileInput.addEventListener('change',()=>{const f=fileInput.files?.[0];selectedFile=f||null;if(f&&!['image/png','image/jpeg','image/webp'].includes(f.type)){selectedFile=null;fileInput.value='';say('Разрешены PNG, JPG и WebP.',true)}else if(f&&f.size>5*1024*1024){selectedFile=null;fileInput.value='';say('Максимальный размер — 5 МБ.',true)}setPreview()});
+ document.getElementById('lmRecipeSave').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n||!selectedFile){say('Выберите рецепт и изображение.',true);return}say('Загружаю изображение…');try{const ext=selectedFile.type==='image/png'?'png':selectedFile.type==='image/webp'?'webp':'jpg',path=`${encodeURIComponent(n).replace(/%/g,'_')}-${Date.now()}.${ext}`;const {error:u}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type});if(u)throw u;const {data:{publicUrl}}=client.storage.from(BUCKET).getPublicUrl(path);const {error:d}=await client.from('recipe_icons').upsert({recipe_name:n,image_url:publicUrl,storage_path:path,updated_at:new Date().toISOString()},{onConflict:'recipe_name'});if(d)throw d;iconMap[n]=publicUrl;render();selectedFile=null;fileInput.value='';setPreview();say('Иконка сохранена!')}catch(e){say('Ошибка сохранения: '+(e.message||e),true)}});
+ document.getElementById('lmRecipeReset').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n){say('Выберите рецепт.',true);return}say('Восстанавливаю…');try{const {data:r}=await client.from('recipe_icons').select('storage_path').eq('recipe_name',n).maybeSingle();const {error}=await client.from('recipe_icons').delete().eq('recipe_name',n);if(error)throw error;if(r?.storage_path)await client.storage.from(BUCKET).remove([r.storage_path]);delete iconMap[n];selectedFile=null;fileInput.value='';render();setPreview();say('Стандартная иконка восстановлена.')}catch(e){say('Ошибка: '+(e.message||e),true)}});
+ init();
+})();
+</script>
+
+<script id="avatar-url-blur-script">
     (() => {
       const field = document.getElementById('avatarUrlInput');
       const editButton = document.getElementById('avatarUrlEditBtn');
