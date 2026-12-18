@@ -374,7 +374,7 @@ html.lm-page-leaving body {
         <div id="adminContractEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
         <div id="adminContractTableWrap" style="display:none;overflow-x:auto;">
           <table class="admin-approval-table">
-            <thead><tr><th>Дата</th><th>Участник</th><th>Ресурс / контракт</th><th>Сумма</th><th>Скриншот</th><th>Действия</th></tr></thead>
+            <thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Ресурс / контракт</th><th>Сумма</th><th>Скриншот</th><th>Действия</th></tr></thead>
             <tbody id="adminContractTableBody"></tbody>
           </table>
         </div>
@@ -901,6 +901,7 @@ html.lm-page-leaving body {
           tr.innerHTML = `
             <td>${escapeApprovalHtml(date)}</td>
             <td><strong>${escapeApprovalHtml(nickname)}</strong><br><span style="color:var(--muted);font-size:.74rem;">${escapeApprovalHtml(member.role || 'Участник')}</span></td>
+            <td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeApprovalHtml(req.discord || '—')}</td>
             <td>${escapeApprovalHtml(resource)}</td>
             <td style="color:var(--gold);font-weight:800;white-space:nowrap;">${amount.toLocaleString('ru-RU')} $</td>
             <td>${screenshotLink || '<span style="color:var(--muted);font-size:.78rem;">Не прикреплён</span>'}</td>
