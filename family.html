@@ -213,41 +213,57 @@ html.lm-page-leaving body {
       padding: .9rem 1rem 1rem;
     }
     .rank-ladder {
-      list-style: none;
-      counter-reset: rank-step;
+      list-style: none !important;
+      counter-reset: rank-step 7;
       display: flex;
       flex-direction: column;
       gap: .65rem;
       margin: 1rem 0 0;
       padding: 0;
     }
-    .rank-ladder li {
-      counter-increment: rank-step;
-      display: flex;
-      align-items: flex-start;
-      gap: .75rem;
-      padding: .75rem .85rem;
+    .rank-ladder > li {
+      counter-increment: rank-step -1;
+      position: relative !important;
+      display: block !important;
+      box-sizing: border-box;
+      padding: .75rem .85rem .75rem 3.35rem !important;
       border: 1px solid var(--border);
       border-radius: 9px;
       background: rgba(128,128,128,.045);
       line-height: 1.5;
+      list-style: none !important;
     }
-    .rank-ladder li::before {
-      content: counter(rank-step);
-      flex: 0 0 1.8rem;
-      width: 1.8rem;
-      height: 1.8rem;
-      display: inline-flex;
+    .rank-ladder > li::marker {
+      content: "" !important;
+    }
+    .rank-ladder > li::before {
+      content: counter(rank-step) !important;
+      position: absolute !important;
+      left: .75rem !important;
+      top: .75rem !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: none !important;
+      display: inline-flex !important;
+      width: 2rem !important;
+      min-width: 2rem !important;
+      height: 2rem !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      float: none !important;
       align-items: center;
       justify-content: center;
+      box-sizing: border-box;
       border-radius: 7px;
       background: rgba(192,57,43,.14);
       color: var(--accent);
       font-weight: 800;
+      line-height: 1;
     }
     @media (max-width: 600px) {
       .rules-subsections { padding: .7rem; }
-      .rank-ladder li { padding: .65rem; gap: .6rem; }
+      .rank-ladder > li { padding: .65rem .65rem .65rem 3rem !important; }
+      .rank-ladder > li::before { left: .6rem !important; top: .6rem !important; width: 1.8rem !important; min-width: 1.8rem !important; height: 1.8rem !important; }
     }
   </style>
 
@@ -431,6 +447,7 @@ html.lm-page-leaving body {
             <ol class="rank-ladder">
               <li><strong>Глава семьи</strong> — руководитель семьи, принимающий ключевые организационные решения.</li>
               <li><strong>Заместитель главы</strong> — представитель руководства, которому глава семьи делегирует часть полномочий.</li>
+              <li><strong>Доверенный</strong> — участник, заслуживший высокий уровень доверия и имеющий дополнительные обязанности и доступы.</li>
               <li><strong>Кровь семьи</strong> — полноправный участник, регулярно участвующий в семейной жизни.</li>
               <li><strong>Стажер</strong> — период адаптации и активного включения в жизнь семьи.</li>
               <li><strong>Новичок</strong> — знакомство с семьёй, её правилами и внутренним укладом.</li>
