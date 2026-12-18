@@ -942,56 +942,55 @@ function gwDemo(root,admin,db,user,userName){
 
 
 <style id="mobile-app-manager-styles">
-/* Диалог управления приложением: фиксированное позиционирование,
-   рассчитанное на Android WebView и узкие мобильные экраны. */
+/* Самостоятельное модальное окно — без нативного HTML dialog,
+   чтобы одинаково работать в Android WebView и обычном браузере. */
 .mobile-app-manager-dialog{
   position:fixed;
   inset:0;
-  margin:auto;
-  transform:none;
-  width:min(720px,calc(100vw - 32px));
+  z-index:20000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100%;
   max-width:none;
-  height:auto;
-  max-height:calc(100vh - 24px);
-  padding:0;
-  overflow:hidden;
-  border:1px solid rgba(191,65,48,.72);
-  border-radius:18px;
-  background:#111;
-  color:#eee;
-  box-shadow:0 24px 90px rgba(0,0,0,.78),0 0 28px rgba(145,39,30,.16);
-}
-.mobile-app-manager-dialog[open]{
-  display:flex;
-  flex-direction:column;
-}
-.mobile-app-manager-dialog::backdrop{
+  max-height:none;
+  margin:0;
+  padding:12px;
+  box-sizing:border-box;
+  overflow-y:auto;
   background:rgba(0,0,0,.78);
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+  color:#eee;
 }
+.mobile-app-manager-dialog.active{display:flex}
+.mobile-app-manager-dialog[hidden]{display:none!important}
 .mam-shell{
   display:flex;
   flex:0 1 auto;
   flex-direction:column;
-  min-height:0;
-  width:100%;
+  width:min(720px,100%);
   max-height:calc(100vh - 24px);
+  min-height:0;
   overflow:hidden;
+  border:1px solid rgba(191,65,48,.72);
+  border-radius:18px;
   background:linear-gradient(145deg,#171211 0%,#101010 42%,#121212 100%);
+  box-shadow:0 24px 90px rgba(0,0,0,.78),0 0 28px rgba(145,39,30,.16);
 }
-.mam-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(110deg,rgba(139,42,32,.34),rgba(25,20,18,.72) 58%,rgba(129,97,36,.12))}
+.mam-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.09);background:linear-gradient(110deg,rgba(139,42,32,.34),rgba(25,20,18,.72) 58%,rgba(129,97,36,.12));flex:0 0 auto}
 .mam-title-wrap{display:flex;align-items:center;gap:13px;min-width:0}
 .mam-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#67231d,#211211);border:1px solid rgba(218,177,82,.55);font-size:24px}
 .mam-header h2{margin:0 0 4px;color:#f0d078;font-size:1.15rem;font-weight:800}
 .mam-header p{margin:0;color:#aaa;font-size:.82rem}
-.mam-close{width:36px;height:36px;border:1px solid #49312c;border-radius:9px;background:#1b1514;color:#e8c66c;font-size:24px;line-height:1;cursor:pointer}
+.mam-close{width:36px;height:36px;border:1px solid #49312c;border-radius:9px;background:#1b1514;color:#e8c66c;font-size:24px;line-height:1;cursor:pointer;flex:0 0 auto}
 .mam-close:hover{background:#68271f;color:#fff}
-.mam-tabs{display:flex;gap:9px;padding:15px 20px 0}
-.mam-tab{flex:1;padding:11px 13px;border:1px solid #34302d;border-radius:9px;background:#191817;color:#aaa;font-weight:700;cursor:pointer;transition:.18s}
+.mam-tabs{display:flex;gap:9px;padding:15px 20px 0;flex:0 0 auto}
+.mam-tab{flex:1;min-width:0;padding:11px 13px;border:1px solid #34302d;border-radius:9px;background:#191817;color:#aaa;font-weight:700;cursor:pointer;transition:.18s}
 .mam-tab.active{color:#f2d17b;border-color:#a94a36;background:linear-gradient(120deg,rgba(133,39,31,.42),rgba(95,67,30,.2));box-shadow:inset 0 0 0 1px rgba(207,161,69,.08)}
 .mam-tab:hover{border-color:#a94a36;color:#f3d88f}
-.mam-body{padding:20px 22px;overflow:auto;min-height:0;flex:1 1 auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mam-body{padding:20px 22px;overflow-y:auto;min-height:0;flex:1 1 auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .mam-pane{display:none}.mam-pane.active{display:block}
 .mam-status-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px;border:1px solid #34302d;border-radius:12px;background:rgba(255,255,255,.025);margin-bottom:18px}
 .mam-status-row strong{color:#f0d078}.mam-status-row p,.mam-hint{margin:5px 0 0;color:#999;font-size:.82rem;line-height:1.5}
@@ -1003,7 +1002,7 @@ function gwDemo(root,admin,db,user,userName){
 .mam-field input,.mam-field textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #393331;border-radius:9px;background:#090909;color:#eee;font:inherit;font-weight:400;outline:none}
 .mam-field input:focus,.mam-field textarea:focus{border-color:#bd5540;box-shadow:0 0 0 2px rgba(189,85,64,.13)}
 .mam-field input::placeholder,.mam-field textarea::placeholder{color:#777}
-.mam-field textarea{resize:vertical;line-height:1.55;min-height:190px}
+.mam-field textarea{resize:vertical;line-height:1.55;min-height:150px}
 .mam-preview{padding:12px 14px;border:1px dashed #59463c;border-radius:10px;color:#aaa;background:rgba(0,0,0,.22);font-size:.84rem;line-height:1.5}
 .mam-preview a{color:#e7c66d;font-weight:700}
 .mam-footer{display:flex;flex:0 0 auto;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-top:1px solid rgba(255,255,255,.09);background:#151312}
@@ -1012,22 +1011,18 @@ function gwDemo(root,admin,db,user,userName){
 .mam-save:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .mam-save:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){
- .mobile-app-manager-dialog{
-   width:calc(100vw - 20px);
-   max-height:calc(100vh - 20px);
-   border-radius:14px;
- }
- .mam-shell{max-height:calc(100vh - 20px)}
- .mam-header{padding:15px}
- .mam-tabs{padding:12px 12px 0;gap:6px}
+ .mobile-app-manager-dialog{padding:10px;align-items:center}
+ .mam-shell{width:100%;max-height:calc(100vh - 20px);border-radius:14px}
+ .mam-header{padding:14px}
+ .mam-tabs{padding:11px 12px 0;gap:6px}
  .mam-tab{padding:10px 6px;font-size:.78rem}
- .mam-body{padding:15px;min-height:0}
- .mam-footer{padding:12px 15px;align-items:stretch;flex-direction:column}
+ .mam-body{padding:14px;min-height:0}
+ .mam-footer{padding:12px 14px;align-items:stretch;flex-direction:column}
  .mam-save{width:100%}
  .mam-header h2{font-size:1rem}
 }
 @supports (height:100dvh){
- .mobile-app-manager-dialog{max-height:calc(100dvh - 20px)}
+ .mobile-app-manager-dialog{height:100dvh}
  .mam-shell{max-height:calc(100dvh - 20px)}
 }
 </style>
@@ -1377,12 +1372,12 @@ function gwDemo(root,admin,db,user,userName){
   </section>
 
 
-    <dialog id="mobileAppManagerDialog" class="mobile-app-manager-dialog">
+    <div id="mobileAppManagerDialog" class="mobile-app-manager-dialog" role="dialog" aria-modal="true" aria-labelledby="mamDialogTitle" hidden>
       <div class="mam-shell">
         <div class="mam-header">
           <div class="mam-title-wrap">
             <div class="mam-icon">📱</div>
-            <div><h2>La Muerte Mobile</h2><p>Управление мобильным приложением</p></div>
+            <div><h2 id="mamDialogTitle">La Muerte Mobile</h2><p>Управление мобильным приложением</p></div>
           </div>
           <button type="button" class="mam-close" id="mamCloseBtn" aria-label="Закрыть">×</button>
         </div>
@@ -1416,7 +1411,7 @@ function gwDemo(root,admin,db,user,userName){
           <button type="button" class="mam-save" id="mamSaveBtn">Сохранить изменения</button>
         </div>
       </div>
-    </dialog>
+    </div>
 
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
   <div class="toast-container" id="toastContainer"></div>
@@ -3041,7 +3036,10 @@ function gwDemo(root,admin,db,user,userName){
 
     window.openMobileAppManager = async function() {
       if (!mobileAppAdminOnly()) { toast('Раздел доступен только администратору.', 'error'); return; }
-      mamDialog.showModal();
+      mamDialog.hidden = false;
+      mamDialog.classList.add('active');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('mamCloseBtn').focus();
       mamStatus.textContent = 'Загрузка данных…';
       document.getElementById('mamSaveBtn').disabled = true;
       try {
@@ -3062,8 +3060,16 @@ function gwDemo(root,admin,db,user,userName){
       } finally { document.getElementById('mamSaveBtn').disabled = false; }
     };
 
-    document.getElementById('mamCloseBtn').addEventListener('click',()=>mamDialog.close());
-    mamDialog.addEventListener('click',e=>{if(e.target===mamDialog)mamDialog.close();});
+    function closeMobileAppManager() {
+      mamDialog.classList.remove('active');
+      mamDialog.hidden = true;
+      document.body.style.overflow = '';
+    }
+    document.getElementById('mamCloseBtn').addEventListener('click',closeMobileAppManager);
+    mamDialog.addEventListener('click',e=>{if(e.target===mamDialog)closeMobileAppManager();});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && mamDialog.classList.contains('active')) closeMobileAppManager();
+    });
     document.querySelectorAll('.mam-tab').forEach(btn=>btn.addEventListener('click',()=>{
       document.querySelectorAll('.mam-tab').forEach(t=>t.classList.toggle('active',t===btn));
       document.querySelectorAll('.mam-pane').forEach(p=>p.classList.toggle('active',p.dataset.mamPane===btn.dataset.mamTab));
