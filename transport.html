@@ -484,6 +484,25 @@ html.lm-page-leaving body {
     .car-chip.drift { color: #7bc8b2; }
   </style>
 
+  <style id="lm-drift-chip-centered">
+    .drift-chip-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .drift-chip-field label {
+      width: 100%;
+      text-align: center;
+    }
+    .drift-chip-field select {
+      width: min(100%, 300px);
+      margin-inline: auto;
+      text-align: center;
+      text-align-last: center;
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -570,14 +589,14 @@ html.lm-page-leaving body {
               <label>Доступно с ранга</label>
               <select id="carRank">
                 <option value="" disabled selected>Выберите ранг...</option>
-                <option value="3">3 ранг — Новичок</option><option value="4">4 ранг — Стажер</option><option value="5">5 ранг — Кровь семьи</option><option value="6">6 ранг — Доверенный</option><option value="7">7 ранг — Заместитель главы</option><option value="8">8 ранг — Глава семьи</option>
+                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Заместитель главы</option><option value="6">6 ранг — Глава семьи</option>
               </select>
             </div>
             <div class="form-group">
               <label>Максимальная скорость (км/ч)</label>
               <input type="number" id="carMaxSpeed" min="1" max="1000" step="1" placeholder="Например: 220">
             </div>
-            <div class="form-group">
+            <div class="form-group drift-chip-field">
               <label>Дрифт-чип</label>
               <select id="carDriftChip">
                 <option value="" disabled selected>Выберите наличие...</option>
@@ -677,7 +696,7 @@ html.lm-page-leaving body {
     }
 
     let allCars = [];
-    const rankTitles = { 1: 'Гость', 2: 'Друг семьи', 3: 'Новичок', 4: 'Стажер', 5: 'Кровь семьи', 6: 'Доверенный', 7: 'Заместитель главы', 8: 'Глава семьи', 9: '⭐ Администратор' };
+    const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Заместитель главы', 6: 'Глава семьи' };
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
     async function loadCars() {
