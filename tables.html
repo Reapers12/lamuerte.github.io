@@ -3386,7 +3386,9 @@ for(const [name,materials,fee] of data){
   batchInput.setAttribute('aria-label','Количество готовых изделий для расчёта стоимости одного изделия');
   batchInput.addEventListener('input',()=>{const v=state[name+'|batch']||{};v.quantity=Math.max(0,Math.floor(Number(batchInput.value)||0));state[name+'|batch']=v;try{localStorage.setItem('lm-workshop-materials-v1',JSON.stringify(state))}catch(e){};refresh()});
   box.append(total,batch);
-  if(node.matches('tr'))target.replaceChildren(preview,box);else target.replaceWith(preview,box);
+  // Не заменяем исходную ячейку/строку крафта: сохраняем оригинальный рецепт.
+  // Дополнительный калькулятор добавляется рядом отдельным блоком.
+  if(node.matches('tr'))target.append(preview,box);else target.after(preview,box);
   views.push({rows,total,fee,name,batchInput,batchUnit:batch.querySelector('.work-batch-unit strong')});
  }
 }
