@@ -945,15 +945,18 @@ function gwDemo(root,admin,db,user,userName){
 /* Самостоятельное модальное окно — без нативного HTML dialog,
    чтобы одинаково работать в Android WebView и обычном браузере. */
 .mobile-app-manager-dialog{
-  position:fixed;
-  inset:0;
-  z-index:20000;
+  position:fixed !important;
+  top:0 !important;
+  right:0 !important;
+  bottom:0 !important;
+  left:0 !important;
+  z-index:2147483000;
   display:none;
   align-items:center;
   justify-content:center;
-  width:100vw;
-  height:100vh;
-  min-height:100vh;
+  width:auto !important;
+  height:auto !important;
+  min-height:0 !important;
   max-width:none;
   max-height:none;
   margin:0;
@@ -1022,9 +1025,20 @@ function gwDemo(root,admin,db,user,userName){
  .mam-save{width:100%}
  .mam-header h2{font-size:1rem}
 }
+/* Не используем 100dvh: некоторые версии Android System WebView
+   ошибочно вычисляют его как высоту строки (около 20px).
+   Растягиваем оверлей между четырьмя краями viewport. */
+.mobile-app-manager-dialog.active{
+  display:flex !important;
+  height:auto !important;
+  min-height:0 !important;
+}
+.mam-shell{
+  width:min(720px, calc(100vw - 20px));
+  max-height:calc(100vh - 20px);
+}
 @supports (height:100dvh){
- .mobile-app-manager-dialog{height:100dvh;min-height:100dvh}
- .mam-shell{max-height:calc(100dvh - 20px)}
+  .mam-shell{max-height:calc(100dvh - 20px)}
 }
 </style>
 
@@ -3051,11 +3065,30 @@ function gwDemo(root,admin,db,user,userName){
       mamDialog.removeAttribute('hidden');
       mamDialog.classList.add('active');
       mamDialog.style.display = 'flex';
+      if (mamDialog.parentElement !== document.body) {
+        document.body.appendChild(mamDialog);
+      }
       mamDialog.style.position = 'fixed';
-      mamDialog.style.inset = '0';
+      mamDialog.style.top = '0';
+      mamDialog.style.right = '0';
+      mamDialog.style.bottom = '0';
+      mamDialog.style.left = '0';
+      mamDialog.style.width = 'auto';
+      mamDialog.style.height = 'auto';
+      mamDialog.style.minHeight = '0';
       mamDialog.style.zIndex = '2147483000';
       mamDialog.style.visibility = 'visible';
       document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => {
+        const rect = mamDialog.getBoundingClientRect();
+        console.log('[LM_APP_MANAGER] modal geometry', {
+          innerHeight: window.innerHeight,
+          clientHeight: document.documentElement.clientHeight,
+          rectHeight: rect.height,
+          computedHeight: getComputedStyle(mamDialog).height,
+          parent: mamDialog.parentElement && mamDialog.parentElement.tagName
+        });
+      });
 
       mamStatus.textContent = 'Загрузка данных…';
       document.getElementById('mamSaveBtn').disabled = true;
