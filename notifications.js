@@ -353,9 +353,46 @@
   function setPanelOpen(open) {
     panelOpen = Boolean(open);
     console.info('[LM_BELL_DIAG] setPanelOpen', panelOpen, 'button=', !!bellButton, 'panel=', !!panel);
-    panel.hidden = !panelOpen;
+
+    if (panelOpen) {
+      // Render the popup directly under <body>. This escapes header/WebView
+      // clipping and transformed stacking contexts that can hide fixed children.
+      if (panel.parentElement !== document.body) {
+        document.body.appendChild(panel);
+      }
+      const bellRect = bellButton.getBoundingClientRect();
+      const top = Math.max(12, Math.min(bellRect.bottom + 8, window.innerHeight - 160));
+      const right = Math.max(12, window.innerWidth - bellRect.right);
+      panel.style.setProperty('position', 'fixed', 'important');
+      panel.style.setProperty('top', `${top}px`, 'important');
+      panel.style.setProperty('right', `${right}px`, 'important');
+      panel.style.setProperty('left', 'auto', 'important');
+      panel.style.setProperty('bottom', 'auto', 'important');
+      panel.style.setProperty('width', `min(370px, calc(100vw - 24px))`, 'important');
+      panel.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
+      panel.style.setProperty('max-height', `calc(100dvh - ${top + 16}px)`, 'important');
+      panel.style.setProperty('overflow-y', 'auto', 'important');
+      panel.style.setProperty('z-index', '2147483000', 'important');
+      panel.style.setProperty('display', 'flex', 'important');
+      panel.style.setProperty('visibility', 'visible', 'important');
+      panel.style.setProperty('opacity', '1', 'important');
+      panel.hidden = false;
+      console.info('[LM_BELL_DIAG] panel portaled to body', 'rect=', JSON.stringify({
+        top, right, width: panel.getBoundingClientRect().width,
+        height: panel.getBoundingClientRect().height,
+        display: getComputedStyle(panel).display,
+        visibility: getComputedStyle(panel).visibility
+      }));
+      refreshNotifications();
+    } else {
+      panel.hidden = true;
+      if (panel.parentElement === document.body) {
+        wrap.appendChild(panel);
+      }
+      panel.removeAttribute('style');
+    }
+
     bellButton.setAttribute('aria-expanded', String(panelOpen));
-    if (panelOpen) refreshNotifications();
   }
 
   function formatDate(value) {
@@ -558,7 +595,9 @@
   deleteAllButton.addEventListener('click', deleteAllNotifications);
 
   document.addEventListener('click', event => {
-    if (panelOpen && !wrap.contains(event.target)) setPanelOpen(false);
+    if (panelOpen && !wrap.contains(event.target) && !panel.contains(event.target)) {
+      setPanelOpen(false);
+    }
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && panelOpen) setPanelOpen(false);
