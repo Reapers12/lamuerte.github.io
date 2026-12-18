@@ -1154,18 +1154,15 @@ html.lm-page-leaving body {
 
       try {
         const newStatus = isApprove ? 'approved' : 'rejected';
-        const approvalFields = isApprove
-          ? {
-              status: newStatus,
-              approved_at: new Date().toISOString(),
-              approved_by: currentAdmin.id,
-              approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
-            }
-          : {
-              status: newStatus,
-              approved_by: currentAdmin.id,
-              approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
-            };
+        // Сохраняем обработавшего администратора для ОБОИХ исходов заявки.
+        // Раньше в ветке отклонения эти поля могли не записываться,
+        // из-за чего в истории вместо имени отображалось «—».
+        const approvalFields = {
+          status: newStatus,
+          approved_by: currentAdmin.id,
+          approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор',
+          ...(isApprove ? { approved_at: new Date().toISOString() } : {})
+        };
 
         const { data: changed, error: updateError } = await supabase
           .from('payout_requests')
