@@ -3624,13 +3624,43 @@ for(const [name,materials,fee] of data){
    row.querySelectorAll('button').forEach((b,j)=>b.addEventListener('click',()=>{bought.value=Math.max(0,Math.round(((Number(bought.value)||0)+(j?1:-1)*(unit==='кг'?0.1:1))*1000)/1000);change()}));
    rows.push({key,row,bought,price,qty,unit});box.append(row);
   });
-  const total=document.createElement('div');total.className='upgrade-material-summary';box.append(total);
+  const total=document.createElement('div');
+  total.className='upgrade-material-summary';
+  const totalText=document.createElement('div');
+  totalText.className='work-total-text';
+  const batchPanel=document.createElement('div');
+  batchPanel.className='work-batch-panel';
+  const batchField=document.createElement('label');
+  batchField.className='work-batch-field';
+  batchField.innerHTML='<span>Количество изделий</span>';
+  const batchInput=document.createElement('input');
+  batchInput.type='number';batchInput.min='0';batchInput.step='1';
+  batchInput.inputMode='numeric';batchInput.placeholder='Кол-во';
+  batchInput.setAttribute('aria-label','Количество готовых изделий: '+name);
+  batchField.append(batchInput);
+  const perItemField=document.createElement('div');
+  perItemField.className='work-batch-field work-batch-price';
+  perItemField.innerHTML='<span>Стоимость 1 изделия</span><strong>—</strong>';
+  batchPanel.append(batchField,perItemField);
+  total.append(totalText,batchPanel);
+  box.append(total);
+
+  const batchState=state[name+'|batch']||{};
+  batchInput.value=batchState.quantity??'';
+  batchInput.addEventListener('input',()=>{
+    const v=state[name+'|batch']||{};
+    v.quantity=Math.max(0,Math.floor(Number(batchInput.value)||0));
+    state[name+'|batch']=v;
+    try{localStorage.setItem('lm-workshop-materials-v1',JSON.stringify(state))}catch(e){}
+    refresh();
+  });
+
   if(node.matches('tr')) target.append(preview,box);
   else target.after(preview,box);
-  views.push({rows,total,fee,node});
+  views.push({rows,totalText,perItemField,batchInput,fee,node});
  }
 }
-function refresh(){for(const {rows,total,fee,node} of views){
+function refresh(){for(const {rows,totalText,perItemField,fee,node,batchInput} of views){
  const selector=node.querySelector('.work-qty-select');
  const multiplier=Math.max(1,Number(selector?.value)||1);
  let sum=0,missing=false,remainingCount=0;
@@ -3646,7 +3676,11 @@ function refresh(){for(const {rows,total,fee,node} of views){
   row.querySelector('.upgrade-needed b').textContent=fmt(needed)+' '+unit;
   row.querySelector('.work-line-total').textContent='Осталось: '+fmt(left)+' '+unit+' · Стоимость: '+(left>0&&(v.price===undefined||v.price==='')?'—':fmt(cost)+' $');
  }
- total.textContent='Материалы: '+fmt(sum)+' $ · Крафт: '+fmt(fee*multiplier)+' $ · Итого: '+fmt(sum+fee*multiplier)+' $'+(missing?' (не все цены указаны)':'');
+ const craftTotal=sum+fee*multiplier;
+ totalText.textContent='Материалы: '+fmt(sum)+' $ · Крафт: '+fmt(fee*multiplier)+' $ · Итого: '+fmt(craftTotal)+' $'+(missing?' (не все цены указаны)':'');
+ const quantity=Math.max(0,Math.floor(Number(batchInput.value)||0));
+ const perItem=quantity>0?craftTotal/quantity:0;
+ perItemField.querySelector('strong').textContent=quantity>0?fmt(perItem)+' $':'—';
 }}
 root.addEventListener('change',e=>{if(e.target.matches('.work-qty-select'))refresh();});
 refresh();
@@ -3875,5 +3909,20 @@ refresh();
 })();
 </script>
 
+
+<style id="workshop-batch-summary">
+#tab-workshop .work-materials>.upgrade-material-summary{display:flex;flex-direction:column;gap:10px}
+#tab-workshop .work-total-text{text-align:center}
+#tab-workshop .work-batch-panel{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--border)}
+#tab-workshop .work-batch-field{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);font-weight:700}
+#tab-workshop .work-batch-field input{width:105px;min-width:0;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:.85rem;text-align:center}
+#tab-workshop .work-batch-price strong{min-width:100px;color:var(--green);font-size:.95rem}
+@media(max-width:768px){
+ #tab-workshop .work-batch-panel{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:left}
+ #tab-workshop .work-batch-field{align-items:stretch;flex-direction:column;gap:5px;min-width:0}
+ #tab-workshop .work-batch-field input{width:100%;font-size:16px}
+ #tab-workshop .work-batch-price strong{min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
+} 
+</style>
 </body>
 </html>
