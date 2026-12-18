@@ -370,7 +370,26 @@
       panel.style.setProperty('bottom', 'auto', 'important');
       panel.style.setProperty('width', `min(370px, calc(100vw - 24px))`, 'important');
       panel.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
-      panel.style.setProperty('max-height', `calc(100dvh - ${top + 16}px)`, 'important');
+      panel.style.setProperty('height', 'auto', 'important');
+      panel.style.setProperty('min-height', '180px', 'important');
+      panel.style.setProperty('max-height', `min(520px, calc(100dvh - ${top + 16}px))`, 'important');
+      panel.style.setProperty('box-sizing', 'border-box', 'important');
+      panel.style.setProperty('align-items', 'stretch', 'important');
+      panel.style.setProperty('flex-shrink', '0', 'important');
+      const panelHead = panel.querySelector('.notification-head');
+      const panelList = panel.querySelector('.notification-list');
+      if (panelHead) {
+        panelHead.style.setProperty('display', 'flex', 'important');
+        panelHead.style.setProperty('flex', '0 0 auto', 'important');
+        panelHead.style.setProperty('min-height', '48px', 'important');
+      }
+      if (panelList) {
+        panelList.style.setProperty('display', 'block', 'important');
+        panelList.style.setProperty('flex', '1 1 auto', 'important');
+        panelList.style.setProperty('min-height', '120px', 'important');
+        panelList.style.setProperty('max-height', '420px', 'important');
+        panelList.style.setProperty('overflow-y', 'auto', 'important');
+      }
       panel.style.setProperty('overflow-y', 'auto', 'important');
       panel.style.setProperty('z-index', '2147483000', 'important');
       panel.style.setProperty('display', 'flex', 'important');
@@ -381,7 +400,11 @@
         top, right, width: panel.getBoundingClientRect().width,
         height: panel.getBoundingClientRect().height,
         display: getComputedStyle(panel).display,
-        visibility: getComputedStyle(panel).visibility
+        visibility: getComputedStyle(panel).visibility,
+        minHeight: getComputedStyle(panel).minHeight,
+        inlineHeight: panel.style.height,
+        headHeight: panelHead?.getBoundingClientRect().height,
+        listHeight: panelList?.getBoundingClientRect().height
       }));
       refreshNotifications();
     } else {
