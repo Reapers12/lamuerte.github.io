@@ -3139,6 +3139,9 @@ function gwDemo(root,admin,db,user,userName){
 (function(){
  const URL='https://drumwcypxzwmwmtozrhd.supabase.co', KEY='sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY', BUCKET='recipe-icons';
  const button=document.getElementById('lmRecipeIconAdminButton'), overlay=document.getElementById('lmRecipeIconOverlay'), select=document.getElementById('lmRecipeSelect'), fileInput=document.getElementById('lmRecipeImageFile'), preview=document.getElementById('lmRecipePreview'), previewName=document.getElementById('lmRecipePreviewName'), status=document.getElementById('lmRecipeStatus');
+ // На страницах без административного редактора рецептов эти элементы отсутствуют.
+ // Не запускаем обработчики, если соответствующая панель не встроена в DOM.
+ if(!button || !overlay || !select || !fileInput || !preview || !previewName || !status) return;
  let client=null, admin=false, iconMap={}, selectedFile=null, previewObjectUrl=null;
  const say=(m,bad=false)=>{status.textContent=m;status.style.color=bad?'#e06b6b':'var(--muted)'};
  const recipes=()=>[...new Set(categories.flatMap(c=>c.rows.map(r=>r.name)))].sort((a,b)=>a.localeCompare(b,'ru'));
