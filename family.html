@@ -192,6 +192,65 @@ html.lm-page-leaving body {
 
 </style>
   <link rel="stylesheet" href="header-layout.css?v=3">
+
+  <style id="family-rules-layout">
+    .rules-subsections {
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      padding: 1rem;
+    }
+    .nested-accordion {
+      margin: 0;
+      border-left-width: 2px;
+      box-shadow: none;
+    }
+    .nested-accordion .accordion-header {
+      font-size: .92rem;
+      padding: .8rem 1rem;
+    }
+    .nested-accordion .accordion-body {
+      padding: .9rem 1rem 1rem;
+    }
+    .rank-ladder {
+      list-style: none;
+      counter-reset: rank-step;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+      margin: 1rem 0 0;
+      padding: 0;
+    }
+    .rank-ladder li {
+      counter-increment: rank-step;
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .75rem .85rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(128,128,128,.045);
+      line-height: 1.5;
+    }
+    .rank-ladder li::before {
+      content: counter(rank-step);
+      flex: 0 0 1.8rem;
+      width: 1.8rem;
+      height: 1.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      background: rgba(192,57,43,.14);
+      color: var(--accent);
+      font-weight: 800;
+    }
+    @media (max-width: 600px) {
+      .rules-subsections { padding: .7rem; }
+      .rank-ladder li { padding: .65rem; gap: .6rem; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -227,7 +286,14 @@ html.lm-page-leaving body {
   </section>
 
   <div class="container">
-    <div class="accordion">
+    <div class="accordion rules-master">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <div class="header-left"><span class="icon">📜</span><span>Правила</span></div>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-content">
+        <div class="accordion-body rules-subsections">
+    <div class="accordion nested-accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
         <div class="header-left"><span class="icon">📜</span><span>Общие положения</span></div>
         <span class="arrow">▼</span>
@@ -255,7 +321,7 @@ html.lm-page-leaving body {
       </div>
     </div>
 
-    <div class="accordion">
+    <div class="accordion nested-accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
         <div class="header-left"><span class="icon">🤝</span><span>Общение</span></div>
         <span class="arrow">▼</span>
@@ -277,7 +343,7 @@ html.lm-page-leaving body {
       </div>
     </div>
 
-    <div class="accordion">
+    <div class="accordion nested-accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
         <div class="header-left"><span class="icon">🛡️</span><span>Оскорбления и конфликты</span></div>
         <span class="arrow">▼</span>
@@ -298,7 +364,7 @@ html.lm-page-leaving body {
       </div>
     </div>
 
-    <div class="accordion">
+    <div class="accordion nested-accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
         <div class="header-left"><span class="icon">🔧</span><span>Обязанности внутри семьи</span></div>
         <span class="arrow">▼</span>
@@ -325,7 +391,7 @@ html.lm-page-leaving body {
       </div>
     </div>
 
-    <div class="accordion">
+    <div class="accordion nested-accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
         <div class="header-left"><span class="icon">📌</span><span>Прочее</span></div>
         <span class="arrow">▼</span>
@@ -348,6 +414,10 @@ html.lm-page-leaving body {
     </div>
 
 
+        </div>
+      </div>
+    </div>
+
     <div class="accordion">
       <div class="accordion-header" onclick="toggleAccordion(this)">
         <div class="header-left"><span class="icon">🏅</span><span>Иерархия семьи</span></div>
@@ -358,7 +428,7 @@ html.lm-page-leaving body {
           <div class="rule-card">
             <h3>Семейные ранги</h3>
             <p>Иерархия отражает уровень вовлечённости, доверия и ответственности участника. В семейную систему входят только следующие ранги:</p>
-            <ol>
+            <ol class="rank-ladder">
               <li><strong>Новичок</strong> — знакомство с семьёй, её правилами и внутренним укладом.</li>
               <li><strong>Стажер</strong> — период адаптации и активного включения в жизнь семьи.</li>
               <li><strong>Кровь семьи</strong> — полноправный участник, регулярно участвующий в семейной жизни.</li>
@@ -366,20 +436,6 @@ html.lm-page-leaving body {
               <li><strong>Заместитель главы</strong> — представитель руководства, которому глава семьи делегирует часть полномочий.</li>
               <li><strong>Глава семьи</strong> — руководитель семьи, принимающий ключевые организационные решения.</li>
             </ol>
-          </div>
-          <div class="rule-card">
-            <h3>Роли вне семейной иерархии</h3>
-            <ul>
-              <li><strong>Гость</strong> и <strong>Друг семьи</strong> — отдельные статусы доступа, не являющиеся семейными рангами.</li>
-              <li><strong>Администратор</strong> — отдельная техническая/управленческая роль сайта, не являющаяся ступенью семейной иерархии.</li>
-            </ul>
-          </div>
-          <div class="rule-card">
-            <h3>Доступы по рангам</h3>
-            <ul>
-              <li>Функциональный доступ к мастерской и складу семейного дома открывается с 3-го ранга — <strong>Кровь семьи</strong>.</li>
-              <li>Доступ к общему складу предоставляется с 4-го ранга — <strong>Доверенный</strong>, согласно внутренним правилам семьи.</li>
-            </ul>
           </div>
         </div>
       </div>
