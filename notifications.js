@@ -362,13 +362,17 @@
       }
       const bellRect = bellButton.getBoundingClientRect();
       const top = Math.max(12, Math.min(bellRect.bottom + 8, window.innerHeight - 160));
-      const right = Math.max(12, window.innerWidth - bellRect.right);
+      // On narrow screens the bell is centered in the header. Anchoring the
+      // popup's right edge to the bell would push half of a 370px panel off-screen.
+      // Keep 12px gutters and center the popup across the viewport instead.
+      const mobileViewport = window.matchMedia('(max-width: 700px)').matches;
+      const right = mobileViewport ? 12 : Math.max(12, window.innerWidth - bellRect.right);
       panel.style.setProperty('position', 'fixed', 'important');
       panel.style.setProperty('top', `${top}px`, 'important');
       panel.style.setProperty('right', `${right}px`, 'important');
-      panel.style.setProperty('left', 'auto', 'important');
+      panel.style.setProperty('left', mobileViewport ? '12px' : 'auto', 'important');
       panel.style.setProperty('bottom', 'auto', 'important');
-      panel.style.setProperty('width', `min(370px, calc(100vw - 24px))`, 'important');
+      panel.style.setProperty('width', mobileViewport ? 'calc(100vw - 24px)' : 'min(370px, calc(100vw - 24px))', 'important');
       panel.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
       panel.style.setProperty('height', 'auto', 'important');
       panel.style.setProperty('min-height', '180px', 'important');
@@ -397,7 +401,9 @@
       panel.style.setProperty('opacity', '1', 'important');
       panel.hidden = false;
       console.info('[LM_BELL_DIAG] panel portaled to body', 'rect=', JSON.stringify({
-        top, right, width: panel.getBoundingClientRect().width,
+        top, right, left: panel.getBoundingClientRect().left,
+        viewportWidth: window.innerWidth,
+        width: panel.getBoundingClientRect().width,
         height: panel.getBoundingClientRect().height,
         display: getComputedStyle(panel).display,
         visibility: getComputedStyle(panel).visibility,
