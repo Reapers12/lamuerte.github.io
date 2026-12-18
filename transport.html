@@ -424,6 +424,60 @@ html.lm-page-leaving body {
     }
   </style>
 
+
+  <style id="lm-delete-confirm-styles">
+    .lm-confirm-backdrop {
+      position: fixed; inset: 0; z-index: 10050;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(0,0,0,.76);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+    }
+    .lm-confirm-backdrop[hidden] { display: none !important; }
+    .lm-confirm-dialog {
+      width: min(100%, 380px); box-sizing: border-box;
+      padding: 24px; border-radius: 14px;
+      background: #111; border: 1px solid #292929;
+      box-shadow: 0 18px 55px rgba(0,0,0,.55);
+      color: #f2f2f2; text-align: center;
+      animation: lmConfirmIn .18s ease-out;
+    }
+    .lm-confirm-dialog h2 {
+      margin: 0 0 10px; font-size: 1.08rem; line-height: 1.35;
+      font-weight: 800; color: #f4f4f4;
+    }
+    .lm-confirm-dialog p {
+      margin: 0; color: #a7a7a7; font-size: .92rem; line-height: 1.5;
+    }
+    .lm-confirm-actions {
+      display: flex; gap: 9px; margin-top: 24px;
+    }
+    .lm-confirm-actions button {
+      flex: 1 1 0; min-width: 0; min-height: 42px;
+      padding: 10px 12px; border-radius: 7px;
+      font: inherit; font-size: .88rem; font-weight: 800;
+      cursor: pointer; transition: background .15s, transform .15s;
+    }
+    .lm-confirm-actions button:active { transform: scale(.98); }
+    .lm-confirm-cancel {
+      color: #eee; background: #151515;
+      border: 1px solid #303030;
+    }
+    .lm-confirm-cancel:hover { background: #202020; }
+    .lm-confirm-accept {
+      color: #fff; background: #c0392b; border: 1px solid #c0392b;
+    }
+    .lm-confirm-accept:hover { background: #d04435; }
+    @keyframes lmConfirmIn {
+      from { opacity: 0; transform: translateY(7px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @media (max-width: 420px) {
+      .lm-confirm-dialog { padding: 21px 17px; }
+      .lm-confirm-actions { gap: 8px; }
+      .lm-confirm-actions button { padding: 10px 8px; font-size: .82rem; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -536,6 +590,18 @@ html.lm-page-leaving body {
   </main>
 
   <div class="toast-container" id="toastContainer"></div>
+
+  <div class="lm-confirm-backdrop" id="deleteCarConfirm" hidden>
+    <section class="lm-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="deleteCarConfirmTitle" aria-describedby="deleteCarConfirmText">
+      <h2 id="deleteCarConfirmTitle">Удалить транспорт?</h2>
+      <p id="deleteCarConfirmText">Вы уверены, что хотите удалить этот автомобиль?</p>
+      <div class="lm-confirm-actions">
+        <button type="button" class="lm-confirm-cancel" id="deleteCarCancel">Нет, оставить</button>
+        <button type="button" class="lm-confirm-accept" id="deleteCarAccept">Да, удалить</button>
+      </div>
+    </section>
+  </div>
+
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -695,8 +761,39 @@ html.lm-page-leaving body {
       finally { btn.disabled = false; btn.textContent = 'Загрузить машину'; }
     };
 
+    function confirmDeleteCar(carName) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('deleteCarConfirm');
+        const text = document.getElementById('deleteCarConfirmText');
+        const cancel = document.getElementById('deleteCarCancel');
+        const accept = document.getElementById('deleteCarAccept');
+        text.textContent = `Вы уверены, что хотите удалить ${carName}? Это действие нельзя отменить.`;
+        modal.hidden = false;
+        document.body.style.overflow = 'hidden';
+
+        const finish = result => {
+          modal.hidden = true;
+          document.body.style.overflow = '';
+          cancel.removeEventListener('click', onCancel);
+          accept.removeEventListener('click', onAccept);
+          modal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKeydown);
+          resolve(result);
+        };
+        const onCancel = () => finish(false);
+        const onAccept = () => finish(true);
+        const onBackdrop = event => { if (event.target === modal) finish(false); };
+        const onKeydown = event => { if (event.key === 'Escape') finish(false); };
+        cancel.addEventListener('click', onCancel);
+        accept.addEventListener('click', onAccept);
+        modal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKeydown);
+        cancel.focus();
+      });
+    }
+
     window.deleteCar = async function(id, imageUrl, carName) {
-      if (!confirm(`Вы уверены, что хотите удалить ${carName}?`)) return;
+      if (!(await confirmDeleteCar(carName))) return;
       try {
         const { error: dbError } = await supabase.from('cars').delete().eq('id', id);
         if (dbError) throw dbError;
