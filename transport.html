@@ -532,35 +532,39 @@ html.lm-page-leaving body {
     }
   </style>
 
-
-  <style id="lm-fuel-filter-compact">
-    /* Keep fuel filters clickable, but return them to the compact chip-like size. */
+  <style id="lm-fuel-filter-two-columns">
     .fuel-breakdown-card .fuel-breakdown-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: center;
       gap: 6px;
     }
     .fuel-breakdown-card .fuel-breakdown-item[data-fuel-filter] {
       box-sizing: border-box;
-      width: auto;
+      width: 100%;
       min-width: 0;
-      min-height: 30px;
-      padding: 5px 8px;
+      min-height: 31px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
       border-radius: 7px;
-      font-size: .72rem;
+      font-size: .73rem;
       line-height: 1.15;
-      gap: 5px;
       white-space: nowrap;
     }
     .fuel-breakdown-card .fuel-breakdown-item[data-fuel-filter] strong {
+      flex: 0 0 auto;
       font-size: .62rem !important;
       line-height: 1.1;
+      white-space: nowrap;
     }
     .fuel-breakdown-card .fuel-breakdown-item.electro {
-      grid-column: auto;
-      justify-self: stretch;
-      width: auto;
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc(50% - 3px);
     }
     @media (max-width: 700px) {
       .fuel-breakdown-card .fuel-breakdown-grid {
@@ -568,18 +572,21 @@ html.lm-page-leaving body {
         gap: 5px;
       }
       .fuel-breakdown-card .fuel-breakdown-item[data-fuel-filter] {
-        min-height: 29px;
-        padding: 5px 7px;
-        font-size: .70rem;
+        min-height: 30px;
+        padding: 5px 8px;
+        font-size: .71rem;
       }
       .fuel-breakdown-card .fuel-breakdown-item[data-fuel-filter] strong {
         font-size: .60rem !important;
       }
       .fuel-breakdown-card .fuel-breakdown-item.electro {
-        grid-column: 1 / -1;
-        justify-self: center;
-        width: calc(50% - 3px);
+        width: calc(50% - 2.5px);
       }
+    }
+
+    .fuel-breakdown-card .fuel-breakdown-item[data-fuel-filter] > span,
+    .fuel-breakdown-card .fuel-breakdown-item[data-fuel-filter] > strong {
+      text-align: center;
     }
   </style>
 
