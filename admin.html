@@ -1358,7 +1358,7 @@ html.lm-page-leaving body {
           </div>
           <div class="admin-detail-links">
             <button type="button" onclick="openLoginHistory('${user.id}','${safeName}')">🔐 История входов</button>
-            <a href="profile.html?view_id=${encodeURIComponent(user.id)}">👁 Открыть профиль</a>
+            <a href="profile.html?view_id=${encodeURIComponent(user.id)}" target="_blank" rel="noopener noreferrer">👁 Открыть профиль</a>
             <button type="button" onclick="togglePayouts('${user.id}','${safeName}')">📋 Заявки (${pendingCount})</button>
             <button type="button" onclick="editNote('${user.id}',${JSON.stringify(user.admin_notes || '')})">📝 Заметка</button>
           </div>
