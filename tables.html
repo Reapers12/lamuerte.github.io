@@ -716,6 +716,31 @@ html.lm-page-leaving body {
     }
 </style>
 <style>#tab-workshop [hidden]{display:none!important}</style>
+
+<style id="lm-recipe-icons-ui">
+.recipe-name-wrap,.recipe-card-title-wrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-align:center}
+.recipe-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex:0 0 42px;background:var(--panel)}
+.recipe-card-title-wrap .recipe-thumb{width:48px;height:48px;flex-basis:48px}
+.recipe-card-header{align-items:center}.recipe-card-title{text-align:center}
+#lmRecipeIconAdminButton{position:fixed;right:18px;bottom:22px;z-index:9000;border:1px solid var(--accent);background:var(--panel);color:var(--text);border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 8px 28px #0005;cursor:pointer;display:none}
+#lmRecipeIconOverlay{position:fixed;inset:0;z-index:10000;background:#0009;backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+#lmRecipeIconOverlay.open{display:flex}
+#lmRecipeIconSheet{width:min(620px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px;box-shadow:0 -12px 50px #0006;animation:lmSheetIn .22s ease}
+@keyframes lmSheetIn{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.lm-sheet-handle{width:44px;height:5px;border-radius:9px;background:var(--muted);opacity:.55;margin:0 auto 15px}
+.lm-sheet-title{font-size:1.15rem;font-weight:900;margin:0 0 6px}.lm-sheet-subtitle{font-size:.82rem;color:var(--muted);margin:0 0 15px}
+.lm-sheet-field{display:grid;gap:7px;margin:12px 0}.lm-sheet-field label{font-size:.82rem;color:var(--muted);font-weight:700}
+.lm-sheet-field select,.lm-sheet-field input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg,var(--panel));color:var(--text);font:inherit}
+.lm-preview-row{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--border);border-radius:12px;margin:12px 0}
+#lmRecipePreview{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:var(--bg,var(--panel));flex:0 0 76px}
+.lm-preview-meta{min-width:0;flex:1}.lm-preview-name{font-weight:850;overflow-wrap:anywhere}.lm-preview-hint{font-size:.75rem;color:var(--muted);margin-top:4px}
+.lm-sheet-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.lm-sheet-actions button{flex:1;min-width:120px;padding:11px 13px;border-radius:9px;border:1px solid var(--border);font:inherit;font-weight:800;cursor:pointer}
+#lmRecipeSave{background:var(--accent);color:#fff;border-color:var(--accent)}#lmRecipeReset{background:transparent;color:var(--text)}
+#lmRecipeStatus{font-size:.82rem;min-height:1.2em;margin-top:10px;color:var(--muted)}
+#tab-cooking .cook-table td.name-cell,#tab-workshop .cook-table td.name-cell,#tab-workshop .cook-table td.craft-cell{text-align:center!important}
+@media(max-width:600px){#lmRecipeIconAdminButton{right:12px;bottom:14px;padding:10px 13px;font-size:.82rem}#lmRecipeIconSheet{padding:16px 14px}.recipe-thumb{width:36px;height:36px;flex-basis:36px}.recipe-card-title-wrap .recipe-thumb{width:42px;height:42px;flex-basis:42px}}
+</style>
+
 </head>
 <body>
   <header>
@@ -2096,8 +2121,11 @@ html.lm-page-leaving body {
           rowsHtml += `
             <tr id="${rowId}" class="${colorClass}" data-name="${row.name.toLowerCase()}">
               <td class="name-cell">
-                <button class="fav-btn ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')" title="В избранное">⭐</button>
-                ${row.name}
+                <div class="recipe-name-wrap">
+                  <img class="recipe-thumb" data-recipe-thumb="${row.name.replace(/"/g, '&quot;')}" alt="" loading="lazy" style="display:none">
+                  <button class="fav-btn ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')" title="В избранное">⭐</button>
+                  <span>${row.name}</span>
+                </div>
               </td>
               <td class="craft-cell">
                 <div id="craft-${rowId}">${row.craft}</div>
@@ -2119,7 +2147,10 @@ html.lm-page-leaving body {
           cardsHtml += `
             <div class="recipe-card ${colorClass}" data-name="${row.name.toLowerCase()}">
               <div class="recipe-card-header">
-                <div class="recipe-card-title">${row.name}</div>
+                <div class="recipe-card-title-wrap">
+                  <img class="recipe-thumb" data-recipe-thumb="${row.name.replace(/"/g, '&quot;')}" alt="" loading="lazy" style="display:none">
+                  <div class="recipe-card-title">${row.name}</div>
+                </div>
                 <button class="recipe-card-fav ${isFav}" onclick="toggleFav(this, '${row.name.replace(/'/g, "\\'")}')">⭐</button>
               </div>
               <div class="recipe-card-row">
@@ -3840,6 +3871,42 @@ refresh();
    const th=document.createElement('th');th.className='work-time-head';th.textContent='Время крафта / запуск';head.append(th);
  }
  if(typeof window.syncTimerWidgetTabVisibility==='function')window.syncTimerWidgetTabVisibility();
+})();
+</script>
+
+
+<button id="lmRecipeIconAdminButton" type="button">🖼️ Иконки рецептов</button>
+<div id="lmRecipeIconOverlay" aria-hidden="true">
+<section id="lmRecipeIconSheet" role="dialog" aria-modal="true" aria-labelledby="lmRecipeIconTitle">
+<div class="lm-sheet-handle"></div><h2 class="lm-sheet-title" id="lmRecipeIconTitle">Иконки рецептов</h2>
+<p class="lm-sheet-subtitle">Выберите блюдо, загрузите изображение и сохраните. Изменения увидят все посетители сайта.</p>
+<div class="lm-sheet-field"><label for="lmRecipeSelect">Выбор рецепта</label><select id="lmRecipeSelect"><option value="">Загрузка списка…</option></select></div>
+<div class="lm-preview-row"><img id="lmRecipePreview" alt="Предпросмотр иконки"><div class="lm-preview-meta"><div class="lm-preview-name" id="lmRecipePreviewName">Выберите рецепт</div><div class="lm-preview-hint">Текущая иконка / предпросмотр новой</div></div></div>
+<div class="lm-sheet-field"><label for="lmRecipeImageFile">Выбрать изображение</label><input id="lmRecipeImageFile" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<div class="lm-sheet-actions"><button id="lmRecipeSave" type="button">Сохранить иконку</button><button id="lmRecipeReset" type="button">Вернуть стандартную</button></div>
+<div id="lmRecipeStatus" role="status"></div>
+</section></div>
+
+
+<script id="lm-recipe-icons-logic">
+(function(){
+ const URL='https://drumwcypxzwmwmtozrhd.supabase.co', KEY='sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY', BUCKET='recipe-icons';
+ const button=document.getElementById('lmRecipeIconAdminButton'), overlay=document.getElementById('lmRecipeIconOverlay'), select=document.getElementById('lmRecipeSelect'), fileInput=document.getElementById('lmRecipeImageFile'), preview=document.getElementById('lmRecipePreview'), previewName=document.getElementById('lmRecipePreviewName'), status=document.getElementById('lmRecipeStatus');
+ let client=null, admin=false, iconMap={}, selectedFile=null, previewObjectUrl=null;
+ const say=(m,bad=false)=>{status.textContent=m;status.style.color=bad?'#e06b6b':'var(--muted)'};
+ const recipes=()=>[...new Set(categories.flatMap(c=>c.rows.map(r=>r.name)))].sort((a,b)=>a.localeCompare(b,'ru'));
+ function render(){document.querySelectorAll('[data-recipe-thumb]').forEach(img=>{const u=iconMap[img.dataset.recipeThumb];if(u){img.src=u;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}})}
+ async function load(){const {data,error}=await client.from('recipe_icons').select('recipe_name,image_url');if(error)throw error;iconMap={};(data||[]).forEach(x=>iconMap[x.recipe_name]=x.image_url);render()}
+ function setPreview(){if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}const n=select.value;previewName.textContent=n||'Выберите рецепт';if(selectedFile){previewObjectUrl=URL.createObjectURL(selectedFile);preview.src=previewObjectUrl}else if(iconMap[n])preview.src=iconMap[n];else preview.removeAttribute('src')}
+ function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}
+ async function init(){try{if(!window.supabase?.createClient)return;client=window.supabase.createClient(URL,KEY);const {data:{user}}=await client.auth.getUser();if(!user)return;const {data:p,error}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();if(error)throw error;if(p?.role!=='Администратор')return;admin=true;button.style.display='block';select.innerHTML='<option value="">Выберите блюдо…</option>'+recipes().map(n=>`<option value="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${n.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');await load()}catch(e){console.warn('[LM recipe icons]',e)}}
+ button.addEventListener('click',()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setPreview()});
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ select.addEventListener('change',()=>{selectedFile=null;fileInput.value='';setPreview();say('')});
+ fileInput.addEventListener('change',()=>{const f=fileInput.files?.[0];selectedFile=f||null;if(f&&!['image/png','image/jpeg','image/webp'].includes(f.type)){selectedFile=null;fileInput.value='';say('Разрешены PNG, JPG и WebP.',true)}else if(f&&f.size>5*1024*1024){selectedFile=null;fileInput.value='';say('Максимальный размер — 5 МБ.',true)}setPreview()});
+ document.getElementById('lmRecipeSave').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n||!selectedFile){say('Выберите рецепт и изображение.',true);return}say('Загружаю изображение…');try{const ext=selectedFile.type==='image/png'?'png':selectedFile.type==='image/webp'?'webp':'jpg',path=`${encodeURIComponent(n).replace(/%/g,'_')}-${Date.now()}.${ext}`;const {error:u}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type});if(u)throw u;const {data:{publicUrl}}=client.storage.from(BUCKET).getPublicUrl(path);const {error:d}=await client.from('recipe_icons').upsert({recipe_name:n,image_url:publicUrl,storage_path:path,updated_at:new Date().toISOString()},{onConflict:'recipe_name'});if(d)throw d;iconMap[n]=publicUrl;render();selectedFile=null;fileInput.value='';setPreview();say('Иконка сохранена!')}catch(e){say('Ошибка сохранения: '+(e.message||e),true)}});
+ document.getElementById('lmRecipeReset').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n){say('Выберите рецепт.',true);return}say('Восстанавливаю…');try{const {data:r}=await client.from('recipe_icons').select('storage_path').eq('recipe_name',n).maybeSingle();const {error}=await client.from('recipe_icons').delete().eq('recipe_name',n);if(error)throw error;if(r?.storage_path)await client.storage.from(BUCKET).remove([r.storage_path]);delete iconMap[n];selectedFile=null;fileInput.value='';render();setPreview();say('Стандартная иконка восстановлена.')}catch(e){say('Ошибка: '+(e.message||e),true)}});
+ init();
 })();
 </script>
 
