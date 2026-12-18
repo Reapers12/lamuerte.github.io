@@ -1,6 +1,21 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+
+  <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
+       чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
+  <meta name="theme-color" content="#0a0a0a">
+  <style id="lm-refresh-background-fix">
+    html {
+      background-color: #0a0a0a !important;
+      overscroll-behavior: none;
+    }
+    body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>La Muerte — Семья</title>
