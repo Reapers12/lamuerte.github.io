@@ -204,31 +204,32 @@
     .admin-workspace-header h1 { margin:0; text-align:left; font-size:clamp(1.45rem,2.5vw,2rem); }
     .admin-workspace-header p { color:var(--muted); margin:7px 0 0; font-size:.9rem; }
     .admin-header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-/* Окно журнала — строго по центру экрана, независимо от высоты таблицы */
+/* Журнал действий — по центру горизонтали, почти у верхнего края */
 #logsModal {
   position:fixed;
   inset:0;
   display:none;
-  align-items:center;
+  align-items:flex-start;
   justify-content:center;
   box-sizing:border-box;
   overflow-y:auto;
-  padding:16px;
+  padding:24px 16px;
   z-index:20000;
 }
 #logsModal.active { display:flex; }
 #logsModal .modal.modal-wide {
   width:min(900px, calc(100vw - 32px));
   max-width:900px;
-  max-height:calc(100dvh - 32px);
-  margin:auto;
+  max-height:calc(100dvh - 48px);
+  margin:0 auto;
+  transform:none;
   overflow-y:auto;
 }
 @media(max-width:600px){
-  #logsModal { padding:10px; }
+  #logsModal { padding:12px 10px; }
   #logsModal .modal.modal-wide {
     width:calc(100vw - 20px);
-    max-height:calc(100dvh - 20px);
+    max-height:calc(100dvh - 24px);
     padding:1.25rem 1rem;
   }
 }
