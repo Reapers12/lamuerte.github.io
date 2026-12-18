@@ -382,8 +382,8 @@ html.lm-page-leaving body {
         <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
           <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
             <span style="display:flex;flex-direction:column;gap:4px;">
-              <strong class="admin-approval-title">🗂️ История выполненных контрактов</strong>
-              <span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобрений</span>
+              <strong class="admin-approval-title">🗂️ История выполненных / отклонённых контрактов</strong>
+              <span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок</span>
             </span>
             <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
           </summary>
@@ -397,10 +397,10 @@ html.lm-page-leaving body {
           </div>
           <div id="contractHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
           <div id="contractHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
-          <div id="contractHistoryEmpty" class="admin-approval-message" style="display:none;">Одобренных контрактов пока нет.</div>
+          <div id="contractHistoryEmpty" class="admin-approval-message" style="display:none;">Заявок в истории пока нет.</div>
           <div id="contractHistoryTableWrap" style="display:none;overflow-x:auto;">
             <table class="admin-approval-table">
-              <thead><tr><th>Участник</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Выплачено</th><th>Одобрил</th></tr></thead>
+              <thead><tr><th>Статус</th><th>Участник</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Сумма</th><th>Обработал</th></tr></thead>
               <tbody id="contractHistoryTableBody"></tbody>
             </table>
           </div>
@@ -425,7 +425,7 @@ html.lm-page-leaving body {
         </div>
         <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
           <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
-            <span style="display:flex;flex-direction:column;gap:4px;"><strong class="admin-approval-title">🗂️ История выплаченных денег</strong><span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю выплат</span></span>
+            <span style="display:flex;flex-direction:column;gap:4px;"><strong class="admin-approval-title">🗂️ История выплаченных / отклонённых платежей</strong><span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок на выплату</span></span>
             <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;">⌄</span>
           </summary>
           <div style="padding-top:16px;">
@@ -433,8 +433,8 @@ html.lm-page-leaving body {
             <div class="admin-approval-stats" style="margin-bottom:14px;"><div><span>💸 Всего выплачено</span><strong id="moneyPayoutHistoryTotal">—</strong></div><div><span>✅ Количество выплат</span><strong id="moneyPayoutHistoryCount">—</strong></div></div>
             <div id="moneyPayoutHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
             <div id="moneyPayoutHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
-            <div id="moneyPayoutHistoryEmpty" class="admin-approval-message" style="display:none;">Выплат пока нет.</div>
-            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Дата</th><th>Сумма</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
+            <div id="moneyPayoutHistoryEmpty" class="admin-approval-message" style="display:none;">Заявок в истории пока нет.</div>
+            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Статус</th><th>Участник</th><th>Дата обработки</th><th>Сумма заявки</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
           </div>
         </details>
       </section>
@@ -988,14 +988,20 @@ html.lm-page-leaving body {
       const empty=document.getElementById('moneyPayoutHistoryEmpty'), wrap=document.getElementById('moneyPayoutHistoryTableWrap'), tbody=document.getElementById('moneyPayoutHistoryTableBody');
       if(!tbody)return; loading.style.display='block';errorBox.style.display='none';empty.style.display='none';wrap.style.display='none';
       try{
-        const {data,error}=await supabase.from('money_payout_requests').select('*').eq('status','approved').order('processed_at',{ascending:false}).limit(500);
+        const {data,error}=await supabase.from('money_payout_requests').select('*').in('status',['approved','rejected']).order('processed_at',{ascending:false}).limit(500);
         if(error)throw error;
-        const rows=data||[], ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))], map={};
+        const rows=data||[], approvedRows=rows.filter(r=>r.status==='approved'), ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))], map={};
         if(ids.length){const {data:profiles,error:pe}=await supabase.from('profiles').select('id,nickname').in('id',ids);if(pe)throw pe;(profiles||[]).forEach(p=>map[p.id]=p);}
-        document.getElementById('moneyPayoutHistoryCount').textContent=rows.length.toLocaleString('ru-RU');
-        document.getElementById('moneyPayoutHistoryTotal').textContent=rows.reduce((a,r)=>a+Number(r.amount||0),0).toLocaleString('ru-RU')+' $';
+        document.getElementById('moneyPayoutHistoryCount').textContent=approvedRows.length.toLocaleString('ru-RU');
+        document.getElementById('moneyPayoutHistoryTotal').textContent=approvedRows.reduce((a,r)=>a+Number(r.amount||0),0).toLocaleString('ru-RU')+' $';
         loading.style.display='none'; if(!rows.length){empty.style.display='block';return;}
-        tbody.innerHTML='';rows.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:var(--gold);font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;tbody.appendChild(tr);});
+        tbody.innerHTML='';rows.forEach(r=>{
+          const approved=r.status==='approved', statusLabel=approved?'Одобрено':'Отклонено';
+          const statusColor=approved?'#55b879':'var(--accent)';
+          const tr=document.createElement('tr');
+          tr.innerHTML=`<td><strong style="color:${statusColor}">${statusLabel}</strong></td><td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:${approved?'var(--gold)':'var(--muted)'};font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;
+          tbody.appendChild(tr);
+        });
         wrap.style.display='block';
       }catch(e){loading.style.display='none';errorBox.textContent='Не удалось загрузить историю выплат: '+(e.message||'ошибка');errorBox.style.display='block';}
     }
@@ -1023,16 +1029,16 @@ html.lm-page-leaving body {
       try {
         const { data: rows, error } = await supabase
           .from('payout_requests')
-          .select('id,user_id,nickname,created_at,category,details,screenshot,amount,approved_at,approved_by,approved_by_nick')
-          .eq('status', 'approved')
-          .order('approved_at', { ascending: false, nullsFirst: false })
+          .select('id,user_id,nickname,created_at,category,details,screenshot,amount,status,approved_at,approved_by,approved_by_nick')
+          .in('status', ['approved', 'rejected'])
           .order('created_at', { ascending: false })
           .limit(500);
 
         if (error) throw error;
 
-        const approvedRows = rows || [];
-        const userIds = [...new Set(approvedRows.map(row => row.user_id).filter(Boolean))];
+        const historyRows = rows || [];
+        const approvedRows = historyRows.filter(row => row.status === 'approved');
+        const userIds = [...new Set(historyRows.map(row => row.user_id).filter(Boolean))];
         const profilesById = {};
 
         if (userIds.length) {
@@ -1049,13 +1055,14 @@ html.lm-page-leaving body {
         totalEl.textContent = `${totalPaid.toLocaleString('ru-RU')} $`;
         loading.style.display = 'none';
 
-        if (!approvedRows.length) {
+        if (!historyRows.length) {
           empty.style.display = 'block';
           return;
         }
 
         tbody.innerHTML = '';
-        approvedRows.forEach(row => {
+        historyRows.forEach(row => {
+          const approved = row.status === 'approved';
           const profile = profilesById[row.user_id] || {};
           const memberName = row.nickname || profile.nickname || 'Неизвестный участник';
           const submittedAt = row.created_at
@@ -1075,15 +1082,18 @@ html.lm-page-leaving body {
           }
 
           const amount = Number(row.amount || 0);
-          const approver = row.approved_by_nick || 'Нет данных';
+          const processor = row.approved_by_nick || '—';
+          const statusLabel = approved ? 'Выполнен' : 'Отклонён';
+          const statusColor = approved ? '#55b879' : 'var(--accent)';
           const tr = document.createElement('tr');
           tr.innerHTML = `
+            <td><strong style="color:${statusColor}">${statusLabel}</strong></td>
             <td><strong>${escapeApprovalHtml(memberName)}</strong></td>
             <td style="white-space:nowrap;">${escapeApprovalHtml(submittedAt)}</td>
             <td>${escapeApprovalHtml(contractName)}</td>
             <td>${screenshotLink}</td>
-            <td style="color:var(--gold);font-weight:800;white-space:nowrap;">${amount.toLocaleString('ru-RU')} $</td>
-            <td>${escapeApprovalHtml(approver)}</td>
+            <td style="color:${approved ? 'var(--gold)' : 'var(--muted)'};font-weight:800;white-space:nowrap;">${approved ? amount.toLocaleString('ru-RU') + ' $' : '—'}</td>
+            <td>${escapeApprovalHtml(processor)}</td>
           `;
           tbody.appendChild(tr);
         });
@@ -1092,11 +1102,10 @@ html.lm-page-leaving body {
       } catch (err) {
         console.error('[La Muerte] Ошибка загрузки истории контрактов:', err);
         loading.style.display = 'none';
-        errorBox.textContent = 'Не удалось загрузить историю: ' + (err.message || 'неизвестная ошибка') + '. Сначала выполните SQL-миграцию истории контрактов.';
+        errorBox.textContent = 'Не удалось загрузить историю: ' + (err.message || 'неизвестная ошибка') + '.';
         errorBox.style.display = 'block';
       }
     }
-
     document.getElementById('refreshContractHistoryBtn')?.addEventListener('click', loadContractHistory);
 
     async function processAdminContractRequest(req, action, button) {
@@ -1136,7 +1145,11 @@ html.lm-page-leaving body {
               approved_by: currentAdmin.id,
               approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
             }
-          : { status: newStatus };
+          : {
+              status: newStatus,
+              approved_by: currentAdmin.id,
+              approved_by_nick: currentAdminNick || currentAdmin.email || 'Администратор'
+            };
 
         const { data: changed, error: updateError } = await supabase
           .from('payout_requests')
