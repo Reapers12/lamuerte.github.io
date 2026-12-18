@@ -228,6 +228,20 @@
     .garage-cost-calculator .calc-caption { color:var(--muted); font-size:.72rem; }
     .garage-cost-calculator .calc-values { display:flex; flex-wrap:wrap; gap:.45rem 1rem; align-items:center; font-size:.75rem; }
     .garage-cost-calculator strong { color:var(--green); font-size:.88rem; }
+    /* Калькулятор мастерской — отдельный блок под таблицей, как в кухне */
+    .workshop-cost-calculator {
+      width: 100%;
+      margin: .65rem 0 0;
+      padding: .8rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: rgba(255,255,255,.045);
+    }
+    .workshop-cost-calculator .calc-values { justify-content: flex-end; }
+    @media(max-width:760px) {
+      .workshop-cost-calculator { align-items: flex-start; flex-direction: column; }
+      .workshop-cost-calculator .calc-values { justify-content: flex-start; width:100%; gap:.4rem .8rem; }
+    }
     .garage-material-row.is-complete { opacity:.62; }
     .garage-material-row.is-complete .garage-material-name { text-decoration:line-through; }
     @media(max-width:760px) {
@@ -749,7 +763,7 @@ html.lm-page-leaving body {
     <div id="tablesContainer"></div>
   </div>
 
-<div id="tab-workshop" class="tab-pane"><div class="search-wrapper"><input class="search-input" type="search" placeholder="🔍 Поиск по названию крафта..." oninput="document.querySelectorAll('#tab-workshop [data-work-name]').forEach(el=>el.hidden=!el.dataset.workName.includes(this.value.trim().toLowerCase()))"></div><div class="table-wrapper"><table class="cook-table"><thead><tr><th>Название</th><th>Крафт</th><th>Стоимость крафта</th></tr></thead><tbody><tr data-work-name="п.с.с.и 1 уровня"><td class="name-cell">П.С.С.И 1 уровня</td><td class="craft-cell"><div id="work-craft-0">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="серверная система 1 уровня"><td class="name-cell">Серверная система 1 уровня</td><td class="craft-cell"><div id="work-craft-1">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="шифратор связи 1 уровня"><td class="name-cell">Шифратор связи 1 уровня</td><td class="craft-cell"><div id="work-craft-2">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="турбо декодер"><td class="name-cell">Турбо декодер</td><td class="craft-cell"><div id="work-craft-3">x1 Металлолом, x1 Ржавый механизм</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="программатор эбу"><td class="name-cell">Программатор ЭБУ</td><td class="craft-cell"><div id="work-craft-4">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="куски рыбы"><td class="name-cell">Куски рыбы</td><td class="craft-cell"><div id="work-craft-5">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="почки буйвола"><td class="name-cell">Почки буйвола</td><td class="craft-cell"><div id="work-craft-6">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr></tbody></table></div><div class="mobile-cards"><div class="recipe-card" data-work-name="п.с.с.и 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="турбо декодер"><div class="recipe-card-header"><div class="recipe-card-title">Турбо декодер</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Металлолом, x1 Ржавый механизм</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="программатор эбу"><div class="recipe-card-header"><div class="recipe-card-title">Программатор ЭБУ</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="куски рыбы"><div class="recipe-card-header"><div class="recipe-card-title">Куски рыбы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="почки буйвола"><div class="recipe-card-header"><div class="recipe-card-title">Почки буйвола</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div></div></div>
+<div id="tab-workshop" class="tab-pane"><div class="search-wrapper"><input class="search-input" type="search" placeholder="🔍 Поиск по названию крафта..." oninput="document.querySelectorAll('#tab-workshop [data-work-name]').forEach(el=>el.hidden=!el.dataset.workName.includes(this.value.trim().toLowerCase()))"></div><div class="table-wrapper"><table class="cook-table"><thead><tr><th>Название</th><th>Крафт</th><th>Стоимость крафта</th></tr></thead><tbody><tr data-work-name="п.с.с.и 1 уровня"><td class="name-cell">П.С.С.И 1 уровня</td><td class="craft-cell"><div id="work-craft-0">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="серверная система 1 уровня"><td class="name-cell">Серверная система 1 уровня</td><td class="craft-cell"><div id="work-craft-1">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="шифратор связи 1 уровня"><td class="name-cell">Шифратор связи 1 уровня</td><td class="craft-cell"><div id="work-craft-2">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="турбо декодер"><td class="name-cell">Турбо декодер</td><td class="craft-cell"><div id="work-craft-3">x1 Металлолом, x1 Ржавый механизм</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="программатор эбу"><td class="name-cell">Программатор ЭБУ</td><td class="craft-cell"><div id="work-craft-4">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="куски рыбы"><td class="name-cell">Куски рыбы</td><td class="craft-cell"><div id="work-craft-5">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="почки буйвола"><td class="name-cell">Почки буйвола</td><td class="craft-cell"><div id="work-craft-6">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr><tr data-work-name="мясо лобстера"><td class="name-cell">Мясо лобстера</td><td class="craft-cell"><div id="work-craft-7">x2 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x20 Куски рыбы, x1 Пустой мешок</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr><tr data-work-name="пеллетсы"><td class="name-cell">Пеллетсы</td><td class="craft-cell"><div id="work-craft-8">x4 Пшеница, x2 Кукуруза, x20 Тесто, x20 Креветки</div></td><td style="color:var(--green);font-weight:700">$ 150</td></tr><tr data-work-name="поппер-лягушка"><td class="name-cell">Поппер-лягушка</td><td class="craft-cell"><div id="work-craft-9">x12 Универсальный крючок, x8 Жемчуг, x1 Виброхвост</div></td><td style="color:var(--green);font-weight:700">$ 300</td></tr><tr data-work-name="колеблющаяся блесна"><td class="name-cell">Колеблющаяся блесна</td><td class="craft-cell"><div id="work-craft-10">x12 Сверхпрочный крючок, x1 Рыболовная сеть, x20 Оловянная руда, x1 Кукуруза, x5 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 500</td></tr><tr data-work-name="узкая блесна"><td class="name-cell">Узкая блесна</td><td class="craft-cell"><div id="work-craft-11">x12 Профессиональный крючок, x5 Красный коралл, x300 Флюорокарбоновая леска 0.4, x1 Золотая руда, x1 Старинный Ланч-Бокс</div></td><td style="color:var(--green);font-weight:700">$ 700</td></tr><tr data-work-name="тритон"><td class="name-cell">Тритон</td><td class="craft-cell"><div id="work-craft-12">x6 Морская раковина, x3 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x1 Личинка, x12 Профессиональный крючок, x5 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="свимбэйт"><td class="name-cell">Свимбэйт</td><td class="craft-cell"><div id="work-craft-13">x12 Профессиональный крючок, x10 Жемчуг, x8 Морская раковина, x1 Колеблющаяся блесна, x5 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="вертушка-пуля"><td class="name-cell">Вертушка-пуля</td><td class="craft-cell"><div id="work-craft-14">x1 Узкая блесна, x12 Профессиональный крючок, x8 Красный коралл, x1 Колеблющаяся блесна, x10 Жемчуг, x2 Порошок «TOXIC»</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="промышленные металлы"><td class="name-cell">Промышленные металлы</td><td class="craft-cell"><div id="work-craft-15">x50 Железная руда, x30 Серебряная руда, x10 Медная руда, x2 Оловянная руда</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="обработанная древесина"><td class="name-cell">Обработанная древесина</td><td class="craft-cell"><div id="work-craft-16">x10 Сосновое бревно, x10 Дубовое бревно, x10 Березовое бревно, x10 Кленовое бревно</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="отмычка"><td class="name-cell">Отмычка</td><td class="craft-cell"><div id="work-craft-17">x2 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="мука"><td class="name-cell">Мука</td><td class="craft-cell"><div id="work-craft-18">x2 Пшеница</div></td><td style="color:var(--green);font-weight:700">$ 0</td></tr><tr data-work-name="п.с.с.и 2 уровня"><td class="name-cell">П.С.С.И 2 уровня</td><td class="craft-cell"><div id="work-craft-19">x16 Электронное оборудование 1 уровня, x8 Электронное оборудование 2 уровня, x12 Рация, x32 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="серверная система 2 уровня"><td class="name-cell">Серверная система 2 уровня</td><td class="craft-cell"><div id="work-craft-20">x12 Электронное оборудование 1 уровня, x6 Электронное оборудование 2 уровня, x16 Воздушный фильтр 1 уровня, x8 Воздушный фильтр 2 уровня, x16 Хранилище данных - 16 ТБ, x12 Синий военный маячок</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="шифратор связи 2 уровня"><td class="name-cell">Шифратор связи 2 уровня</td><td class="craft-cell"><div id="work-craft-21">x20 Электронное оборудование 1 уровня, x10 Электронное оборудование 2 уровня, x12 Зелёный военный маячок, x80 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="термитная установка"><td class="name-cell">Термитная установка</td><td class="craft-cell"><div id="work-craft-22">x1 Коробка с фейерверками 4, x1 Красный военный маячок, x2 Медный провод, x2 Пластик, x2 Бракованная батарейка, x1 Зажигалка</div></td><td style="color:var(--green);font-weight:700">$ 250</td></tr><tr data-work-name="глушилка gps сигнала"><td class="name-cell">Глушилка GPS сигнала</td><td class="craft-cell"><div id="work-craft-23">x1 Синий военный маячок, x2 Зелёный военный маячок, x3 Красный военный маячок, x1 Рация</div></td><td style="color:var(--green);font-weight:700">$ 500</td></tr><tr data-work-name="радар-детектор"><td class="name-cell">Радар-детектор</td><td class="craft-cell"><div id="work-craft-24">x1 Dragy, x2 Рация, x3 Синий военный маячок, x3 Зелёный военный маячок, x3 Красный военный маячок, x1 Электронное оборудование 2 уровня</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="базовый подсак"><td class="name-cell">Базовый подсак</td><td class="craft-cell"><div id="work-craft-25">x15 Рыболовная сеть, x3 Веревка, x1 Кирка, x1 Моно поводок, x5 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 2 500</td></tr><tr data-work-name="усиленный подсак"><td class="name-cell">Усиленный подсак</td><td class="craft-cell"><div id="work-craft-26">x26 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x8 Красный коралл, x8 Металлолом, x1 Базовый подсак, x1 Моно поводок Pro</div></td><td style="color:var(--green);font-weight:700">$ 5 000</td></tr><tr data-work-name="сверхпрочный подсак"><td class="name-cell">Сверхпрочный подсак</td><td class="craft-cell"><div id="work-craft-27">x36 Морская раковина, x40 Жемчуг, x1 Усиленный подсак, x300 Плетёный шнур 0.3, x1 Флюорокарбоновый Pro, x25 Пластик, x5 Порошок «TOXIC»</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="профессиональный подсак"><td class="name-cell">Профессиональный подсак</td><td class="craft-cell"><div id="work-craft-28">x45 Красный коралл, x50 Морская раковина, x30 Рыболовная сеть, x1 Сверхпрочный подсак, x8 Порошок «TOXIC», x20 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 15 000</td></tr><tr data-work-name="кусачки"><td class="name-cell">Кусачки</td><td class="craft-cell"><div id="work-craft-29">x1 Ржавый механизм, x2 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="п.с.с.и 3 уровня"><td class="name-cell">П.С.С.И 3 уровня</td><td class="craft-cell"><div id="work-craft-30">x32 Электронное оборудование 1 уровня, x16 Электронное оборудование 2 уровня, x8 Электронное оборудование 3 уровня, x24 Рация, x64 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="серверная система 3 уровня"><td class="name-cell">Серверная система 3 уровня</td><td class="craft-cell"><div id="work-craft-31">x24 Электронное оборудование 1 уровня, x12 Электронное оборудование 2 уровня, x6 Электронное оборудование 3 уровня, x32 Воздушный фильтр 1 уровня, x16 Воздушный фильтр 2 уровня, x8 Воздушный фильтр 3 уровня, x32 Хранилище данных - 16 ТБ, x24 Синий военный маячок</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="шифратор связи 3 уровня"><td class="name-cell">Шифратор связи 3 уровня</td><td class="craft-cell"><div id="work-craft-32">x40 Электронное оборудование 1 уровня, x20 Электронное оборудование 2 уровня, x10 Электронное оборудование 3 уровня, x24 Зелёный военный маячок, x160 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="сталь"><td class="name-cell">Сталь</td><td class="craft-cell"><div id="work-craft-33">x190 Марганцевая руда, x145 Кремниевая руда, x70 Хромовая руда, x20 Никелевая руда</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="стальная кирка"><td class="name-cell">Стальная кирка</td><td class="craft-cell"><div id="work-craft-34">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальной топор"><td class="name-cell">Стальной топор</td><td class="craft-cell"><div id="work-craft-35">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальной нож грибника"><td class="name-cell">Стальной нож грибника</td><td class="craft-cell"><div id="work-craft-36">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальная лейка фермера"><td class="name-cell">Стальная лейка фермера</td><td class="craft-cell"><div id="work-craft-37">x10 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="набор опытного взломщика"><td class="name-cell">Набор опытного взломщика</td><td class="craft-cell"><div id="work-craft-38">x3 Набор инструментов, x3 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="рецепт &quot;шамана&quot;"><td class="name-cell">Рецепт &quot;Шамана&quot;</td><td class="craft-cell"><div id="work-craft-39">x10 Кусочек рецепта &quot;Шамана&quot;</div></td><td style="color:var(--green);font-weight:700">$ 5 000</td></tr></tbody></table></div><div class="mobile-cards"><div class="recipe-card" data-work-name="п.с.с.и 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="турбо декодер"><div class="recipe-card-header"><div class="recipe-card-title">Турбо декодер</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Металлолом, x1 Ржавый механизм</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="программатор эбу"><div class="recipe-card-header"><div class="recipe-card-title">Программатор ЭБУ</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="куски рыбы"><div class="recipe-card-header"><div class="recipe-card-title">Куски рыбы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="почки буйвола"><div class="recipe-card-header"><div class="recipe-card-title">Почки буйвола</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div><div class="recipe-card" data-work-name="мясо лобстера"><div class="recipe-card-header"><div class="recipe-card-title">Мясо лобстера</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x20 Куски рыбы, x1 Пустой мешок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div><div class="recipe-card" data-work-name="пеллетсы"><div class="recipe-card-header"><div class="recipe-card-title">Пеллетсы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x4 Пшеница, x2 Кукуруза, x20 Тесто, x20 Креветки</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 150</strong></div></div><div class="recipe-card" data-work-name="поппер-лягушка"><div class="recipe-card-header"><div class="recipe-card-title">Поппер-лягушка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Универсальный крючок, x8 Жемчуг, x1 Виброхвост</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 300</strong></div></div><div class="recipe-card" data-work-name="колеблющаяся блесна"><div class="recipe-card-header"><div class="recipe-card-title">Колеблющаяся блесна</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Сверхпрочный крючок, x1 Рыболовная сеть, x20 Оловянная руда, x1 Кукуруза, x5 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 500</strong></div></div><div class="recipe-card" data-work-name="узкая блесна"><div class="recipe-card-header"><div class="recipe-card-title">Узкая блесна</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Профессиональный крючок, x5 Красный коралл, x300 Флюорокарбоновая леска 0.4, x1 Золотая руда, x1 Старинный Ланч-Бокс</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 700</strong></div></div><div class="recipe-card" data-work-name="тритон"><div class="recipe-card-header"><div class="recipe-card-title">Тритон</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Морская раковина, x3 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x1 Личинка, x12 Профессиональный крючок, x5 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="свимбэйт"><div class="recipe-card-header"><div class="recipe-card-title">Свимбэйт</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Профессиональный крючок, x10 Жемчуг, x8 Морская раковина, x1 Колеблющаяся блесна, x5 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="вертушка-пуля"><div class="recipe-card-header"><div class="recipe-card-title">Вертушка-пуля</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Узкая блесна, x12 Профессиональный крючок, x8 Красный коралл, x1 Колеблющаяся блесна, x10 Жемчуг, x2 Порошок «TOXIC»</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="промышленные металлы"><div class="recipe-card-header"><div class="recipe-card-title">Промышленные металлы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x50 Железная руда, x30 Серебряная руда, x10 Медная руда, x2 Оловянная руда</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="обработанная древесина"><div class="recipe-card-header"><div class="recipe-card-title">Обработанная древесина</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Сосновое бревно, x10 Дубовое бревно, x10 Березовое бревно, x10 Кленовое бревно</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="отмычка"><div class="recipe-card-header"><div class="recipe-card-title">Отмычка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="мука"><div class="recipe-card-header"><div class="recipe-card-title">Мука</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Пшеница</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 0</strong></div></div><div class="recipe-card" data-work-name="п.с.с.и 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x16 Электронное оборудование 1 уровня, x8 Электронное оборудование 2 уровня, x12 Рация, x32 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Электронное оборудование 1 уровня, x6 Электронное оборудование 2 уровня, x16 Воздушный фильтр 1 уровня, x8 Воздушный фильтр 2 уровня, x16 Хранилище данных - 16 ТБ, x12 Синий военный маячок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x20 Электронное оборудование 1 уровня, x10 Электронное оборудование 2 уровня, x12 Зелёный военный маячок, x80 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="термитная установка"><div class="recipe-card-header"><div class="recipe-card-title">Термитная установка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Коробка с фейерверками 4, x1 Красный военный маячок, x2 Медный провод, x2 Пластик, x2 Бракованная батарейка, x1 Зажигалка</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 250</strong></div></div><div class="recipe-card" data-work-name="глушилка gps сигнала"><div class="recipe-card-header"><div class="recipe-card-title">Глушилка GPS сигнала</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Синий военный маячок, x2 Зелёный военный маячок, x3 Красный военный маячок, x1 Рация</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 500</strong></div></div><div class="recipe-card" data-work-name="радар-детектор"><div class="recipe-card-header"><div class="recipe-card-title">Радар-детектор</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Dragy, x2 Рация, x3 Синий военный маячок, x3 Зелёный военный маячок, x3 Красный военный маячок, x1 Электронное оборудование 2 уровня</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="базовый подсак"><div class="recipe-card-header"><div class="recipe-card-title">Базовый подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x15 Рыболовная сеть, x3 Веревка, x1 Кирка, x1 Моно поводок, x5 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 500</strong></div></div><div class="recipe-card" data-work-name="усиленный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Усиленный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x26 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x8 Красный коралл, x8 Металлолом, x1 Базовый подсак, x1 Моно поводок Pro</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 5 000</strong></div></div><div class="recipe-card" data-work-name="сверхпрочный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Сверхпрочный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x36 Морская раковина, x40 Жемчуг, x1 Усиленный подсак, x300 Плетёный шнур 0.3, x1 Флюорокарбоновый Pro, x25 Пластик, x5 Порошок «TOXIC»</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="профессиональный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Профессиональный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x45 Красный коралл, x50 Морская раковина, x30 Рыболовная сеть, x1 Сверхпрочный подсак, x8 Порошок «TOXIC», x20 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 15 000</strong></div></div><div class="recipe-card" data-work-name="кусачки"><div class="recipe-card-header"><div class="recipe-card-title">Кусачки</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Ржавый механизм, x2 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="п.с.с.и 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x32 Электронное оборудование 1 уровня, x16 Электронное оборудование 2 уровня, x8 Электронное оборудование 3 уровня, x24 Рация, x64 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x24 Электронное оборудование 1 уровня, x12 Электронное оборудование 2 уровня, x6 Электронное оборудование 3 уровня, x32 Воздушный фильтр 1 уровня, x16 Воздушный фильтр 2 уровня, x8 Воздушный фильтр 3 уровня, x32 Хранилище данных - 16 ТБ, x24 Синий военный маячок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x40 Электронное оборудование 1 уровня, x20 Электронное оборудование 2 уровня, x10 Электронное оборудование 3 уровня, x24 Зелёный военный маячок, x160 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="сталь"><div class="recipe-card-header"><div class="recipe-card-title">Сталь</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x190 Марганцевая руда, x145 Кремниевая руда, x70 Хромовая руда, x20 Никелевая руда</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="стальная кирка"><div class="recipe-card-header"><div class="recipe-card-title">Стальная кирка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальной топор"><div class="recipe-card-header"><div class="recipe-card-title">Стальной топор</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальной нож грибника"><div class="recipe-card-header"><div class="recipe-card-title">Стальной нож грибника</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальная лейка фермера"><div class="recipe-card-header"><div class="recipe-card-title">Стальная лейка фермера</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="набор опытного взломщика"><div class="recipe-card-header"><div class="recipe-card-title">Набор опытного взломщика</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x3 Набор инструментов, x3 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="рецепт &quot;шамана&quot;"><div class="recipe-card-header"><div class="recipe-card-title">Рецепт &quot;Шамана&quot;</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Кусочек рецепта &quot;Шамана&quot;</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 5 000</strong></div></div></div></div>
   <div id="tab-upgrades" class="tab-pane">
     <section class="block">
       <div class="section-divider"><span>🏠 Дом и Яхта</span></div>
@@ -761,33 +775,36 @@ html.lm-page-leaving body {
         </div>
         <div class="accordion-content lm-fast-panel">
 <div id="kitchen-upgrades" class="garage-house-content">
-<div class="garage-features-panel">Уровень 1 — базовый: 50 КГ + 60 слотов; готовка 85%.</div>
+<div class="garage-features-panel">
+  <div class="garage-features-title">Уровень 1</div>
+  <ul><li>Холодильник: 50 кг, вместимость — 60 слотов</li><li>Готовка блюд возможна только до 85%</li></ul>
+</div>
 <div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>2-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="2"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 150 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 1 уровня"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 1 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
-</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul><div>Время улучшения: 4 часа</div></div></div></div></div>
+</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 70 кг, вместимость — 72 слота</li><li>Готовка блюд возможна только до 88%</li></ul><div>Время улучшения: 4 часа</div></div></div></div></div>
 <div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>3-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="3"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 400 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 1 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 1 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 2 уровня"></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 2 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
-</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
+</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 80 кг, вместимость — 84 слота</li><li>Доступна мульти-готовка блюд</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
 <div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>4-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="4"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 900 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 2 уровня"></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 2 уровня"></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 3 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>12 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
-</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul><div>Время улучшения: 12 часов</div></div></div></div></div>
+</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 90 кг, вместимость — 96 слотов</li><li>Готовка блюд возможна только до 96%</li></ul><div>Время улучшения: 12 часов</div></div></div></div></div>
 <div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>5-й уровень кухни</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-kitchen-level="5"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Улучшение кухни: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 1 100 000</strong></div><div class="garage-material-list">
 <div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Генератор 2 уровня"></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Генератор 2 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Электронное оборудование 3 уровня"></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Электронное оборудование 3 уровня"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Промышленные металлы"></label><div class="garage-needed">Нужно <b>20 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Промышленные металлы"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
 <div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input class="garage-bought-input" type="number" min="0" step="1" value="0" aria-label="Куплено: Обработанная древесина"></label><div class="garage-needed">Нужно <b>12 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input type="number" min="0" step="1" placeholder="Цена/шт" aria-label="Цена: Обработанная древесина"></label><div class="garage-stepper"><button type="button" onclick="changeGarageBought(this,-1)">−</button><button type="button" onclick="changeGarageBought(this,1)">＋</button></div></div>
-</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
+</div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 100 кг, вместимость — 108 слотов</li><li>Продукты в холодильнике не портятся</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
 </div>
         </div>
       </div>
@@ -833,7 +850,7 @@ html.lm-page-leaving body {
           <div class="header-left"><span class="icon">⛵</span><span>Кухня Яхты</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel"><div id="yacht-kitchen" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>50 КГ + 60 слотов</li><li>Готовка 85%</li></ul><div>Время улучшения: 2 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 250 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>70 КГ + 72 слота</li><li>Готовка 88%</li></ul><div>Время улучшения: 4 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 3-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="3"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>80 КГ + 84 слота</li><li>Мульти-готовка</li></ul><div>Время улучшения: 8 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 4-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="4"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 700 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>90 КГ + 96 слотов</li><li>Готовка 96%</li></ul><div>Время улучшения: 12 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 5-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="5"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 900 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>10 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>100 КГ + 108 слотов</li><li>Продукты не портятся</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
+        <div class="accordion-content lm-fast-panel"><div id="yacht-kitchen" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 50 кг, вместимость — 60 слотов</li><li>Готовка блюд возможна только до 85%</li></ul><div>Время улучшения: 2 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 250 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 70 кг, вместимость — 72 слота</li><li>Готовка блюд возможна только до 88%</li></ul><div>Время улучшения: 4 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 3-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="3"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 3</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 80 кг, вместимость — 84 слота</li><li>Доступна мульти-готовка блюд</li></ul><div>Время улучшения: 8 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 4-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="4"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 4</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 700 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>4 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>6 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 90 кг, вместимость — 96 слотов</li><li>Готовка блюд возможна только до 96%</li></ul><div>Время улучшения: 12 часов</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">🍳</span><span>Кухня Яхты: 5-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="5"><div class="garage-build-heading"><div class="garage-build-icon">🍳</div><div class="garage-build-title">Кухня Яхты: Уровень 5</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 900 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">⚙️</div><div class="garage-material-name">Генератор 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Генератор 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Генератор 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>10 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>8 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Холодильник: 100 кг, вместимость — 108 слотов</li><li>Продукты в холодильнике не портятся</li></ul><div>Время улучшения: 16 часов</div></div></div></div></div>
         </div>
       </div>
 
@@ -851,7 +868,7 @@ html.lm-page-leaving body {
           <div class="header-left"><span class="icon">⚓</span><span>Марина Яхты</span></div>
           <span class="arrow">▼</span>
         </div>
-        <div class="accordion-content lm-fast-panel"><div id="yacht-marina" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">⚓</span><span>Марина Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">⚓</div><div class="garage-build-title">Марина Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 300 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🔩</div><div class="garage-material-name">Сталь</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Сталь" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Сталь" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Даёт вызвать личный водный транспорт</li></ul><div>Время улучшения: 4 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">⚓</span><span>Марина Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">⚓</div><div class="garage-build-title">Марина Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🔩</div><div class="garage-material-name">Сталь</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Сталь" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Сталь" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Даёт вызвать личный вертолёт</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
+        <div class="accordion-content lm-fast-panel"><div id="yacht-marina" class="garage-house-content"><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">⚓</span><span>Марина Яхты: 1-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="1"><div class="garage-build-heading"><div class="garage-build-icon">⚓</div><div class="garage-build-title">Марина Яхты: Уровень 1</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 300 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 1 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🔩</div><div class="garage-material-name">Сталь</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Сталь" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Сталь" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>5 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Появляется возможность вызвать личный водный транспорт</li></ul><div>Время улучшения: 4 часа</div></div></div></div><div class="accordion garage-level-accordion"><div class="accordion-header" onclick="toggleAccordion(this)"><div class="header-left"><span class="icon">⚓</span><span>Марина Яхты: 2-й уровень</span></div><span class="arrow">▼</span></div><div class="accordion-content lm-fast-panel garage-level-content"><div class="garage-build-card" data-yacht-level="2"><div class="garage-build-heading"><div class="garage-build-icon">⚓</div><div class="garage-build-title">Марина Яхты: Уровень 2</div><span class="garage-build-quantity">1 шт</span><strong class="garage-build-price">$ 500 000</strong></div><div class="garage-material-list"><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>3 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🖥️</div><div class="garage-material-name">Электронное оборудование 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 2 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>2 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🧱</div><div class="garage-material-name">Строительные материалы 3 уровня</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🔩</div><div class="garage-material-name">Сталь</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Сталь" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>1 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Сталь" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪨</div><div class="garage-material-name">Промышленные металлы</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div><div class="garage-material-row"><div class="garage-material-icon">🪵</div><div class="garage-material-name">Обработанная древесина</div><label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label><div class="garage-needed">Нужно <b>7 шт</b></div><label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label><div class="garage-stepper"><button onclick="changeGarageBought(this,-1)" type="button">−</button><button onclick="changeGarageBought(this,1)" type="button">＋</button></div></div></div></div><div class="garage-features-panel"><div class="garage-features-title">Особенности</div><ul><li>Появляется возможность вызвать личный вертолёт</li></ul><div>Время улучшения: 8 часов</div></div></div></div></div>
         </div>
       </div>
     </section>
@@ -864,7 +881,7 @@ html.lm-page-leaving body {
       <!-- Тип дома: гараж на 2 места -->
       <div class="accordion garage-house-accordion">
         <div class="accordion-header" onclick="toggleAccordion(this)">
-          <div class="header-left"><span class="icon">🚗</span><span>2 Гаражный дом</span></div>
+          <div class="header-left"><span class="icon">🚗</span><span>2-х Гаражный дом</span></div>
           <span class="arrow">▼</span>
         </div>
         <div class="accordion-content garage-house-content">
@@ -872,7 +889,7 @@ html.lm-page-leaving body {
           <!-- Второй уровень гаража -->
           <div class="accordion garage-level-accordion">
             <div class="accordion-header" onclick="toggleAccordion(this)">
-              <div class="header-left"><span class="icon">🏠</span><span>2ой уровень гаража</span></div>
+              <div class="header-left"><span class="icon">🏠</span><span>2-й уровень гаража</span></div>
               <span class="arrow">▼</span>
             </div>
             <div class="accordion-content garage-level-content">
@@ -924,7 +941,7 @@ html.lm-page-leaving body {
           <!-- Третий уровень гаража -->
           <div class="accordion garage-level-accordion">
             <div class="accordion-header" onclick="toggleAccordion(this)">
-              <div class="header-left"><span class="icon">🏠</span><span>3й уровень гаража</span></div>
+              <div class="header-left"><span class="icon">🏠</span><span>3-й уровень гаража</span></div>
               <span class="arrow">▼</span>
             </div>
             <div class="accordion-content garage-level-content">
@@ -976,7 +993,7 @@ html.lm-page-leaving body {
       </div>
 <div class="accordion garage-house-accordion">
 <div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🚗</span><span>4 Гаражный дом</span></div>
+<div class="header-left"><span class="icon">🚗</span><span>4-х Гаражный дом</span></div>
 <span class="arrow">▼</span>
 </div>
 <div class="accordion-content garage-house-content lm-fast-panel"><div class="accordion garage-level-accordion">
@@ -1580,17 +1597,16 @@ html.lm-page-leaving body {
               <div class="accordion-content">
                 <div class="table-wrapper">
                   <table class="upgrade-table">
-                    <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+                    <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th></tr></thead>
                     <tbody>
                       <tr>
                         <td class="level-cell">1 Уровень</td>
                         <td class="cost-cell"><span class="price">150.000$</span>Строительные материалы 1 ур. — 12 шт<br>Строительное оборудование 1 ур. — 8 шт</td>
-                        <td class="features-cell"><ul><li>Улучшение мастерской до 1 уровня</li></ul></td>
-                        <td class="time-cell">6 часов</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
+                <div class="garage-features-panel workshop-feature-panel"><div class="garage-features-title">Особенности</div><ul><li>Улучшение мастерской до 1 уровня</li></ul><div>Время улучшения: 6 часов</div></div>
               </div>
             </div>
       
@@ -1602,17 +1618,16 @@ html.lm-page-leaving body {
               <div class="accordion-content">
                 <div class="table-wrapper">
                   <table class="upgrade-table">
-                    <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+                    <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th></tr></thead>
                     <tbody>
                       <tr>
                         <td class="level-cell">2 Уровень</td>
                         <td class="cost-cell"><span class="price">450.000$</span>Строительные материалы 1 ур. — 24 шт<br>Строительные материалы 2 ур. — 12 шт<br>Строительное оборудование 1 ур. — 16 шт<br>Строительное оборудование 2 ур. — 8 шт</td>
-                        <td class="features-cell"><ul><li>Улучшение мастерской до 2 уровня</li></ul></td>
-                        <td class="time-cell">12 часов</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
+                <div class="garage-features-panel workshop-feature-panel"><div class="garage-features-title">Особенности</div><ul><li>Улучшение мастерской до 2 уровня</li></ul><div>Время улучшения: 12 часов</div></div>
               </div>
             </div>
       
@@ -1624,17 +1639,16 @@ html.lm-page-leaving body {
               <div class="accordion-content">
                 <div class="table-wrapper">
                   <table class="upgrade-table">
-                    <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th><th>Особенности</th><th>Время улучшения</th></tr></thead>
+                    <thead><tr><th>Уровень</th><th>Что нужно для улучшения</th></tr></thead>
                     <tbody>
                       <tr>
                         <td class="level-cell">3 Уровень</td>
                         <td class="cost-cell"><span class="price">1.350.000$</span>Строительные материалы 1 ур. — 48 шт<br>Строительные материалы 2 ур. — 24 шт<br>Строительные материалы 3 ур. — 12 шт<br>Строительное оборудование 1 ур. — 32 шт<br>Строительное оборудование 2 ур. — 16 шт<br>Строительное оборудование 3 ур. — 8 шт</td>
-                        <td class="features-cell"><ul><li>Улучшение мастерской до 3 уровня</li></ul></td>
-                        <td class="time-cell">24 часа</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
+                <div class="garage-features-panel workshop-feature-panel"><div class="garage-features-title">Особенности</div><ul><li>Улучшение мастерской до 3 уровня</li></ul><div>Время улучшения: 24 часа</div></div>
               </div>
             </div>
           </section>
@@ -1666,7 +1680,7 @@ html.lm-page-leaving body {
           <label>минуты</label>
         </div>
       </div>
-      <label class="adjust-toggle">
+      <label class="adjust-toggle" id="adjustCooldownOption">
         <div class="adjust-toggle-text">
           <h4>Я ускорил прямо сейчас</h4>
           <p>Кулдаун ускорения пойдёт с этой минуты</p>
@@ -1705,7 +1719,7 @@ html.lm-page-leaving body {
           <div class="timer-dish-img" id="timerDishImg">🍲</div>
           <div>
             <div class="timer-dish-name" id="timerDishName">Название</div>
-            <div class="timer-dish-sub" id="timerDishSub">Кухня 1 ур.</div>
+            <div class="timer-dish-sub" id="timerDishSub" hidden></div>
           </div>
         </div>
         <div class="timer-status-badge" id="timerStatus">Активен</div>
@@ -1756,6 +1770,8 @@ html.lm-page-leaving body {
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    let timerStateReady = false;
+
     // === ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===
     document.getElementById('themeToggle')?.addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
@@ -1769,6 +1785,8 @@ html.lm-page-leaving body {
       document.getElementById(tabId).classList.add('active');
       if (btn) btn.classList.add('active');
       localStorage.setItem('activeTableTab', tabId);
+      if (timerStateReady) setActiveTimerType(tabId === 'tab-workshop' ? 'workshop' : 'cooking', true);
+      if (typeof window.syncTimerWidgetTabVisibility === 'function') window.syncTimerWidgetTabVisibility();
     };
 
     // === СОХРАНЕНИЕ ОТКРЫТЫХ АККОРДЕОНОВ ===
@@ -1829,18 +1847,22 @@ html.lm-page-leaving body {
     };
 
     window.restoreAccordions = function() {
-      const closedAccordions = JSON.parse(localStorage.getItem('lm_closed_accordions') || '[]');
+      // При каждом входе все обычные разделы начинаются свёрнутыми.
+      // Ранее сохранённое состояние открытых разделов не восстанавливаем.
+      const closedAccordions = [];
       document.querySelectorAll('.accordion-header').forEach(header => {
+        header.classList.remove('active');
+        const content = header.nextElementSibling;
+        if (content && content.classList.contains('accordion-content')) {
+          content.classList.remove('open');
+          content.style.height = '0px';
+        }
         const titleText = header.innerText.trim();
-        if (!closedAccordions.includes(titleText)) {
-          header.classList.add('active');
-          const content = header.nextElementSibling;
-          if (content) {
-            content.classList.add('open');
-            content.style.height = 'auto';
-          }
+        if (titleText && !closedAccordions.includes(titleText)) {
+          closedAccordions.push(titleText);
         }
       });
+      localStorage.setItem('lm_closed_accordions', JSON.stringify(closedAccordions));
     };
 
     // === ВОССТАНОВЛЕНИЕ ВКЛАДКИ ===
@@ -2249,6 +2271,45 @@ html.lm-page-leaving body {
     }
     // Персональная синхронизация: id строки = UUID текущего Supabase-пользователя.
     // Один аккаунт видит один таймер на телефоне и компьютере; разные аккаунты изолированы.
+    // Независимое состояние двух таймеров: отдельное хранилище и interval для каждого типа.
+    const TIMER_TYPES = ['cooking', 'workshop'];
+    let timerStorageKeys = {
+      cooking: 'lm_active_timer_guest_cooking',
+      workshop: 'lm_active_timer_guest_workshop'
+    };
+    let timersByType = { cooking: null, workshop: null };
+    let timerIntervals = { cooking: null, workshop: null };
+    let activeTimerType = 'cooking';
+
+    function timerTypeOf(timer) {
+      return timer?.timerType === 'workshop' ? 'workshop' : 'cooking';
+    }
+
+    function persistActiveTimer() {
+      if (!currentTimer) return;
+      const type = timerTypeOf(currentTimer);
+      timersByType[type] = currentTimer;
+      localStorage.setItem(timerStorageKeys[type], JSON.stringify(currentTimer));
+    }
+
+    function setActiveTimerType(type, force = false) {
+      const nextType = type === 'workshop' ? 'workshop' : 'cooking';
+      if (!force && activeTimerType === nextType) return;
+      activeTimerType = nextType;
+      window.restoreTimerWidgetSize?.();
+      currentTimer = timersByType[nextType] || null;
+      timerInterval = timerIntervals[nextType] || null;
+      const widget = document.getElementById('timerWidget');
+      if (!currentTimer) {
+        widget?.classList.remove('active');
+        updateSpeedupStatsUI();
+        updateSpeedupCooldownUI();
+        return;
+      }
+      if (currentTimer.endTime <= Date.now()) showFinishedState(currentTimer.name);
+      else restoreTimerUI(currentTimer);
+    }
+
     let TIMER_ROW_ID = null;
     let COOLDOWN_ROW_ID = null;
     let ACTIVE_TIMER_STORAGE_KEY = 'lm_active_timer_guest';
@@ -2273,6 +2334,15 @@ html.lm-page-leaving body {
         TIMER_ROW_ID = userId;
         COOLDOWN_ROW_ID = userId;
         ACTIVE_TIMER_STORAGE_KEY = `lm_active_timer_${userId}`;
+        timerStorageKeys = {
+          cooking: `lm_active_timer_${userId}_cooking`,
+          workshop: `lm_active_timer_${userId}_workshop`
+        };
+        // Старые одиночные ключи больше не используются новой системой.
+        // Их нельзя мигрировать повторно: там может лежать уже отменённый таймер.
+        for (const obsoleteKey of new Set([ACTIVE_TIMER_STORAGE_KEY, 'lm_active_timer_guest'])) {
+          localStorage.removeItem(obsoleteKey);
+        }
         COOLDOWN_STORAGE_KEY = `lm_speedup_cooldown_until_${userId}`;
         speedupCooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
         syncDiag('Персональная синхронизация включена для пользователя ' + userId + '.');
@@ -2367,73 +2437,167 @@ html.lm-page-leaving body {
       }
     }
 
+    // Последовательная очередь облачных операций для каждого типа таймера.
+    // Это не позволяет запоздавшему upsert восстановить отменённый таймер.
+    const timerCloudQueues = { cooking: Promise.resolve(), workshop: Promise.resolve() };
+    function enqueueTimerCloudOperation(type, operation) {
+      const key = type === 'workshop' ? 'workshop' : 'cooking';
+      const next = timerCloudQueues[key].catch(() => {}).then(operation);
+      timerCloudQueues[key] = next.catch(error => {
+        console.error('[TIMER SYNC] Ошибка очереди ' + key + ':', error);
+      });
+      return next;
+    }
+
     async function pushTimerToCloud(timer) {
-      if (!supabaseClient || !TIMER_ROW_ID) { syncDiag('Облачная запись пропущена: нет авторизованного пользователя. Локальный таймер продолжает работать.'); return; }
-      syncDiag('Отправляю таймер «' + timer.name + '» в Supabase…');
-      try {
-        const { error } = await supabaseClient.from('site_timer_sync').upsert({
-          id: TIMER_ROW_ID,
-          name: timer.name,
-          duration: timer.duration,
-          end_time: new Date(timer.endTime).toISOString(),
-          start_time: new Date(timer.startTime).toISOString(),
-          speedup_count: Number(timer.speedupCount || 0),
-          speedup_saved_ms: Number(timer.speedupSavedMs || 0),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'id' });
-        if (error) { console.error('Ошибка записи таймера в Supabase:', error); syncDiag('ОШИБКА ЗАПИСИ: ' + error.message); }
-        else { syncDiag('Таймер «' + timer.name + '» успешно записан в облако.'); await scheduleCookingReminder(timer); }
-      } catch (e) { console.error('pushTimerToCloud failed', e); syncDiag('ОШИБКА ОТПРАВКИ: ' + (e.message || String(e))); }
+      const timerType = timerTypeOf(timer);
+      return enqueueTimerCloudOperation(timerType, async () => {
+        if (!supabaseClient || !TIMER_ROW_ID) {
+          syncDiag('Облачная запись пропущена: нет авторизованного пользователя. Локальный таймер продолжает работать.');
+          return;
+        }
+        syncDiag('Отправляю таймер «' + timer.name + '» в Supabase…');
+        try {
+          const { error } = await supabaseClient.from('site_timer_sync_v2').upsert({
+            user_id: TIMER_ROW_ID,
+            timer_type: timerType,
+            name: timer.name,
+            duration: timer.duration,
+            end_time: new Date(timer.endTime).toISOString(),
+            start_time: new Date(timer.startTime).toISOString(),
+            speedup_count: Number(timer.speedupCount || 0),
+            speedup_saved_ms: Number(timer.speedupSavedMs || 0),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id,timer_type' });
+          if (error) {
+            console.error('Ошибка записи таймера в Supabase:', error);
+            syncDiag('ОШИБКА ЗАПИСИ: ' + error.message);
+            throw error;
+          }
+          syncDiag('Таймер «' + timer.name + '» успешно записан в облако.');
+          await scheduleCookingReminder(timer);
+        } catch (e) {
+          console.error('pushTimerToCloud failed', e);
+          syncDiag('ОШИБКА ОТПРАВКИ: ' + (e.message || String(e)));
+          throw e;
+        }
+      });
     }
 
     async function scheduleCookingReminder(timer) {
       const userId = TIMER_ROW_ID;
       if (!supabaseClient || !userId || !timer || timer.endTime <= Date.now()) return;
-      const key = `cooking-${timer.startTime}-${timer.endTime}`;
+      const isWorkshop = timerTypeOf(timer) === 'workshop';
+      const prefix = isWorkshop ? 'workshop-' : 'cooking-';
+      const key = `${prefix}${timer.startTime}-${timer.endTime}`;
+      const soonKey = `${key}-soon`;
+      const reminders = [
+        { dedupe_key: key,
+          category: isWorkshop ? 'workshop_ready' : 'cooking_ready',
+          title: isWorkshop ? '🛠️ LA MUERTE — крафт готов!' : '🍲 LA MUERTE — блюдо готово!',
+          body: isWorkshop ? `Крафт «${timer.name}» завершён. Можно забирать!` : `Блюдо «${timer.name}» приготовлено. Можно забирать!`,
+          send_at: new Date(timer.endTime).toISOString() },
+        { dedupe_key: soonKey,
+          category: 'timer_soon',
+          title: isWorkshop ? '🛠️ LA MUERTE — крафт скоро завершится' : '🍲 LA MUERTE — готовка скоро завершится',
+          body: isWorkshop ? `До завершения крафта «${timer.name}» осталось не более 5 минут.` : `До завершения приготовления «${timer.name}» осталось не более 5 минут.`,
+          send_at: new Date(Math.max(Date.now(), timer.endTime - 300000)).toISOString() }
+      ];
       try {
-        const { data, error } = await supabaseClient.from('push_reminders')
-          .select('id').eq('user_id', userId).eq('dedupe_key', key).maybeSingle();
-        if (error) throw error;
+        // Keep both current reminders, including already sent rows; remove only obsolete pending rows.
         const cleanup = await supabaseClient.from('push_reminders').delete()
-          .eq('user_id', userId).eq('category', 'cooking_ready').eq('sent', false).neq('dedupe_key', key);
+          .eq('user_id', userId).eq('sent', false)
+          .like('dedupe_key', prefix + '%').neq('dedupe_key', key).neq('dedupe_key', soonKey);
         if (cleanup.error) throw cleanup.error;
-        if (data) return;
-        const result = await supabaseClient.from('push_reminders').insert({
-          user_id: userId, category: 'cooking_ready', dedupe_key: key, sent: false,
-          title: '🍲 LA MUERTE — готовка скоро завершится',
-          body: `До завершения приготовления «${timer.name}» осталось не более 5 минут.`,
-          send_at: new Date(Math.max(Date.now(), timer.endTime - 300000)).toISOString()
-        });
-        if (result.error && result.error.code !== '23505') throw result.error;
-        console.info('[PUSH] Cooking reminder scheduled', key);
+        for (const reminder of reminders) {
+          const { data, error } = await supabaseClient.from('push_reminders')
+            .select('id').eq('user_id', userId).eq('dedupe_key', reminder.dedupe_key).maybeSingle();
+          if (error) throw error;
+          if (data) continue;
+          const result = await supabaseClient.from('push_reminders').insert({
+            user_id: userId, sent: false, ...reminder
+          });
+          if (result.error && result.error.code !== '23505') throw result.error;
+          console.info('[PUSH] Cooking reminder scheduled', reminder.dedupe_key);
+        }
       } catch (error) { console.error('[PUSH] Cooking reminder failed', error); syncDiag('Ошибка напоминания: ' + error.message); }
     }
 
-    async function clearTimerFromCloud() {
-      if (!supabaseClient || !TIMER_ROW_ID) return;
-      try {
-        const reminder = await supabaseClient.from('push_reminders').delete().eq('user_id', TIMER_ROW_ID).eq('category', 'cooking_ready').eq('sent', false);
-        if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
-        const { error } = await supabaseClient.from('site_timer_sync').delete().eq('id', TIMER_ROW_ID);
-        if (error) console.error('Ошибка удаления таймера из Supabase:', error.message);
-      } catch (e) { console.error('clearTimerFromCloud failed', e); }
+    async function clearTimerFromCloud(type = activeTimerType, preserveReminder = false) {
+      const timerType = type === 'workshop' ? 'workshop' : 'cooking';
+      return enqueueTimerCloudOperation(timerType, async () => {
+        if (!supabaseClient || !TIMER_ROW_ID) {
+          console.warn('[TIMER SYNC] Нет авторизованного пользователя: удалён только локальный таймер.');
+          return false;
+        }
+        try {
+          // При ручной отмене удаляем ожидающее push-напоминание.
+          // При естественном завершении оставляем его: send-push должен успеть
+          // отправить уведомление на телефон после наступления send_at.
+          if (!preserveReminder) {
+            const reminder = await supabaseClient.from('push_reminders').delete()
+              .eq('user_id', TIMER_ROW_ID).eq('sent', false)
+              .like('dedupe_key', timerType + '-%');
+            if (reminder.error) console.error('[PUSH] Cancellation failed', reminder.error);
+          }
+
+          const { error } = await supabaseClient.from('site_timer_sync_v2')
+            .delete().eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType);
+          if (error) {
+            console.error('Ошибка удаления таймера из Supabase:', error.message);
+            syncDiag('НЕ УДАЛЁН ТАЙМЕР ИЗ ОБЛАКА: ' + error.message);
+            throw error;
+          }
+          // Проверяем, что запись действительно отсутствует, прежде чем считать отмену завершённой.
+          const check = await supabaseClient.from('site_timer_sync_v2')
+            .select('timer_type').eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType).maybeSingle();
+          if (check.error) throw check.error;
+          if (check.data) {
+            const error = new Error('Supabase вернул запись таймера после удаления. Проверьте RLS-политику DELETE.');
+            syncDiag(error.message);
+            throw error;
+          }
+          syncDiag('Таймер ' + timerType + ' удалён из облака.');
+          return true;
+        } catch (e) {
+          console.error('clearTimerFromCloud failed', e);
+          throw e;
+        }
+      });
     }
 
-    async function pullTimerFromCloud() {
+    const WORKSHOP_TIMER_NAMES = ['п.с.с.и 1 уровня','серверная система 1 уровня','шифратор связи 1 уровня','турбо декодер','программатор эбу','куски рыбы','почки буйвола','мясо лобстера','пеллетсы','поппер-лягушка','колеблющаяся блесна','узкая блесна','тритон','свимбэйт','вертушка-пуля','промышленные металлы','обработанная древесина','отмычка','мука','п.с.с.и 2 уровня','серверная система 2 уровня','шифратор связи 2 уровня','термитная установка','глушилка gps сигнала','радар-детектор','базовый подсак','усиленный подсак','сверхпрочный подсак','профессиональный подсак','кусачки','п.с.с.и 3 уровня','серверная система 3 уровня','шифратор связи 3 уровня','сталь','стальная кирка','стальной топор','стальной нож грибника','стальная лейка фермера','набор опытного взломщика','рецепт "шамана"'];
+    function inferTimerType(name) {
+      // Название из локального таймера/облака может содержать количество,
+      // дополнительные пробелы или суффикс. Сравниваем нормализованное имя
+      // по вхождению, а не только через строгое совпадение массива.
+      const normalized = String(name || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[×x]\s*\d+\s*(шт\.?|ед\.?|крафт(а|ов)?)?/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const workshopNames = WORKSHOP_TIMER_NAMES.map(value =>
+        String(value).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim()
+      );
+
+      return workshopNames.some(value =>
+        normalized === value || normalized.startsWith(value + ' ') || normalized.includes(value)
+      ) ? 'workshop' : 'cooking';
+    }
+
+    async function pullTimerFromCloud(type = activeTimerType) {
       if (!supabaseClient || !TIMER_ROW_ID) return null;
+      const timerType = type === 'workshop' ? 'workshop' : 'cooking';
       try {
-        const { data, error } = await supabaseClient
-          .from('site_timer_sync')
-          .select('*')
-          .eq('id', TIMER_ROW_ID)
-          .maybeSingle();
+        const { data, error } = await supabaseClient.from('site_timer_sync_v2')
+          .select('*').eq('user_id', TIMER_ROW_ID).eq('timer_type', timerType).maybeSingle();
         if (error) { console.warn('pullTimerFromCloud error', error); return null; }
         if (!data) return null;
         return {
-          name: data.name,
-          duration: data.duration,
-          endTime: typeof data.end_time === 'number' ? data.end_time : Date.parse(data.end_time),
-          startTime: typeof data.start_time === 'number' ? data.start_time : Date.parse(data.start_time),
+          name: data.name, timerType, duration: Number(data.duration),
+          endTime: Date.parse(data.end_time), startTime: Date.parse(data.start_time),
           speedupCount: Number(data.speedup_count || 0),
           speedupSavedMs: Number(data.speedup_saved_ms || 0)
         };
@@ -2444,122 +2608,99 @@ html.lm-page-leaving body {
     let realtimeChannel = null;
     function subscribeTimerRealtime() {
       if (!supabaseClient || !TIMER_ROW_ID || !COOLDOWN_ROW_ID || realtimeChannel) return;
-
-      realtimeChannel = supabaseClient
-        .channel('site-timer-sync-' + TIMER_ROW_ID)
-        .on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table: 'site_timer_sync', filter: 'id=eq.' + TIMER_ROW_ID },
+      realtimeChannel = supabaseClient.channel('site-timer-sync-v2-' + TIMER_ROW_ID)
+        .on('postgres_changes',
+          { event: '*', schema: 'public', table: 'site_timer_sync_v2', filter: 'user_id=eq.' + TIMER_ROW_ID },
           (payload) => {
-            console.log('Realtime payload:', payload);
-
-            // DELETE — таймер отменён на другом устройстве
+            const row = payload.new || payload.old;
+            if (!row?.timer_type || !TIMER_TYPES.includes(row.timer_type)) return;
+            const type = row.timer_type;
             if (payload.eventType === 'DELETE') {
-              if (currentTimer) {
-                clearInterval(timerInterval);
+              timersByType[type] = null;
+              localStorage.removeItem(timerStorageKeys[type]);
+              if (activeTimerType === type) {
                 currentTimer = null;
-                localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
-                document.getElementById('timerWidget').classList.remove('active');
+                if (timerIntervals[type]) clearInterval(timerIntervals[type]);
+                timerIntervals[type] = null; timerInterval = null;
+                document.getElementById('timerWidget')?.classList.remove('active');
               }
               return;
             }
-
-            // INSERT / UPDATE — таймер запущен или изменён
-            const row = payload.new;
-            if (!row) return;
-
             const cloudTimer = {
-              name: row.name,
-              duration: row.duration,
-              endTime: typeof row.end_time === 'number' ? row.end_time : Date.parse(row.end_time),
-              startTime: typeof row.start_time === 'number' ? row.start_time : Date.parse(row.start_time),
+              name: row.name, timerType: type, duration: Number(row.duration),
+              endTime: Date.parse(row.end_time), startTime: Date.parse(row.start_time),
               speedupCount: Number(row.speedup_count || 0),
               speedupSavedMs: Number(row.speedup_saved_ms || 0)
             };
-
-            // Если это наш собственный push — игнорируем, чтобы не перерисовывать дважды
-            if (currentTimer && currentTimer.endTime === cloudTimer.endTime && currentTimer.name === cloudTimer.name) {
+            if (!Number.isFinite(cloudTimer.endTime) || cloudTimer.endTime <= Date.now()) {
+              timersByType[type] = null;
+              localStorage.removeItem(timerStorageKeys[type]);
+              if (activeTimerType === type) {
+                currentTimer = null;
+                document.getElementById('timerWidget')?.classList.remove('active');
+              }
+              clearTimerFromCloud(type, true).catch(e => console.warn('[TIMER] Не удалось очистить завершённую realtime-запись:', e));
               return;
             }
-
-            currentTimer = cloudTimer;
-            localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
-
-            if (currentTimer.endTime <= Date.now()) {
-              showFinishedState(currentTimer.name);
-            } else {
-              restoreTimerUI(currentTimer);
-              startTimerTick();
+            timersByType[type] = cloudTimer;
+            localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloudTimer));
+            if (activeTimerType === type) {
+              currentTimer = cloudTimer;
+              if (currentTimer.endTime <= Date.now()) showFinishedState(currentTimer.name);
+              else restoreTimerUI(currentTimer);
             }
-          }
-        )
-        .on(
-          'postgres_changes',
+            startTimerTick(type);
+          })
+        .on('postgres_changes',
           { event: '*', schema: 'public', table: 'site_speedup_cooldown', filter: 'id=eq.' + COOLDOWN_ROW_ID },
           (payload) => {
-            // INSERT/UPDATE carries the active cooldown; DELETE means it was reset by a new dish.
-            speedupCooldownUntil = payload.new && payload.new.cooldown_until
-              ? (Date.parse(payload.new.cooldown_until) || 0)
-              : 0;
-            if (speedupCooldownUntil > Date.now()) {
-              localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-            } else {
-              speedupCooldownUntil = 0;
-              localStorage.removeItem(COOLDOWN_STORAGE_KEY);
-            }
+            speedupCooldownUntil = payload.new?.cooldown_until ? (Date.parse(payload.new.cooldown_until) || 0) : 0;
+            if (speedupCooldownUntil > Date.now()) localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+            else { speedupCooldownUntil = 0; localStorage.removeItem(COOLDOWN_STORAGE_KEY); }
             updateSpeedupCooldownUI();
-          }
-        )
-        .subscribe((status, err) => {
-          console.log('Realtime status:', status, err);
-        });
+          })
+        .subscribe((status, err) => console.log('Realtime status:', status, err));
     }
 
-
-    // === РЕЗЕРВНАЯ СИНХРОНИЗАЦИЯ (если Realtime не работает в браузере ПК) ===
-    let lastCloudTimerSignature = '';
     let cloudPollBusy = false;
-
     async function pollCloudState() {
       if (!supabaseClient || !TIMER_ROW_ID || !COOLDOWN_ROW_ID || cloudPollBusy) return;
       cloudPollBusy = true;
       try {
-        const cloud = await pullTimerFromCloud();
-        if (cloud && Number.isFinite(cloud.endTime)) {
-          const signature = [cloud.name, cloud.endTime, cloud.startTime, cloud.duration].join('|');
-          if (signature !== lastCloudTimerSignature) {
-            lastCloudTimerSignature = signature;
-            const localIsDifferent = !currentTimer ||
-              currentTimer.name !== cloud.name ||
-              currentTimer.endTime !== cloud.endTime ||
-              currentTimer.startTime !== cloud.startTime;
-
-            if (localIsDifferent) {
-              currentTimer = cloud;
-              localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
-              if (currentTimer.endTime <= Date.now()) {
-                clearInterval(timerInterval);
-                showFinishedState(currentTimer.name);
-              } else {
-                restoreTimerUI(currentTimer);
-                startTimerTick();
-              }
-              console.log('[SYNC] Таймер обновлён резервной проверкой из облака.');
+        for (const type of TIMER_TYPES) {
+          const cloud = await pullTimerFromCloud(type);
+          const local = timersByType[type];
+          if (!cloud) {
+            if (local && local.endTime > Date.now()) continue;
+            continue;
+          }
+          if (!Number.isFinite(cloud.endTime) || cloud.endTime <= Date.now()) {
+            timersByType[type] = null;
+            localStorage.removeItem(timerStorageKeys[type]);
+            if (activeTimerType === type) {
+              currentTimer = null;
+              document.getElementById('timerWidget')?.classList.remove('active');
             }
+            await clearTimerFromCloud(type, true).catch(e => console.warn('[TIMER] Не удалось очистить просроченную облачную запись:', e));
+            continue;
+          }
+          const changed = !local || local.name !== cloud.name || cloud.endTime !== local.endTime ||
+            local.startTime !== cloud.startTime || local.duration !== cloud.duration;
+          if (changed) {
+            timersByType[type] = cloud;
+            localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloud));
+            if (activeTimerType === type) {
+              currentTimer = cloud;
+              if (cloud.endTime <= Date.now()) showFinishedState(cloud.name);
+              else restoreTimerUI(cloud);
+            }
+            startTimerTick(type);
           }
         }
-
-        // Отдельно проверяем персональный КД: это работает даже без Realtime-подписки.
-        const { data, error } = await supabaseClient
-          .from('site_speedup_cooldown')
-          .select('cooldown_until')
-          .eq('id', COOLDOWN_ROW_ID)
-          .maybeSingle();
-
+        const { data, error } = await supabaseClient.from('site_speedup_cooldown')
+          .select('cooldown_until').eq('id', COOLDOWN_ROW_ID).maybeSingle();
         if (!error) {
-          const cloudUntil = data && data.cooldown_until
-            ? (Date.parse(data.cooldown_until) || 0)
-            : 0;
+          const cloudUntil = data?.cooldown_until ? (Date.parse(data.cooldown_until) || 0) : 0;
           if (cloudUntil !== speedupCooldownUntil) {
             speedupCooldownUntil = cloudUntil > Date.now() ? cloudUntil : 0;
             if (speedupCooldownUntil) localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
@@ -2567,12 +2708,10 @@ html.lm-page-leaving body {
             updateSpeedupCooldownUI();
           }
         }
-      } catch (e) {
-        console.warn('[SYNC] Резервная проверка не удалась:', e);
-      } finally {
-        cloudPollBusy = false;
-      }
+      } catch (e) { console.warn('[SYNC] Резервная проверка не удалась:', e); }
+      finally { cloudPollBusy = false; }
     }
+
 
     // === ТАЙМЕР ===
     let timerInterval = null;
@@ -2599,19 +2738,22 @@ html.lm-page-leaving body {
       return ms;
     }
 
-    window.startTimerFromTable = async function(name, t1, t2, t3, rowId) {
+    window.startTimerFromTable = async function(name, t1, t2, t3, rowId, timerType = 'cooking', durationOverride = null) {
       try { await initializePersonalTimerSync(); } catch (e) { console.error('[SYNC] Не удалось определить аккаунт:', e); }
       console.log('startTimerFromTable', { name, t1, t2, t3, rowId });
       const sel = document.getElementById('qty-' + rowId) || document.getElementById('mob-qty-' + rowId);
       const qty = sel ? sel.value : '1';
       console.log('qty =', qty);
 
-      let durationStr = qty === '1' ? t1 : qty === '2' ? t2 : t3;
+      let durationStr = durationOverride || (qty === '1' ? t1 : qty === '2' ? t2 : t3);
       let durationMs = parseDurationToMs(durationStr);
       if (durationMs <= 0) { alert('Не удалось распознать время: ' + durationStr); return; }
 
+      const normalizedType = timerType === 'workshop' ? 'workshop' : 'cooking';
+      setActiveTimerType(normalizedType, false);
       currentTimer = {
         name: name,
+        timerType: normalizedType,
         duration: durationMs,
         endTime: Date.now() + durationMs,
         startTime: Date.now(),
@@ -2620,42 +2762,57 @@ html.lm-page-leaving body {
       };
       // Новый рецепт начинает новый цикл: сбрасываем КД ускорения,
       // в том числе в облаке, чтобы он снялся и на другом устройстве.
-      speedupCooldownUntil = 0;
-      localStorage.removeItem(COOLDOWN_STORAGE_KEY);
-      updateSpeedupCooldownUI();
-      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
-      // Новый рецепт сбрасывает КД и отменяет ожидающее напоминание
-      // от предыдущего блюда, чтобы оно не пришло не вовремя.
-      Promise.all([
-        pushTimerToCloud(currentTimer),
-        pushSpeedupCooldownToCloud(),
-        cancelSpeedupPushReminder()
-      ]);
+      if (normalizedType === 'cooking') {
+        speedupCooldownUntil = 0;
+        localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+        updateSpeedupCooldownUI();
+      }
+      persistActiveTimer();
+      const cloudTasks = [pushTimerToCloud(currentTimer)];
+      if (normalizedType === 'cooking') {
+        cloudTasks.push(pushSpeedupCooldownToCloud(), cancelSpeedupPushReminder());
+      }
+      Promise.all(cloudTasks);
 
       restoreTimerUI(currentTimer);
-      startTimerTick();
+      startTimerTick(timerType);
     };
 
-    function loadSavedTimer() {
-      const saved = localStorage.getItem(ACTIVE_TIMER_STORAGE_KEY);
-      if (!saved) return;
+    function loadSavedTimer(type = activeTimerType) {
+      const key = timerStorageKeys[type];
+      const saved = localStorage.getItem(key);
+      if (!saved) { timersByType[type] = null; return; }
       try {
         const t = JSON.parse(saved);
-        if (t.endTime <= Date.now() - 5 * 60 * 1000) {
-          localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
+        t.timerType = type;
+        if (!Number.isFinite(Number(t.endTime)) || Number(t.endTime) <= Date.now()) {
+          localStorage.removeItem(key);
+          timersByType[type] = null;
+          if (activeTimerType === type) {
+            currentTimer = null;
+            document.getElementById('timerWidget')?.classList.remove('active');
+          }
+          // Удаляем просроченную запись и из облака, чтобы она не вернулась после F5.
+          clearTimerFromCloud(type, true).catch(e => console.warn('[TIMER] Не удалось удалить завершённый таймер:', e));
           return;
         }
-        currentTimer = t;
-        if (currentTimer.endTime <= Date.now()) {
-          showFinishedState(currentTimer.name);
-        } else {
-          restoreTimerUI(currentTimer);
-          startTimerTick();
+        timersByType[type] = t;
+        if (activeTimerType === type) {
+          currentTimer = t;
+          restoreTimerUI(t);
         }
+        startTimerTick(type);
       } catch (e) {
         console.error('Ошибка парсинга таймера', e);
-        localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
+        localStorage.removeItem(key); timersByType[type] = null;
       }
+    }
+
+    function updateTimerModeControls(timer) {
+      const sub = document.getElementById('timerDishSub');
+      if (sub) { sub.textContent = ''; sub.hidden = true; }
+      const controls = document.getElementById('speedupBlock');
+      if (controls) controls.style.display = timer?.timerType === 'workshop' ? 'none' : '';
     }
 
     function restoreTimerUI(timer) {
@@ -2666,27 +2823,48 @@ html.lm-page-leaving body {
       widget.classList.remove('collapsed');
       document.getElementById('timerWidgetTitle').textContent = timer.name;
       document.getElementById('timerDishName').textContent = timer.name;
+      document.getElementById('timerDishImg').textContent = timer.timerType === 'workshop' ? '🔧' : '🍲';
       document.getElementById('timerDisplay').classList.remove('finished');
       document.getElementById('timerStatus').textContent = 'Активен';
+      updateTimerModeControls(timer);
       updateTimerDisplay();
       updateSpeedupCooldownUI();
+      if (typeof window.syncTimerWidgetTabVisibility === 'function') window.syncTimerWidgetTabVisibility();
     }
 
-    function startTimerTick() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = setInterval(() => {
-        updateSpeedupCooldownUI();
-        if (!currentTimer) return;
-        const remaining = currentTimer.endTime - Date.now();
-        if (remaining <= 0) {
-          clearInterval(timerInterval);
-          showFinishedState(currentTimer.name);
-          localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
-          clearTimerFromCloud();
-        } else {
+    window.syncTimerWidgetTabVisibility = function() {
+      const widget = document.getElementById('timerWidget');
+      if (!widget) return;
+      const activeTab = document.querySelector('.tab-pane.active')?.id || 'tab-cooking';
+      const kind = currentTimer?.timerType || 'cooking';
+      const allowedTab = kind === 'workshop' ? 'tab-workshop' : 'tab-cooking';
+      widget.classList.toggle('timer-hidden-by-tab', activeTab !== allowedTab);
+    };
+
+    function startTimerTick(type = activeTimerType) {
+      const timerType = type === 'workshop' ? 'workshop' : 'cooking';
+      if (timerIntervals[timerType]) clearInterval(timerIntervals[timerType]);
+      timerIntervals[timerType] = setInterval(() => {
+        const timer = timersByType[timerType];
+        if (!timer) { clearInterval(timerIntervals[timerType]); timerIntervals[timerType] = null; return; }
+        if (activeTimerType === timerType) {
+          currentTimer = timer; timerInterval = timerIntervals[timerType];
+          updateSpeedupCooldownUI();
+        }
+        if (timer.endTime <= Date.now()) {
+          clearInterval(timerIntervals[timerType]); timerIntervals[timerType] = null;
+          if (activeTimerType === timerType) {
+            currentTimer = timer;
+            showFinishedState(timer.name);
+          }
+          localStorage.removeItem(timerStorageKeys[timerType]);
+          timersByType[timerType] = null;
+          clearTimerFromCloud(timerType, true);
+        } else if (activeTimerType === timerType) {
           updateTimerDisplay();
         }
       }, 1000);
+      if (activeTimerType === timerType) timerInterval = timerIntervals[timerType];
     }
 
     function updateTimerDisplay() {
@@ -2714,6 +2892,7 @@ html.lm-page-leaving body {
     }
 
     function showFinishedState(name) {
+      updateTimerModeControls(currentTimer);
       document.getElementById('timerStatus').textContent = 'Готово';
       document.getElementById('timerDishName').textContent = name;
       document.getElementById('timerWidgetTitle').textContent = name;
@@ -2721,15 +2900,26 @@ html.lm-page-leaving body {
       document.getElementById('timerDisplay').classList.add('finished');
       document.getElementById('timerProgress').style.width = '0%';
       document.getElementById('timerMiniProgress').style.width = '0%';
-      document.getElementById('timerFooter').textContent = 'Кулинария завершена!';
+      document.getElementById('timerFooter').textContent = currentTimer?.timerType === 'workshop' ? 'Крафт завершён!' : 'Кулинария завершена!';
 
       if ("Notification" in window && Notification.permission === "granted") {
+        const isWorkshop = currentTimer?.timerType === 'workshop';
+        const noticeTitle = isWorkshop ? '🛠️ Крафт готов!' : '🍲 Блюдо готово!';
+        const noticeBody = isWorkshop ? `Крафт «${name}» завершён!` : `Ваше блюдо «${name}» приготовилось!`;
         navigator.serviceWorker?.getRegistration().then(reg => {
-          if (reg?.active) return reg.showNotification("🍲 Блюдо готово!", { body: `Ваше блюдо «${name}» приготовилось!` });
-          new Notification("🍲 Блюдо готово!", { body: name });
+          if (reg?.active) return reg.showNotification(noticeTitle, { body: noticeBody });
+          new Notification(noticeTitle, { body: noticeBody });
         }).catch(e => console.error("[PUSH] Finish notification failed", e));
       }
       try { new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play(); } catch(e) {}
+
+      // После уведомления скрываем виджет: завершённый крафт не должен
+      // оставаться на экране с 00:00:00.
+      const finishedType = currentTimer?.timerType || activeTimerType;
+      const finishedWidget = document.getElementById('timerWidget');
+      if (finishedWidget && activeTimerType === finishedType) {
+        finishedWidget.classList.remove('active');
+      }
     }
 
     window.requestNotificationPermission = function() {
@@ -2742,24 +2932,42 @@ html.lm-page-leaving body {
     window.confirmCancelTimer = async function() {
       // Сначала фиксируем отмену таймера локально, затем дожидаемся
       // удаления ожидающего Push-напоминания в Supabase.
-      clearInterval(timerInterval);
+      const cancelledType = activeTimerType;
+      if (timerIntervals[cancelledType]) clearInterval(timerIntervals[cancelledType]);
+      timerIntervals[cancelledType] = null;
       timerInterval = null;
 
       const cancelledDishName = currentTimer?.name || null;
       currentTimer = null;
-      localStorage.removeItem(ACTIVE_TIMER_STORAGE_KEY);
+      timersByType[cancelledType] = null;
+      localStorage.removeItem(timerStorageKeys[cancelledType]);
+      // Удаляем и старый одиночный ключ, если в нём сохранён таймер того же типа.
+      // Это исключает повторное восстановление после F5 из legacy-хранилища.
+      for (const legacyKey of [ACTIVE_TIMER_STORAGE_KEY, 'lm_active_timer_guest']) {
+        try {
+          const legacyValue = localStorage.getItem(legacyKey);
+          if (!legacyValue) continue;
+          const legacyTimer = JSON.parse(legacyValue);
+          if (timerTypeOf(legacyTimer) === cancelledType) localStorage.removeItem(legacyKey);
+        } catch (_) {
+          localStorage.removeItem(legacyKey);
+        }
+      }
 
       const widget = document.getElementById('timerWidget');
       if (widget) widget.classList.remove('active');
       closeCancelModal();
 
       const results = await Promise.allSettled([
-        clearTimerFromCloud(),
-        cancelSpeedupPushReminder()
+        clearTimerFromCloud(cancelledType),
+        ...(cancelledType === 'cooking' ? [cancelSpeedupPushReminder()] : [])
       ]);
 
       const cloudResult = results[0];
       const reminderResult = results[1];
+      if (cloudResult.status === 'rejected') {
+        alert('Таймер удалён на этом устройстве, но не удалось удалить его из облака. После обновления он может восстановиться. Подробности смотрите в консоли браузера.');
+      }
       console.log('[TIMER] Cooking cancelled.', {
         dish: cancelledDishName,
         cloud_clear: cloudResult.status,
@@ -2772,7 +2980,10 @@ html.lm-page-leaving body {
         console.error('[PUSH] Could not confirm reminder cancellation:', reminderResult.reason);
       }
     };
-    window.openAdjustModal = function() { document.getElementById('adjustModal').classList.add('active'); };
+    window.openAdjustModal = function() {
+      document.getElementById('adjustCooldownOption').style.display = currentTimer?.timerType === 'workshop' ? 'none' : '';
+      document.getElementById('adjustModal').classList.add('active');
+    };
     window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
     window.saveAdjustedTime = function() {
       if (!currentTimer) return;
@@ -2782,7 +2993,7 @@ html.lm-page-leaving body {
       if (newDuration <= 0) { alert('Введите время'); return; }
       currentTimer.endTime = Date.now() + newDuration;
       currentTimer.duration = newDuration;
-      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
+      persistActiveTimer();
       pushTimerToCloud(currentTimer);
       updateTimerDisplay();
       closeAdjustModal();
@@ -2948,7 +3159,7 @@ html.lm-page-leaving body {
       currentTimer.speedupSavedMs = Number(currentTimer.speedupSavedMs || 0) + savedMs;
       speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
       localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
+      persistActiveTimer();
       updateSpeedupCooldownUI();
       await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
       await scheduleSpeedupPushReminder(speedupCooldownUntil);
@@ -2959,17 +3170,17 @@ html.lm-page-leaving body {
 
     // === СИНХРОНИЗАЦИЯ С ОБЛАКОМ ПРИ ЗАГРУЗКЕ ===
     async function syncFromCloud() {
-      const cloud = await pullTimerFromCloud();
-      if (!cloud) return;
-      // Облако является источником последнего состояния. Нельзя сравнивать endTime:
-      // после ускорения endTime становится меньше, но именно это новое значение нужно принять.
-      currentTimer = cloud;
-      localStorage.setItem(ACTIVE_TIMER_STORAGE_KEY, JSON.stringify(currentTimer));
-      if (currentTimer.endTime <= Date.now()) {
-        showFinishedState(currentTimer.name);
-      } else {
-        restoreTimerUI(currentTimer);
-        startTimerTick();
+      for (const type of TIMER_TYPES) {
+        const cloud = await pullTimerFromCloud(type);
+        if (!cloud) continue;
+        timersByType[type] = cloud;
+        localStorage.setItem(timerStorageKeys[type], JSON.stringify(cloud));
+        if (activeTimerType === type) {
+          currentTimer = cloud;
+          if (cloud.endTime <= Date.now()) showFinishedState(cloud.name);
+          else restoreTimerUI(cloud);
+        }
+        if (cloud.endTime > Date.now()) startTimerTick(type);
       }
     }
 
@@ -2986,7 +3197,10 @@ html.lm-page-leaving body {
       } catch (e) {
         console.error('[SYNC] Ошибка инициализации персонального таймера:', e);
       }
-      loadSavedTimer();
+      loadSavedTimer('cooking');
+      loadSavedTimer('workshop');
+      timerStateReady = true;
+      setActiveTimerType(activeTimerType, true);
       if (TIMER_ROW_ID) {
         await syncFromCloud();
         await pullSpeedupCooldownFromCloud();
@@ -3004,6 +3218,7 @@ html.lm-page-leaving body {
       if (!widget || !handle) return;
 
       const STORAGE_KEY = 'lm_timer_widget_size_v1';
+      const sizeKey = () => `${STORAGE_KEY}_${activeTimerType}`;
       const MIN_WIDTH = 240;
       const MIN_HEIGHT = 110;
       let drag = null;
@@ -3029,7 +3244,7 @@ html.lm-page-leaving body {
 
         if (persist) {
           try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            localStorage.setItem(sizeKey(), JSON.stringify({
               width: safeWidth,
               height: safeHeight
             }));
@@ -3041,7 +3256,8 @@ html.lm-page-leaving body {
 
       function restoreSize() {
         try {
-          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          widget.style.width = ''; widget.style.height = ''; widget.style.maxWidth = ''; widget.style.maxHeight = '';
+          const saved = JSON.parse(localStorage.getItem(sizeKey()) || localStorage.getItem(STORAGE_KEY) || 'null');
           if (saved && Number.isFinite(saved.width) && Number.isFinite(saved.height)) {
             applySize(saved.width, saved.height, false);
           }
@@ -3090,9 +3306,12 @@ html.lm-page-leaving body {
 
       window.addEventListener('resize', () => {
         const rect = widget.getBoundingClientRect();
-        if (rect.width && rect.height) applySize(rect.width, rect.height, true);
+        if (rect.width && rect.height && !widget.classList.contains('collapsed')) applySize(rect.width, rect.height, false);
       });
 
+      window.restoreTimerWidgetSize = () => {
+        drag = null; widget.classList.remove('is-resizing'); restoreSize();
+      };
       restoreSize();
     })();
 
@@ -3135,9 +3354,12 @@ html.lm-page-leaving body {
       };
       document.querySelectorAll('.upgrade-table').forEach((table, tableIndex) => {
         const accordionTitle = table.closest('.accordion')?.querySelector(':scope > .accordion-header')?.innerText.trim().replace(/\s+/g,' ') || `Улучшение ${tableIndex+1}`;
+        const isWorkshopUpgrade = accordionTitle.toLowerCase().includes('мастерской');
         table.querySelectorAll('tbody tr').forEach(tr => {
           const cells = tr.querySelectorAll('td');
-          if (cells.length < 4) return;
+          // Таблицы мастерской состоят из двух колонок; остальные таблицы
+          // продолжают обрабатываться по прежнему правилу (не менее четырёх).
+          if (cells.length < (isWorkshopUpgrade ? 2 : 4)) return;
           const costCell = cells[1];
           if (costCell.dataset.trackerReady) return;
           const original = costCell.innerHTML;
@@ -3195,11 +3417,13 @@ html.lm-page-leaving body {
           summary.className = 'upgrade-material-summary';
           costCell.appendChild(summary);
           list.querySelectorAll('.upgrade-material-row').forEach(updateRow);
-          if (accordionTitle.includes('Мастерской')) {
+          if (isWorkshopUpgrade) {
             const calculator = document.createElement('div');
-            calculator.className = 'garage-cost-calculator';
+            calculator.className = 'garage-cost-calculator workshop-cost-calculator';
             calculator.innerHTML = `<div><div class="garage-features-title">🧮 Калькулятор стоимости</div><div class="calc-caption"></div></div><div class="calc-values"><span>Улучшение: <b class="calc-fixed"></b></span><span>Материалы: <b class="calc-materials"></b></span><span>Итого: <strong class="calc-total"></strong></span></div>`;
-            costCell.appendChild(calculator);
+            const workshopTableWrapper = table.closest('.table-wrapper');
+            if (workshopTableWrapper) workshopTableWrapper.after(calculator);
+            else costCell.appendChild(calculator);
             const fixed = Number(fixedPrice.replace(/[^0-9]/g, '')) || 0;
             const format = n => n.toLocaleString('ru-RU') + ' $';
             const recalculate = () => {
@@ -3355,7 +3579,7 @@ html.lm-page-leaving body {
 @media(max-width:760px){#tab-workshop .work-materials{min-width:0;width:100%} #tab-workshop .work-materials .upgrade-material-row{grid-template-columns:1fr 1fr 64px} #tab-workshop .upgrade-material-name{grid-column:1/-1} #tab-workshop .upgrade-unit-price{grid-column:1/3}}
 </style><script>
 (function(){
-const data=[["п.с.с.и 1 уровня", [["Электронное оборудование 1 уровня", 8.0, "шт"], ["Рация", 6.0, "шт"], ["Сломанный блок памяти", 16.0, "шт"]], 1000], ["серверная система 1 уровня", [["Электронное оборудование 1 уровня", 6.0, "шт"], ["Воздушный фильтр 1 уровня", 8.0, "шт"], ["Синий военный маячок", 6.0, "шт"], ["Хранилище данных - 16 ТБ", 8.0, "шт"]], 1000], ["шифратор связи 1 уровня", [["Электронное оборудование 1 уровня", 10.0, "шт"], ["Зелёный военный маячок", 6.0, "шт"], ["Чип с криптовалютой", 40.0, "шт"]], 1000], ["турбо декодер", [["Металлолом", 1.0, "шт"], ["Ржавый механизм", 1.0, "шт"]], 50], ["программатор эбу", [["Сломанный блок управления", 1.0, "шт"], ["Медный провод", 4.0, "шт"], ["Пластик", 2.0, "шт"]], 50], ["куски рыбы", [["Краснопёрка", 1.0, "кг"], ["Серебряный карась", 1.0, "кг"], ["Нож", 1.0, "шт"]], 50], ["почки буйвола", [["Мясо зайца", 0.5, "кг"], ["Жареное мясо", 2.0, "шт"], ["Нож", 2.0, "шт"]], 100]];
+const data=[["п.с.с.и 1 уровня", [["Электронное оборудование 1 уровня", 8.0, "шт"], ["Рация", 6.0, "шт"], ["Сломанный блок памяти", 16.0, "шт"]], 1000], ["серверная система 1 уровня", [["Электронное оборудование 1 уровня", 6.0, "шт"], ["Воздушный фильтр 1 уровня", 8.0, "шт"], ["Синий военный маячок", 6.0, "шт"], ["Хранилище данных - 16 ТБ", 8.0, "шт"]], 1000], ["шифратор связи 1 уровня", [["Электронное оборудование 1 уровня", 10.0, "шт"], ["Зелёный военный маячок", 6.0, "шт"], ["Чип с криптовалютой", 40.0, "шт"]], 1000], ["турбо декодер", [["Металлолом", 1.0, "шт"], ["Ржавый механизм", 1.0, "шт"]], 50], ["программатор эбу", [["Сломанный блок управления", 1.0, "шт"], ["Медный провод", 4.0, "шт"], ["Пластик", 2.0, "шт"]], 50], ["куски рыбы", [["Краснопёрка", 1.0, "кг"], ["Серебряный карась", 1.0, "кг"], ["Нож", 1.0, "шт"]], 50], ["почки буйвола", [["Мясо зайца", 0.5, "кг"], ["Жареное мясо", 2.0, "шт"], ["Нож", 2.0, "шт"]], 100], ["мясо лобстера", [["Рыболовная сеть", 2, "шт"], ["Флюорокарбоновая леска 0.4", 300, "шт"], ["Куски рыбы", 20, "шт"], ["Пустой мешок", 1, "шт"]], 100], ["пеллетсы", [["Пшеница", 4, "шт"], ["Кукуруза", 2, "шт"], ["Тесто", 20, "шт"], ["Креветки", 20, "шт"]], 150], ["поппер-лягушка", [["Универсальный крючок", 12, "шт"], ["Жемчуг", 8, "шт"], ["Виброхвост", 1, "шт"]], 300], ["колеблющаяся блесна", [["Сверхпрочный крючок", 12, "шт"], ["Рыболовная сеть", 1, "шт"], ["Оловянная руда", 20, "шт"], ["Кукуруза", 1, "шт"], ["Металлолом", 5, "шт"]], 500], ["узкая блесна", [["Профессиональный крючок", 12, "шт"], ["Красный коралл", 5, "шт"], ["Флюорокарбоновая леска 0.4", 300, "шт"], ["Золотая руда", 1, "шт"], ["Старинный Ланч-Бокс", 1, "шт"]], 700], ["тритон", [["Морская раковина", 6, "шт"], ["Рыболовная сеть", 3, "шт"], ["Флюорокарбоновая леска 0.4", 300, "шт"], ["Личинка", 1, "шт"], ["Профессиональный крючок", 12, "шт"], ["Пластик", 5, "шт"]], 1000], ["свимбэйт", [["Профессиональный крючок", 12, "шт"], ["Жемчуг", 10, "шт"], ["Морская раковина", 8, "шт"], ["Колеблющаяся блесна", 1, "шт"], ["Металлолом", 5, "шт"]], 1000], ["вертушка-пуля", [["Узкая блесна", 1, "шт"], ["Профессиональный крючок", 12, "шт"], ["Красный коралл", 8, "шт"], ["Колеблющаяся блесна", 1, "шт"], ["Жемчуг", 10, "шт"], ["Порошок «TOXIC»", 2, "шт"]], 1000], ["промышленные металлы", [["Железная руда", 50, "шт"], ["Серебряная руда", 30, "шт"], ["Медная руда", 10, "шт"], ["Оловянная руда", 2, "шт"]], 1000], ["обработанная древесина", [["Сосновое бревно", 10, "шт"], ["Дубовое бревно", 10, "шт"], ["Березовое бревно", 10, "шт"], ["Кленовое бревно", 10, "шт"]], 1000], ["отмычка", [["Металлолом", 2, "шт"]], 1000], ["мука", [["Пшеница", 2, "шт"]], 0], ["п.с.с.и 2 уровня", [["Электронное оборудование 1 уровня", 16, "шт"], ["Электронное оборудование 2 уровня", 8, "шт"], ["Рация", 12, "шт"], ["Сломанный блок памяти", 32, "шт"]], 2000], ["серверная система 2 уровня", [["Электронное оборудование 1 уровня", 12, "шт"], ["Электронное оборудование 2 уровня", 6, "шт"], ["Воздушный фильтр 1 уровня", 16, "шт"], ["Воздушный фильтр 2 уровня", 8, "шт"], ["Хранилище данных - 16 ТБ", 16, "шт"], ["Синий военный маячок", 12, "шт"]], 2000], ["шифратор связи 2 уровня", [["Электронное оборудование 1 уровня", 20, "шт"], ["Электронное оборудование 2 уровня", 10, "шт"], ["Зелёный военный маячок", 12, "шт"], ["Чип с криптовалютой", 80, "шт"]], 2000], ["термитная установка", [["Коробка с фейерверками 4", 1, "шт"], ["Красный военный маячок", 1, "шт"], ["Медный провод", 2, "шт"], ["Пластик", 2, "шт"], ["Бракованная батарейка", 2, "шт"], ["Зажигалка", 1, "шт"]], 250], ["глушилка gps сигнала", [["Синий военный маячок", 1, "шт"], ["Зелёный военный маячок", 2, "шт"], ["Красный военный маячок", 3, "шт"], ["Рация", 1, "шт"]], 500], ["радар-детектор", [["Dragy", 1, "шт"], ["Рация", 2, "шт"], ["Синий военный маячок", 3, "шт"], ["Зелёный военный маячок", 3, "шт"], ["Красный военный маячок", 3, "шт"], ["Электронное оборудование 2 уровня", 1, "шт"]], 1000], ["базовый подсак", [["Рыболовная сеть", 15, "шт"], ["Веревка", 3, "шт"], ["Кирка", 1, "шт"], ["Моно поводок", 1, "шт"], ["Пластик", 5, "шт"]], 2500], ["усиленный подсак", [["Рыболовная сеть", 26, "шт"], ["Флюорокарбоновая леска 0.4", 300, "шт"], ["Красный коралл", 8, "шт"], ["Металлолом", 8, "шт"], ["Базовый подсак", 1, "шт"], ["Моно поводок Pro", 1, "шт"]], 5000], ["сверхпрочный подсак", [["Морская раковина", 36, "шт"], ["Жемчуг", 40, "шт"], ["Усиленный подсак", 1, "шт"], ["Плетёный шнур 0.3", 300, "шт"], ["Флюорокарбоновый Pro", 1, "шт"], ["Пластик", 25, "шт"], ["Порошок «TOXIC»", 5, "шт"]], 10000], ["профессиональный подсак", [["Красный коралл", 45, "шт"], ["Морская раковина", 50, "шт"], ["Рыболовная сеть", 30, "шт"], ["Сверхпрочный подсак", 1, "шт"], ["Порошок «TOXIC»", 8, "шт"], ["Металлолом", 20, "шт"]], 15000], ["кусачки", [["Ржавый механизм", 1, "шт"], ["Металлолом", 2, "шт"]], 1000], ["п.с.с.и 3 уровня", [["Электронное оборудование 1 уровня", 32, "шт"], ["Электронное оборудование 2 уровня", 16, "шт"], ["Электронное оборудование 3 уровня", 8, "шт"], ["Рация", 24, "шт"], ["Сломанный блок памяти", 64, "шт"]], 3000], ["серверная система 3 уровня", [["Электронное оборудование 1 уровня", 24, "шт"], ["Электронное оборудование 2 уровня", 12, "шт"], ["Электронное оборудование 3 уровня", 6, "шт"], ["Воздушный фильтр 1 уровня", 32, "шт"], ["Воздушный фильтр 2 уровня", 16, "шт"], ["Воздушный фильтр 3 уровня", 8, "шт"], ["Хранилище данных - 16 ТБ", 32, "шт"], ["Синий военный маячок", 24, "шт"]], 3000], ["шифратор связи 3 уровня", [["Электронное оборудование 1 уровня", 40, "шт"], ["Электронное оборудование 2 уровня", 20, "шт"], ["Электронное оборудование 3 уровня", 10, "шт"], ["Зелёный военный маячок", 24, "шт"], ["Чип с криптовалютой", 160, "шт"]], 3000], ["сталь", [["Марганцевая руда", 190, "шт"], ["Кремниевая руда", 145, "шт"], ["Хромовая руда", 70, "шт"], ["Никелевая руда", 20, "шт"]], 1000], ["стальная кирка", [["Обработанная древесина", 5, "шт"], ["Сталь", 5, "шт"]], 10000], ["стальной топор", [["Обработанная древесина", 5, "шт"], ["Сталь", 5, "шт"]], 10000], ["стальной нож грибника", [["Обработанная древесина", 5, "шт"], ["Сталь", 5, "шт"]], 10000], ["стальная лейка фермера", [["Сталь", 10, "шт"]], 10000], ["набор опытного взломщика", [["Набор инструментов", 3, "шт"], ["Металлолом", 3, "шт"]], 1000], ["рецепт \"шамана\"", [["Кусочек рецепта \"Шамана\"", 10, "шт"]], 5000]];
 const root=document.getElementById('tab-workshop');
 const fmt=n=>Number(n.toFixed(4)).toLocaleString('ru-RU');
 let state={};try{state=JSON.parse(localStorage.getItem('lm-workshop-materials-v1')||'{}')||{}}catch(e){}
@@ -3363,9 +3587,30 @@ const views=[];
 for(const [name,materials,fee] of data){
  const nodes=[...root.querySelectorAll('[data-work-name]')].filter(n=>n.dataset.workName===name);
  for(const node of nodes){
-  const target=node.matches('tr')?node.querySelector('.craft-cell'):node.querySelector('.recipe-card-row');
+  const target=node.matches('tr')
+    ? node.querySelector('.craft-cell')
+    : [...node.querySelectorAll('.recipe-card-row')].find(el=>el.querySelector('.recipe-card-label')?.textContent.trim()==='Крафт:');
+  if(!target) continue;
+
+  // Оригинальный текст рецепта оставляем в DOM: таймер и выбор количества
+  // используют его как источник, а визуально показываем отдельный превью-блок.
+  let source;
+  if(node.matches('tr')){
+    source=target.querySelector(':scope > div');
+    if(source) source.classList.add('work-craft-source');
+  }else{
+    target.classList.add('work-craft-source-row');
+    source=target.querySelector('.recipe-card-value');
+  }
+  if(!source) continue;
+
   const preview=document.createElement('div');preview.className='work-craft-preview';
-  materials.forEach(([material,qty,unit])=>{const line=document.createElement('div');line.textContent=(unit==='шт'?'×'+fmt(qty):fmt(qty)+' '+unit)+' '+material;preview.append(line);});
+  materials.forEach(([material,qty,unit])=>{
+    const line=document.createElement('div');
+    line.textContent=(unit==='шт'?'×'+fmt(qty):fmt(qty)+' '+unit)+' '+material;
+    line.dataset.baseCraft=line.textContent;
+    preview.append(line);
+  });
   const box=document.createElement('div');box.className='work-materials';
   const rows=[];
   materials.forEach(([material,qty,unit],i)=>{
@@ -3379,24 +3624,31 @@ for(const [name,materials,fee] of data){
    row.querySelectorAll('button').forEach((b,j)=>b.addEventListener('click',()=>{bought.value=Math.max(0,Math.round(((Number(bought.value)||0)+(j?1:-1)*(unit==='кг'?0.1:1))*1000)/1000);change()}));
    rows.push({key,row,bought,price,qty,unit});box.append(row);
   });
-  const total=document.createElement('div');total.className='upgrade-material-summary';
-  const batch=document.createElement('div');batch.className='work-batch-cost';
-  batch.innerHTML='<label>Количество изделий <input class="work-batch-quantity" type="number" min="1" step="1" inputmode="numeric" placeholder="Введите количество"></label><div class="work-batch-unit">Стоимость за 1 шт.: <strong>—</strong></div>';
-  const batchInput=batch.querySelector('.work-batch-quantity');
-  batchInput.setAttribute('aria-label','Количество готовых изделий для расчёта стоимости одного изделия');
-  batchInput.addEventListener('input',()=>{const v=state[name+'|batch']||{};v.quantity=Math.max(0,Math.floor(Number(batchInput.value)||0));state[name+'|batch']=v;try{localStorage.setItem('lm-workshop-materials-v1',JSON.stringify(state))}catch(e){};refresh()});
-  box.append(total,batch);
-  // Не заменяем исходную ячейку/строку крафта: сохраняем оригинальный рецепт.
-  // Дополнительный калькулятор добавляется рядом отдельным блоком.
-  if(node.matches('tr'))target.append(preview,box);else target.after(preview,box);
-  views.push({rows,total,fee,name,batchInput,batchUnit:batch.querySelector('.work-batch-unit strong')});
+  const total=document.createElement('div');total.className='upgrade-material-summary';box.append(total);
+  if(node.matches('tr')) target.append(preview,box);
+  else target.after(preview,box);
+  views.push({rows,total,fee,node});
  }
 }
-function refresh(){for(const {rows,total,fee,name,batchInput,batchUnit} of views){let sum=0,missing=false;for(const {key,row,bought,price,qty,unit} of rows){const v=state[key]||{};if(document.activeElement!==bought)bought.value=v.bought||0;if(document.activeElement!==price)price.value=v.price??'';const left=Math.max(0,qty-(v.bought||0));const cost=left*(Number(v.price)||0);sum+=cost;if(left>0&&(v.price===undefined||v.price===''))missing=true;row.classList.toggle('is-complete',left===0);row.querySelector('.work-line-total').textContent='Осталось: '+fmt(left)+' '+unit+' · Стоимость: '+(left>0&&(v.price===undefined||v.price==='')?'—':fmt(cost)+' $');}
-const craftTotal=sum+fee;total.textContent='Материалы: '+fmt(sum)+' $ · Крафт: '+fmt(fee)+' $ · Итого: '+fmt(craftTotal)+' $'+(missing?' (не все цены указаны)':'');
-const batchState=state[name+'|batch']||{};if(document.activeElement!==batchInput)batchInput.value=batchState.quantity||'';
-batchUnit.textContent=!missing&&Number(batchInput.value)>0?fmt(craftTotal/Number(batchInput.value))+' $':'—';
+function refresh(){for(const {rows,total,fee,node} of views){
+ const selector=node.querySelector('.work-qty-select');
+ const multiplier=Math.max(1,Number(selector?.value)||1);
+ let sum=0,missing=false,remainingCount=0;
+ for(const {key,row,bought,price,qty,unit} of rows){
+  const v=state[key]||{};
+  if(document.activeElement!==bought)bought.value=v.bought||0;
+  if(document.activeElement!==price)price.value=v.price??'';
+  const needed=qty*multiplier;
+  const left=Math.max(0,needed-(v.bought||0));
+  const cost=left*(Number(v.price)||0);sum+=cost;remainingCount+=left;
+  if(left>0&&(v.price===undefined||v.price===''))missing=true;
+  row.classList.toggle('is-complete',left===0);
+  row.querySelector('.upgrade-needed b').textContent=fmt(needed)+' '+unit;
+  row.querySelector('.work-line-total').textContent='Осталось: '+fmt(left)+' '+unit+' · Стоимость: '+(left>0&&(v.price===undefined||v.price==='')?'—':fmt(cost)+' $');
+ }
+ total.textContent='Материалы: '+fmt(sum)+' $ · Крафт: '+fmt(fee*multiplier)+' $ · Итого: '+fmt(sum+fee*multiplier)+' $'+(missing?' (не все цены указаны)':'');
 }}
+root.addEventListener('change',e=>{if(e.target.matches('.work-qty-select'))refresh();});
 refresh();
 })();
 </script>
@@ -3404,6 +3656,13 @@ refresh();
 #tab-workshop [hidden]{display:none!important}
 #tab-workshop > .table-wrapper,#tab-workshop > .mobile-cards{width:calc(100% - 4rem);max-width:1300px;margin:0 auto .6rem;border-radius:6px;background:var(--panel)}
 #tab-workshop .upgrade-material-name{text-align:center;align-self:center}
+    /* Мастерская: блок особенностей на всю ширину, как в кулинарии */
+    .workshop-feature-panel { width: auto; margin: .65rem; padding: .8rem 1rem; text-align: left; }
+    .workshop-feature-panel ul { margin: 0 0 .45rem; padding-left: 1.2rem; }
+    .workshop-feature-panel li { padding: .15rem 0; }
+    .workshop-feature-panel > div:last-child { color: var(--text); font-weight: 600; }
+    #tab-workshop .workshop-time-source { display: none !important; }
+
 #tab-workshop .craft-cell{text-align:center!important}
 @media(max-width:768px){#tab-workshop > .table-wrapper{display:none}#tab-workshop > .mobile-cards{width:calc(100% - 2rem);background:transparent}}
 </style>
@@ -3438,7 +3697,8 @@ refresh();
   if(!title||!materials)return;
   const shell=document.createElement('div');shell.className='work-fold-shell';materials.before(shell);shell.append(materials);
   const button=document.createElement('button');button.type='button';button.className='work-fold-button';
-  button.setAttribute('aria-expanded','true');materials.id='work-fold-materials-'+i;button.setAttribute('aria-controls',materials.id);
+  button.setAttribute('aria-expanded','false');materials.id='work-fold-materials-'+i;button.setAttribute('aria-controls',materials.id);
+  node.classList.add('work-folded');materials.inert=true;materials.setAttribute('aria-hidden','true');
   const label=document.createElement('span');label.textContent=title.textContent.trim();
   const arrow=document.createElement('span');arrow.className='work-fold-arrow';arrow.textContent='▾';arrow.setAttribute('aria-hidden','true');
   button.append(label,arrow);title.replaceChildren(button);
@@ -3451,6 +3711,8 @@ refresh();
 })();
 </script>
 <style>
+#tab-workshop .work-craft-source,
+#tab-workshop .work-craft-source-row{display:none!important}
 #tab-workshop .work-craft-preview{display:none;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;text-align:center;padding:8px 4px;font-size:.82rem;line-height:1.4;color:var(--text);overflow-wrap:anywhere}
 #tab-workshop .work-folded .work-craft-preview{display:flex}
 #tab-workshop .work-craft-preview > div{min-width:0;max-width:100%}
@@ -3471,15 +3733,147 @@ refresh();
   overflow-wrap: anywhere;
 }
 </style>
+
+<style>
+#timerWidget.timer-hidden-by-tab{display:none!important}
+#tab-workshop .work-time-cell{min-width:145px;text-align:center;white-space:nowrap}
+#tab-workshop .work-time-value{display:block;font-weight:800;margin-bottom:6px;color:var(--text)}
+#tab-workshop .work-qty-select{display:block;width:100%;max-width:145px;margin:0 auto 7px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit;font-size:.75rem;text-align:center}
+#tab-workshop .work-start-btn{display:inline-block;width:100%;max-width:145px;padding:7px 10px;border:0;border-radius:5px;background:var(--accent);color:#fff;font:700 .75rem inherit;cursor:pointer}
+#tab-workshop .work-start-btn:hover{filter:brightness(1.12)}
+#tab-workshop .work-start-btn:disabled{opacity:.45;cursor:not-allowed}
+#tab-workshop .work-time-note{font-size:.7rem;color:var(--muted);white-space:normal}
+#tab-workshop .work-mobile-timer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-top:1px solid var(--border)}
+#tab-workshop .work-mobile-timer .work-start-btn{max-width:130px}
+#tab-workshop .cook-table th:nth-child(1){width:18%}
+#tab-workshop .cook-table th:nth-child(2){width:43%}
+#tab-workshop .cook-table th:nth-child(3){width:17%}
+#tab-workshop .cook-table th:nth-child(4){width:22%}
+@media(max-width:768px){#tab-workshop .work-mobile-timer{flex-wrap:wrap}#tab-workshop .work-mobile-timer .work-start-btn{width:auto;min-width:125px}}
+</style>
+<script>
+(function(){
+ const root=document.getElementById('tab-workshop'); if(!root)return;
+ // Все значения хранятся в секундах, чтобы поддерживать короткие крафты.
+ const times={
+  'п.с.с.и 1 уровня':32*60, 'серверная система 1 уровня':40*60, 'шифратор связи 1 уровня':48*60,
+  'турбо декодер':2*60, 'программатор эбу':4*60, 'куски рыбы':3*60, 'почки буйвола':3*60,
+  'мясо лобстера':3*60, 'пеллетсы':3*60, 'поппер-лягушка':5*60, 'колеблющаяся блесна':5*60,
+  'узкая блесна':5*60, 'тритон':5*60, 'свимбэйт':5*60, 'вертушка-пуля':5*60,
+  'промышленные металлы':10*60, 'обработанная древесина':5*60, 'отмычка':60, 'мука':13,
+  'п.с.с.и 2 уровня':32*60, 'серверная система 2 уровня':40*60, 'шифратор связи 2 уровня':48*60,
+  'термитная установка':12*60, 'глушилка gps сигнала':6*60, 'радар-детектор':60*60,
+  'базовый подсак':10*60, 'усиленный подсак':25*60, 'сверхпрочный подсак':35*60,
+  'профессиональный подсак':60*60, 'кусачки':10*60, 'п.с.с.и 3 уровня':32*60,
+  'серверная система 3 уровня':40*60, 'шифратор связи 3 уровня':48*60, 'сталь':5*60,
+  'набор опытного взломщика':60, 'рецепт "шамана"':10*60
+ };
+ const instant=new Set(['стальная кирка','стальной топор','стальной нож грибника','стальная лейка фермера']);
+ const craftLimits={'турбо декодер':5,'программатор эбу':2,'промышленные металлы':10,'обработанная древесина':10,'термитная установка':2,'глушилка gps сигнала':2,'сталь':10,'стальная кирка':10,'стальной топор':10,'стальной нож грибника':10,'стальная лейка фермера':10};
+ const rows=[...root.querySelectorAll('table tbody tr[data-work-name]')];
+ const cards=[...root.querySelectorAll('.recipe-card[data-work-name]')];
+ const fmt=seconds=>{
+   if(seconds===0)return 'Мгновенно';
+   if(seconds<60)return `${seconds} сек`;
+   const mins=Math.floor(seconds/60), secs=seconds%60;
+   if(mins>=60)return `${Math.floor(mins/60)} ч${mins%60?' '+mins%60+' мин':''}`;
+   return `${mins} мин${secs?' '+secs+' сек':''}`;
+ };
+
+ const formatMoney=n=>'$ '+Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ');
+ function scaledCraftText(text,qty){
+   return text
+     .replace(/[x×]\s*(\d+)\b/gi,(_,n)=>'×'+(Number(n)*qty))
+     .replace(/(\d+(?:[.,]\d+)?)\s*(кг)\b/gi,(_,n,u)=>(Number(n.replace(',','.'))*qty).toLocaleString('ru-RU')+' '+u)
+     .replace(/(\d+)\s*(шт\.?)/gi,(_,n,u)=>(Number(n)*qty)+' '+u);
+ }
+ function updateCraftDisplay(key,qty){
+   const tableRow=rows.find(n=>n.dataset.workName===key);
+   if(tableRow){
+     const craft=tableRow.querySelector('.work-craft-source');
+     if(craft){
+       if(!craft.dataset.baseCraft) craft.dataset.baseCraft=craft.textContent;
+       craft.textContent=scaledCraftText(craft.dataset.baseCraft,qty);
+     }
+     tableRow.querySelectorAll('.work-craft-preview > div').forEach(line=>{
+       if(!line.dataset.baseCraft) line.dataset.baseCraft=line.textContent;
+       line.textContent=scaledCraftText(line.dataset.baseCraft,qty);
+     });
+     const cost=tableRow.querySelector('td[style*="green"]');
+     if(cost){
+       if(!cost.dataset.baseCost) cost.dataset.baseCost=String(Number(cost.textContent.replace(/[^\d]/g,''))||0);
+       cost.textContent=formatMoney(Number(cost.dataset.baseCost)*qty);
+     }
+   }
+   cards.filter(n=>n.dataset.workName===key).forEach(card=>{
+     const craftRow=card.querySelector('.work-craft-source-row');
+     const craft=craftRow?.querySelector('.recipe-card-value');
+     if(craft){
+       if(!craft.dataset.baseCraft) craft.dataset.baseCraft=craft.textContent;
+       craft.textContent=scaledCraftText(craft.dataset.baseCraft,qty);
+     }
+     card.querySelectorAll('.work-craft-preview > div').forEach(line=>{
+       if(!line.dataset.baseCraft) line.dataset.baseCraft=line.textContent;
+       line.textContent=scaledCraftText(line.dataset.baseCraft,qty);
+     });
+     const costRow=[...card.querySelectorAll('.recipe-card-row')].find(el=>el.querySelector('.recipe-card-label')?.textContent.includes('Стоимость крафта'));
+     const cost=costRow?.querySelector('strong');
+     if(cost){
+       if(!cost.dataset.baseCost) cost.dataset.baseCost=String(Number(cost.textContent.replace(/[^\d]/g,''))||0);
+       cost.textContent=formatMoney(Number(cost.dataset.baseCost)*qty);
+     }
+   });
+ }
+ function addTimer(node,isCard){
+   const key=node.dataset.workName;
+   const seconds=instant.has(key)?0:times[key];
+   const title=node.querySelector('.name-cell,.recipe-card-title')?.textContent.trim()||key;
+   const wrap=document.createElement(isCard?'div':'td');
+   wrap.className=isCard?'work-mobile-timer':'work-time-cell';
+   const info=document.createElement('div'); info.className='work-time-info';
+   const label=document.createElement('span'); label.className='work-time-value';
+   label.textContent=seconds===undefined?'Время не указано':fmt(seconds); info.append(label);
+   const maxQty=craftLimits[key]??1;
+   let qtySelect=null;
+   if(maxQty>1){
+     qtySelect=document.createElement('select'); qtySelect.className='work-qty-select';
+     qtySelect.setAttribute('aria-label','Количество крафта: '+title);
+     for(let q=1;q<=maxQty;q++){const opt=document.createElement('option');opt.value=String(q);opt.textContent=q+' шт.';qtySelect.append(opt);}
+     qtySelect.addEventListener('change',()=>{
+       const qty=Number(qtySelect.value);
+       updateCraftDisplay(key,qty);
+       label.textContent=seconds===undefined?'Время не указано':fmt(seconds*qty);
+     });
+     info.append(qtySelect);
+   }
+   const btn=document.createElement('button'); btn.type='button'; btn.className='work-start-btn'; btn.textContent='⏱ Запустить';
+   if(seconds>0){
+     btn.addEventListener('click',()=>{
+       const qty=qtySelect?Number(qtySelect.value):1;
+       const total=seconds*qty;
+       const durationText=total<60?`${total} секунд`:`${Math.floor(total/60)} минут${total%60?' '+total%60+' секунд':''}`;
+       window.startTimerFromTable(title,durationText,durationText,durationText,'workshop-'+key,'workshop',durationText);
+     });
+   } else if(seconds===0){
+     btn.disabled=true; btn.textContent='✓ Мгновенно';
+     const note=document.createElement('span');note.className='work-time-note';note.textContent='Таймер не требуется';info.append(note);
+   } else {
+     btn.disabled=true; const note=document.createElement('span');note.className='work-time-note';note.textContent='Добавим время позже';info.append(note);
+   }
+   wrap.append(info,btn); node.append(wrap);
+   if(qtySelect){
+     updateCraftDisplay(key,1);
+     label.textContent=seconds===undefined?'Время не указано':fmt(seconds);
+   }
+ }
+ rows.forEach(n=>addTimer(n,false)); cards.forEach(n=>addTimer(n,true));
+ const head=root.querySelector('table thead tr');
+ if(head&&!head.querySelector('.work-time-head')){
+   const th=document.createElement('th');th.className='work-time-head';th.textContent='Время крафта / запуск';head.append(th);
+ }
+ if(typeof window.syncTimerWidgetTabVisibility==='function')window.syncTimerWidgetTabVisibility();
+})();
+</script>
+
 </body>
 </html>
-
-
-<style id="workshop-batch-cost-styles">
-#tab-workshop .work-batch-cost{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:rgba(128,128,128,.07)}
-#tab-workshop .work-batch-cost label{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text);font-weight:600}
-#tab-workshop .work-batch-quantity{width:112px;max-width:40vw;box-sizing:border-box;padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font:inherit;text-align:center}
-#tab-workshop .work-batch-unit{font-size:.84rem;color:var(--muted);text-align:center}
-#tab-workshop .work-batch-unit strong{color:var(--green);font-size:1rem;font-weight:800}
-@media(max-width:760px){#tab-workshop .work-batch-cost{gap:9px;flex-direction:column}#tab-workshop .work-batch-cost label{justify-content:center;width:100%}#tab-workshop .work-batch-quantity{width:100px}}
-</style>
