@@ -554,16 +554,22 @@ html.lm-page-leaving body {
             }
           }
 
-          // Upgrade titles are accordion headers in the workshop section.
-          const tabPos = source.indexOf('id="tab-workshop"');
-          const nextTabPos = source.indexOf('id="tab-', tabPos + 10);
-          const workshopHtml = source.slice(tabPos, nextTabPos > tabPos ? nextTabPos : source.length);
-          const headerRegex = /<div class="accordion-header"[^>]*>([\s\S]*?)<\/div>/g;
-          let headerMatch;
-          while ((headerMatch = headerRegex.exec(workshopHtml))) {
-            const plain = headerMatch[1].replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-            if (plain && /уров|гараж|дом|мастерск|марин|яхт|улучш/i.test(plain)) {
-              searchItems.push({name:plain, type:'upgrade', label:'⬆️ Улучшения'});
+          // Upgrade titles come from the dedicated tab-upgrades section.
+          const upgradesStart = source.indexOf('id="tab-upgrades"');
+          const upgradesEnd = source.indexOf('id="tab-', upgradesStart + 10);
+          const upgradesHtml = upgradesStart >= 0
+            ? source.slice(upgradesStart, upgradesEnd > upgradesStart ? upgradesEnd : source.length)
+            : '';
+          const upgradeHeaderRegex = /<div class="accordion-header"[^>]*>([\s\S]*?)<\/div>/g;
+          let upgradeHeaderMatch;
+          while ((upgradeHeaderMatch = upgradeHeaderRegex.exec(upgradesHtml))) {
+            const plain = upgradeHeaderMatch[1]
+              .replace(/<[^>]*>/g, ' ')
+              .replace(/&nbsp;/g, ' ')
+              .replace(/&amp;/g, '&')
+              .replace(/\s+/g, ' ').trim();
+            if (plain) {
+              searchItems.push({name:plain, type:'upgrade', label:'🏠 Улучшения'});
             }
           }
 

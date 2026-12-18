@@ -3214,34 +3214,59 @@ html.lm-page-leaving body {
         .replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
       const wanted = norm(itemName);
 
-      const tabId = itemType === 'cooking' ? 'tab-cooking' : 'tab-workshop';
-      const tabButton = document.querySelector(`.tab-toggle[onclick*="${tabId}"]`);
-      if (document.getElementById(tabId)) switchTableTab(tabId, tabButton);
+      const tabByType = {
+        cooking: 'tab-cooking',
+        workshop: 'tab-workshop',
+        upgrade: 'tab-upgrades'
+      };
+      const tabId = tabByType[itemType];
+      if (!tabId || !document.getElementById(tabId)) return;
+
+      const tabButton = [...document.querySelectorAll('.tab-toggle')]
+        .find(button => (button.getAttribute('onclick') || '').includes(tabId));
+      switchTableTab(tabId, tabButton);
+
+      const openAccordion = header => {
+        if (!header) return;
+        const content = header.nextElementSibling;
+        if (content && content.classList.contains('accordion-content') &&
+            !content.classList.contains('open')) {
+          toggleAccordion(header);
+        }
+      };
 
       requestAnimationFrame(() => requestAnimationFrame(() => {
         let target = null;
 
         if (itemType === 'cooking') {
-          target = [...document.querySelectorAll('#tablesContainer [data-name]')]
-            .find(el => norm(el.dataset.name) === wanted);
+          const candidates = [...document.querySelectorAll('#tablesContainer [data-name]')];
+          target = candidates.find(el => norm(el.dataset.name) === wanted);
           if (target) {
             const accordion = target.closest('.accordion');
             const header = accordion?.querySelector(':scope > .accordion-header');
-            const content = header?.nextElementSibling;
-            if (header && content && !content.classList.contains('open')) toggleAccordion(header);
+            openAccordion(header);
           }
-        } else if (itemType === 'workshop') {
-          target = [...document.querySelectorAll('#tab-workshop [data-work-name]')]
-            .find(el => norm(el.dataset.workName) === wanted);
-        } else if (itemType === 'upgrade') {
-          const headers = [...document.querySelectorAll('#tab-workshop .accordion-header')];
-          const header = headers.find(el => norm(el.innerText) === wanted) ||
-            headers.find(el => norm(el.innerText).includes(wanted) || wanted.includes(norm(el.innerText)));
-          if (header) {
-            const content = header.nextElementSibling;
-            if (content && !content.classList.contains('open')) toggleAccordion(header);
-            target = header;
+        }
+
+        if (itemType === 'workshop') {
+          const rows = [...document.querySelectorAll('#tab-workshop tr[data-work-name]')];
+          target = rows.find(el => norm(el.dataset.workName) === wanted);
+          if (!target) {
+            target = rows.find(el => norm(el.innerText).includes(wanted) ||
+              wanted.includes(norm(el.innerText)));
           }
+        }
+
+        if (itemType === 'upgrade') {
+          const headers = [...document.querySelectorAll('#tab-upgrades .accordion-header')];
+          target = headers.find(el => norm(el.innerText) === wanted);
+          if (!target) {
+            target = headers.find(el => {
+              const text = norm(el.innerText);
+              return text.includes(wanted) || wanted.includes(text);
+            });
+          }
+          if (target) openAccordion(target);
         }
 
         if (target) {
