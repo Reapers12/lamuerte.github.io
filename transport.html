@@ -478,6 +478,12 @@ html.lm-page-leaving body {
     }
   </style>
 
+
+  <style id="lm-car-extra-specs">
+    .car-chip.speed { color: #e6b85c; }
+    .car-chip.drift { color: #7bc8b2; }
+  </style>
+
 </head>
 <body>
   <header>
@@ -565,6 +571,18 @@ html.lm-page-leaving body {
               <select id="carRank">
                 <option value="" disabled selected>Выберите ранг...</option>
                 <option value="3">3 ранг — Новичок</option><option value="4">4 ранг — Стажер</option><option value="5">5 ранг — Кровь семьи</option><option value="6">6 ранг — Доверенный</option><option value="7">7 ранг — Заместитель главы</option><option value="8">8 ранг — Глава семьи</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Максимальная скорость (км/ч)</label>
+              <input type="number" id="carMaxSpeed" min="1" max="1000" step="1" placeholder="Например: 220">
+            </div>
+            <div class="form-group">
+              <label>Дрифт-чип</label>
+              <select id="carDriftChip">
+                <option value="" disabled selected>Выберите наличие...</option>
+                <option value="true">Есть</option>
+                <option value="false">Не имеется</option>
               </select>
             </div>
           </div>
@@ -712,6 +730,8 @@ html.lm-page-leaving body {
             <div class="car-meta">
               <span class="car-chip fuel">⛽ Топливо: ${fuelText}</span>
               <span class="car-chip rank">🏅 Доступ: ${escapeHTML(car.min_rank)} р. — ${escapeHTML(rankText)}</span>
+              <span class="car-chip speed">🏎️ Макс. скорость: ${car.max_speed ? `${escapeHTML(car.max_speed)} км/ч` : 'Не указана'}</span>
+              <span class="car-chip drift">💨 Дрифт-чип: ${car.drift_chip === true ? 'Есть' : car.drift_chip === false ? 'Не имеется' : 'Не указано'}</span>
             </div>
             ${isAdmin ? '<button class="btn-delete-hover" type="button">✖ Удалить</button>' : ''}
           </div>`;
@@ -736,11 +756,16 @@ html.lm-page-leaving body {
       const name = document.getElementById('carName').value.trim();
       const fuel = document.getElementById('carFuel').value;
       const rank = document.getElementById('carRank').value;
+      const maxSpeedValue = document.getElementById('carMaxSpeed').value.trim();
+      const maxSpeed = maxSpeedValue ? Number(maxSpeedValue) : null;
+      const driftChipValue = document.getElementById('carDriftChip').value;
+      const driftChip = driftChipValue === 'true' ? true : driftChipValue === 'false' ? false : null;
       const fileInput = document.getElementById('carImage');
       const file = fileInput.files[0];
       const btn = document.getElementById('uploadBtn');
 
-      if (!name || !fuel || !rank || !file) { toast('Заполните все поля и выберите фото', 'error'); return; }
+      if (!name || !fuel || !rank || driftChip === null || !file) { toast('Заполните название, топливо, ранг, наличие дрифт-чипа и выберите фото', 'error'); return; }
+      if (maxSpeed !== null && (!Number.isInteger(maxSpeed) || maxSpeed < 1 || maxSpeed > 1000)) { toast('Укажите максимальную скорость от 1 до 1000 км/ч', 'error'); return; }
 
       btn.disabled = true; btn.textContent = 'Загрузка...';
       try {
@@ -749,12 +774,14 @@ html.lm-page-leaving body {
         const { error: uploadError } = await supabase.storage.from('cars').upload(fileName, file);
         if (uploadError) throw uploadError;
         const { data } = await supabase.storage.from('cars').getPublicUrl(fileName);
-        const { error: dbError } = await supabase.from('cars').insert([{ name, fuel, min_rank: parseInt(rank), image_url: data.publicUrl }]);
+        const { error: dbError } = await supabase.from('cars').insert([{ name, fuel, min_rank: parseInt(rank), max_speed: maxSpeed, drift_chip: driftChip, image_url: data.publicUrl }]);
         if (dbError) throw dbError;
         toast('Машина успешно добавлена!', 'success');
         document.getElementById('carName').value = '';
         document.getElementById('carFuel').value = '';
         document.getElementById('carRank').value = '';
+        document.getElementById('carMaxSpeed').value = '';
+        document.getElementById('carDriftChip').value = '';
         fileInput.value = '';
         loadCars();
       } catch (err) { console.error(err); toast('Ошибка: ' + err.message, 'error'); }
