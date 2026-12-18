@@ -1493,7 +1493,7 @@ html.lm-page-leaving body {
     };
 
     window.saveRoleChange = async function(userId, button) {
-      if (!['Глава', 'Администратор'].includes(currentRole)) {
+      if (!['Глава', 'Администратор', 'Заместитель'].includes(currentRole)) {
         toast('У вас нет прав на изменение ролей', 'error');
         return;
       }
@@ -1520,24 +1520,25 @@ html.lm-page-leaving body {
           .single();
         if (readError) throw readError;
 
-        const { data: updated, error: updateError } = await supabase
-          .from('profiles')
-          .update({ role: newRole })
-          .eq('id', userId)
-          .select('id, role')
-          .maybeSingle();
+        const { data: updated, error: updateError } = await supabase.rpc(
+          'admin_change_user_role',
+          {
+            p_user_id: userId,
+            p_new_role: newRole
+          }
+        );
 
         if (updateError) throw updateError;
-        if (!updated) {
-          throw new Error('Роль не сохранена: запись не обновлена. Проверьте права доступа RLS.');
+        if (!updated?.success) {
+          throw new Error('База данных не подтвердила сохранение новой роли.');
         }
 
         await logAction('role_change', userId, oldData?.nickname || user.nickname || '—', {
-          from: oldData?.role || oldRole,
-          to: updated.role || newRole
+          from: updated.old_role || oldData?.role || oldRole,
+          to: updated.new_role || newRole
         });
 
-        user.role = updated.role || newRole;
+        user.role = updated.new_role || newRole;
         toast('Роль успешно сохранена', 'success');
         loadUsers();
       } catch (error) {
