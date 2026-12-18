@@ -403,7 +403,25 @@ html.lm-page-leaving body {
 #moneyPayoutAdminTableWrap .money-payout-actions .approval-action{margin:0}
 </style>
 
-  <script src="guest-access.js" defer></script>
+  <script id="lm-guest-precheck">
+(function () {
+  try {
+    var hasSession = Object.keys(localStorage).some(function (key) {
+      if (key !== 'sb-drumwcypxzwmwmtozrhd-auth-token' &&
+          !(key.indexOf('sb-') === 0 && key.endsWith('-auth-token'))) return false;
+      try {
+        var value = JSON.parse(localStorage.getItem(key) || 'null');
+        return !!(value && value.access_token && value.user && value.user.id);
+      } catch (_) { return false; }
+    });
+    if (hasSession) document.documentElement.classList.add('lm-guest-checking');
+  } catch (_) {}
+})();
+</script>
+<style id="lm-guest-precheck-style">
+html.lm-guest-checking body { visibility: hidden !important; }
+</style>
+<script src="guest-access.js?v=guest-no-flash-20261219" defer></script>
 </head>
 <body>
   <div class="admin-screen-backdrop">
