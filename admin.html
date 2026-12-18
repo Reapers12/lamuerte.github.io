@@ -942,7 +942,7 @@ html.lm-page-leaving body {
         pending.forEach(req=>{
           const member=map[req.user_id]||{}, tr=document.createElement('tr');
           const date=req.created_at?new Date(req.created_at).toLocaleString('ru-RU'):'—';
-          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span style="font-size:.75rem;color:var(--muted)">Баланс: ${Number(member.balance||0).toLocaleString('ru-RU')} $</span></td><td style="color:var(--gold);font-weight:800">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td><button class="approval-action approval-accept" type="button">✓ Выплачено</button> <button class="approval-action approval-reject" type="button">✕ Отклонить</button></td>`;
+          tr.innerHTML=`<td>${esc(date)}</td><td><strong>${esc(member.nickname||req.nickname||'Участник')}</strong><br><span>Имя: ${esc(req.applicant_name||"—")} · ID: ${esc(req.static_id||"—")}</span><br><span style="font-size:.75rem;color:var(--muted)">Баланс: ${Number(member.balance||0).toLocaleString('ru-RU')} $</span></td><td style="color:var(--gold);font-weight:800">${Number(req.amount||0).toLocaleString('ru-RU')} $</td><td><button class="approval-action approval-accept" type="button">✓ Выплачено</button> <button class="approval-action approval-reject" type="button">✕ Отклонить</button></td>`;
           const buttons=tr.querySelectorAll('button');
           buttons[0].addEventListener('click',()=>processMoneyPayoutRequest(req,'approved',buttons[0]));
           buttons[1].addEventListener('click',()=>processMoneyPayoutRequest(req,'rejected',buttons[1]));

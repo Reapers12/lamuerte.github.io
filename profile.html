@@ -1130,6 +1130,14 @@ function gwDemo(root,admin,db,user,userName){
               <div id="moneyPayoutBalanceHint" style="color:var(--gold);font-weight:700;padding:.75rem 0;">Загрузка баланса...</div>
             </div>
             <div class="form-group">
+              <label for="moneyPayoutName">Ваше имя</label>
+              <input id="moneyPayoutName" type="text" required maxlength="120" autocomplete="given-name">
+            </div>
+            <div class="form-group">
+              <label for="moneyPayoutStaticId">Ваш статический ID</label>
+              <input id="moneyPayoutStaticId" type="text" inputmode="numeric" pattern="[0-9]+" required maxlength="32" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+            <div class="form-group">
               <label for="moneyPayoutAmount">Сумма выплаты ($)</label>
               <input id="moneyPayoutAmount" type="number" min="1" step="1" required placeholder="Например, 500">
             </div>
@@ -2652,6 +2660,9 @@ function gwDemo(root,admin,db,user,userName){
       const button = document.getElementById('moneyPayoutSubmitBtn');
       const message = document.getElementById('moneyPayoutFormMessage');
       const amount = Number(amountInput.value);
+      const applicantName = document.getElementById('moneyPayoutName').value.trim();
+      const staticId = document.getElementById('moneyPayoutStaticId').value;
+      if (!applicantName || !/^[0-9]{1,32}$/.test(staticId)) { message.textContent = 'Укажите имя и статический ID (только цифры).'; return; }
       if (!currentUser || !targetUserId || currentUser.id !== targetUserId) {
         message.textContent = 'Подать заявку можно только из собственного личного кабинета.';
         return;
@@ -2666,7 +2677,7 @@ function gwDemo(root,admin,db,user,userName){
         if (memberError) throw memberError;
         if (amount > Number(member.balance || 0)) throw new Error('На балансе недостаточно средств.');
         const { error } = await supabase.from('money_payout_requests').insert([{
-          user_id: currentUser.id, nickname: member.nickname || myNickname, amount,
+          user_id: currentUser.id, nickname: member.nickname || myNickname, amount, applicant_name: applicantName, static_id: staticId,
           // Совместимость со старой схемой БД: колонка payment_details ещё NOT NULL.
           // Поле реквизитов скрыто в интерфейсе, поэтому передаём пустую строку.
           payment_details: '',
