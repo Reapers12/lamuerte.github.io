@@ -3,9 +3,10 @@
 
   const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
-  // Гость может открыть главную (только поиск) и сами таблицы.
-  const ALLOWED_PAGES = new Set(['index.html', 'tables.html']);
-  const AUTH_PAGES = new Set(['login.html', 'register.html', 'reset-password.html']);
+  const ALLOWED_PAGES = new Set([
+    'index.html', 'tables.html', 'profile.html',
+    'login.html', 'register.html', 'reset-password.html'
+  ]);
   const basename = (location.pathname.split('/').filter(Boolean).pop() || 'index.html').toLowerCase();
 
   function readSession() {
@@ -27,49 +28,84 @@
   function applyGuestNavigation() {
     document.documentElement.classList.add('lm-guest-mode');
 
-    // На главной для гостя оставляем только строку поиска.
+    // Оставляем ровно три пункта навигации на всех страницах.
+    document.querySelectorAll('.nav-container nav, .nav-row nav').forEach(nav => {
+      const link = nav.querySelector('a[href]');
+      if (!link) return;
+      const href = (link.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
+      const page = href.split('/').pop();
+      const isHome = page === 'index.html';
+      const isTables = page === 'tables.html';
+      const isProfile = page === 'profile.html' ||
+        link.classList.contains('profile-btn') ||
+        link.classList.contains('logout-btn-profile');
+
+      if (!isHome && !isTables && !isProfile) {
+        nav.style.display = 'none';
+        return;
+      }
+
+      if (isProfile) {
+        link.href = 'profile.html';
+        link.removeAttribute('onclick');
+        link.textContent = 'Личный кабинет';
+        link.classList.add('lm-guest-profile-link');
+      }
+    });
+
+    document.querySelectorAll('.nav-container, .nav-row').forEach(row => {
+      const hasVisible = [...row.querySelectorAll('nav')].some(nav => nav.style.display !== 'none');
+      if (!hasVisible) row.style.display = 'none';
+    });
+
+    // Главная гостя: только поиск, без приветственного блока и описания семьи.
     if (basename === 'index.html') {
+      ['.hero', '#family', 'footer', '#joinModal'].forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => { el.style.display = 'none'; });
+      });
+      const search = document.querySelector('#searchSection');
+      if (search) {
+        search.style.display = 'block';
+        search.style.visibility = 'visible';
+      }
+    }
+
+    // Личный кабинет гостя: оставляем только настройки уведомлений.
+    if (basename === 'profile.html') {
       const style = document.createElement('style');
-      style.id = 'lm-guest-home-only-style';
+      style.id = 'lm-guest-profile-only-notifications';
       style.textContent = `
-        html.lm-guest-mode body > :not(#searchSection):not(script):not(style) {
-          display: none !important;
+        html.lm-guest-mode body > section.block { padding-top: 1.25rem !important; }
+        html.lm-guest-mode #mainProfileCard { display:none !important; }
+        html.lm-guest-mode .profile-grid { display:block !important; }
+        html.lm-guest-mode .stats-card { width:100% !important; }
+        html.lm-guest-mode #tabsHeader .tab-btn:not([data-tab="tab-settings"]) { display:none !important; }
+        html.lm-guest-mode #tab-settings { display:block !important; }
+        html.lm-guest-mode .tab-content:not(#tab-settings) { display:none !important; }
+        html.lm-guest-mode #tab-settings > .settings-accordion:not(:first-child) { display:none !important; }
+        html.lm-guest-mode #tab-settings > .settings-accordion:first-child .settings-body {
+          display:block !important; max-height:none !important; height:auto !important;
+          overflow:visible !important; padding:0 1rem 1rem !important;
         }
-        html.lm-guest-mode #searchSection {
-          display: block !important;
-          visibility: visible !important;
-          width: 100%;
-          max-width: 900px;
-          margin: clamp(7rem, 22vh, 12rem) auto 0 !important;
-          padding: 0 1rem !important;
-          position: relative;
-          z-index: 20;
+        html.lm-guest-mode #tab-settings > .settings-accordion:first-child .settings-header {
+          cursor:default !important;
         }
-        html.lm-guest-mode #searchSection .search-form {
-          display: flex !important;
+        html.lm-guest-mode #tab-settings > .settings-accordion:first-child .settings-header > span:last-child {
+          display:none !important;
         }
-        @media (max-width: 700px) {
-          html.lm-guest-mode #searchSection {
-            margin-top: 20vh !important;
-            padding: 0 14px !important;
-          }
-        }
+        html.lm-guest-mode footer { display:none !important; }
       `;
       document.head.appendChild(style);
-    } else {
-      // В самих таблицах оставляем только навигацию к таблицам.
-      document.querySelectorAll('.nav-container .nav-row nav').forEach(nav => {
-        const link = nav.querySelector('a[href]');
-        if (!link) return;
-        const href = (link.getAttribute('href') || '').split('?')[0].split('#')[0].toLowerCase();
-        const page = href.split('/').pop();
-        if (page !== 'tables.html') nav.style.display = 'none';
-      });
-      document.querySelectorAll('.nav-container .nav-row').forEach(row => {
-        if (![...row.querySelectorAll('nav')].some(nav => nav.style.display !== 'none')) {
-          row.style.display = 'none';
-        }
-      });
+
+      const settingsTab = document.querySelector('#tabsHeader [data-tab="tab-settings"]');
+      if (settingsTab) settingsTab.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.toggle('active', tab.id === 'tab-settings'));
+      const firstAccordion = document.querySelector('#tab-settings > .settings-accordion:first-child');
+      if (firstAccordion) {
+        firstAccordion.classList.add('active', 'open');
+        const body = firstAccordion.querySelector('.settings-body');
+        if (body) body.style.display = 'block';
+      }
     }
 
     window.dispatchEvent(new CustomEvent('lm-guest-mode'));
@@ -99,8 +135,7 @@
       window.__LM_GUEST_MODE = true;
       applyGuestNavigation();
 
-      // Прямые ссылки на любые другие разделы для гостя закрыты.
-      if (!ALLOWED_PAGES.has(basename) && !AUTH_PAGES.has(basename)) {
+      if (!ALLOWED_PAGES.has(basename)) {
         location.replace('tables.html');
       }
     } catch (error) {
