@@ -865,60 +865,40 @@ function gwDemo(root,admin,db,user,userName){
 </style>
 
 
-<style id="mobile-giveaway-inventory-fix">
-/* Mobile WebView: keep the giveaway dialog full-sized and scrollable. */
-@media (max-width: 700px) {
-  .gw-preview dialog[open] {
-    position: fixed !important;
-    inset: 12px auto auto 50% !important;
-    transform: translateX(-50%) !important;
-    width: calc(100vw - 24px) !important;
-    max-width: calc(100vw - 24px) !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: calc(100dvh - 24px) !important;
-    margin: 0 !important;
-    padding: 22px 16px 18px !important;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    box-sizing: border-box !important;
-    border-radius: 14px !important;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-  .gw-preview dialog[open] form {
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-  .gw-preview dialog[open] form > * {
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-  .gw-preview dialog[open] .gw-duration {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-}
-/* Center only the inventory type and quantity controls on mobile. */
-@media (max-width: 700px) {
-  .inventory-form .type-group select#invType {
-    text-align: center !important;
-    text-align-last: center !important;
-    -webkit-text-align-last: center;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-  }
-  .inventory-form .qty-group input#invQty {
-    text-align: center !important;
-    text-align-last: center !important;
-    padding-left: 8px !important;
-    padding-right: 8px !important;
-    direction: ltr;
-  }
-}
-</style>
+  <style id="avatar-url-blur-style">
+    #avatarUrlGroup .avatar-url-blurred {
+      filter: blur(4px);
+      -webkit-filter: blur(4px);
+      cursor: pointer;
+      user-select: none;
+    }
+    #avatarUrlGroup .avatar-url-blurred:focus {
+      filter: none;
+      -webkit-filter: none;
+    }
+    #avatarUrlGroup .avatar-url-actions {
+      display: flex;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin-top: .55rem;
+    }
+    #avatarUrlGroup .avatar-url-action {
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: .45rem .75rem;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+    #avatarUrlGroup .avatar-url-hint {
+      display: block;
+      color: var(--muted);
+      margin-top: .35rem;
+      font-size: .75rem;
+    }
+  </style>
 
 </head>
 <body>
@@ -963,7 +943,7 @@ function gwDemo(root,admin,db,user,userName){
         <nav><a href="tables.html">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
       </div>
       <div class="nav-row">
-        <nav><a href="#" onclick="logout(event)" class="logout-btn-profile">🚪 Выйти с личного кабинета</a></nav>
+        <nav><a href="#" onclick="logout(event)" class="logout-btn-profile">🚪 Выйти</a></nav>
       </div>
     </div>
 
@@ -1023,7 +1003,13 @@ function gwDemo(root,admin,db,user,userName){
           </div>
           <div class="form-group" id="avatarUrlGroup">
             <label>Ссылка на аватар</label>
-            <input type="text" id="avatarUrlInput" placeholder="https://example.com/anime.gif" onchange="saveAvatarUrl()" class="skeleton">
+            <input type="text" id="avatarUrlInput" placeholder="Нажмите, чтобы открыть ссылку" onchange="saveAvatarUrl()" class="skeleton avatar-url-blurred" readonly
+                   title="Нажмите, чтобы открыть ссылку">
+            <div class="avatar-url-actions">
+              <button type="button" id="avatarUrlOpenBtn" class="avatar-url-action">↗ Открыть ссылку</button>
+              <button type="button" id="avatarUrlEditBtn" class="avatar-url-action">✎ Изменить</button>
+            </div>
+            <small class="avatar-url-hint">Ссылка скрыта. Нажмите «Открыть ссылку» или «Изменить».</small>
           </div>
           <div class="stats-title" style="margin-top: 1.5rem;">Быстрые действия</div>
           <div class="quick-actions">
@@ -1332,9 +1318,8 @@ function gwDemo(root,admin,db,user,userName){
     let pendingMfaFactorId = null; 
     let currentMfaFactorId = null; 
 
-    const ROLE_ORDER = ['Гость', 'Друг семьи', 'Новичок', 'Стажер', 'Кровь семьи', 'Доверенный', 'Заместитель главы', 'Глава семьи', 'Администратор'];
-    const rolePriority = Object.fromEntries([...ROLE_ORDER].reverse().map((role, index) => [role, index]));
-    const ADMIN_ROLES = ['Глава семьи', 'Администратор', 'Заместитель главы'];
+    const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4, 'Боец': 5 };
+    const ADMIN_ROLES = ['Глава', 'Администратор', 'Заместитель'];
 
     function getLocalDateString() {
       const d = new Date();
@@ -1855,7 +1840,7 @@ function gwDemo(root,admin,db,user,userName){
         supabase.from('profiles').update({ last_seen: new Date().toISOString() }).eq('id', currentUser.id).then(() => {});
 
         const { data: myProfile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).maybeSingle();
-        myRole = myProfile?.role || 'Гость';
+        myRole = myProfile?.role || 'Стажер';
         myNickname = myProfile?.nickname || 'Игрок';
 
         const urlParams = new URLSearchParams(window.location.search);
@@ -2853,6 +2838,63 @@ function gwDemo(root,admin,db,user,userName){
 
     initProfile();
   </script>
-  <script src="notifications.js"></script>
+
+  <script id="avatar-url-blur-script">
+    (() => {
+      const field = document.getElementById('avatarUrlInput');
+      const openButton = document.getElementById('avatarUrlOpenBtn');
+      const editButton = document.getElementById('avatarUrlEditBtn');
+      if (!field || !openButton || !editButton) return;
+
+      let editing = false;
+
+      function getAvatarUrl() {
+        const value = (field.value || '').trim();
+        try {
+          const url = new URL(value);
+          return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function openAvatarUrl() {
+        const url = getAvatarUrl();
+        if (!url) {
+          alert('Ссылка на аватар ещё не указана или имеет неверный формат.');
+          return;
+        }
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      field.addEventListener('click', event => {
+        if (!editing) {
+          event.preventDefault();
+          openAvatarUrl();
+        }
+      });
+
+      openButton.addEventListener('click', openAvatarUrl);
+
+      editButton.addEventListener('click', () => {
+        if (!editing) {
+          editing = true;
+          field.readOnly = false;
+          field.classList.remove('avatar-url-blurred');
+          field.focus();
+          field.select();
+          editButton.textContent = '✓ Сохранить';
+          return;
+        }
+
+        editing = false;
+        field.readOnly = true;
+        field.classList.add('avatar-url-blurred');
+        editButton.textContent = '✎ Изменить';
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    })();
+  </script>
+
 </body>
 </html>
