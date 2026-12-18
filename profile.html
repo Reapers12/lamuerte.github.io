@@ -964,13 +964,23 @@ function gwDemo(root,admin,db,user,userName){
   box-sizing:border-box;
   overflow-y:auto;
   background:rgba(0,0,0,.78);
-  -webkit-backdrop-filter:blur(3px);
-  backdrop-filter:blur(3px);
+  /* Android WebView: backdrop-filter может размывать весь слой модалки. */
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:rgba(0,0,0,.82);
+  filter:none !important;
+  opacity:1 !important;
   color:#eee;
 }
 .mobile-app-manager-dialog.active{display:flex}
 .mobile-app-manager-dialog[hidden]{display:none!important}
 .mam-shell{
+  /* Не наследуем эффекты размытия/прозрачности от внешних контейнеров. */
+  filter:none !important;
+  opacity:1 !important;
+  transform:none;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
   display:flex;
   flex:0 1 auto;
   flex-direction:column;
