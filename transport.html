@@ -473,7 +473,7 @@ html.lm-page-leaving body {
               <label>Доступно с ранга</label>
               <select id="carRank">
                 <option value="" disabled selected>Выберите ранг...</option>
-                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Заместитель</option><option value="6">6 ранг — Глава семьи</option>
+                <option value="1">1 ранг — Гость</option><option value="2">2 ранг — Друг семьи</option><option value="3">3 ранг — Новичок</option><option value="4">4 ранг — Стажер</option><option value="5">5 ранг — Кровь семьи</option><option value="6">6 ранг — Доверенный</option><option value="7">7 ранг — Заместитель главы</option><option value="8">8 ранг — Глава семьи</option><option value="9">9 ранг — ⭐ Администратор</option>
               </select>
             </div>
           </div>
@@ -546,7 +546,7 @@ html.lm-page-leaving body {
         currentUser = session.user;
         const { data: profile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).single();
         if (profile) currentNickname = profile.nickname;
-        if (profile && ['Администратор', 'Глава', 'Заместитель'].includes(profile.role)) {
+        if (profile && ['Администратор', 'Глава семьи', 'Заместитель главы'].includes(profile.role)) {
           isAdmin = true;
           document.body.classList.add('is-admin');
           document.getElementById('adminArea').style.display = 'block';
@@ -556,7 +556,7 @@ html.lm-page-leaving body {
     }
 
     let allCars = [];
-    const rankTitles = { 1: 'Новичок', 2: 'Стажер', 3: 'Кровь семьи', 4: 'Доверенный', 5: 'Заместитель', 6: 'Глава семьи' };
+    const rankTitles = { 1: 'Гость', 2: 'Друг семьи', 3: 'Новичок', 4: 'Стажер', 5: 'Кровь семьи', 6: 'Доверенный', 7: 'Заместитель главы', 8: 'Глава семьи', 9: '⭐ Администратор' };
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 
     async function loadCars() {

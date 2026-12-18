@@ -41,7 +41,7 @@ create policy "Admins can view all money payout requests"
     exists (
       select 1 from public.profiles p
       where p.id = auth.uid()
-        and p.role in ('Администратор', 'Глава', 'Заместитель')
+        and p.role in ('Администратор', 'Глава семьи', 'Заместитель главы')
     )
   );
 
@@ -53,14 +53,14 @@ create policy "Admins can update money payout requests"
     exists (
       select 1 from public.profiles p
       where p.id = auth.uid()
-        and p.role in ('Администратор', 'Глава', 'Заместитель')
+        and p.role in ('Администратор', 'Глава семьи', 'Заместитель главы')
     )
   )
   with check (
     exists (
       select 1 from public.profiles p
       where p.id = auth.uid()
-        and p.role in ('Администратор', 'Глава', 'Заместитель')
+        and p.role in ('Администратор', 'Глава семьи', 'Заместитель главы')
     )
   );
 

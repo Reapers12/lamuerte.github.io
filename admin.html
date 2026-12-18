@@ -545,7 +545,8 @@ html.lm-page-leaving body {
     const WEBHOOK_APPROVED = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
     const WEBHOOK_REJECTED = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
 
-    const rolePriority = { 'Администратор': 0, 'Глава': 1, 'Заместитель': 2, 'Кровь Семьи': 3, 'Стажер': 4 };
+    const ROLE_ORDER = ['Гость', 'Друг семьи', 'Новичок', 'Стажер', 'Кровь семьи', 'Доверенный', 'Заместитель главы', 'Глава семьи', 'Администратор'];
+    const rolePriority = Object.fromEntries([...ROLE_ORDER].reverse().map((role, index) => [role, index]));
 
     const ACTION_LABELS = {
       role_change: 'Смена роли',
@@ -778,7 +779,7 @@ html.lm-page-leaving body {
         if (currentRole === 'Администратор') isSuperAdmin = true;
       }
 
-      if (!profile || !['Глава', 'Администратор', 'Заместитель'].includes(currentRole)) {
+      if (!profile || !['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
         document.body.innerHTML = '<h1 style="text-align:center; margin-top:20vh; color:#c0392b;">Доступ запрещён!</h1><p style="text-align:center;">Вы не имеете прав на это действие.</p><a href="profile.html" style="display:block; text-align:center; margin-top:1rem; color:#c0392b;">Вернуться</a>';
         return;
       }
@@ -829,7 +830,7 @@ html.lm-page-leaving body {
     }
 
     async function loadAdminContractRequests() {
-      if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) return;
+      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
       const loader = document.getElementById('adminContractLoader');
       const wrap = document.getElementById('adminContractTableWrap');
       const empty = document.getElementById('adminContractEmpty');
@@ -921,7 +922,7 @@ html.lm-page-leaving body {
       }
     }
     async function loadMoneyPayoutAdminRequests() {
-      if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) return;
+      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
       const loader=document.getElementById('moneyPayoutAdminLoader'), wrap=document.getElementById('moneyPayoutAdminTableWrap');
       const empty=document.getElementById('moneyPayoutAdminEmpty'), errBox=document.getElementById('moneyPayoutAdminError');
       const tbody=document.getElementById('moneyPayoutAdminTableBody');
@@ -997,7 +998,7 @@ html.lm-page-leaving body {
     window.loadAdminContractRequests = loadAdminContractRequests;
 
     async function loadContractHistory() {
-      if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) return;
+      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
 
       const loading = document.getElementById('contractHistoryLoading');
       const errorBox = document.getElementById('contractHistoryError');
@@ -1093,7 +1094,7 @@ html.lm-page-leaving body {
     document.getElementById('refreshContractHistoryBtn')?.addEventListener('click', loadContractHistory);
 
     async function processAdminContractRequest(req, action, button) {
-      if (!['Администратор', 'Глава', 'Заместитель'].includes(currentRole)) {
+      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) {
         toast('Недостаточно прав для обработки заявок', 'error');
         return;
       }
@@ -1312,10 +1313,10 @@ html.lm-page-leaving body {
       const safeName = safeAdminText(name);
       const createdAt = user.created_at || user.registration_date || user.registered_at || null;
       const lastSiteVisit = latestLoginByUser[user.id] || null;
-      const isRoleManager = ['Глава','Администратор'].includes(currentRole);
+      const isRoleManager = ['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole);
       let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
       if (isRoleManager) {
-        const roles = (isSuperAdmin ? ['Администратор'] : []).concat(['Глава','Заместитель','Кровь Семьи','Стажер']);
+        const roles = [...ROLE_ORDER].reverse().filter(role => isSuperAdmin || role !== 'Администратор');
         roleControl = `
           <div class="role-edit-controls">
             <select id="role-select-${user.id}" aria-label="Новая роль участника"
@@ -1493,7 +1494,7 @@ html.lm-page-leaving body {
     };
 
     window.saveRoleChange = async function(userId, button) {
-      if (!['Глава', 'Администратор', 'Заместитель'].includes(currentRole)) {
+      if (!['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
         toast('У вас нет прав на изменение ролей', 'error');
         return;
       }
