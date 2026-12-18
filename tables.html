@@ -3202,6 +3202,61 @@ html.lm-page-leaving body {
 
     // === ЗАПУСК ===
     buildTables();
+
+    // === ОТКРЫТИЕ РЕЗУЛЬТАТА ГЛОБАЛЬНОГО ПОИСКА ===
+    (function openGlobalSearchResult() {
+      const params = new URLSearchParams(location.search);
+      const itemName = params.get('lmItem');
+      const itemType = params.get('lmType');
+      if (!itemName || !itemType) return;
+
+      const norm = value => String(value || '').toLocaleLowerCase('ru')
+        .replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+      const wanted = norm(itemName);
+
+      const tabId = itemType === 'cooking' ? 'tab-cooking' : 'tab-workshop';
+      const tabButton = document.querySelector(`.tab-toggle[onclick*="${tabId}"]`);
+      if (document.getElementById(tabId)) switchTableTab(tabId, tabButton);
+
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        let target = null;
+
+        if (itemType === 'cooking') {
+          target = [...document.querySelectorAll('#tablesContainer [data-name]')]
+            .find(el => norm(el.dataset.name) === wanted);
+          if (target) {
+            const accordion = target.closest('.accordion');
+            const header = accordion?.querySelector(':scope > .accordion-header');
+            const content = header?.nextElementSibling;
+            if (header && content && !content.classList.contains('open')) toggleAccordion(header);
+          }
+        } else if (itemType === 'workshop') {
+          target = [...document.querySelectorAll('#tab-workshop [data-work-name]')]
+            .find(el => norm(el.dataset.workName) === wanted);
+        } else if (itemType === 'upgrade') {
+          const headers = [...document.querySelectorAll('#tab-workshop .accordion-header')];
+          const header = headers.find(el => norm(el.innerText) === wanted) ||
+            headers.find(el => norm(el.innerText).includes(wanted) || wanted.includes(norm(el.innerText)));
+          if (header) {
+            const content = header.nextElementSibling;
+            if (content && !content.classList.contains('open')) toggleAccordion(header);
+            target = header;
+          }
+        }
+
+        if (target) {
+          target.scrollIntoView({behavior:'smooth', block:'center'});
+          target.style.outline = '2px solid var(--accent)';
+          target.style.outlineOffset = '4px';
+          setTimeout(() => {
+            target.style.outline = '';
+            target.style.outlineOffset = '';
+          }, 2600);
+        } else {
+          console.warn('[La Muerte search] Не найден элемент:', itemName, itemType);
+        }
+      }));
+    })();
     restoreAccordions();
     updateSpeedupCooldownUI();
 
