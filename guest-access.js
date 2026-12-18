@@ -53,10 +53,23 @@
     });
 
     if (basename === 'index.html') {
-      // Главная гостя — только поиск. Приветствие и остальные блоки не показываем.
-      ['.hero', '#home', '#family', '#joinModal', 'footer'].forEach(selector => {
+      // Главная гостя: приветствие, описание и заявка остаются вместе с поиском.
+      // Скрываем только отдельный информационный блок «О семье» и подвал.
+      ['#family', 'footer'].forEach(selector => {
         document.querySelectorAll(selector).forEach(el => { el.style.display = 'none'; });
       });
+
+      const hero = document.querySelector('.hero, #home');
+      if (hero) hero.style.display = '';
+
+      const joinButton = document.querySelector('.hero .btn');
+      if (joinButton) {
+        joinButton.style.display = 'inline-block';
+        joinButton.setAttribute('href', '#joinModal');
+        joinButton.setAttribute('role', 'button');
+        // Сохраняем существующий обработчик openModal(), который открывает форму заявки.
+      }
+
       const search = document.querySelector('#searchSection');
       if (search) {
         search.style.display = 'block';
