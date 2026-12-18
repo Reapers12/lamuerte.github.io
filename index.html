@@ -540,19 +540,24 @@ html.lm-page-leaving body {
             }
           }
 
-          // Workshop craft rows are present in the page markup.
-          const workshopRegion = source.slice(source.indexOf('id="tab-workshop"'), source.indexOf('id="tab-'));
-          const workRegex = /data-work-name="([^"]+)"/g;
-          let workMatch;
+          // Workshop: build the search index from the actual rendered table rows.
+          // DOMParser decodes HTML entities and reads the visible product name,
+          // including materials such as Сталь and Обработанная древесина.
+          const parsedTables = new DOMParser().parseFromString(source, 'text/html');
+          const workshopRows = parsedTables.querySelectorAll(
+            '#tab-workshop tr[data-work-name], #tab-workshop [data-work-name]'
+          );
           const seenWork = new Set();
-          while ((workMatch = workRegex.exec(workshopRegion))) {
-            const name = workMatch[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+          workshopRows.forEach(row => {
+            const nameCell = row.querySelector('.name-cell');
+            const rawName = (nameCell?.textContent || row.getAttribute('data-work-name') || '').trim();
+            const name = rawName.replace(/\\s+/g, ' ');
             const key = normalize(name);
-            if (!seenWork.has(key)) {
+            if (name && !seenWork.has(key)) {
               seenWork.add(key);
               searchItems.push({name, type:'workshop', label:'🛠️ Мастерская'});
             }
-          }
+          });
 
           // Upgrade titles come from the dedicated tab-upgrades section.
           const upgradesStart = source.indexOf('id="tab-upgrades"');

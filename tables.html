@@ -3250,10 +3250,15 @@ html.lm-page-leaving body {
 
         if (itemType === 'workshop') {
           const rows = [...document.querySelectorAll('#tab-workshop tr[data-work-name]')];
-          target = rows.find(el => norm(el.dataset.workName) === wanted);
+          target = rows.find(el => {
+            const visibleName = el.querySelector('.name-cell')?.textContent || '';
+            return norm(visibleName) === wanted || norm(el.dataset.workName) === wanted;
+          });
           if (!target) {
-            target = rows.find(el => norm(el.innerText).includes(wanted) ||
-              wanted.includes(norm(el.innerText)));
+            target = rows.find(el => {
+              const visibleName = el.querySelector('.name-cell')?.textContent || el.innerText;
+              return norm(visibleName).includes(wanted) || wanted.includes(norm(visibleName));
+            });
           }
         }
 
