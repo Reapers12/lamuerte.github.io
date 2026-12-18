@@ -36,6 +36,11 @@
     .name-input { padding: 0.5rem 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-weight: 700; font-size: 1.1rem; font-family: inherit; width: 260px; }
     .btn-save-name { background: var(--green); color: #fff; border: none; padding: 0.5rem 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.85rem; }
     .user-role { color: var(--gold); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; }
+    .role-edit-controls { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .btn-save-role { background:var(--green); color:#fff; border:0; border-radius:5px; padding:.5rem .85rem; font:700 .82rem 'Overpass',sans-serif; cursor:pointer; }
+    .btn-save-role:hover { filter:brightness(1.08); }
+    .btn-save-role:disabled { opacity:.55; cursor:wait; }
+    .role-change-hint { color:var(--gold); font-size:.75rem; font-weight:700; }
     .balance-box { display: flex; align-items: center; gap: 0.5rem; background: rgba(76, 175, 80, 0.1); padding: 0.3rem 0.8rem; border-radius: 6px; border: 1px solid rgba(76, 175, 80, 0.3); }
     .balance-text { color: var(--green); font-weight: 700; font-size: 1rem; }
     .btn-payouts { position: relative; background: var(--gold); color: #000; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
@@ -1311,7 +1316,16 @@ html.lm-page-leaving body {
       let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
       if (isRoleManager) {
         const roles = (isSuperAdmin ? ['Администратор'] : []).concat(['Глава','Заместитель','Кровь Семьи','Стажер']);
-        roleControl = `<select aria-label="Ранг участника" onchange="changeRole('${user.id}',this.value)">${roles.map(role => `<option value="${role}" ${user.role===role?'selected':''}>${role}</option>`).join('')}</select>`;
+        roleControl = `
+          <div class="role-edit-controls">
+            <select id="role-select-${user.id}" aria-label="Новая роль участника"
+              onchange="previewRoleChange('${user.id}', this.value)">
+              ${roles.map(role => `<option value="${role}" ${user.role===role?'selected':''}>${role}</option>`).join('')}
+            </select>
+            <button type="button" class="btn-save-role" id="save-role-${user.id}"
+              onclick="saveRoleChange('${user.id}', this)" style="display:none">Подтвердить</button>
+            <span class="role-change-hint" id="role-hint-${user.id}" style="display:none">Есть несохранённые изменения</span>
+          </div>`;
       }
       const pendingCount = allPayouts.filter(p => p.user_id === user.id && p.status === 'pending').length;
       const note = user.admin_notes ? safeAdminText(user.admin_notes) : 'Заметок пока нет.';
@@ -1467,19 +1481,71 @@ html.lm-page-leaving body {
       loadUsers();
     };
 
-    window.changeRole = async function(userId, newRole) {
-      if (!['Глава', 'Администратор'].includes(currentRole)) { toast('У вас нет прав на изменение ролей', 'error'); return; }
+    window.previewRoleChange = function(userId, newRole) {
+      const user = adminUsers.find(item => item.id === userId);
+      const saveButton = document.getElementById('save-role-' + userId);
+      const hint = document.getElementById('role-hint-' + userId);
+      if (!user || !saveButton || !hint) return;
 
-      const { data: oldData } = await supabase.from('profiles').select('role, nickname').eq('id', userId).single();
-      const oldRole = oldData?.role;
-      const nick = oldData?.nickname || '—';
+      const changed = newRole !== (user.role || '');
+      saveButton.style.display = changed ? 'inline-flex' : 'none';
+      hint.style.display = changed ? 'inline' : 'none';
+    };
 
-      const { error } = await supabase.from('profiles').update({ role: newRole }).eq('id', userId);
-      if (error) { toast('Ошибка: ' + error.message, 'error'); return; }
+    window.saveRoleChange = async function(userId, button) {
+      if (!['Глава', 'Администратор'].includes(currentRole)) {
+        toast('У вас нет прав на изменение ролей', 'error');
+        return;
+      }
 
-      await logAction('role_change', userId, nick, { from: oldRole, to: newRole });
-      toast('Роль обновлена', 'success');
-      setTimeout(() => location.reload(), 600);
+      const select = document.getElementById('role-select-' + userId);
+      if (!select) return;
+
+      const newRole = select.value;
+      const user = adminUsers.find(item => item.id === userId);
+      const oldRole = user?.role || '';
+      if (!user || newRole === oldRole) {
+        previewRoleChange(userId, newRole);
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Сохранение...';
+
+      try {
+        const { data: oldData, error: readError } = await supabase
+          .from('profiles')
+          .select('role, nickname')
+          .eq('id', userId)
+          .single();
+        if (readError) throw readError;
+
+        const { data: updated, error: updateError } = await supabase
+          .from('profiles')
+          .update({ role: newRole })
+          .eq('id', userId)
+          .select('id, role')
+          .maybeSingle();
+
+        if (updateError) throw updateError;
+        if (!updated) {
+          throw new Error('Роль не сохранена: запись не обновлена. Проверьте права доступа RLS.');
+        }
+
+        await logAction('role_change', userId, oldData?.nickname || user.nickname || '—', {
+          from: oldData?.role || oldRole,
+          to: updated.role || newRole
+        });
+
+        user.role = updated.role || newRole;
+        toast('Роль успешно сохранена', 'success');
+        loadUsers();
+      } catch (error) {
+        console.error('Ошибка сохранения роли:', error);
+        toast('Не удалось сохранить роль: ' + (error.message || String(error)), 'error');
+        button.disabled = false;
+        button.textContent = 'Повторить';
+      }
     };
 
     window.addMoney = async function(userId, nickname, btn) {
