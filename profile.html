@@ -951,8 +951,9 @@ function gwDemo(root,admin,db,user,userName){
   display:none;
   align-items:center;
   justify-content:center;
-  width:100%;
-  height:100%;
+  width:100vw;
+  height:100vh;
+  min-height:100vh;
   max-width:none;
   max-height:none;
   margin:0;
@@ -1022,7 +1023,7 @@ function gwDemo(root,admin,db,user,userName){
  .mam-header h2{font-size:1rem}
 }
 @supports (height:100dvh){
- .mobile-app-manager-dialog{height:100dvh}
+ .mobile-app-manager-dialog{height:100dvh;min-height:100dvh}
  .mam-shell{max-height:calc(100dvh - 20px)}
 }
 </style>
@@ -3018,6 +3019,14 @@ function gwDemo(root,admin,db,user,userName){
     // Раздел управления мобильным приложением доступен только роли «Администратор».
     const mobileAppAdminOnly = () => myRole === 'Администратор' && !isViewingOther;
     const mamDialog = document.getElementById('mobileAppManagerDialog');
+
+    // В Android WebView fixed-элемент внутри tab-content может получить
+    // высоту родительского блока вместо высоты экрана. Выносим модалку
+    // непосредственно в body, чтобы она позиционировалась относительно окна.
+    if (mamDialog && mamDialog.parentElement !== document.body) {
+      document.body.appendChild(mamDialog);
+    }
+
     const mamStatus = document.getElementById('mamSaveStatus');
 
     function mamEscape(value) {
