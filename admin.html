@@ -400,7 +400,7 @@ html.lm-page-leaving body {
           <div id="contractHistoryEmpty" class="admin-approval-message" style="display:none;">Заявок в истории пока нет.</div>
           <div id="contractHistoryTableWrap" style="display:none;overflow-x:auto;">
             <table class="admin-approval-table">
-              <thead><tr><th>Статус</th><th>Участник</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Сумма</th><th>Обработал</th></tr></thead>
+              <thead><tr><th>Участник</th><th>Статический ID</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Сумма</th><th>Статус</th><th>Обработал</th></tr></thead>
               <tbody id="contractHistoryTableBody"></tbody>
             </table>
           </div>
@@ -434,7 +434,7 @@ html.lm-page-leaving body {
             <div id="moneyPayoutHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
             <div id="moneyPayoutHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
             <div id="moneyPayoutHistoryEmpty" class="admin-approval-message" style="display:none;">Заявок в истории пока нет.</div>
-            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Статус</th><th>Участник</th><th>Дата обработки</th><th>Сумма заявки</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
+            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Статический ID</th><th>Дата обработки</th><th>Сумма заявки</th><th>Статус</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
           </div>
         </details>
       </section>
@@ -999,7 +999,7 @@ html.lm-page-leaving body {
           const approved=r.status==='approved', statusLabel=approved?'Одобрено':'Отклонено';
           const statusColor=approved?'#55b879':'var(--accent)';
           const tr=document.createElement('tr');
-          tr.innerHTML=`<td><strong style="color:${statusColor}">${statusLabel}</strong></td><td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:${approved?'var(--gold)':'var(--muted)'};font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;
+          tr.innerHTML=`<td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeApprovalHtml(r.static_id||'—')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:${approved?'var(--gold)':'var(--muted)'};font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td><strong style="color:${statusColor}">${statusLabel}</strong></td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;
           tbody.appendChild(tr);
         });
         wrap.style.display='block';
@@ -1029,7 +1029,7 @@ html.lm-page-leaving body {
       try {
         const { data: rows, error } = await supabase
           .from('payout_requests')
-          .select('id,user_id,nickname,created_at,category,details,screenshot,amount,status,approved_at,approved_by,approved_by_nick')
+          .select('id,user_id,nickname,discord,created_at,category,details,screenshot,amount,status,approved_at,approved_by,approved_by_nick')
           .in('status', ['approved', 'rejected'])
           .order('created_at', { ascending: false })
           .limit(500);
@@ -1087,12 +1087,13 @@ html.lm-page-leaving body {
           const statusColor = approved ? '#55b879' : 'var(--accent)';
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td><strong style="color:${statusColor}">${statusLabel}</strong></td>
             <td><strong>${escapeApprovalHtml(memberName)}</strong></td>
+            <td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeApprovalHtml(row.discord || '—')}</td>
             <td style="white-space:nowrap;">${escapeApprovalHtml(submittedAt)}</td>
             <td>${escapeApprovalHtml(contractName)}</td>
             <td>${screenshotLink}</td>
             <td style="color:${approved ? 'var(--gold)' : 'var(--muted)'};font-weight:800;white-space:nowrap;">${approved ? amount.toLocaleString('ru-RU') + ' $' : '—'}</td>
+            <td><strong style="color:${statusColor}">${statusLabel}</strong></td>
             <td>${escapeApprovalHtml(processor)}</td>
           `;
           tbody.appendChild(tr);
