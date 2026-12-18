@@ -3094,11 +3094,33 @@ function gwDemo(root,admin,db,user,userName){
       mamDialog.style.right = '0';
       mamDialog.style.bottom = '0';
       mamDialog.style.left = '0';
-      mamDialog.style.width = 'auto';
-      mamDialog.style.height = 'auto';
-      mamDialog.style.minHeight = '0';
+      // Android WebView: задаём точные размеры из viewport, а не auto/100vh.
+      const setMamViewportSize = () => {
+        const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+        const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+        mamDialog.style.width = viewportWidth + 'px';
+        mamDialog.style.height = viewportHeight + 'px';
+        mamDialog.style.minHeight = viewportHeight + 'px';
+        mamDialog.style.maxHeight = viewportHeight + 'px';
+        mamDialog.style.boxSizing = 'border-box';
+        mamDialog.style.alignItems = 'center';
+        mamDialog.style.justifyContent = 'center';
+        const shell = mamDialog.querySelector('.mam-shell');
+        if (shell) {
+          shell.style.display = 'flex';
+          shell.style.visibility = 'visible';
+          shell.style.opacity = '1';
+          shell.style.width = Math.max(280, Math.min(720, viewportWidth - 20)) + 'px';
+          shell.style.maxHeight = Math.max(180, viewportHeight - 20) + 'px';
+          shell.style.flex = '0 1 auto';
+        }
+      };
+      setMamViewportSize();
+      window.addEventListener('resize', setMamViewportSize, { passive: true });
       mamDialog.style.zIndex = '2147483000';
       mamDialog.style.visibility = 'visible';
+      mamDialog.style.opacity = '1';
+      mamDialog.style.backgroundColor = 'rgba(0,0,0,.82)';
       document.body.style.overflow = 'hidden';
       requestAnimationFrame(() => {
         const rect = mamDialog.getBoundingClientRect();
@@ -3108,9 +3130,11 @@ function gwDemo(root,admin,db,user,userName){
           rectHeight: rect.height,
           computedHeight: getComputedStyle(mamDialog).height,
           parent: mamDialog.parentElement && mamDialog.parentElement.tagName,
-          shellRect: mamDialog.querySelector('.mam-shell')?.getBoundingClientRect().toJSON(),
+          shellRect: mamDialog.querySelector('.mam-shell') ? mamDialog.querySelector('.mam-shell').getBoundingClientRect().toJSON() : null,
           shellDisplay: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).display : 'missing',
-          shellVisibility: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).visibility : 'missing'
+          shellVisibility: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).visibility : 'missing',
+          shellOpacity: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).opacity : 'missing',
+          shellBackground: mamDialog.querySelector('.mam-shell') ? getComputedStyle(mamDialog.querySelector('.mam-shell')).backgroundColor : 'missing'
         });
       });
 
