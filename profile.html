@@ -360,7 +360,8 @@
       .tabs-header { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-bottom: 1rem; }
       .tab-btn { border-radius: 8px; padding: 0.6rem 0.3rem; font-size: 0.8rem; white-space: normal; text-align: center; background: rgba(128,128,128,0.1); }
       .tab-btn.active { background: var(--accent); color: #fff; }
-      .tab-btn[data-tab="tab-settings"] { grid-column: 1 / -1; justify-self: center; width: 50%; }
+      .tab-btn[data-tab="tab-settings"],
+      .tab-btn[data-tab="tab-mobile-app"] { width: 100%; justify-self: stretch; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .stat-value { font-size: 1.15rem; word-break: break-word; }
       .stats-title { font-size: 1rem; }
@@ -900,6 +901,45 @@ function gwDemo(root,admin,db,user,userName){
     }
   </style>
 
+<style id="mobile-app-tab-styles">
+    .mobile-app-card { max-width: 760px; margin: 0 auto; padding: 1.35rem; border: 1px solid rgba(192,57,43,.42); border-radius: 14px; background: linear-gradient(145deg,rgba(110,32,26,.16),var(--panel) 58%); }
+    .mobile-app-card-header { display:flex; align-items:center; gap: .9rem; }
+    .mobile-app-icon { width:52px; height:52px; flex:0 0 52px; display:grid; place-items:center; border-radius:13px; background:linear-gradient(145deg,#64231e,#241312); border:1px solid rgba(218,177,82,.55); font-size:1.55rem; }
+    .mobile-app-card-header h3 { margin:0 0 .2rem; color:var(--text); font-size:1.05rem; }
+    .mobile-app-card-header p { margin:0; color:var(--muted); font-size:.82rem; }
+    .mobile-app-platform { margin-left:auto; padding:.3rem .55rem; border:1px solid rgba(218,177,82,.45); border-radius:20px; color:var(--gold); font-size:.65rem; font-weight:800; letter-spacing:.08em; }
+    .mobile-app-description { margin:1.15rem 0; color:var(--muted); line-height:1.6; }
+    .mobile-app-download-placeholder { display:grid; gap:.35rem; padding:1rem; border:1px dashed var(--border); border-radius:10px; background:rgba(0,0,0,.12); }
+    .mobile-app-download-placeholder strong { color:var(--gold); }
+    .mobile-app-download-placeholder span { color:var(--muted); font-size:.82rem; line-height:1.5; }
+    @media(max-width:600px) { .mobile-app-card { padding:1rem; } .mobile-app-platform { font-size:.58rem; } }
+    </style>
+    
+
+<style id="lm-recipe-icons-ui">
+.recipe-name-wrap,.recipe-card-title-wrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;text-align:center}
+.recipe-thumb{width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex:0 0 42px;background:var(--panel)}
+.recipe-card-title-wrap .recipe-thumb{width:48px;height:48px;flex-basis:48px}
+.recipe-card-header{align-items:center}.recipe-card-title{text-align:center}
+#lmRecipeIconAdminButton{position:fixed;right:18px;bottom:22px;z-index:9000;border:1px solid var(--accent);background:var(--panel);color:var(--text);border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 8px 28px #0005;cursor:pointer;display:none}
+#lmRecipeIconOverlay{position:fixed;inset:0;z-index:10000;background:#0009;backdrop-filter:blur(4px);display:none;align-items:flex-end;justify-content:center}
+#lmRecipeIconOverlay.open{display:flex}
+#lmRecipeIconSheet{width:min(620px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px;box-shadow:0 -12px 50px #0006;animation:lmSheetIn .22s ease}
+@keyframes lmSheetIn{from{transform:translateY(35px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.lm-sheet-handle{width:44px;height:5px;border-radius:9px;background:var(--muted);opacity:.55;margin:0 auto 15px}
+.lm-sheet-title{font-size:1.15rem;font-weight:900;margin:0 0 6px}.lm-sheet-subtitle{font-size:.82rem;color:var(--muted);margin:0 0 15px}
+.lm-sheet-field{display:grid;gap:7px;margin:12px 0}.lm-sheet-field label{font-size:.82rem;color:var(--muted);font-weight:700}
+.lm-sheet-field select,.lm-sheet-field input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg,var(--panel));color:var(--text);font:inherit}
+.lm-preview-row{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--border);border-radius:12px;margin:12px 0}
+#lmRecipePreview{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:var(--bg,var(--panel));flex:0 0 76px}
+.lm-preview-meta{min-width:0;flex:1}.lm-preview-name{font-weight:850;overflow-wrap:anywhere}.lm-preview-hint{font-size:.75rem;color:var(--muted);margin-top:4px}
+.lm-sheet-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.lm-sheet-actions button{flex:1;min-width:120px;padding:11px 13px;border-radius:9px;border:1px solid var(--border);font:inherit;font-weight:800;cursor:pointer}
+#lmRecipeSave{background:var(--accent);color:#fff;border-color:var(--accent)}#lmRecipeReset{background:transparent;color:var(--text)}
+#lmRecipeStatus{font-size:.82rem;min-height:1.2em;margin-top:10px;color:var(--muted)}
+#tab-cooking .cook-table td.name-cell,#tab-workshop .cook-table td.name-cell,#tab-workshop .cook-table td.craft-cell{text-align:center!important}
+@media(max-width:600px){#lmRecipeIconAdminButton{right:12px;bottom:14px;padding:10px 13px;font-size:.82rem}#lmRecipeIconSheet{padding:16px 14px}.recipe-thumb{width:36px;height:36px;flex-basis:36px}.recipe-card-title-wrap .recipe-thumb{width:42px;height:42px;flex-basis:42px}}
+</style>
+
 </head>
 <body>
   <!-- Модалка 2FA -->
@@ -977,6 +1017,7 @@ function gwDemo(root,admin,db,user,userName){
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabMoneyPayoutBtn" data-tab="tab-money-payout" onclick="switchTab(event, 'tab-money-payout')">💸 Подать заявку на выплату</button>
+          <button class="tab-btn" id="tabMobileAppBtn" type="button" onclick="openMobileAppManager()">📱 Мобильное приложение</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
         </div>
 
@@ -1022,7 +1063,7 @@ function gwDemo(root,admin,db,user,userName){
           <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
           <div id="historyContent" style="display: none; overflow-x: auto; -webkit-overflow-scrolling: touch;">
             <table class="history-table">
-              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th><th style="text-align:center;">Действия</th></tr></thead>
+              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th></tr></thead>
               <tbody id="historyTableBody"></tbody>
             </table>
           </div>
@@ -1242,6 +1283,48 @@ function gwDemo(root,admin,db,user,userName){
       </div>
     </div>
   </section>
+
+
+    <dialog id="mobileAppManagerDialog" class="mobile-app-manager-dialog">
+      <div class="mam-shell">
+        <div class="mam-header">
+          <div class="mam-title-wrap">
+            <div class="mam-icon">📱</div>
+            <div><h2>La Muerte Mobile</h2><p>Управление мобильным приложением</p></div>
+          </div>
+          <button type="button" class="mam-close" id="mamCloseBtn" aria-label="Закрыть">×</button>
+        </div>
+        <div class="mam-tabs" role="tablist" aria-label="Разделы мобильного приложения">
+          <button type="button" class="mam-tab active" data-mam-tab="download">📥 Доступность закачки</button>
+          <button type="button" class="mam-tab" data-mam-tab="changelog">📋 Changelog</button>
+        </div>
+        <div class="mam-body">
+          <section class="mam-pane active" data-mam-pane="download">
+            <div class="mam-status-row">
+              <div><strong>Скачивание APK</strong><p>Включите доступность загрузки для пользователей.</p></div>
+              <label class="mam-switch"><input type="checkbox" id="mamDownloadAvailable"><span></span></label>
+            </div>
+            <label class="mam-field">Версия приложения
+              <input id="mamAppVersion" type="text" maxlength="30" placeholder="Например: 1.0.0">
+            </label>
+            <label class="mam-field">Ссылка на APK
+              <input id="mamApkUrl" type="url" maxlength="1000" placeholder="https://...">
+            </label>
+            <div class="mam-preview" id="mamDownloadPreview">Загрузка отключена или ссылка ещё не добавлена.</div>
+          </section>
+          <section class="mam-pane" data-mam-pane="changelog">
+            <label class="mam-field">История изменений (Changelog)
+              <textarea id="mamChangelog" rows="10" maxlength="12000" placeholder="Напишите, что нового в этой версии..."></textarea>
+            </label>
+            <p class="mam-hint">Можно использовать отдельные строки для каждого изменения. Текст будет сохранён вместе с версией приложения.</p>
+          </section>
+        </div>
+        <div class="mam-footer">
+          <span id="mamSaveStatus" role="status" aria-live="polite"></span>
+          <button type="button" class="mam-save" id="mamSaveBtn">Сохранить изменения</button>
+        </div>
+      </div>
+    </dialog>
 
   <footer>© 2024–2026 <span>La Muerte</span> — Все права защищены.</footer>
   <div class="toast-container" id="toastContainer"></div>
@@ -2714,12 +2797,7 @@ function gwDemo(root,admin,db,user,userName){
           let sc = 'status-pending', st = 'В ожидании';
           if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
           else if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
-          let actionsHtml = '—';
-          const isProcessed = req.status === 'approved' || req.status === 'rejected';
-          if (isAdmin && !isProcessed) {
-            actionsHtml = `<div style="display:flex; gap:0.3rem; justify-content:center;"><button onclick="handleRequest('${req.id}', 'approve', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--green); margin:0;" title="Одобрить">✅</button><button onclick="handleRequest('${req.id}', 'reject', '${targetUserId}', ${req.amount})" class="btn-save" style="width:auto; padding:0.2rem 0.6rem; font-size:0.75rem; background:var(--accent); margin:0;" title="Отклонить">❌</button></div>`;
-          }
-          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td><td style="text-align:center;">${actionsHtml}</td>`;
+          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td>`;
           tbody.appendChild(tr);
         });
       } catch (err) { console.error(err); loader.textContent = '❌ Ошибка: ' + (err.message || ''); }
@@ -2845,6 +2923,114 @@ function gwDemo(root,admin,db,user,userName){
       const c=document.getElementById('giveawayContent');c.style.display='block';
       window.gwDemo(c, ADMIN_ROLES.includes(myRole) && !isViewingOther, supabase, currentUser, myNickname);
     }
+
+
+<script id="lm-recipe-icons-logic">
+(function(){
+ const URL='https://drumwcypxzwmwmtozrhd.supabase.co', KEY='sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY', BUCKET='recipe-icons';
+ const button=document.getElementById('lmRecipeIconAdminButton'), overlay=document.getElementById('lmRecipeIconOverlay'), select=document.getElementById('lmRecipeSelect'), fileInput=document.getElementById('lmRecipeImageFile'), preview=document.getElementById('lmRecipePreview'), previewName=document.getElementById('lmRecipePreviewName'), status=document.getElementById('lmRecipeStatus');
+ let client=null, admin=false, iconMap={}, selectedFile=null, previewObjectUrl=null;
+ const say=(m,bad=false)=>{status.textContent=m;status.style.color=bad?'#e06b6b':'var(--muted)'};
+ const recipes=()=>[...new Set(categories.flatMap(c=>c.rows.map(r=>r.name)))].sort((a,b)=>a.localeCompare(b,'ru'));
+ function render(){document.querySelectorAll('[data-recipe-thumb]').forEach(img=>{const u=iconMap[img.dataset.recipeThumb];if(u){img.src=u;img.style.display='block'}else{img.removeAttribute('src');img.style.display='none'}})}
+ async function load(){const {data,error}=await client.from('recipe_icons').select('recipe_name,image_url');if(error)throw error;iconMap={};(data||[]).forEach(x=>iconMap[x.recipe_name]=x.image_url);render()}
+ function setPreview(){if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null}const n=select.value;previewName.textContent=n||'Выберите рецепт';if(selectedFile){previewObjectUrl=URL.createObjectURL(selectedFile);preview.src=previewObjectUrl}else if(iconMap[n])preview.src=iconMap[n];else preview.removeAttribute('src')}
+ function close(){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}
+ async function init(){try{if(!window.supabase?.createClient)return;client=window.supabase.createClient(URL,KEY);const {data:{user}}=await client.auth.getUser();if(!user)return;const {data:p,error}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();if(error)throw error;if(p?.role!=='Администратор')return;admin=true;button.style.display='block';select.innerHTML='<option value="">Выберите блюдо…</option>'+recipes().map(n=>`<option value="${n.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}">${n.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');await load()}catch(e){console.warn('[LM recipe icons]',e)}}
+ button.addEventListener('click',()=>{overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');setPreview()});
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ select.addEventListener('change',()=>{selectedFile=null;fileInput.value='';setPreview();say('')});
+ fileInput.addEventListener('change',()=>{const f=fileInput.files?.[0];selectedFile=f||null;if(f&&!['image/png','image/jpeg','image/webp'].includes(f.type)){selectedFile=null;fileInput.value='';say('Разрешены PNG, JPG и WebP.',true)}else if(f&&f.size>5*1024*1024){selectedFile=null;fileInput.value='';say('Максимальный размер — 5 МБ.',true)}setPreview()});
+ document.getElementById('lmRecipeSave').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n||!selectedFile){say('Выберите рецепт и изображение.',true);return}say('Загружаю изображение…');try{const ext=selectedFile.type==='image/png'?'png':selectedFile.type==='image/webp'?'webp':'jpg',path=`${encodeURIComponent(n).replace(/%/g,'_')}-${Date.now()}.${ext}`;const {error:u}=await client.storage.from(BUCKET).upload(path,selectedFile,{contentType:selectedFile.type});if(u)throw u;const {data:{publicUrl}}=client.storage.from(BUCKET).getPublicUrl(path);const {error:d}=await client.from('recipe_icons').upsert({recipe_name:n,image_url:publicUrl,storage_path:path,updated_at:new Date().toISOString()},{onConflict:'recipe_name'});if(d)throw d;iconMap[n]=publicUrl;render();selectedFile=null;fileInput.value='';setPreview();say('Иконка сохранена!')}catch(e){say('Ошибка сохранения: '+(e.message||e),true)}});
+ document.getElementById('lmRecipeReset').addEventListener('click',async()=>{if(!admin)return;const n=select.value;if(!n){say('Выберите рецепт.',true);return}say('Восстанавливаю…');try{const {data:r}=await client.from('recipe_icons').select('storage_path').eq('recipe_name',n).maybeSingle();const {error}=await client.from('recipe_icons').delete().eq('recipe_name',n);if(error)throw error;if(r?.storage_path)await client.storage.from(BUCKET).remove([r.storage_path]);delete iconMap[n];selectedFile=null;fileInput.value='';render();setPreview();say('Стандартная иконка восстановлена.')}catch(e){say('Ошибка: '+(e.message||e),true)}});
+ init();
+})();
+</script>
+
+
+    // Раздел управления мобильным приложением доступен только роли «Администратор».
+    const mobileAppAdminOnly = () => myRole === 'Администратор' && !isViewingOther;
+    const mamDialog = document.getElementById('mobileAppManagerDialog');
+    const mamStatus = document.getElementById('mamSaveStatus');
+
+    function mamEscape(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function updateMamPreview() {
+      const available = document.getElementById('mamDownloadAvailable').checked;
+      const version = document.getElementById('mamAppVersion').value.trim();
+      const url = document.getElementById('mamApkUrl').value.trim();
+      const preview = document.getElementById('mamDownloadPreview');
+      if (!available) { preview.textContent = 'Загрузка отключена.'; return; }
+      if (!url) { preview.textContent = 'Загрузка включена, но ссылка на APK ещё не добавлена.'; return; }
+      if (!/^https:\/\/\S+$/i.test(url)) { preview.textContent = 'Укажите корректную HTTPS-ссылку.'; return; }
+      preview.innerHTML = `Загрузка включена${version ? ' · версия ' + mamEscape(version) : ''}. <a href="${mamEscape(url)}" target="_blank" rel="noopener">Проверить ссылку на APK ↗</a>`;
+    }
+
+    window.openMobileAppManager = async function() {
+      if (!mobileAppAdminOnly()) { toast('Раздел доступен только администратору.', 'error'); return; }
+      mamDialog.showModal();
+      mamStatus.textContent = 'Загрузка данных…';
+      document.getElementById('mamSaveBtn').disabled = true;
+      try {
+        const {data,error} = await supabase.from('mobile_app_settings')
+          .select('id,download_available,app_version,apk_url,changelog,updated_at')
+          .eq('id',1).maybeSingle();
+        if (error) throw error;
+        document.getElementById('mamDownloadAvailable').checked = !!data?.download_available;
+        document.getElementById('mamAppVersion').value = data?.app_version || '';
+        document.getElementById('mamApkUrl').value = data?.apk_url || '';
+        document.getElementById('mamChangelog').value = data?.changelog || '';
+        mamStatus.textContent = data?.updated_at ? 'Обновлено: ' + new Date(data.updated_at).toLocaleString('ru-RU') : 'Заполните данные приложения.';
+        updateMamPreview();
+      } catch(error) {
+        console.error('[LM_APP_MANAGER] load:',error);
+        mamStatus.textContent = 'Не удалось загрузить данные. Возможно, ещё не выполнена SQL-миграция.';
+        toast('Ошибка загрузки: ' + (error.message || ''), 'error', 6000);
+      } finally { document.getElementById('mamSaveBtn').disabled = false; }
+    };
+
+    document.getElementById('mamCloseBtn').addEventListener('click',()=>mamDialog.close());
+    mamDialog.addEventListener('click',e=>{if(e.target===mamDialog)mamDialog.close();});
+    document.querySelectorAll('.mam-tab').forEach(btn=>btn.addEventListener('click',()=>{
+      document.querySelectorAll('.mam-tab').forEach(t=>t.classList.toggle('active',t===btn));
+      document.querySelectorAll('.mam-pane').forEach(p=>p.classList.toggle('active',p.dataset.mamPane===btn.dataset.mamTab));
+    }));
+    ['mamDownloadAvailable','mamAppVersion','mamApkUrl'].forEach(id=>{
+      document.getElementById(id).addEventListener('input',updateMamPreview);
+      document.getElementById(id).addEventListener('change',updateMamPreview);
+    });
+    document.getElementById('mamSaveBtn').addEventListener('click',async()=>{
+      if(!mobileAppAdminOnly()){toast('Недостаточно прав.','error');return;}
+      const available=document.getElementById('mamDownloadAvailable').checked;
+      const version=document.getElementById('mamAppVersion').value.trim();
+      const apkUrl=document.getElementById('mamApkUrl').value.trim();
+      const changelog=document.getElementById('mamChangelog').value.trim();
+      if(apkUrl&&!/^https:\/\/\S+$/i.test(apkUrl)){toast('Ссылка на APK должна начинаться с https://','error');return;}
+      if(available&&!apkUrl){toast('Добавьте ссылку на APK или отключите скачивание.','error');return;}
+      const btn=document.getElementById('mamSaveBtn');btn.disabled=true;mamStatus.textContent='Сохранение…';
+      try{
+        const {error}=await supabase.from('mobile_app_settings').upsert({
+          id:1,download_available:available,app_version:version||null,apk_url:apkUrl||null,
+          changelog:changelog||null,updated_by:currentUser.id,updated_at:new Date().toISOString()
+        },{onConflict:'id'});
+        if(error)throw error;
+        mamStatus.textContent='Изменения сохранены.';
+        toast('Настройки мобильного приложения сохранены.','success');
+        updateMamPreview();
+      }catch(error){
+        console.error('[LM_APP_MANAGER] save:',error);
+        mamStatus.textContent='Ошибка сохранения.';
+        toast('Не удалось сохранить: '+(error.message||''),'error',6000);
+      }finally{btn.disabled=false;}
+    });
+
+    // Скрываем кнопку до получения роли из profiles.
+    const mamButton=document.getElementById('tabMobileAppBtn');
+    if(mamButton)mamButton.style.display='none';
+    const mamRoleTimer=setInterval(()=>{
+      if(myRole){clearInterval(mamRoleTimer);if(mobileAppAdminOnly()&&mamButton)mamButton.style.display='';}
+    },150);
 
     initProfile();
   </script>
