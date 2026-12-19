@@ -212,7 +212,11 @@
   align-items:flex-start;
   justify-content:center;
   box-sizing:border-box;
+  overflow-x:hidden;
   overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
   padding:24px 16px;
   z-index:20000;
 }
@@ -223,14 +227,42 @@
   max-height:calc(100dvh - 48px);
   margin:0 auto;
   transform:none;
+  overflow-x:hidden;
   overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  touch-action:pan-y;
+}
+#logsModal .modal.modal-wide > div {
+  max-width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-x pan-y;
+}
+#logsModal .payouts-table {
+  min-width:720px;
 }
 @media(max-width:600px){
-  #logsModal { padding:12px 10px; }
+  #logsModal {
+    align-items:flex-start;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    height:100%;
+    height:100dvh;
+  }
   #logsModal .modal.modal-wide {
+    flex:0 0 auto;
     width:calc(100vw - 20px);
-    max-height:calc(100dvh - 24px);
+    max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     padding:1.25rem 1rem;
+    margin:0 auto;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  #logsModal .modal-close {
+    position:sticky;
+    float:right;
+    top:0;
+    z-index:2;
   }
 }
     /* Акцентная кнопка возврата в личный кабинет */
