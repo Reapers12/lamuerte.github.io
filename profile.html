@@ -770,6 +770,36 @@ function gwDemo(root,admin,db,user,userName){
     dialog.style.setProperty('z-index','2147483647','important');
     dialog.style.setProperty('visibility','visible','important');
     dialog.style.setProperty('opacity','1','important');
+
+    // Android WebView may report 0px for 100vh/100dvh on fixed overlays.
+    // Use the live viewport in CSS pixels and keep the form scrollable.
+    const setGiveawayViewportSize = () => {
+      const viewportWidth = Math.max(document.documentElement.clientWidth, window.innerWidth || 0);
+      const viewportHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+      dialog.style.setProperty('width', viewportWidth + 'px', 'important');
+      dialog.style.setProperty('height', viewportHeight + 'px', 'important');
+      dialog.style.setProperty('min-height', viewportHeight + 'px', 'important');
+      dialog.style.setProperty('max-height', viewportHeight + 'px', 'important');
+      dialog.style.setProperty('box-sizing', 'border-box', 'important');
+      dialog.style.setProperty('padding', '12px', 'important');
+      const panelMaxHeight = Math.max(240, viewportHeight - 24);
+      const panelMaxWidth = Math.max(280, Math.min(680, viewportWidth - 24));
+      const panel = dialog.querySelector('.gw-dialog-panel');
+      if (panel) {
+        panel.style.setProperty('height', 'auto', 'important');
+        panel.style.setProperty('min-height', '0', 'important');
+        panel.style.setProperty('max-height', panelMaxHeight + 'px', 'important');
+        panel.style.setProperty('width', panelMaxWidth + 'px', 'important');
+        panel.style.setProperty('max-width', panelMaxWidth + 'px', 'important');
+        panel.style.setProperty('overflow-y', 'auto', 'important');
+        panel.style.setProperty('overflow-x', 'hidden', 'important');
+        panel.style.setProperty('box-sizing', 'border-box', 'important');
+      }
+    };
+    setGiveawayViewportSize();
+    window.addEventListener('resize', setGiveawayViewportSize);
+    window.addEventListener('orientationchange', setGiveawayViewportSize);
+    dialog.__giveawayViewportHandler = setGiveawayViewportSize;
     document.body.style.overflow='hidden';
   });
   const closeGiveawayDialog=()=>{
@@ -781,6 +811,22 @@ function gwDemo(root,admin,db,user,userName){
     dialog.style.removeProperty('z-index');
     dialog.style.removeProperty('visibility');
     dialog.style.removeProperty('opacity');
+    dialog.style.removeProperty('width');
+    dialog.style.removeProperty('height');
+    dialog.style.removeProperty('min-height');
+    dialog.style.removeProperty('max-height');
+    dialog.style.removeProperty('box-sizing');
+    dialog.style.removeProperty('padding');
+    if (dialog.__giveawayViewportHandler) {
+      window.removeEventListener('resize', dialog.__giveawayViewportHandler);
+      window.removeEventListener('orientationchange', dialog.__giveawayViewportHandler);
+      dialog.__giveawayViewportHandler = null;
+    }
+    const panel = dialog.querySelector('.gw-dialog-panel');
+    if (panel) {
+      ['height','min-height','max-height','width','max-width','overflow-y','overflow-x','box-sizing']
+        .forEach(prop => panel.style.removeProperty(prop));
+    }
     document.body.style.overflow='';
   };
   dialog.querySelector('.gw-close').addEventListener('click',closeGiveawayDialog);
@@ -1302,6 +1348,81 @@ function gwDemo(root,admin,db,user,userName){
   .gw-dialog-panel .gw-duration{gap:8px}
   .gw-dialog-panel form>[type=submit]{min-height:56px;font-size:16px}
 }
+/* La Muerte family palette: black, blood red and antique gold. */
+.gw-dialog-overlay{
+  background:rgba(3,3,4,.90)!important;
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+}
+.gw-dialog-panel{
+  color:#eee8dc!important;
+  background:linear-gradient(155deg,#191414 0%,#0b0b0c 72%)!important;
+  border:1px solid rgba(212,175,55,.42)!important;
+  border-left:4px solid #b9362b!important;
+  box-shadow:0 22px 70px rgba(0,0,0,.82),0 0 24px rgba(185,54,43,.12)!important;
+}
+.gw-dialog-panel form>.gw-top{
+  border-bottom:1px solid rgba(212,175,55,.22);
+  padding-bottom:14px;
+}
+.gw-dialog-panel form>.gw-top h3{
+  color:#d5ad4b!important;
+  letter-spacing:.02em;
+}
+.gw-dialog-panel .gw-close{
+  color:#e4c66e!important;
+  background:#211817!important;
+  border:1px solid rgba(212,175,55,.42)!important;
+  border-radius:9px!important;
+  min-width:38px;min-height:38px;
+}
+.gw-dialog-panel label{
+  color:#d7c8aa!important;
+  font-weight:600;
+}
+.gw-dialog-panel input,
+.gw-dialog-panel select{
+  color:#f4eee4!important;
+  background:#090909!important;
+  border:1px solid #49372d!important;
+  border-radius:10px!important;
+  outline:none;
+}
+.gw-dialog-panel input::placeholder{color:#81786e!important}
+.gw-dialog-panel input:focus,
+.gw-dialog-panel select:focus{
+  border-color:#d4af37!important;
+  box-shadow:0 0 0 2px rgba(212,175,55,.15)!important;
+}
+.gw-dialog-panel .gw-duration{
+  padding:12px;
+  border:1px solid rgba(212,175,55,.20);
+  border-radius:12px;
+  background:rgba(185,54,43,.055);
+}
+.gw-dialog-panel [data-total]{
+  color:#d8b957!important;
+  padding:10px 12px;
+  border-left:3px solid #b9362b;
+  background:rgba(212,175,55,.06);
+  border-radius:7px;
+}
+.gw-dialog-panel [data-modal-error] .gw-error{
+  color:#ffb6a9!important;
+  background:rgba(185,54,43,.14)!important;
+  border:1px solid rgba(185,54,43,.5)!important;
+  border-radius:9px;
+  padding:10px 12px;
+}
+.gw-dialog-panel form>[type=submit]{
+  color:#fff!important;
+  background:linear-gradient(135deg,#c74435,#92291f)!important;
+  border:1px solid #d4af37!important;
+  border-radius:11px!important;
+  font-weight:800!important;
+  box-shadow:0 5px 18px rgba(185,54,43,.24);
+}
+.gw-dialog-panel form>[type=submit]:active{filter:brightness(1.12)}
 </style>
 
 </head>
