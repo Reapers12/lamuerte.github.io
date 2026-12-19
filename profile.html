@@ -41,7 +41,11 @@
     #notificationPrefsForm .telegram-connect-heading { display:flex; align-items:flex-start; gap:.7rem; }
     #notificationPrefsForm .telegram-connect-icon { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; flex:0 0 2rem; border-radius:9px; background:rgba(42,160,220,.12); font-size:1.1rem; }
     #notificationPrefsForm #connectTelegramButton { width:100%; }
-    #notificationPrefsForm #connectTelegramButton:disabled { opacity:.6; cursor:wait; }
+    #notificationPrefsForm #connectTelegramButton:disabled,
+    #notificationPrefsForm #disconnectTelegramButton:disabled { opacity:.6; cursor:wait; }
+    #notificationPrefsForm .telegram-connected-label { color:var(--green, #2e9d50); font-weight:700; margin:.25rem 0; }
+    #notificationPrefsForm #telegramConnectedPanel { display:grid; gap:.55rem; }
+    #notificationPrefsForm #telegramConnectedPanel[hidden] { display:none !important; }
     #notificationPrefsForm .push-switch-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); cursor:pointer; }
     #notificationPrefsForm .push-switch { appearance:none; -webkit-appearance:none; position:relative; flex:0 0 48px; width:48px; height:28px; margin:0; border:0; border-radius:99px; background:#777; cursor:pointer; transition:background .2s; }
     #notificationPrefsForm .push-switch::before { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0004; transition:transform .2s; }
@@ -1365,6 +1369,11 @@ function gwDemo(root,admin,db,user,userName){
                     <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">
                       Нажмите кнопку, чтобы получить персональную ссылку для привязки.
                     </p>
+                    <div id="telegramConnectedPanel" hidden>
+                      <p class="telegram-connected-label" id="telegramConnectedLabel">✓ Telegram подключён</p>
+                      <p class="notify-hint" id="telegramConnectedAccount"></p>
+                      <button type="button" class="btn-outline" id="disconnectTelegramButton">Отключить Telegram</button>
+                    </div>
                   </div>
                 </section>
                 <section class="notify-section">
@@ -1494,16 +1503,46 @@ function gwDemo(root,admin,db,user,userName){
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Telegram account linking: super-worker creates a short-lived, one-time link code.
+    // Telegram account linking and connection management.
     const connectTelegramButton = document.getElementById('connectTelegramButton');
+    const disconnectTelegramButton = document.getElementById('disconnectTelegramButton');
     const telegramConnectStatus = document.getElementById('telegramConnectStatus');
+    const telegramConnectedPanel = document.getElementById('telegramConnectedPanel');
+    const telegramConnectedAccount = document.getElementById('telegramConnectedAccount');
 
     function setTelegramConnectStatus(message, type = 'info') {
       if (!telegramConnectStatus) return;
       telegramConnectStatus.textContent = message;
       telegramConnectStatus.style.color = type === 'error'
         ? 'var(--accent)'
-        : type === 'success' ? 'var(--green, #2e7d32)' : 'var(--muted)';
+        : type === 'success' ? 'var(--green, #2e9d32)' : 'var(--muted)';
+    }
+
+    function renderTelegramConnection(connection) {
+      const connected = Boolean(connection?.connected);
+      if (connectTelegramButton) connectTelegramButton.hidden = connected;
+      if (telegramConnectedPanel) telegramConnectedPanel.hidden = !connected;
+      if (connected && telegramConnectedAccount) {
+        telegramConnectedAccount.textContent = connection.telegram_username
+          ? '@' + connection.telegram_username
+          : 'Telegram-аккаунт привязан';
+      }
+      if (connected) setTelegramConnectStatus('Уведомления Telegram можно будет настроить отдельно.', 'success');
+      else setTelegramConnectStatus('Нажмите кнопку, чтобы получить персональную ссылку для привязки.');
+    }
+
+    async function loadTelegramConnection() {
+      if (!currentUser || isViewingOther) return;
+      try {
+        const { data, error } = await supabase.functions.invoke('super-worker', {
+          body: { action: 'status' }
+        });
+        if (error) throw error;
+        renderTelegramConnection(data || { connected: false });
+      } catch (error) {
+        console.error('[La Muerte Telegram] Не удалось проверить привязку:', error);
+        setTelegramConnectStatus('Не удалось проверить подключение Telegram. Обновите страницу или попробуйте позже.', 'error');
+      }
     }
 
     if (connectTelegramButton) {
@@ -1513,7 +1552,6 @@ function gwDemo(root,admin,db,user,userName){
           return;
         }
 
-        // Open a blank tab synchronously in the click gesture so popup blockers allow it.
         const telegramWindow = window.open('about:blank', '_blank');
         if (!telegramWindow) {
           setTelegramConnectStatus('Разрешите всплывающие окна для La Muerte и нажмите кнопку ещё раз.', 'error');
@@ -1524,24 +1562,43 @@ function gwDemo(root,admin,db,user,userName){
         setTelegramConnectStatus('Создаём персональную ссылку для подключения…');
 
         try {
-          const { data, error } = await supabase.functions.invoke('super-worker', {
-            body: {}
-          });
-
+          const { data, error } = await supabase.functions.invoke('super-worker', { body: {} });
           if (error) throw error;
           if (!data?.bot_url || !data?.code) {
             throw new Error(data?.error || 'Функция не вернула ссылку привязки. Проверьте super-worker.');
           }
-
           telegramWindow.location.href = data.bot_url;
           setTelegramConnectStatus('В Telegram нажмите Start. Код действует 10 минут. После подтверждения вернитесь сюда.', 'success');
         } catch (error) {
           telegramWindow.close();
           console.error('[La Muerte Telegram] Не удалось создать ссылку:', error);
-          const message = error?.message || 'Не удалось создать ссылку подключения.';
-          setTelegramConnectStatus('Ошибка подключения: ' + message, 'error');
+          setTelegramConnectStatus('Ошибка подключения: ' + (error?.message || 'неизвестная ошибка'), 'error');
         } finally {
           connectTelegramButton.disabled = false;
+        }
+      });
+    }
+
+    if (disconnectTelegramButton) {
+      disconnectTelegramButton.addEventListener('click', async () => {
+        if (!currentUser || isViewingOther) return;
+        if (!confirm('Отключить Telegram от аккаунта La Muerte? Уведомления в Telegram перестанут приходить.')) return;
+
+        disconnectTelegramButton.disabled = true;
+        setTelegramConnectStatus('Отключаем Telegram…');
+        try {
+          const { data, error } = await supabase.functions.invoke('super-worker', {
+            body: { action: 'unlink' }
+          });
+          if (error) throw error;
+          if (!data?.success) throw new Error(data?.error || 'Не удалось отключить Telegram.');
+          renderTelegramConnection({ connected: false });
+          setTelegramConnectStatus('Telegram отключён от аккаунта La Muerte.', 'success');
+        } catch (error) {
+          console.error('[La Muerte Telegram] Ошибка отключения:', error);
+          setTelegramConnectStatus('Не удалось отключить Telegram: ' + (error?.message || 'ошибка'), 'error');
+        } finally {
+          disconnectTelegramButton.disabled = false;
         }
       });
     }
@@ -2152,6 +2209,8 @@ function gwDemo(root,admin,db,user,userName){
           targetUserId = viewId;
           isViewingOther = true;
         }
+
+        if (!isViewingOther) await loadTelegramConnection();
 
         const { data, error } = await supabase.from('profiles').select('*').eq('id', targetUserId).maybeSingle();
         removeSkeletons();
