@@ -643,6 +643,50 @@
   .custom-modal-overlay.gw-confirm-style .custom-modal-btn{width:50%}
   .gw-grid{grid-template-columns:1fr;gap:12px}
 }
+</style>
+<style id="gw-mobile-dialog-fix">
+/* Android WebView: avoid dvh-based sizing, which can collapse native dialogs. */
+@media (max-width: 600px) {
+  .gw-preview dialog[open] {
+    position: fixed !important;
+    inset: 12px 10px !important;
+    box-sizing: border-box !important;
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 24px) !important;
+    margin: auto !important;
+    padding: 20px 16px 18px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .gw-preview dialog[open] form {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+  }
+  .gw-preview dialog[open] form > .gw-top {
+    min-height: 34px;
+    margin-bottom: 16px;
+  }
+  .gw-preview dialog[open] form > .gw-top h3 {
+    font-size: 19px !important;
+    line-height: 1.3;
+    padding: 0 28px;
+  }
+  .gw-preview dialog[open] label { margin: 11px 0 12px; }
+  .gw-preview dialog[open] input,
+  .gw-preview dialog[open] select { min-height: 44px; }
+  .gw-preview dialog[open] form > [type="submit"] {
+    position: sticky;
+    bottom: 0;
+    margin-top: 14px;
+    min-height: 48px;
+  }
+}
 </style><script>
 function gwDemo(root,admin,db,user,userName){
   root.classList.add('gw-preview');
