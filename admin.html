@@ -19,7 +19,7 @@
     .admin-request-clickable-row:hover,.admin-request-clickable-row:focus{background:rgba(212,175,55,.075);outline:none}
     .admin-request-clickable-row:active{background:rgba(185,54,43,.16)}
     .admin-request-clickable-row:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:-2px}
-    .admin-request-details-overlay{display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.82);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+    .admin-request-details-overlay{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;z-index:2147483646;background:rgba(0,0,0,.82);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .admin-request-details-overlay.is-open{display:flex}
     .admin-request-details-panel{width:min(620px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#191414,#0b0b0c);color:var(--text,#eee);border:1px solid rgba(212,175,55,.42);border-left:4px solid #b9362b;border-radius:16px;padding:18px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.8);filter:none;opacity:1;transform:none;-webkit-font-smoothing:antialiased}
     .admin-request-details-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid rgba(212,175,55,.22)}
@@ -1133,7 +1133,10 @@ html.lm-page-leaving body {
             </header>
             <div class="admin-request-details-body"></div>
           </section>`;
-        document.body.appendChild(modal);
+        // Портал в корень документа: body анимируется page-transitions.js
+        // через transform, из-за чего position:fixed внутри body привязывается к нему,
+        // а не к окну браузера (на мобильных это схлопывает overlay).
+        document.documentElement.appendChild(modal);
         const close = () => {
           modal.classList.remove('is-open');
           modal.setAttribute('aria-hidden', 'true');
