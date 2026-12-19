@@ -731,24 +731,6 @@ html.lm-page-leaving body {
     }
 </style>
 <style>#tab-workshop [hidden]{display:none!important}</style>
-  <script id="lm-guest-precheck">
-(function () {
-  try {
-    var hasSession = Object.keys(localStorage).some(function (key) {
-      if (key !== 'sb-drumwcypxzwmwmtozrhd-auth-token' &&
-          !(key.indexOf('sb-') === 0 && key.endsWith('-auth-token'))) return false;
-      try {
-        var value = JSON.parse(localStorage.getItem(key) || 'null');
-        return !!(value && value.access_token && value.user && value.user.id);
-      } catch (_) { return false; }
-    });
-    if (hasSession) document.documentElement.classList.add('lm-guest-checking');
-  } catch (_) {}
-})();
-</script>
-<style id="lm-guest-precheck-style">
-html.lm-guest-checking body { visibility: hidden !important; }
-</style>
 </head>
 <body>
   <header>
@@ -3219,91 +3201,6 @@ html.lm-guest-checking body { visibility: hidden !important; }
 
     // === ЗАПУСК ===
     buildTables();
-
-    // === ОТКРЫТИЕ РЕЗУЛЬТАТА ГЛОБАЛЬНОГО ПОИСКА ===
-    (function openGlobalSearchResult() {
-      const params = new URLSearchParams(location.search);
-      const itemName = params.get('lmItem');
-      const itemType = params.get('lmType');
-      if (!itemName || !itemType) return;
-
-      const norm = value => String(value || '').toLocaleLowerCase('ru')
-        .replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-      const wanted = norm(itemName);
-
-      const tabByType = {
-        cooking: 'tab-cooking',
-        workshop: 'tab-workshop',
-        upgrade: 'tab-upgrades'
-      };
-      const tabId = tabByType[itemType];
-      if (!tabId || !document.getElementById(tabId)) return;
-
-      const tabButton = [...document.querySelectorAll('.tab-toggle')]
-        .find(button => (button.getAttribute('onclick') || '').includes(tabId));
-      switchTableTab(tabId, tabButton);
-
-      const openAccordion = header => {
-        if (!header) return;
-        const content = header.nextElementSibling;
-        if (content && content.classList.contains('accordion-content') &&
-            !content.classList.contains('open')) {
-          toggleAccordion(header);
-        }
-      };
-
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        let target = null;
-
-        if (itemType === 'cooking') {
-          const candidates = [...document.querySelectorAll('#tablesContainer [data-name]')];
-          target = candidates.find(el => norm(el.dataset.name) === wanted);
-          if (target) {
-            const accordion = target.closest('.accordion');
-            const header = accordion?.querySelector(':scope > .accordion-header');
-            openAccordion(header);
-          }
-        }
-
-        if (itemType === 'workshop') {
-          const rows = [...document.querySelectorAll('#tab-workshop tr[data-work-name]')];
-          target = rows.find(el => {
-            const visibleName = el.querySelector('.name-cell')?.textContent || '';
-            return norm(visibleName) === wanted || norm(el.dataset.workName) === wanted;
-          });
-          if (!target) {
-            target = rows.find(el => {
-              const visibleName = el.querySelector('.name-cell')?.textContent || el.innerText;
-              return norm(visibleName).includes(wanted) || wanted.includes(norm(visibleName));
-            });
-          }
-        }
-
-        if (itemType === 'upgrade') {
-          const headers = [...document.querySelectorAll('#tab-upgrades .accordion-header')];
-          target = headers.find(el => norm(el.innerText) === wanted);
-          if (!target) {
-            target = headers.find(el => {
-              const text = norm(el.innerText);
-              return text.includes(wanted) || wanted.includes(text);
-            });
-          }
-          if (target) openAccordion(target);
-        }
-
-        if (target) {
-          target.scrollIntoView({behavior:'smooth', block:'center'});
-          target.style.outline = '2px solid var(--accent)';
-          target.style.outlineOffset = '4px';
-          setTimeout(() => {
-            target.style.outline = '';
-            target.style.outlineOffset = '';
-          }, 2600);
-        } else {
-          console.warn('[La Muerte search] Не найден элемент:', itemName, itemType);
-        }
-      }));
-    })();
     restoreAccordions();
     updateSpeedupCooldownUI();
 

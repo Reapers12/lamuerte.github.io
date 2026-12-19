@@ -147,24 +147,6 @@
     .search-input { flex: 1; padding: 0.8rem 1rem; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 1rem; outline: none; }
     .search-btn { padding: 0 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
     .search-btn:hover { background: #e04a3a; }
-    .global-search-wrap { position:relative; flex:1; min-width:0; }
-    .global-search-wrap .search-input { width:100%; box-sizing:border-box; }
-    .global-search-results {
-      display:none; position:absolute; top:calc(100% + 8px); left:0; right:0;
-      z-index:1000; max-height: min(420px, 60vh); overflow:auto;
-      background:var(--panel); border:1px solid var(--border); border-radius:12px;
-      box-shadow:0 14px 35px rgba(0,0,0,.45); padding:6px;
-    }
-    .global-search-results.open { display:block; }
-    .global-search-result {
-      width:100%; display:flex; align-items:center; justify-content:space-between;
-      gap:12px; text-align:left; border:0; border-radius:8px; padding:11px 13px;
-      color:var(--text); background:transparent; cursor:pointer; font:inherit;
-    }
-    .global-search-result:hover,.global-search-result.active { background:rgba(192,57,43,.16); }
-    .global-search-result small { color:var(--muted); white-space:nowrap; }
-    .global-search-empty { padding:12px; color:var(--muted); font-size:.9rem; }
-
 
     section.block { padding: 4rem 2rem; max-width: 960px; margin: 0 auto; }
     section.block h2 { font-weight: 700; font-size: 1.75rem; color: var(--text); margin-bottom: 1.5rem; text-align: center; letter-spacing: 0.5px; }
@@ -287,24 +269,6 @@ html.lm-page-leaving body {
 
 </style>
   <link rel="stylesheet" href="header-layout.css?v=3">
-  <script id="lm-guest-precheck">
-(function () {
-  try {
-    var hasSession = Object.keys(localStorage).some(function (key) {
-      if (key !== 'sb-drumwcypxzwmwmtozrhd-auth-token' &&
-          !(key.indexOf('sb-') === 0 && key.endsWith('-auth-token'))) return false;
-      try {
-        var value = JSON.parse(localStorage.getItem(key) || 'null');
-        return !!(value && value.access_token && value.user && value.user.id);
-      } catch (_) { return false; }
-    });
-    if (hasSession) document.documentElement.classList.add('lm-guest-checking');
-  } catch (_) {}
-})();
-</script>
-<style id="lm-guest-precheck-style">
-html.lm-guest-checking body { visibility: hidden !important; }
-</style>
 </head>
 <body>
   <header>
@@ -356,10 +320,7 @@ html.lm-guest-checking body { visibility: hidden !important; }
 
   <div class="search-section" id="searchSection">
     <form class="search-form" onsubmit="handleSearch(event)">
-      <div class="global-search-wrap">
-        <input type="text" id="globalSearchInput" class="search-input" placeholder="🔍 Поиск по таблицам (рецепты, улучшения, крафт)..." autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="globalSearchResults">
-        <div id="globalSearchResults" class="global-search-results" role="listbox"></div>
-      </div>
+      <input type="text" id="globalSearchInput" class="search-input" placeholder="🔍 Поиск по таблицам (рецепты, улучшения, крафт)..." autocomplete="off">
       <button type="submit" class="search-btn">Найти</button>
     </form>
   </div>
@@ -474,175 +435,12 @@ html.lm-guest-checking body { visibility: hidden !important; }
 
 
 
-    (function initGlobalAutocomplete() {
-      const input = document.getElementById('globalSearchInput');
-      const list = document.getElementById('globalSearchResults');
-      if (!input || !list) return;
-
-      let searchItems = [];
-      let activeIndex = -1;
-      let indexReady = false;
-
-      const normalize = value => String(value || '').toLocaleLowerCase('ru')
-        .replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
-
-      function closeList() {
-        list.classList.remove('open');
-        input.setAttribute('aria-expanded', 'false');
-        activeIndex = -1;
-      }
-
-      function navigate(item) {
-        if (!item) return;
-        const params = new URLSearchParams({
-          lmItem: item.name,
-          lmType: item.type
-        });
-        window.location.href = `tables.html?${params.toString()}`;
-      }
-
-      function render(query) {
-        const q = normalize(query);
-        list.innerHTML = '';
-        activeIndex = -1;
-        if (!q) { closeList(); return; }
-        if (!indexReady) {
-          list.innerHTML = '<div class="global-search-empty">Загружаем список таблиц…</div>';
-          list.classList.add('open');
-          input.setAttribute('aria-expanded', 'true');
-          return;
-        }
-
-        const matches = searchItems
-          .map(item => ({...item, score: normalize(item.name).startsWith(q) ? 0 : 1}))
-          .filter(item => normalize(item.name).includes(q))
-          .sort((a,b) => a.score - b.score || a.name.localeCompare(b.name, 'ru'))
-          .slice(0, 12);
-
-        if (!matches.length) {
-          list.innerHTML = '<div class="global-search-empty">Ничего не найдено. Попробуй другое название.</div>';
-        } else {
-          matches.forEach((item, index) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'global-search-result';
-            button.setAttribute('role', 'option');
-            button.innerHTML = `<span></span><small></small>`;
-            button.firstElementChild.textContent = item.name;
-            button.lastElementChild.textContent = item.label;
-            button.addEventListener('mousedown', event => event.preventDefault());
-            button.addEventListener('click', () => navigate(item));
-            list.appendChild(button);
-          });
-        }
-        list.classList.add('open');
-        input.setAttribute('aria-expanded', 'true');
-      }
-
-      async function loadIndex() {
-        try {
-          const response = await fetch('tables.html', {cache:'no-store'});
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const source = await response.text();
-
-          // Cooking recipes are stored in the categories array and rendered by tables.html.
-          const categoryStart = source.indexOf('const categories = [');
-          const categoryEnd = source.indexOf('function buildTables', categoryStart);
-          if (categoryStart >= 0 && categoryEnd > categoryStart) {
-            const section = source.slice(categoryStart, categoryEnd);
-            const recipeRegex = /\bname\s*:\s*["']([^"']+)["']/g;
-            let match;
-            while ((match = recipeRegex.exec(section))) {
-              searchItems.push({name:match[1], type:'cooking', label:'🍳 Кулинария'});
-            }
-          }
-
-          // Workshop: build the search index from the actual rendered table rows.
-          // DOMParser decodes HTML entities and reads the visible product name,
-          // including materials such as Сталь and Обработанная древесина.
-          const parsedTables = new DOMParser().parseFromString(source, 'text/html');
-          const workshopRows = parsedTables.querySelectorAll(
-            '#tab-workshop tr[data-work-name], #tab-workshop [data-work-name]'
-          );
-          const seenWork = new Set();
-          workshopRows.forEach(row => {
-            const nameCell = row.querySelector('.name-cell');
-            const rawName = (nameCell?.textContent || row.getAttribute('data-work-name') || '').trim();
-            const name = rawName.replace(/\\s+/g, ' ');
-            const key = normalize(name);
-            if (name && !seenWork.has(key)) {
-              seenWork.add(key);
-              searchItems.push({name, type:'workshop', label:'🛠️ Мастерская'});
-            }
-          });
-
-          // Upgrade titles come from the dedicated tab-upgrades section.
-          const upgradesStart = source.indexOf('id="tab-upgrades"');
-          const upgradesEnd = source.indexOf('id="tab-', upgradesStart + 10);
-          const upgradesHtml = upgradesStart >= 0
-            ? source.slice(upgradesStart, upgradesEnd > upgradesStart ? upgradesEnd : source.length)
-            : '';
-          const upgradeHeaderRegex = /<div class="accordion-header"[^>]*>([\s\S]*?)<\/div>/g;
-          let upgradeHeaderMatch;
-          while ((upgradeHeaderMatch = upgradeHeaderRegex.exec(upgradesHtml))) {
-            const plain = upgradeHeaderMatch[1]
-              .replace(/<[^>]*>/g, ' ')
-              .replace(/&nbsp;/g, ' ')
-              .replace(/&amp;/g, '&')
-              .replace(/\s+/g, ' ').trim();
-            if (plain) {
-              searchItems.push({name:plain, type:'upgrade', label:'🏠 Улучшения'});
-            }
-          }
-
-          const unique = new Map();
-          searchItems.forEach(item => {
-            const key = `${item.type}|${normalize(item.name)}`;
-            if (!unique.has(key)) unique.set(key, item);
-          });
-          searchItems = [...unique.values()];
-          indexReady = true;
-          if (input.value.trim()) render(input.value);
-        } catch (error) {
-          console.error('[La Muerte search] Не удалось загрузить индекс:', error);
-          indexReady = true;
-          list.innerHTML = '<div class="global-search-empty">Не удалось загрузить поиск. Попробуй открыть «Таблицы» напрямую.</div>';
-          list.classList.add('open');
-        }
-      }
-
-      input.addEventListener('input', () => render(input.value));
-      input.addEventListener('keydown', event => {
-        const options = [...list.querySelectorAll('.global-search-result')];
-        if (event.key === 'ArrowDown' && options.length) {
-          event.preventDefault(); activeIndex = (activeIndex + 1) % options.length;
-        } else if (event.key === 'ArrowUp' && options.length) {
-          event.preventDefault(); activeIndex = (activeIndex - 1 + options.length) % options.length;
-        } else if (event.key === 'Enter') {
-          if (activeIndex >= 0 && options[activeIndex]) {
-            event.preventDefault(); options[activeIndex].click();
-          } else if (options.length === 1) {
-            event.preventDefault(); options[0].click();
-          }
-          return;
-        } else if (event.key === 'Escape') {
-          closeList(); return;
-        } else return;
-        options.forEach((option, i) => option.classList.toggle('active', i === activeIndex));
-      });
-      document.addEventListener('click', event => {
-        if (!event.target.closest('.global-search-wrap')) closeList();
-      });
-      window.handleSearch = function(event) {
-        if (event) event.preventDefault();
-        const first = list.querySelector('.global-search-result');
-        if (first) first.click();
-        else if (input.value.trim()) {
-          window.location.href = `tables.html?search=${encodeURIComponent(input.value.trim())}`;
-        }
-      };
-      loadIndex();
-    })();
+    window.handleSearch = function(e) {
+      if (e) e.preventDefault();
+      const query = document.getElementById('globalSearchInput').value.trim();
+      if (!query) return;
+      window.location.href = `tables.html?search=${encodeURIComponent(query)}`;
+    };
 
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
 
