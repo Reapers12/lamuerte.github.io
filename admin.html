@@ -21,9 +21,118 @@
     .admin-request-clickable-row:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:-2px}
     .admin-history-inline-detail td{white-space:normal!important}
     .admin-history-row-expanded{background:rgba(185,54,43,.12)!important}
+
+    /* Истории: на широком экране остаются таблицами, на телефоне становятся карточками. */
     @media(max-width:600px){
-      .admin-history-inline-detail td>div{padding:11px!important}
-      .admin-history-inline-detail td>div>div[style*="grid-template-columns"]{grid-template-columns:1fr!important;gap:3px!important}
+      #contractHistoryTableWrap,#moneyPayoutHistoryTableWrap{
+        overflow:visible!important;
+        width:100%;
+      }
+      #contractHistoryTableWrap .admin-approval-table,
+      #moneyPayoutHistoryTableWrap .admin-approval-table{
+        display:block;
+        width:100%;
+        min-width:0!important;
+        table-layout:fixed;
+        border-collapse:separate;
+        border-spacing:0;
+        font-size:.86rem;
+      }
+      #contractHistoryTableWrap .admin-approval-table thead,
+      #moneyPayoutHistoryTableWrap .admin-approval-table thead{display:none}
+      #contractHistoryTableWrap .admin-approval-table tbody,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody{
+        display:grid;
+        gap:12px;
+        width:100%;
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail),
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail){
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        width:100%;
+        min-width:0;
+        box-sizing:border-box;
+        padding:5px 10px;
+        border:1px solid rgba(212,175,55,.2);
+        border-left:3px solid #b9362b;
+        border-radius:12px;
+        background:linear-gradient(145deg,#171313,#101010);
+        box-shadow:0 5px 16px rgba(0,0,0,.2);
+        overflow:hidden;
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td{
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:flex-start;
+        gap:4px;
+        min-width:0;
+        padding:9px 6px!important;
+        border-bottom:1px solid rgba(255,255,255,.07);
+        text-align:left!important;
+        white-space:normal!important;
+        overflow-wrap:anywhere;
+        box-sizing:border-box;
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td::before,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td::before{
+        content:attr(data-label);
+        color:var(--muted,#999);
+        font-size:.62rem;
+        line-height:1.25;
+        font-weight:800;
+        letter-spacing:.045em;
+        text-transform:uppercase;
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td:first-child,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td:first-child{
+        grid-column:1/-1;
+        padding:10px 6px!important;
+        color:var(--gold,#d4af37);
+        font-size:.98rem;
+        font-weight:800;
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td:first-child::before,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td:first-child::before{
+        font-size:.6rem;
+        color:var(--muted,#999);
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td:last-child,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr:not(.admin-history-inline-detail)>td:last-child{
+        white-space:normal!important;
+        text-align:left!important;
+      }
+      #contractHistoryTableWrap .admin-approval-table tbody>tr.admin-history-inline-detail,
+      #moneyPayoutHistoryTableWrap .admin-approval-table tbody>tr.admin-history-inline-detail{
+        display:block;
+        width:100%;
+        margin-top:-8px;
+      }
+      .admin-history-inline-detail>td{
+        display:block;
+        width:100%;
+        padding:0!important;
+        border:0!important;
+        background:transparent!important;
+      }
+      .admin-history-inline-detail td>div{
+        padding:13px!important;
+        border:1px solid rgba(212,175,55,.22)!important;
+        border-left:3px solid #b9362b!important;
+        border-radius:12px!important;
+        background:#151212!important;
+      }
+      .admin-history-inline-detail td>div>div[style*="grid-template-columns"]{
+        grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr)!important;
+        gap:8px!important;
+        align-items:start;
+      }
+      .admin-history-inline-detail td>div>div[style*="grid-template-columns"]>div:last-child{
+        text-align:right;
+      }
+      .admin-history-row-expanded{background:linear-gradient(145deg,#241412,#171111)!important}
     }
     .admin-request-details-overlay{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;z-index:2147483646;background:rgba(0,0,0,.82);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .admin-request-details-overlay.is-open{display:flex}
@@ -1243,6 +1352,11 @@ html.lm-page-leaving body {
     // без плавающего модального окна и без перекрытия остальной страницы.
     function makeAdminHistoryRowExpandable(row, title, fields, screenshotUrl) {
       row.classList.add('admin-request-clickable-row');
+      // На телефоне заголовки таблицы превращаются в подписи карточки.
+      const tableHeaders = Array.from(row.closest('table')?.querySelectorAll('thead th') || []);
+      Array.from(row.cells).forEach((cell, index) => {
+        cell.dataset.label = (tableHeaders[index]?.textContent || '').trim();
+      });
       row.tabIndex = 0;
       row.setAttribute('role', 'button');
       row.setAttribute('aria-expanded', 'false');
