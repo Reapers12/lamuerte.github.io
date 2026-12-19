@@ -841,7 +841,16 @@ html.lm-page-leaving body {
   .admin-request-detail-value { font-size:.9rem; }
 }
 
-</style></head>
+</style>
+<style id="lm-history-details-delegated-fix">
+.admin-request-details-overlay { display:none; position:fixed; inset:0; z-index:2147483647; }
+.admin-request-details-overlay.is-open { display:flex!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important; }
+.admin-request-details-panel { pointer-events:auto!important; }
+.admin-request-clickable-row { cursor:pointer!important; }
+.admin-history-details-button { pointer-events:auto!important; touch-action:manipulation!important; }
+</style>
+
+</head>
 <body>
   <div class="admin-screen-backdrop">
     <main class="admin-workspace">
@@ -1417,39 +1426,49 @@ html.lm-page-leaving body {
       });
     }
 
-    // История контрактов и выплат: компактная запись открывает единое окно подробностей.
+    // История контрактов и выплат: сохраняем данные строки.
+    // Открытие выполняет единый делегированный обработчик на document (capture),
+    // чтобы Android WebView не терял click из-за перестроения таблиц/вложенных элементов.
     function makeAdminHistoryRowExpandable(row, title, fields, screenshotUrl) {
       row.classList.add('admin-request-clickable-row');
       row.tabIndex = 0;
       row.setAttribute('role', 'button');
       row.setAttribute('aria-expanded', 'false');
       row.setAttribute('aria-label', 'Открыть подробности записи');
-      const openDetails = () => showAdminRequestDetails(title || 'Подробности', fields || [], screenshotUrl || '');
+      row.__lmAdminHistoryDetails = {
+        title: title || 'Подробности',
+        fields: Array.isArray(fields) ? fields : [],
+        screenshotUrl: screenshotUrl || ''
+      };
+    }
 
-      // Явная кнопка «Подробнее» — отдельный и надёжный путь открытия окна на Android WebView.
-      row.querySelectorAll('.admin-history-details-button').forEach(button => {
-        button.addEventListener('click', event => {
-          event.preventDefault();
-          event.stopPropagation();
-          openDetails();
-        });
-      });
+    // Один обработчик на весь документ — работает и для строк контрактов, и для выплат.
+    if (!document.documentElement.dataset.lmHistoryDetailsHandler) {
+      document.documentElement.dataset.lmHistoryDetailsHandler = '1';
 
-      // Нажатие на любую свободную область карточки также открывает подробности.
-      row.addEventListener('click', event => {
-        const target = event.target;
-        if (target.closest('a,input,select,textarea')) return;
-        const button = target.closest('button');
-        if (button && !button.classList.contains('admin-history-details-button')) return;
-        openDetails();
-      });
-      row.addEventListener('keydown', event => {
-        if ((event.key === 'Enter' || event.key === ' ') &&
-            !event.target.closest('button,a,input,select,textarea')) {
-          event.preventDefault();
-          openDetails();
-        }
-      });
+      document.addEventListener('click', event => {
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const row = target?.closest('.admin-request-clickable-row');
+        if (!row || !row.__lmAdminHistoryDetails) return;
+
+        const control = target.closest('button,a,input,select,textarea');
+        if (control && !control.classList.contains('admin-history-details-button')) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        const details = row.__lmAdminHistoryDetails;
+        showAdminRequestDetails(details.title, details.fields, details.screenshotUrl);
+      }, true);
+
+      document.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const row = target?.closest('.admin-request-clickable-row');
+        if (!row || !row.__lmAdminHistoryDetails || target.closest('button,a,input,select,textarea')) return;
+        event.preventDefault();
+        const details = row.__lmAdminHistoryDetails;
+        showAdminRequestDetails(details.title, details.fields, details.screenshotUrl);
+      }, true);
     }
 
     async function loadAdminContractRequests() {
