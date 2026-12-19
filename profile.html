@@ -689,6 +689,16 @@
 }
 </style><script>
 function gwDemo(root,admin,db,user,userName){
+  // The profile can enter the Giveaways tab more than once. The previous
+  // dialog is moved to <body>, so root.innerHTML alone cannot remove it.
+  // Tear down the previous instance before creating a new one.
+  if (typeof root.__gwCleanup === 'function') {
+    try { root.__gwCleanup(); } catch (cleanupError) {
+      console.warn('[La Muerte giveaways] previous instance cleanup failed', cleanupError);
+    }
+  }
+  document.querySelectorAll('body > .gw-dialog-overlay').forEach(node => node.remove());
+  root.__gwCleanup = null;
   root.classList.add('gw-preview');
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const money=n=>'$ '+Number(n||0).toLocaleString('ru-RU');
@@ -775,7 +785,10 @@ function gwDemo(root,admin,db,user,userName){
   };
   dialog.querySelector('.gw-close').addEventListener('click',closeGiveawayDialog);
   dialog.addEventListener('click',event=>{if(event.target===dialog)closeGiveawayDialog();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dialog.classList.contains('is-open'))closeGiveawayDialog();});
+  const giveawayKeydownHandler = event => {
+    if (event.key === 'Escape' && dialog.classList.contains('is-open')) closeGiveawayDialog();
+  };
+  document.addEventListener('keydown', giveawayKeydownHandler);
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     showError('');
@@ -919,7 +932,22 @@ function gwDemo(root,admin,db,user,userName){
   function render(){tabs.forEach((button,i)=>button.classList.toggle('active',i===index));const active=items.filter(item=>!isHistory(item)).sort((a,b)=>new Date(a.end_at)-new Date(b.end_at)),history=items.filter(isHistory).sort((a,b)=>new Date(b.cancelled_at||b.end_at)-new Date(a.cancelled_at||a.end_at)),list=index===1?history:active;if(!list.length){body.innerHTML=`<div class="gw-empty">${index===1?'История пока пуста. Завершённые и отменённые розыгрыши появятся здесь.':'Сейчас нет активных розыгрышей.'}</div>`;return;}const expandedIds=new Set([...body.querySelectorAll('details.gw-card-collapse[open]')].map(node=>node.dataset.gwCollapse).filter(Boolean));body.innerHTML=list.map(item=>renderCard(item,index===1)).join('');body.querySelectorAll('details.gw-card-collapse[data-gw-collapse]').forEach(node=>{if(expandedIds.has(node.dataset.gwCollapse))node.open=true;});body.querySelectorAll('[data-join]').forEach(button=>button.addEventListener('click',async()=>{button.disabled=true;const {error}=await db.rpc('join_giveaway',{p_giveaway_id:button.dataset.join});if(error){button.disabled=false;window.toast?.(error.message||'Не удалось присоединиться','error');return;}window.toast?.('Вы участвуете в розыгрыше','success');await load(true);render();}));body.querySelectorAll('[data-cancel]').forEach(button=>button.addEventListener('click',()=>{if(!admin)return;const id=button.dataset.cancel;const cancel=async()=>{button.disabled=true;const {error}=await db.rpc('cancel_giveaway',{p_giveaway_id:id});if(error){button.disabled=false;window.toast?.(error.message||'Не удалось отменить розыгрыш','error');return;}window.toast?.('Розыгрыш отменён и перенесён в историю','success');await load(true);render();};if(typeof window.showCustomConfirm==='function'){document.getElementById('confirmModal')?.classList.add('gw-confirm-style');window.showCustomConfirm('Отменить розыгрыш?','Розыгрыш будет закрыт для всех участников и перемещён в историю. Данные и список участников сохранятся.','danger',cancel);}else if(window.confirm('Отменить розыгрыш?'))cancel();}));}
   async function load(silent=false){if(loading)return;loading=true;if(!silent)body.innerHTML='<div class="gw-empty">Загрузка розыгрышей...</div>';const {data,error}=await db.rpc('get_giveaways_with_winners');loading=false;if(error){showError('Не удалось загрузить розыгрыши: '+error.message);if(!silent)body.innerHTML='<div class="gw-empty">Не удалось загрузить данные.</div>';return;}showError('');items=data||[];if(!silent)render();}
   tabs.forEach((button,i)=>button.addEventListener('click',()=>{index=i;render();}));
-  fields();load();if(timer)clearInterval(timer);let lastSync=Date.now();timer=setInterval(async()=>{if(!root.isConnected){clearInterval(timer);return;}if(Date.now()-lastSync>=15000){lastSync=Date.now();await load(true);render();}body.querySelectorAll('[data-gw-id]').forEach(card=>{const item=items.find(entry=>entry.id===card.dataset.gwId);if(!item||isHistory(item)){if(index===0)render();return;}const left=Math.max(0,Math.ceil((new Date(item.end_at).getTime()-Date.now())/1000)),time=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')),clock=card.querySelector('.gw-time');if(clock)clock.textContent=`${time[0]}д ${time[1]}:${time[2]}:${time[3]}`;});},1000);
+  fields();
+  load();
+  if (timer) clearInterval(timer);
+  let lastSync=Date.now();
+  timer=setInterval(async()=>{
+    if(!root.isConnected){clearInterval(timer);return;}
+    if(Date.now()-lastSync>=15000){lastSync=Date.now();await load(true);render();}
+    body.querySelectorAll('[data-gw-id]').forEach(card=>{const item=items.find(entry=>entry.id===card.dataset.gwId);if(!item||isHistory(item)){if(index===0)render();return;}const left=Math.max(0,Math.ceil((new Date(item.end_at).getTime()-Date.now())/1000)),time=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')),clock=card.querySelector('.gw-time');if(clock)clock.textContent=`${time[0]}д ${time[1]}:${time[2]}:${time[3]}`;});},1000);
+
+  root.__gwCleanup = () => {
+    if (timer) clearInterval(timer);
+    document.removeEventListener('keydown', giveawayKeydownHandler);
+    if (dialog && dialog.isConnected) dialog.remove();
+    document.body.style.overflow = '';
+    root.__gwCleanup = null;
+  };
 }
 </script>
 <style id="gw-family-design-enhancements">
