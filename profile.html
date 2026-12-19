@@ -694,12 +694,12 @@ function gwDemo(root,admin,db,user,userName){
   const money=n=>'$ '+Number(n||0).toLocaleString('ru-RU');
   const userId=String(user?.id||'');
   let items=[],index=0,timer=null,loading=false;
-  root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button type="button" data-create>+ Создать розыгрыш</button>':''}</div><nav class="gw-nav"><button type="button" class="active">Активные</button><button type="button">История</button></nav><div data-error></div><div data-body><div class="gw-empty">Загрузка розыгрышей...</div></div><dialog><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required maxlength="100" placeholder="Например, Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" step="1" required placeholder="Укажите призовой фонд"></label><label>Количество победителей<select name="count"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div data-ranks></div><div class="gw-duration" role="group" aria-label="Длительность розыгрыша">
+  root.innerHTML=`<div class="gw-top"><div><div class="gw-note">LA MUERTE / EVENTS</div><h2>Розыгрыши</h2></div>${admin?'<button type="button" data-create>+ Создать розыгрыш</button>':''}</div><nav class="gw-nav"><button type="button" class="active">Активные</button><button type="button">История</button></nav><div data-error></div><div data-body><div class="gw-empty">Загрузка розыгрышей...</div></div><div class="gw-dialog-overlay" aria-hidden="true"><div class="gw-dialog-panel"><form><div class="gw-top"><h3>Создать розыгрыш</h3><button type="button" class="gw-close" aria-label="Закрыть">×</button></div><label>Название<input name="title" required maxlength="100" placeholder="Например, Розыгрыш La Muerte"></label><label>Призовой фонд ($)<input name="fund" type="number" min="1" step="1" required placeholder="Укажите призовой фонд"></label><label>Количество победителей<select name="count"><option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label><div data-ranks></div><div class="gw-duration" role="group" aria-label="Длительность розыгрыша">
   <label>Дни<input name="days" type="number" min="0" max="365" step="1" required value="1"></label>
   <label>Часы<input name="hours" type="number" min="0" max="23" step="1" required value="0"></label>
   <label>Минуты<input name="minutes" type="number" min="0" max="59" step="1" required value="0"></label>
-</div><label>Условия<input name="rules" maxlength="300" placeholder="Условия участия" value="Для участников семьи"></label><div data-modal-error role="alert" aria-live="assertive"></div><p data-total aria-live="polite"></p><button type="submit">Создать розыгрыш</button></form></dialog>`;
-  const q=selector=>root.querySelector(selector),body=q('[data-body]'),dialog=q('dialog'),form=q('form'),ranks=q('[data-ranks]'),total=q('[data-total]'),tabs=[...root.querySelectorAll('.gw-nav button')],errorBox=q('[data-error]'),modalError=q('[data-modal-error]');
+</div><label>Условия<input name="rules" maxlength="300" placeholder="Условия участия" value="Для участников семьи"></label><div data-modal-error role="alert" aria-live="assertive"></div><p data-total aria-live="polite"></p><button type="submit">Создать розыгрыш</button></form></div></div>`;
+  const q=selector=>root.querySelector(selector),body=q('[data-body]'),dialog=q('.gw-dialog-overlay'),form=dialog.querySelector('form'),ranks=dialog.querySelector('[data-ranks]'),total=dialog.querySelector('[data-total]'),tabs=[...root.querySelectorAll('.gw-nav button')],errorBox=q('[data-error]'),modalError=dialog.querySelector('[data-modal-error]');
   function showError(message){const html=message?`<div class="gw-error">${esc(message)}</div>`:'';if(errorBox)errorBox.innerHTML=html;if(modalError)modalError.innerHTML=html;}
   function fields(){
     const old=[...ranks.querySelectorAll('input')].map(input=>input.value);
@@ -736,8 +736,23 @@ function gwDemo(root,admin,db,user,userName){
     return diff===0&&values.every(value=>Number.isSafeInteger(value)&&value>0);
   }
   form.elements.count.addEventListener('change',fields);form.addEventListener('input',updateTotal);
-  if(admin)q('[data-create]').addEventListener('click',()=>{form.reset();form.elements.fund.value='';form.elements.count.value='1';form.elements.days.value='1';form.elements.hours.value='0';form.elements.minutes.value='0';fields();dialog.showModal();});
-  q('.gw-close').addEventListener('click',()=>dialog.close());
+  if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
+  if(admin)q('[data-create]').addEventListener('click',()=>{
+    form.reset();form.elements.fund.value='';form.elements.count.value='1';form.elements.days.value='1';form.elements.hours.value='0';form.elements.minutes.value='0';
+    fields();
+    dialog.classList.add('is-open');
+    dialog.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+    form.elements.title.focus({ preventScroll:true });
+  });
+  const closeGiveawayDialog=()=>{
+    dialog.classList.remove('is-open');
+    dialog.setAttribute('aria-hidden','true');
+    document.body.style.overflow='';
+  };
+  dialog.querySelector('.gw-close').addEventListener('click',closeGiveawayDialog);
+  dialog.addEventListener('click',event=>{if(event.target===dialog)closeGiveawayDialog();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&dialog.classList.contains('is-open'))closeGiveawayDialog();});
   form.addEventListener('submit',async event=>{
     event.preventDefault();
     showError('');
@@ -764,7 +779,7 @@ function gwDemo(root,admin,db,user,userName){
       const {data,error}=await db.rpc('create_giveaway_custom_duration',payload);
       if(error)throw error;
       if(!data)throw new Error('Supabase не вернул ID созданного розыгрыша. Проверьте функцию create_giveaway.');
-      dialog.close();
+      closeGiveawayDialog();
 
       // Уведомление об успешном создании розыгрыша.
       // Если общий window.toast ещё недоступен, показываем уведомление самостоятельно.
@@ -1184,6 +1199,57 @@ function gwDemo(root,admin,db,user,userName){
 }
 @supports (height:100dvh){
   .mam-shell{max-height:calc(100dvh - 20px)}
+}
+</style>
+
+
+<style id="gw-fullscreen-mobile-modal">
+/* Custom overlay replaces native <dialog>: stable sizing in Android WebView. */
+.gw-dialog-overlay{
+  position:fixed!important; inset:0!important; z-index:2147483647!important;
+  display:none; align-items:center; justify-content:center;
+  width:100vw!important; height:100vh!important; max-width:none!important;
+  margin:0!important; padding:12px!important; box-sizing:border-box!important;
+  background:rgba(0,0,0,.84); overflow:hidden!important;
+}
+.gw-dialog-overlay.is-open{display:flex!important}
+.gw-dialog-overlay[aria-hidden="true"]{display:none!important}
+.gw-dialog-panel{
+  display:block!important; position:relative!important;
+  width:min(680px, calc(100vw - 24px))!important;
+  max-width:680px!important; max-height:calc(100vh - 24px)!important;
+  height:auto!important; min-height:0!important; margin:0!important;
+  padding:24px!important; overflow-x:hidden!important; overflow-y:auto!important;
+  box-sizing:border-box!important; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  color:#eee; background:#101010; border:1px solid #292929;
+  border-left:3px solid #c0392b; border-radius:16px;
+  box-shadow:0 18px 60px #000b;
+}
+.gw-dialog-panel form{display:block!important;width:100%!important;margin:0!important}
+.gw-dialog-panel form>.gw-top{position:relative;display:flex;justify-content:center;align-items:center;min-height:34px;margin:0 0 18px}
+.gw-dialog-panel form>.gw-top h3{width:100%;margin:0;text-align:center;font-size:22px;line-height:1.3}
+.gw-dialog-panel form>.gw-top .gw-close{position:absolute;right:-12px;top:-12px;z-index:2}
+.gw-dialog-panel label{display:block;margin:12px 0;color:#ddd}
+.gw-dialog-panel input,.gw-dialog-panel select{display:block;width:100%;min-height:48px;box-sizing:border-box}
+.gw-dialog-panel [data-ranks]{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gw-dialog-panel .gw-duration{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gw-dialog-panel form>[type=submit]{position:sticky;bottom:0;display:block;width:100%;min-height:52px;margin-top:16px;z-index:2}
+@media(max-width:600px){
+  .gw-dialog-overlay{align-items:stretch!important;padding:0!important}
+  .gw-dialog-panel{
+    width:100vw!important;max-width:none!important;height:100vh!important;
+    max-height:100vh!important;min-height:100vh!important;
+    border-radius:0!important;border-left:3px solid #c0392b;
+    padding:calc(env(safe-area-inset-top, 0px) + 18px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px)!important;
+  }
+  .gw-dialog-panel form>.gw-top{min-height:46px;margin-bottom:20px}
+  .gw-dialog-panel form>.gw-top h3{font-size:23px!important}
+  .gw-dialog-panel label{font-size:16px;margin:16px 0}
+  .gw-dialog-panel input,.gw-dialog-panel select{min-height:54px!important;font-size:16px!important;padding:12px!important}
+  .gw-dialog-panel [data-ranks]{grid-template-columns:1fr!important}
+  .gw-dialog-panel .gw-duration{gap:8px}
+  .gw-dialog-panel form>[type=submit]{min-height:56px;font-size:16px}
 }
 </style>
 
