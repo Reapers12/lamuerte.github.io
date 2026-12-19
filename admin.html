@@ -14,7 +14,30 @@
       overscroll-behavior-y: none;
       -webkit-tap-highlight-color: transparent;
     }
-  </style>
+  
+    .admin-request-clickable-row{cursor:pointer;transition:background .16s ease}
+    .admin-request-clickable-row:hover,.admin-request-clickable-row:focus{background:rgba(212,175,55,.075);outline:none}
+    .admin-request-clickable-row:active{background:rgba(185,54,43,.16)}
+    .admin-request-clickable-row:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:-2px}
+    .admin-request-details-overlay{display:none;position:fixed;inset:0;z-index:2147483646;background:rgba(0,0,0,.82);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+    .admin-request-details-overlay.is-open{display:flex}
+    .admin-request-details-panel{width:min(620px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#191414,#0b0b0c);color:var(--text,#eee);border:1px solid rgba(212,175,55,.42);border-left:4px solid #b9362b;border-radius:16px;padding:18px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.8)}
+    .admin-request-details-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:13px;margin-bottom:12px;border-bottom:1px solid rgba(212,175,55,.22)}
+    .admin-request-details-head h3{margin:0;color:#d4af37;font-size:1.12rem;line-height:1.35}
+    .admin-request-details-close{flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(212,175,55,.4);border-radius:10px;background:#211817;color:#e5c76a;font-size:27px;line-height:1;cursor:pointer}
+    .admin-request-detail-row{display:grid;grid-template-columns:minmax(120px, .8fr) minmax(0,1.2fr);gap:14px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.075)}
+    .admin-request-detail-label{font-size:.82rem;color:var(--muted,#999);font-weight:600}
+    .admin-request-detail-value{font-size:.94rem;color:var(--text,#eee);font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+    .admin-request-detail-screenshot{padding-top:14px;display:flex;flex-direction:column;gap:8px}
+    .admin-request-detail-screenshot a{color:#e2bd55;font-weight:700;text-decoration:underline}
+    @media(max-width:600px){
+      .admin-request-details-overlay{padding:10px;align-items:center}
+      .admin-request-details-panel{width:100%;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);padding:15px;border-radius:14px}
+      .admin-request-detail-row{grid-template-columns:1fr;gap:5px;padding:11px 1px}
+      .admin-request-details-head h3{font-size:1.03rem}
+    }
+
+</style>
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1094,6 +1117,79 @@ html.lm-page-leaving body {
       }[ch]));
     }
 
+    // Единое окно подробностей заявки: удобно открывается касанием на телефоне.
+    function showAdminRequestDetails(title, fields, screenshotUrl) {
+      let modal = document.getElementById('adminRequestDetailsModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'adminRequestDetailsModal';
+        modal.className = 'admin-request-details-overlay';
+        modal.setAttribute('aria-hidden', 'true');
+        modal.innerHTML = `
+          <section class="admin-request-details-panel" role="dialog" aria-modal="true" aria-labelledby="adminRequestDetailsTitle">
+            <header class="admin-request-details-head">
+              <h3 id="adminRequestDetailsTitle"></h3>
+              <button type="button" class="admin-request-details-close" aria-label="Закрыть">×</button>
+            </header>
+            <div class="admin-request-details-body"></div>
+          </section>`;
+        document.body.appendChild(modal);
+        const close = () => {
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        };
+        modal.querySelector('.admin-request-details-close').addEventListener('click', close);
+        modal.addEventListener('click', event => { if (event.target === modal) close(); });
+        modal.__closeDetails = close;
+        document.addEventListener('keydown', event => {
+          if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
+        });
+      }
+      const safeFields = (fields || []).filter(item => item && item.label);
+      modal.querySelector('#adminRequestDetailsTitle').textContent = title || 'Подробности заявки';
+      const body = modal.querySelector('.admin-request-details-body');
+      body.innerHTML = safeFields.map(item => `
+        <div class="admin-request-detail-row">
+          <div class="admin-request-detail-label">${escapeApprovalHtml(item.label)}</div>
+          <div class="admin-request-detail-value">${escapeApprovalHtml(item.value ?? '—')}</div>
+        </div>`).join('');
+      let validScreenshot = '';
+      if (screenshotUrl) {
+        try {
+          const parsed = new URL(String(screenshotUrl).trim());
+          if (parsed.protocol === 'https:' || parsed.protocol === 'http:') validScreenshot = parsed.href;
+        } catch (_) {}
+      }
+      if (validScreenshot) {
+        body.insertAdjacentHTML('beforeend', `
+          <div class="admin-request-detail-screenshot">
+            <div class="admin-request-detail-label">Скриншот / подтверждение</div>
+            <a href="${escapeApprovalHtml(validScreenshot)}" target="_blank" rel="noopener noreferrer">Открыть вложение ↗</a>
+          </div>`);
+      }
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function makeAdminDetailRowClickable(row, onOpen) {
+      row.classList.add('admin-request-clickable-row');
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-label', 'Открыть подробности заявки');
+      row.addEventListener('click', event => {
+        if (event.target.closest('button,a,input,select,textarea')) return;
+        onOpen();
+      });
+      row.addEventListener('keydown', event => {
+        if ((event.key === 'Enter' || event.key === ' ') && !event.target.closest('button,a,input,select,textarea')) {
+          event.preventDefault();
+          onOpen();
+        }
+      });
+    }
+
     async function loadAdminContractRequests() {
       if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
       const loader = document.getElementById('adminContractLoader');
@@ -1212,6 +1308,16 @@ html.lm-page-leaving body {
           const buttons=tr.querySelectorAll('button');
           buttons[0].addEventListener('click',()=>processMoneyPayoutRequest(req,'approved',buttons[0]));
           buttons[1].addEventListener('click',()=>processMoneyPayoutRequest(req,'rejected',buttons[1]));
+          makeAdminDetailRowClickable(tr, () => showAdminRequestDetails('Заявка на выплату', [
+            {label:'Участник', value:member.nickname||req.nickname||'Участник'},
+            {label:'Статический ID', value:req.static_id||'—'},
+            {label:'Дата подачи', value:req.created_at?new Date(req.created_at).toLocaleString('ru-RU'):'—'},
+            {label:'Сумма к выплате', value:Number(req.amount||0).toLocaleString('ru-RU')+' $'},
+            {label:'Реквизиты / комментарий', value:req.payment_details||'Не указаны'},
+            {label:'Статус', value:'Ожидает решения'},
+            {label:'ID заявки', value:req.id},
+            {label:'ID участника', value:req.user_id}
+          ]));
           tbody.appendChild(tr);
         });
         wrap.style.display='block';
@@ -1259,7 +1365,21 @@ html.lm-page-leaving body {
           const approved=r.status==='approved', statusLabel=approved?'Одобрено':'Отклонено';
           const statusColor=approved?'#55b879':'var(--accent)';
           const tr=document.createElement('tr');
-          tr.innerHTML=`<td>${escapeApprovalHtml(map[r.user_id]?.nickname||r.nickname||'Участник')}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeApprovalHtml(r.static_id||'—')}</td><td>${escapeApprovalHtml(r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—')}</td><td style="color:${approved?'var(--gold)':'var(--muted)'};font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td><strong style="color:${statusColor}">${statusLabel}</strong></td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;
+          const memberName = map[r.user_id]?.nickname||r.nickname||'Участник';
+          const processedAt = r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—';
+          tr.innerHTML=`<td>${escapeApprovalHtml(memberName)}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeApprovalHtml(r.static_id||'—')}</td><td>${escapeApprovalHtml(processedAt)}</td><td style="color:${approved?'var(--gold)':'var(--muted)'};font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td><strong style="color:${statusColor}">${statusLabel}</strong></td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;
+          makeAdminDetailRowClickable(tr, () => showAdminRequestDetails('История выплаты', [
+            {label:'Участник', value:memberName},
+            {label:'Статический ID', value:r.static_id||'—'},
+            {label:'Дата подачи', value:r.created_at?new Date(r.created_at).toLocaleString('ru-RU'):'—'},
+            {label:'Дата обработки', value:processedAt},
+            {label:'Сумма', value:Number(r.amount||0).toLocaleString('ru-RU')+' $'},
+            {label:'Статус', value:statusLabel},
+            {label:'Обработал', value:r.processed_by_nick||'—'},
+            {label:'Реквизиты / комментарий', value:r.payment_details||'Не указаны'},
+            {label:'ID заявки', value:r.id},
+            {label:'ID участника', value:r.user_id}
+          ]));
           tbody.appendChild(tr);
         });
         wrap.style.display='block';
@@ -1356,6 +1476,18 @@ html.lm-page-leaving body {
             <td><strong style="color:${statusColor}">${statusLabel}</strong></td>
             <td>${escapeApprovalHtml(processor)}</td>
           `;
+          makeAdminDetailRowClickable(tr, () => showAdminRequestDetails('Подробности контракта', [
+            {label:'Участник', value:memberName},
+            {label:'Статический ID', value:row.discord || '—'},
+            {label:'Дата и время подачи', value:submittedAt},
+            {label:'Название / описание контракта', value:row.details || '—'},
+            {label:'Категория', value:row.category || '—'},
+            {label:'Сумма', value:approved ? amount.toLocaleString('ru-RU') + ' $' : '—'},
+            {label:'Статус', value:statusLabel},
+            {label:'Обработал', value:processor},
+            {label:'Дата обработки', value:row.approved_at ? new Date(row.approved_at).toLocaleString('ru-RU') : '—'},
+            {label:'ID заявки', value:row.id}
+          ], screenshotUrl));
           tbody.appendChild(tr);
         });
 
