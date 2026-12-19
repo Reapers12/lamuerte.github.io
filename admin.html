@@ -592,7 +592,7 @@ html.lm-page-leaving body {
           <p>Поиск, подробная информация и управление аккаунтом участника</p>
         </div>
         <div class="admin-header-actions">
-          <button type="button" class="btn-clear btn-logs" id="logsBtn" style="display:none;" aria-controls="logsModal" onclick="window.openLogs(); return false;">📜 Журнал действий</button>
+          <button type="button" class="btn-clear btn-logs" id="logsBtn" style="display:none;" aria-controls="logsModal" onclick="try { window.openLogs(); } catch (e) { console.error('[La Muerte] openLogs failed', e); alert('Не удалось открыть журнал. Подробности в консоли.'); } return false;">📜 Журнал действий</button>
           <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
         </div>
       </header>
@@ -1892,12 +1892,24 @@ html.lm-page-leaving body {
         return;
       }
 
-      // Move the overlay to body so transformed page containers cannot clip it.
+      // Move the overlay to body so transformed/overflowing page containers cannot clip it.
       if (modal.parentElement !== document.body) document.body.appendChild(modal);
-      modal.hidden = false;
+
+      // Explicitly override legacy modal CSS in Android WebView.
       modal.removeAttribute('hidden');
-      modal.style.display = 'flex';
+      modal.hidden = false;
       modal.classList.add('active');
+      modal.style.setProperty('position', 'fixed', 'important');
+      modal.style.setProperty('inset', '0', 'important');
+      modal.style.setProperty('width', '100vw', 'important');
+      modal.style.setProperty('height', '100vh', 'important');
+      modal.style.setProperty('height', '100dvh', 'important');
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.style.setProperty('visibility', 'visible', 'important');
+      modal.style.setProperty('opacity', '1', 'important');
+      modal.style.setProperty('pointer-events', 'auto', 'important');
+      modal.style.setProperty('z-index', '2147483647', 'important');
+      modal.style.setProperty('background', 'rgba(0,0,0,.84)', 'important');
       document.body.dataset.logsPreviousOverflow = document.body.style.overflow || '';
       document.body.style.overflow = 'hidden';
       tbody.innerHTML = '<tr><td colspan="5">Загрузка журнала...</td></tr>';
@@ -1956,7 +1968,16 @@ html.lm-page-leaving body {
       const modal = document.getElementById('logsModal');
       if (!modal) return;
       modal.classList.remove('active');
-      modal.style.display = 'none';
+      modal.style.removeProperty('position');
+      modal.style.removeProperty('inset');
+      modal.style.removeProperty('width');
+      modal.style.removeProperty('height');
+      modal.style.removeProperty('display');
+      modal.style.removeProperty('visibility');
+      modal.style.removeProperty('opacity');
+      modal.style.removeProperty('pointer-events');
+      modal.style.removeProperty('z-index');
+      modal.style.removeProperty('background');
       modal.hidden = true;
       modal.setAttribute('hidden', '');
       document.body.style.overflow = document.body.dataset.logsPreviousOverflow || '';
