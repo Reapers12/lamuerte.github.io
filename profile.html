@@ -201,6 +201,42 @@
     .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
     .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--gold); }
     .stat-value.money { color: var(--green); }
+    .profile-dashboard-grid { gap: .65rem; margin-bottom: 1.25rem; }
+    .profile-dashboard-grid .stat-item {
+      min-width: 0;
+      min-height: 82px;
+      justify-content: center;
+      padding: .85rem .95rem;
+      gap: .3rem;
+      background: rgba(0,0,0,.24);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.015);
+    }
+    .profile-dashboard-grid .stat-item.money-stat {
+      background: rgba(0,0,0,.24);
+      border-color: var(--border);
+    }
+    .profile-dashboard-grid .stat-label {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: .78rem;
+      font-weight: 500;
+    }
+    .profile-dashboard-grid .stat-value {
+      color: var(--text);
+      font-size: 1.08rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .profile-dashboard-grid .stat-value.money { color: var(--green); }
+    .profile-dashboard-grid .profile-stat-date { font-size: .92rem; }
+    @media (max-width: 560px) {
+      .profile-dashboard-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .55rem; }
+      .profile-dashboard-grid .stat-item { min-height: 76px; padding: .7rem .75rem; }
+      .profile-dashboard-grid .stat-value { font-size: .98rem; }
+      .profile-dashboard-grid .profile-stat-date { font-size: .82rem; }
+    }
     .admin-note-view { background: rgba(212, 175, 55, 0.1); border: 1px dashed var(--gold); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; }
     .admin-note-view h4 { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.5rem; }
     .admin-note-view p { color: var(--text); font-size: 0.9rem; font-style: italic; }
@@ -1193,18 +1229,34 @@ function gwDemo(root,admin,db,user,userName){
             <h4>📝 Заметка администрации</h4>
             <p id="adminNoteText"></p>
           </div>
-          <div class="stats-title">Ваш прогресс</div>
-          <div class="stats-grid">
+          <div class="stats-title">Ваш дашборд</div>
+          <div class="stats-grid profile-dashboard-grid">
             <div class="stat-item money-stat">
-              <span class="stat-label">Баланс ($)</span>
+              <span class="stat-label">Баланс</span>
               <span class="stat-value money skeleton" id="statMoney">0</span>
             </div>
             <div class="stat-item">
-              <span class="stat-label">Контракты</span>
+              <span class="stat-label">Выполнено контрактов</span>
               <span class="stat-value skeleton" id="statContracts">0</span>
             </div>
+            <div class="stat-item">
+              <span class="stat-label">Дата регистрации</span>
+              <span class="stat-value profile-stat-date skeleton" id="statRegistered">—</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Последний раз на сайте</span>
+              <span class="stat-value profile-stat-date skeleton" id="statLastSeen">—</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Заявки в ожидании</span>
+              <span class="stat-value skeleton" id="statPendingRequests">—</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Ранг</span>
+              <span class="stat-value skeleton" id="statRank">—</span>
+            </div>
           </div>
-          <div class="stats-title">Информация</div>
+          <div class="stats-title">Информация профиля</div>
           <div class="form-group">
             <label>Ваш Никнейм</label>
             <input type="text" id="inputName" readonly style="opacity: 0.7;" class="skeleton">
@@ -2268,6 +2320,35 @@ function gwDemo(root,admin,db,user,userName){
         document.getElementById('userRoleDisplay').textContent = data.role;
         document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
         document.getElementById('statContracts').textContent = data.contracts || 0;
+        document.getElementById('statRank').textContent = data.role || '—';
+
+        const formatProfileDate = value => {
+          if (!value) return '—';
+          const date = new Date(value);
+          return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ru-RU', {
+            day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+        };
+        document.getElementById('statRegistered').textContent = formatProfileDate(data.created_at);
+        document.getElementById('statLastSeen').textContent = formatProfileDate(
+          !isViewingOther ? new Date().toISOString() : data.last_seen
+        );
+
+        const pendingCountEl = document.getElementById('statPendingRequests');
+        pendingCountEl.textContent = '…';
+        const pendingQueries = await Promise.all([
+          supabase.from('payout_requests').select('id', { count: 'exact', head: true })
+            .eq('user_id', targetUserId).eq('status', 'pending'),
+          supabase.from('money_payout_requests').select('id', { count: 'exact', head: true })
+            .eq('user_id', targetUserId).eq('status', 'pending')
+        ]);
+        const pendingErrors = pendingQueries.filter(result => result.error);
+        if (pendingErrors.length === 0) {
+          pendingCountEl.textContent = String(pendingQueries.reduce((sum, result) => sum + (result.count || 0), 0));
+        } else {
+          console.warn('[La Muerte] Не удалось получить число ожидающих заявок:', pendingErrors);
+          pendingCountEl.textContent = '—';
+        }
 
         if (isViewingOther && ADMIN_ROLES.includes(myRole) && data.admin_notes) {
           document.getElementById('adminNoteText').textContent = data.admin_notes;
