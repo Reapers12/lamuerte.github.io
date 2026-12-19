@@ -44,6 +44,11 @@
     #notificationPrefsForm .push-switch:checked::before { transform:translateX(20px); }
     #notificationPrefsForm .push-switch:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     #notificationPrefsForm .push-switch:disabled { opacity:.5; cursor:not-allowed; }
+    #notificationPrefsForm .telegram-connect-card { display:grid; gap:.7rem; padding:.9rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); }
+    #notificationPrefsForm .telegram-connect-heading { display:flex; align-items:flex-start; gap:.7rem; }
+    #notificationPrefsForm .telegram-connect-icon { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; flex:0 0 2rem; border-radius:9px; background:rgba(42,160,220,.12); font-size:1.1rem; }
+    #notificationPrefsForm #connectTelegramButton { width:100%; }
+    #notificationPrefsForm #connectTelegramButton:disabled { opacity:.55; cursor:not-allowed; }
     #notificationPrefsForm .notify-section { display:grid; gap:.75rem; padding:1rem; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
     #notificationPrefsForm .notify-section h3 { color:var(--gold); font-size:1rem; }
     #notificationPrefsForm .notify-hint { color:var(--muted); font-size:.82rem; margin-top:-.35rem; }
@@ -1346,6 +1351,17 @@ function gwDemo(root,admin,db,user,userName){
                     <button type="button" class="btn-outline" id="disableDesktopPush" hidden>Отключить Push на этом браузере</button>
                   </div>
                   <label class="push-switch-row"><span>📱 Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
+                  <div class="telegram-connect-card" id="telegramConnectCard">
+                    <div class="telegram-connect-heading">
+                      <span class="telegram-connect-icon" aria-hidden="true">✈️</span>
+                      <div>
+                        <strong>Telegram</strong>
+                        <p class="notify-hint">Подключите бота La Muerte, чтобы получать уведомления в Telegram.</p>
+                      </div>
+                    </div>
+                    <button type="button" class="btn-outline" id="connectTelegramButton" disabled>Подключить Telegram</button>
+                    <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">Подключение будет доступно после настройки привязки аккаунта.</p>
+                  </div>
                 </section>
                 <section class="notify-section">
                   <h3>🔔 События и оповещения</h3>
