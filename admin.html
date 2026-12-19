@@ -581,6 +581,19 @@ html.lm-page-leaving body {
   }
 </style>
 
+
+<style id="lm-hide-admin-logs-on-mobile">
+  /* Журнал действий отключён только на мобильных устройствах. */
+  @media (max-width: 700px) {
+    #logsBtn,
+    #logsModal {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+  }
+</style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
