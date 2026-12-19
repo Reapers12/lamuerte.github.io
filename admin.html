@@ -841,6 +841,61 @@ html.lm-page-leaving body {
   .admin-request-detail-value { font-size:.9rem; }
 }
 
+</style><style>
+
+/* Android WebView: admin page fully covers the page behind it. */
+@media(max-width:850px) {
+  html, body {
+    width:100%!important;
+    min-width:0!important;
+    min-height:100%!important;
+    height:auto!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+    background:#0a0a0a!important;
+  }
+  body {
+    display:block!important;
+    position:relative!important;
+    box-sizing:border-box!important;
+  }
+  .admin-screen-backdrop {
+    position:fixed!important;
+    inset:0!important;
+    z-index:2147483000!important;
+    display:block!important;
+    width:100vw!important;
+    height:100dvh!important;
+    min-height:100dvh!important;
+    max-height:100dvh!important;
+    margin:0!important;
+    padding:10px 10px max(10px, env(safe-area-inset-bottom))!important;
+    box-sizing:border-box!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    -webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain!important;
+    background:#0a0a0a!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+  }
+  .admin-workspace {
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:calc(100dvh - 20px)!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0 auto!important;
+    padding:15px!important;
+    box-sizing:border-box!important;
+    border-radius:14px!important;
+    background:#111!important;
+    overflow:visible!important;
+  }
+}
+
 </style></head>
 <body>
   <div class="admin-screen-backdrop">
