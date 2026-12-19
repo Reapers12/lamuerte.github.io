@@ -615,6 +615,46 @@ html.lm-page-leaving body {
       pointer-events: none !important;
     }
   }
+
+/* La Muerte: мобильная прокрутка широких таблиц истории */
+.admin-approval-panel,
+.admin-approval-panel > details,
+.admin-approval-panel > details > div,
+.contract-history-content {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+#contractHistoryTableWrap,
+#moneyPayoutHistoryTableWrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+}
+#contractHistoryTableWrap > .admin-approval-table,
+#moneyPayoutHistoryTableWrap > .admin-approval-table {
+  width: max-content;
+  min-width: 680px;
+  max-width: none;
+  table-layout: auto;
+}
+@media (max-width: 650px) {
+  .admin-approval-panel { min-width: 0; width: 100%; }
+  #contractHistoryTableWrap,
+  #moneyPayoutHistoryTableWrap {
+    margin-right: 0;
+    border-radius: 8px;
+  }
+}
+
 </style>
 
 </head>
