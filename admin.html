@@ -450,52 +450,93 @@ html.lm-page-leaving body {
 
   <script src="guest-access.js" defer></script>
 
-<style id="lm-logs-inline-panel">
-  /* Журнал — обычный раздел внутри панели администрации, не модальное окно. */
-  #logsModal.logs-inline-panel {
-    display: block;
-    width: 100%;
-    min-width: 0;
+<style id="lm-logs-modal-overlay">
+  /* Журнал открывается поверх всей страницы, включая мобильный WebView. */
+  #logsModal.modal-overlay {
+    display: none;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     box-sizing: border-box;
-    padding: 18px;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: 14px;
-    background: var(--panel);
-    position: static;
-    z-index: auto;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, .82);
+    -webkit-backdrop-filter: blur(5px);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    z-index: 2147483647 !important;
+  }
+  #logsModal.modal-overlay.active {
+    display: flex !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
   }
   #logsModal[hidden] { display: none !important; }
-  #logsModal .logs-inline-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
+  #logsModal .logs-dialog {
+    position: relative;
+    width: min(100%, 980px);
+    max-width: 980px;
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 26px 22px 22px;
+    overflow: auto;
+    box-sizing: border-box;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.65);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
-  #logsModal .logs-inline-header h2 {
-    margin: 0;
-    padding: 0;
-    border: 0;
+  #logsModal .logs-dialog h2 {
+    margin: 0 42px 18px 0;
+    padding: 0 0 12px;
     color: var(--text);
-    font-size: 1.15rem;
+    border-bottom: 1px solid var(--border);
   }
-  #logsModal .logs-inline-content {
+  #logsModal .modal-close {
+    position: sticky;
+    float: right;
+    top: 0;
+    margin: -8px -8px 0 8px;
+    z-index: 3;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--panel);
+  }
+  #logsModal .logs-table-scroll {
     width: 100%;
     max-width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
   }
-  #logsModal .payouts-table { min-width: 720px; width: 100%; }
-  #logsBtn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-
+  #logsModal .payouts-table { width: 100%; min-width: 720px; }
+  #logsBtn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   @media (max-width: 600px) {
-    #logsModal.logs-inline-panel { padding: 13px 10px; }
-    #logsModal .logs-inline-header { align-items: flex-start; }
-    #logsModal .logs-inline-header h2 { font-size: 1rem; }
-    #logsModal .logs-inline-content { overflow-x: visible; }
+    #logsModal.modal-overlay {
+      align-items: flex-start;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    }
+    #logsModal .logs-dialog {
+      width: 100%;
+      max-width: none;
+      max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      margin: 0 auto;
+      padding: 18px 12px 14px;
+      border-radius: 14px;
+    }
+    #logsModal .logs-dialog h2 { font-size: 1.05rem; }
+    #logsModal .logs-table-scroll { overflow-x: visible; }
     #logsModal .payouts-table {
       min-width: 0;
       border-collapse: separate;
@@ -508,10 +549,10 @@ html.lm-page-leaving body {
       display: block;
       width: 100%;
       margin: 0 0 10px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--panel);
+      background: var(--bg, #101010);
       box-sizing: border-box;
     }
     #logsModal .payouts-table tbody td {
@@ -556,20 +597,20 @@ html.lm-page-leaving body {
         </div>
       </header>
 
-      <section id="logsModal" class="logs-inline-panel" hidden aria-labelledby="logsTitle">
-        <div class="logs-inline-header">
+      <div id="logsModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="logsTitle" onclick="if(event.target === this) window.closeLogs()">
+        <div class="modal modal-wide logs-dialog">
+          <button type="button" class="modal-close" aria-label="Закрыть журнал" onclick="window.closeLogs()">×</button>
           <h2 id="logsTitle">📜 Журнал действий администраторов</h2>
-          <button type="button" class="btn-clear logs-close-btn" onclick="window.closeLogs()">Скрыть журнал</button>
+          <div class="logs-table-scroll">
+            <table class="payouts-table">
+              <thead>
+                <tr><th>Дата</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>Детали</th></tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="logs-inline-content">
-          <table class="payouts-table">
-            <thead>
-              <tr><th>Дата</th><th>Админ</th><th>Действие</th><th>Цель</th><th>Детали</th></tr>
-            </thead>
-            <tbody id="logsTableBody"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
 
 
       <section class="announcement-panel" id="announcementPanel">
@@ -1851,13 +1892,15 @@ html.lm-page-leaving body {
         return;
       }
 
-      // Reveal the journal section inside the administration workspace.
+      // Move the overlay to body so transformed page containers cannot clip it.
+      if (modal.parentElement !== document.body) document.body.appendChild(modal);
       modal.hidden = false;
       modal.removeAttribute('hidden');
-      modal.style.display = 'block';
+      modal.style.display = 'flex';
+      modal.classList.add('active');
+      document.body.dataset.logsPreviousOverflow = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
       tbody.innerHTML = '<tr><td colspan="5">Загрузка журнала...</td></tr>';
-      // Bring the opened section into view on mobile screens.
-      modal.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
       try {
         const { data, error } = await supabase
@@ -1912,9 +1955,12 @@ html.lm-page-leaving body {
     window.closeLogs = function() {
       const modal = document.getElementById('logsModal');
       if (!modal) return;
+      modal.classList.remove('active');
+      modal.style.display = 'none';
       modal.hidden = true;
       modal.setAttribute('hidden', '');
-      modal.style.display = 'none';
+      document.body.style.overflow = document.body.dataset.logsPreviousOverflow || '';
+      delete document.body.dataset.logsPreviousOverflow;
     };
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') window.closeLogs();
