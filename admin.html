@@ -867,6 +867,47 @@ dialog.admin-request-details-dialog.is-fallback {
       #securityCenterModal.modal-overlay { align-items:flex-start; padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)); }
       #securityCenterModal .logs-dialog { width:100%; max-width:none; padding:22px 12px 16px; max-height:calc(100dvh - 20px); }
     }
+    /* Мобильный доступ к Центру безопасности: кнопка видна только после проверки роли Администратора. */
+    @media (max-width: 700px) {
+      body.lm-security-admin .admin-header-actions {
+        width: 100%; display: flex !important; flex-direction: column;
+        align-items: stretch; gap: 10px;
+      }
+      body.lm-security-admin #securityCenterBtn {
+        display: flex !important; visibility: visible !important;
+        pointer-events: auto !important; width: 100%; min-height: 48px;
+        box-sizing: border-box; align-items: center; justify-content: center;
+        white-space: normal; text-align: center; padding: 12px 14px;
+        border-width: 1px; border-style: solid; border-radius: 10px;
+        font-size: .92rem; font-weight: 800; order: -1;
+        position: relative; z-index: 2; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body.lm-security-admin #securityCenterModal.modal-overlay {
+        position: fixed !important; inset: 0 !important;
+        width: 100vw !important; height: 100vh !important; height: 100dvh !important;
+        max-height: 100dvh !important; box-sizing: border-box !important;
+        display: none; align-items: flex-start !important; justify-content: center !important;
+        overflow-x: hidden !important; overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+        padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+      }
+      body.lm-security-admin #securityCenterModal.modal-overlay.active {
+        display: flex !important; visibility: visible !important; pointer-events: auto !important;
+      }
+      body.lm-security-admin #securityCenterModal .logs-dialog {
+        width: 100% !important; max-width: 100% !important;
+        max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+        margin: 0 auto !important; padding: 20px 12px 16px !important;
+        box-sizing: border-box !important; overflow-x: hidden !important;
+        overflow-y: auto !important; -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+      body.lm-security-admin #securityCenterModal .logs-table-scroll {
+        width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      }
+      body.lm-security-admin #securityCenterModal .payouts-table { min-width: 680px; }
+    }
   </style>
 
 </head>
@@ -1366,8 +1407,8 @@ dialog.admin-request-details-dialog.is-fallback {
 
       if (profile) {
         currentAdminNick = profile.nickname || currentAdmin.email || 'Администратор';
-        currentRole = profile.role;
-        if (currentRole === 'Администратор') isSuperAdmin = true;
+        currentRole = String(profile.role || '').trim();
+        isSuperAdmin = currentRole === 'Администратор';
       }
 
       if (!profile || !['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
@@ -1378,8 +1419,13 @@ dialog.admin-request-details-dialog.is-fallback {
       // Общий журнал действий доступен руководству семьи; центр безопасности — только Администратору.
       const logsButton = document.getElementById('logsBtn');
       if (logsButton) logsButton.style.display = 'flex';
+      const isSecurityAdministrator = currentRole === 'Администратор' && isSuperAdmin;
+      document.body.classList.toggle('lm-security-admin', isSecurityAdministrator);
       const securityButton = document.getElementById('securityCenterBtn');
-      if (securityButton) securityButton.style.display = currentRole === 'Администратор' ? 'flex' : 'none';
+      if (securityButton) {
+        securityButton.style.display = isSecurityAdministrator ? 'flex' : 'none';
+        securityButton.setAttribute('aria-hidden', isSecurityAdministrator ? 'false' : 'true');
+      }
 
       loadUsers();
       loadAdminContractRequests();
