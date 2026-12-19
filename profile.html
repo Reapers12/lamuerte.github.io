@@ -737,17 +737,40 @@ function gwDemo(root,admin,db,user,userName){
   }
   form.elements.count.addEventListener('change',fields);form.addEventListener('input',updateTotal);
   if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
-  if(admin)q('[data-create]').addEventListener('click',()=>{
-    form.reset();form.elements.fund.value='';form.elements.count.value='1';form.elements.days.value='1';form.elements.hours.value='0';form.elements.minutes.value='0';
+  if(admin)q('[data-create]').addEventListener('click',(event)=>{
+    // Open the modal first. Do not autofocus an input on mobile:
+    // Android WebView would immediately raise the keyboard and cover the dialog.
+    event.preventDefault();
+    event.stopPropagation();
+    form.reset();
+    form.elements.fund.value='';
+    form.elements.count.value='1';
+    form.elements.days.value='1';
+    form.elements.hours.value='0';
+    form.elements.minutes.value='0';
     fields();
+
+    if (dialog.parentElement !== document.body) document.body.appendChild(dialog);
+    dialog.removeAttribute('hidden');
     dialog.classList.add('is-open');
     dialog.setAttribute('aria-hidden','false');
+    dialog.style.setProperty('display','flex','important');
+    dialog.style.setProperty('position','fixed','important');
+    dialog.style.setProperty('inset','0','important');
+    dialog.style.setProperty('z-index','2147483647','important');
+    dialog.style.setProperty('visibility','visible','important');
+    dialog.style.setProperty('opacity','1','important');
     document.body.style.overflow='hidden';
-    form.elements.title.focus({ preventScroll:true });
   });
   const closeGiveawayDialog=()=>{
     dialog.classList.remove('is-open');
     dialog.setAttribute('aria-hidden','true');
+    dialog.style.removeProperty('display');
+    dialog.style.removeProperty('position');
+    dialog.style.removeProperty('inset');
+    dialog.style.removeProperty('z-index');
+    dialog.style.removeProperty('visibility');
+    dialog.style.removeProperty('opacity');
     document.body.style.overflow='';
   };
   dialog.querySelector('.gw-close').addEventListener('click',closeGiveawayDialog);
