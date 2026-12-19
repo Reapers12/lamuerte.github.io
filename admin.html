@@ -204,14 +204,14 @@
     .admin-workspace-header h1 { margin:0; text-align:left; font-size:clamp(1.45rem,2.5vw,2rem); }
     .admin-workspace-header p { color:var(--muted); margin:7px 0 0; font-size:.9rem; }
     .admin-header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-/* Журнал действий — по центру горизонтали, почти у верхнего края */
+/* Журнал действий — модальное окно поверх панели администрации */
 #logsModal {
   position:fixed;
   isolation:isolate;
   pointer-events:auto;
   inset:0;
   display:none;
-  align-items:flex-start;
+  align-items:center;
   justify-content:center;
   box-sizing:border-box;
   overflow-x:hidden;
@@ -257,17 +257,18 @@
 }
 @media(max-width:600px){
   #logsModal {
-    align-items:flex-start;
-    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    align-items:center;
+    justify-content:center;
+    padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
     height:100%;
     height:100dvh;
   }
   #logsModal .modal.modal-wide {
-    flex:0 0 auto;
+    flex:0 1 auto;
     width:calc(100vw - 20px);
-    max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     padding:1.25rem 1rem;
-    margin:0 auto;
+    margin:auto;
     overflow-y:auto;
     -webkit-overflow-scrolling:touch;
   }
@@ -1908,9 +1909,8 @@ html.lm-page-leaving body {
         return;
       }
 
-      // Move the fixed overlay directly under body: transformed app containers
-      // can otherwise break position:fixed in Android WebView.
-      if (modal.parentElement !== document.body) document.body.appendChild(modal);
+      // Keep the journal overlay in the admin page DOM; do not move it above
+      // the administration workspace in Android WebView.
       modal.style.display = 'flex';
       modal.classList.add('active');
       document.body.classList.add('lm-logs-open');
