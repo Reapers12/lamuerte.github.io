@@ -357,9 +357,28 @@
 
     /* ===== АДАПТИВ (МОБИЛЬНАЯ ВЕРСИЯ) ===== */
     @media (max-width: 850px) {
-      html, body { overflow-x: hidden; width: 100%; max-width: 100%; }
+      html, body {
+        width: 100%;
+        max-width: 100%;
+        min-height: 100%;
+        height: auto !important;
+        overflow-x: hidden !important;
+      }
+      html {
+        overflow-y: auto !important;
+        overscroll-behavior-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        overflow-y: visible !important;
+        overscroll-behavior-y: auto !important;
+        touch-action: pan-y;
+        background-attachment: scroll;
+      }
       * { min-width: 0; }
-      body { background-attachment: scroll; }
       
       header { flex-direction: column; padding: 1rem; }
       header .logo { margin-bottom: 0.5rem; }
@@ -3324,7 +3343,14 @@ function gwDemo(root,admin,db,user,userName){
       mamDialog.style.display = 'none';
       mamDialog.hidden = true;
       document.body.style.overflow = '';
+      document.documentElement.style.overflowY = '';
     }
+    window.addEventListener('pageshow', () => {
+      if (!mamDialog.classList.contains('active')) {
+        document.body.style.overflow = '';
+        document.documentElement.style.overflowY = '';
+      }
+    });
     document.getElementById('mamCloseBtn').addEventListener('click',closeMobileAppManager);
     mamDialog.addEventListener('click',e=>{if(e.target===mamDialog)closeMobileAppManager();});
     document.addEventListener('keydown',e=>{
