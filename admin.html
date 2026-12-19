@@ -449,6 +449,156 @@ html.lm-page-leaving body {
 </style>
 
   <script src="guest-access.js" defer></script>
+
+<style id="lm-mobile-action-log-fix">
+  body.lm-logs-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  #logsModal {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  #logsModal .modal.modal-wide {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  @media (max-width: 600px) {
+    #logsModal {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: max(8px, env(safe-area-inset-top))
+               8px
+               max(8px, env(safe-area-inset-bottom));
+      display: none;
+      align-items: stretch;
+      justify-content: center;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: auto;
+    }
+
+    #logsModal.active {
+      display: flex !important;
+    }
+
+    #logsModal .modal.modal-wide {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      flex: 1 1 auto;
+      margin: 0;
+      padding: 16px 12px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    #logsModal .modal.modal-wide h2 {
+      flex: 0 0 auto;
+      padding-right: 36px;
+      font-size: 1.05rem;
+    }
+
+    #logsModal .modal-close {
+      position: sticky;
+      top: 0;
+      align-self: flex-end;
+      float: none;
+      flex: 0 0 auto;
+      margin: 0 0 -30px auto;
+      z-index: 5;
+      min-width: 36px;
+      min-height: 36px;
+      touch-action: manipulation;
+    }
+
+    #logsModal .modal.modal-wide > div {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+
+    #logsModal .payouts-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: separate;
+      border-spacing: 0 8px;
+      table-layout: fixed;
+    }
+
+    #logsModal .payouts-table thead {
+      display: none;
+    }
+
+    #logsModal .payouts-table,
+    #logsModal .payouts-table tbody {
+      display: block;
+    }
+
+    #logsModal .payouts-table tbody tr {
+      display: block;
+      width: 100%;
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      box-sizing: border-box;
+    }
+
+    #logsModal .payouts-table tbody td {
+      display: grid;
+      grid-template-columns: minmax(88px, 34%) minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+      padding: 7px 2px;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      box-sizing: border-box;
+      font-size: .82rem;
+    }
+
+    #logsModal .payouts-table tbody td:last-child {
+      border-bottom: 0;
+    }
+
+    #logsModal .payouts-table tbody td::before {
+      content: attr(data-label);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    #logsModal .payouts-table tbody td[colspan] {
+      display: block;
+      text-align: left;
+    }
+
+    #logsModal .payouts-table tbody td[colspan]::before {
+      content: none;
+    }
+  }
+</style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -460,7 +610,7 @@ html.lm-page-leaving body {
           <p>Поиск, подробная информация и управление аккаунтом участника</p>
         </div>
         <div class="admin-header-actions">
-          <button type="button" class="btn-clear btn-logs" id="logsBtn" onclick="window.openLogs(); return false;" style="display:none;">📜 Журнал действий</button>
+          <button type="button" class="btn-clear btn-logs" id="logsBtn" style="display:none;" aria-haspopup="dialog" aria-controls="logsModal">📜 Журнал действий</button>
           <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
         </div>
       </header>
@@ -1763,6 +1913,7 @@ html.lm-page-leaving body {
       if (modal.parentElement !== document.body) document.body.appendChild(modal);
       modal.style.display = 'flex';
       modal.classList.add('active');
+      document.body.classList.add('lm-logs-open');
       modal.setAttribute('aria-modal', 'true');
       modal.setAttribute('role', 'dialog');
       tbody.innerHTML = '<tr><td colspan="5">Загрузка журнала...</td></tr>';
@@ -1803,11 +1954,11 @@ html.lm-page-leaving body {
             try { details = JSON.stringify(details); } catch { details = String(details); }
           }
           return `<tr>
-            <td>${escapeLogHtml(date)}</td>
-            <td>${escapeLogHtml(row.admin_nick || '—')}</td>
-            <td>${escapeLogHtml(labels[row.action] || row.action || '—')}</td>
-            <td>${escapeLogHtml(row.target_nick || '—')}</td>
-            <td>${escapeLogHtml(details)}</td>
+            <td data-label="Дата">${escapeLogHtml(date)}</td>
+            <td data-label="Администратор">${escapeLogHtml(row.admin_nick || '—')}</td>
+            <td data-label="Действие">${escapeLogHtml(labels[row.action] || row.action || '—')}</td>
+            <td data-label="Цель">${escapeLogHtml(row.target_nick || '—')}</td>
+            <td data-label="Детали">${escapeLogHtml(details)}</td>
           </tr>`;
         }).join('');
       } catch (error) {
@@ -1822,9 +1973,17 @@ html.lm-page-leaving body {
       if (!modal) return;
       modal.classList.remove('active');
       modal.style.display = 'none';
+      document.body.classList.remove('lm-logs-open');
       modal.removeAttribute('aria-modal');
       modal.removeAttribute('role');
     };
+    // Надёжное открытие журнала: единый обработчик для мыши и touch/WebView.
+    document.getElementById('logsBtn')?.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      window.openLogs();
+    });
+
     document.getElementById('logsModal')?.addEventListener('click', event => {
       if (event.target.id === 'logsModal') window.closeLogs();
     });
