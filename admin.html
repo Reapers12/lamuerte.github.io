@@ -19,6 +19,12 @@
     .admin-request-clickable-row:hover,.admin-request-clickable-row:focus{background:rgba(212,175,55,.075);outline:none}
     .admin-request-clickable-row:active{background:rgba(185,54,43,.16)}
     .admin-request-clickable-row:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:-2px}
+    .admin-history-inline-detail td{white-space:normal!important}
+    .admin-history-row-expanded{background:rgba(185,54,43,.12)!important}
+    @media(max-width:600px){
+      .admin-history-inline-detail td>div{padding:11px!important}
+      .admin-history-inline-detail td>div>div[style*="grid-template-columns"]{grid-template-columns:1fr!important;gap:3px!important}
+    }
     .admin-request-details-overlay{display:none;position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;min-height:100vh;min-height:100dvh;z-index:2147483646;background:rgba(0,0,0,.82);backdrop-filter:none;-webkit-backdrop-filter:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     .admin-request-details-overlay.is-open{display:flex}
     .admin-request-details-panel{width:min(620px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(155deg,#191414,#0b0b0c);color:var(--text,#eee);border:1px solid rgba(212,175,55,.42);border-left:4px solid #b9362b;border-radius:16px;padding:18px;box-sizing:border-box;box-shadow:0 22px 70px rgba(0,0,0,.8);filter:none;opacity:1;transform:none;-webkit-font-smoothing:antialiased}
@@ -1233,6 +1239,99 @@ html.lm-page-leaving body {
       });
     }
 
+    // История контрактов и выплат раскрывает подробности прямо в таблице,
+    // без плавающего модального окна и без перекрытия остальной страницы.
+    function makeAdminHistoryRowExpandable(row, title, fields, screenshotUrl) {
+      row.classList.add('admin-request-clickable-row');
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+      row.setAttribute('aria-expanded', 'false');
+      row.setAttribute('aria-label', 'Показать подробности записи');
+
+      const closeExpanded = () => {
+        const next = row.nextElementSibling;
+        if (next && next.classList.contains('admin-history-inline-detail')) next.remove();
+        row.classList.remove('admin-history-row-expanded');
+        row.setAttribute('aria-expanded', 'false');
+      };
+
+      const toggle = () => {
+        const next = row.nextElementSibling;
+        if (next && next.classList.contains('admin-history-inline-detail')) {
+          closeExpanded();
+          return;
+        }
+        const tbody = row.parentElement;
+        tbody.querySelectorAll('.admin-history-inline-detail').forEach(item => item.remove());
+        tbody.querySelectorAll('.admin-history-row-expanded').forEach(item => {
+          item.classList.remove('admin-history-row-expanded');
+          item.setAttribute('aria-expanded', 'false');
+        });
+
+        const detailRow = document.createElement('tr');
+        detailRow.className = 'admin-history-inline-detail';
+        const cell = document.createElement('td');
+        cell.colSpan = Math.max(1, row.cells.length);
+        cell.style.cssText = 'padding:12px 10px 16px;background:rgba(185,54,43,.07);border-bottom:1px solid rgba(212,175,55,.22);white-space:normal;';
+        const panel = document.createElement('div');
+        panel.style.cssText = 'padding:14px;border:1px solid rgba(212,175,55,.25);border-left:3px solid #b9362b;border-radius:10px;background:#151212;color:var(--text,#eee);';
+        const heading = document.createElement('div');
+        heading.textContent = title || 'Подробности';
+        heading.style.cssText = 'font-weight:800;font-size:1rem;margin-bottom:10px;color:var(--gold,#d4af37);';
+        panel.appendChild(heading);
+
+        (fields || []).filter(item => item && item.label).forEach(item => {
+          const line = document.createElement('div');
+          line.style.cssText = 'display:grid;grid-template-columns:minmax(110px, .8fr) minmax(0, 1.2fr);gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);';
+          const label = document.createElement('div');
+          label.textContent = item.label;
+          label.style.cssText = 'font-size:.82rem;color:var(--muted,#999);font-weight:600;';
+          const value = document.createElement('div');
+          value.textContent = String(item.value ?? '—');
+          value.style.cssText = 'font-size:.9rem;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;';
+          line.append(label, value);
+          panel.appendChild(line);
+        });
+
+        let validScreenshot = '';
+        if (screenshotUrl) {
+          try {
+            const parsed = new URL(String(screenshotUrl).trim());
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') validScreenshot = parsed.href;
+          } catch (_) {}
+        }
+        if (validScreenshot) {
+          const linkWrap = document.createElement('div');
+          linkWrap.style.cssText = 'padding-top:12px;';
+          const link = document.createElement('a');
+          link.href = validScreenshot;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Открыть скриншот / подтверждение ↗';
+          link.style.cssText = 'color:#e2bd55;font-weight:700;text-decoration:underline;';
+          linkWrap.appendChild(link);
+          panel.appendChild(linkWrap);
+        }
+
+        cell.appendChild(panel);
+        detailRow.appendChild(cell);
+        row.insertAdjacentElement('afterend', detailRow);
+        row.classList.add('admin-history-row-expanded');
+        row.setAttribute('aria-expanded', 'true');
+      };
+
+      row.addEventListener('click', event => {
+        if (event.target.closest('button,a,input,select,textarea')) return;
+        toggle();
+      });
+      row.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          toggle();
+        }
+      });
+    }
+
     async function loadAdminContractRequests() {
       if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
       const loader = document.getElementById('adminContractLoader');
@@ -1411,7 +1510,7 @@ html.lm-page-leaving body {
           const memberName = map[r.user_id]?.nickname||r.nickname||'Участник';
           const processedAt = r.processed_at?new Date(r.processed_at).toLocaleString('ru-RU'):'—';
           tr.innerHTML=`<td>${escapeApprovalHtml(memberName)}</td><td style="white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeApprovalHtml(r.static_id||'—')}</td><td>${escapeApprovalHtml(processedAt)}</td><td style="color:${approved?'var(--gold)':'var(--muted)'};font-weight:800">${Number(r.amount||0).toLocaleString('ru-RU')} $</td><td><strong style="color:${statusColor}">${statusLabel}</strong></td><td>${escapeApprovalHtml(r.processed_by_nick||'—')}</td>`;
-          makeAdminDetailRowClickable(tr, () => showAdminRequestDetails('История выплаты', [
+          makeAdminHistoryRowExpandable(tr, 'История выплаты', [
             {label:'Участник', value:memberName},
             {label:'Статический ID', value:r.static_id||'—'},
             {label:'Дата подачи', value:r.created_at?new Date(r.created_at).toLocaleString('ru-RU'):'—'},
@@ -1422,7 +1521,7 @@ html.lm-page-leaving body {
             {label:'Реквизиты / комментарий', value:r.payment_details||'Не указаны'},
             {label:'ID заявки', value:r.id},
             {label:'ID участника', value:r.user_id}
-          ]));
+          ]);
           tbody.appendChild(tr);
         });
         wrap.style.display='block';
@@ -1519,7 +1618,7 @@ html.lm-page-leaving body {
             <td><strong style="color:${statusColor}">${statusLabel}</strong></td>
             <td>${escapeApprovalHtml(processor)}</td>
           `;
-          makeAdminDetailRowClickable(tr, () => showAdminRequestDetails('Подробности контракта', [
+          makeAdminHistoryRowExpandable(tr, 'Подробности контракта', [
             {label:'Участник', value:memberName},
             {label:'Статический ID', value:row.discord || '—'},
             {label:'Дата и время подачи', value:submittedAt},
@@ -1530,7 +1629,7 @@ html.lm-page-leaving body {
             {label:'Обработал', value:processor},
             {label:'Дата обработки', value:row.approved_at ? new Date(row.approved_at).toLocaleString('ru-RU') : '—'},
             {label:'ID заявки', value:row.id}
-          ], screenshotUrl));
+          ], screenshotUrl);
           tbody.appendChild(tr);
         });
 
