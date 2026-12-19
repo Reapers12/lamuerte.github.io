@@ -1743,7 +1743,7 @@ html.lm-page-leaving body {
       <div class="timer-time-section">
         <div class="timer-footer">Осталось времени</div>
         <div class="timer-time-display" id="timerDisplay">00:00:00</div>
-        <div class="timer-footer" id="timerFooter">Окончание в --:--</div>
+        <div class="timer-footer" id="timerFooter">Окончание: --</div>
         <div class="timer-progress-bar">
           <div class="timer-progress-fill" id="timerProgress"></div>
         </div>
@@ -2903,8 +2903,17 @@ html.lm-page-leaving body {
       document.getElementById('timerDisplay').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 
       const endTimeDate = new Date(currentTimer.endTime);
-      const endTimeStr = endTimeDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-      document.getElementById('timerFooter').innerHTML = `Окончание в <strong>${endTimeStr}</strong>`;
+      const endDateStr = endTimeDate.toLocaleDateString('ru-RU', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+      const endTimeStr = endTimeDate.toLocaleTimeString('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      document.getElementById('timerFooter').innerHTML =
+        `Окончание: <strong>${endDateStr} в ${endTimeStr}</strong>`;
 
       const percent = Math.max(0, (remainingMs / currentTimer.duration) * 100);
       document.getElementById('timerProgress').style.width = `${percent}%`;
