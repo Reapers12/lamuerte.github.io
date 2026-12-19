@@ -1404,40 +1404,72 @@ html.lm-page-leaving body {
             <a href="${escapeApprovalHtml(validScreenshot)}" target="_blank" rel="noopener noreferrer">Открыть вложение ↗</a>
           </div>`);
       }
-      // Жёстко задаём геометрию окна при каждом открытии.
-      // Это обходит конфликтующие max-height/height из старых CSS-блоков
-      // и особенности вычисления высоты в Android WebView.
-      const viewportHeight = (window.CSS && CSS.supports && CSS.supports('height', '100dvh'))
-        ? '100dvh' : '100vh';
-      modal.style.setProperty('position', 'fixed', 'important');
-      modal.style.setProperty('inset', '0', 'important');
-      modal.style.setProperty('width', '100vw', 'important');
-      modal.style.setProperty('height', viewportHeight, 'important');
-      modal.style.setProperty('min-height', viewportHeight, 'important');
-      modal.style.setProperty('max-height', 'none', 'important');
-      modal.style.setProperty('display', 'flex', 'important');
-      modal.style.setProperty('align-items', 'center', 'important');
-      modal.style.setProperty('justify-content', 'center', 'important');
-      modal.style.setProperty('padding', '10px', 'important');
-      modal.style.setProperty('box-sizing', 'border-box', 'important');
-      modal.style.setProperty('overflow', 'auto', 'important');
+      // Android WebView иногда сообщает неверное значение для 100vh/100dvh
+      // (в частности, 20px). Поэтому берём реальные размеры VisualViewport
+      // и задаём их в пикселях, а не через CSS viewport units.
+      const syncAdminDetailsViewport = () => {
+        const vv = window.visualViewport;
+        const viewportWidth = Math.max(1, Math.round(vv?.width || document.documentElement.clientWidth || window.innerWidth || 1));
+        const viewportHeight = Math.max(1, Math.round(vv?.height || document.documentElement.clientHeight || window.innerHeight || 1));
+        const offsetTop = Math.round(vv?.offsetTop || 0);
+        const offsetLeft = Math.round(vv?.offsetLeft || 0);
+        modal.style.setProperty('position', 'fixed', 'important');
+        modal.style.setProperty('top', offsetTop + 'px', 'important');
+        modal.style.setProperty('left', offsetLeft + 'px', 'important');
+        modal.style.setProperty('right', 'auto', 'important');
+        modal.style.setProperty('bottom', 'auto', 'important');
+        modal.style.setProperty('inset', 'auto', 'important');
+        modal.style.setProperty('width', viewportWidth + 'px', 'important');
+        modal.style.setProperty('height', viewportHeight + 'px', 'important');
+        modal.style.setProperty('min-height', viewportHeight + 'px', 'important');
+        modal.style.setProperty('max-height', viewportHeight + 'px', 'important');
+        modal.style.setProperty('display', 'flex', 'important');
+        modal.style.setProperty('align-items', 'center', 'important');
+        modal.style.setProperty('justify-content', 'center', 'important');
+        modal.style.setProperty('padding', '10px', 'important');
+        modal.style.setProperty('box-sizing', 'border-box', 'important');
+        modal.style.setProperty('overflow-y', 'auto', 'important');
+        modal.style.setProperty('overflow-x', 'hidden', 'important');
 
-      const panel = modal.querySelector('.admin-request-details-panel');
-      if (panel) {
-        panel.style.setProperty('display', 'flex', 'important');
-        panel.style.setProperty('flex-direction', 'column', 'important');
-        panel.style.setProperty('width', 'min(680px, calc(100vw - 20px))', 'important');
-        panel.style.setProperty('max-width', 'calc(100vw - 20px)', 'important');
-        panel.style.setProperty('height', 'auto', 'important');
-        panel.style.setProperty('min-height', '0', 'important');
-        panel.style.setProperty('max-height', `calc(${viewportHeight} - 20px)`, 'important');
-        panel.style.setProperty('overflow-y', 'auto', 'important');
-        panel.style.setProperty('overflow-x', 'hidden', 'important');
-        panel.style.setProperty('box-sizing', 'border-box', 'important');
+        const panel = modal.querySelector('.admin-request-details-panel');
+        if (panel) {
+          const panelMaxHeight = Math.max(120, viewportHeight - 20);
+          const panelMaxWidth = Math.max(1, viewportWidth - 20);
+          panel.style.setProperty('position', 'relative', 'important');
+          panel.style.setProperty('display', 'flex', 'important');
+          panel.style.setProperty('flex-direction', 'column', 'important');
+          panel.style.setProperty('width', Math.min(680, panelMaxWidth) + 'px', 'important');
+          panel.style.setProperty('max-width', panelMaxWidth + 'px', 'important');
+          panel.style.setProperty('height', 'auto', 'important');
+          panel.style.setProperty('min-height', '0px', 'important');
+          panel.style.setProperty('max-height', panelMaxHeight + 'px', 'important');
+          panel.style.setProperty('overflow-y', 'auto', 'important');
+          panel.style.setProperty('overflow-x', 'hidden', 'important');
+          panel.style.setProperty('box-sizing', 'border-box', 'important');
+          panel.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
+        }
+      };
+
+      // Один комплект обработчиков на модальное окно; повторные открытия
+      // не накапливают resize/scroll listeners.
+      if (!modal.__lmViewportListenersInstalled) {
+        modal.__lmViewportListenersInstalled = true;
+        modal.__lmSyncViewport = syncAdminDetailsViewport;
+        window.addEventListener('resize', syncAdminDetailsViewport, { passive: true });
+        window.addEventListener('orientationchange', syncAdminDetailsViewport, { passive: true });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', syncAdminDetailsViewport, { passive: true });
+          window.visualViewport.addEventListener('scroll', syncAdminDetailsViewport, { passive: true });
+        }
       }
+      syncAdminDetailsViewport();
 
       modal.classList.add('is-open');
       modal.setAttribute('aria-hidden', 'false');
+      // Повторный замер после фактического показа: WebView уже должен иметь
+      // корректный VisualViewport для открытого слоя.
+      syncAdminDetailsViewport();
+      setTimeout(syncAdminDetailsViewport, 0);
       document.body.style.overflow = 'hidden';
     }
 
