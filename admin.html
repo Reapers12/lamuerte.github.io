@@ -711,7 +711,28 @@ html.lm-page-leaving body {
 
 </style>
 
-</head>
+<style>
+.admin-history-details-button {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:42px!important;
+  min-width:112px!important;
+  padding:8px 14px!important;
+  border:1px solid rgba(212,175,55,.8)!important;
+  border-radius:10px!important;
+  background:rgba(212,175,55,.08)!important;
+  color:#e2bd55!important;
+  font:inherit!important;
+  font-weight:800!important;
+  cursor:pointer!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  position:relative!important;
+  z-index:1!important;
+}
+.admin-history-details-button:active { background:rgba(212,175,55,.2)!important; }
+</style></head>
 <body>
   <div class="admin-screen-backdrop">
     <main class="admin-workspace">
@@ -1295,8 +1316,19 @@ html.lm-page-leaving body {
       row.setAttribute('aria-expanded', 'false');
       row.setAttribute('aria-label', 'Открыть подробности записи');
       const openDetails = () => showAdminRequestDetails(title || 'Подробности', fields || [], screenshotUrl || '');
+
+      // Явная кнопка «Подробнее» — отдельный и надёжный путь открытия окна на Android WebView.
+      row.querySelectorAll('.admin-history-details-button').forEach(button => {
+        button.addEventListener('click', event => {
+          event.preventDefault();
+          event.stopPropagation();
+          openDetails();
+        });
+      });
+
+      // Нажатие на любую свободную область карточки также открывает подробности.
       row.addEventListener('click', event => {
-        if (event.target.closest('button,a,input,select,textarea')) return;
+        if (event.target.closest('a,input,select,textarea')) return;
         openDetails();
       });
       row.addEventListener('keydown', event => {
@@ -1372,7 +1404,7 @@ html.lm-page-leaving body {
             try {
               const parsedScreenshotUrl = new URL(screenshotUrl);
               if (parsedScreenshotUrl.protocol === 'https:' || parsedScreenshotUrl.protocol === 'http:') {
-                screenshotLink = `<a class="approval-screenshot-link" href="${escapeApprovalHtml(parsedScreenshotUrl.href)}" target="_blank" rel="noopener noreferrer">Просмотреть ↗</a>`;
+                screenshotLink = `<button type="button" class="admin-history-details-button">Подробнее</button>`;
               }
             } catch (_) { /* Некорректную ссылку не делаем кликабельной. */ }
           }
@@ -1574,7 +1606,7 @@ html.lm-page-leaving body {
             try {
               const parsed = new URL(screenshotUrl);
               if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-                screenshotLink = `<a class="approval-screenshot-link" href="${escapeApprovalHtml(parsed.href)}" target="_blank" rel="noopener noreferrer">Просмотреть ↗</a>`;
+                screenshotLink = `<button type="button" class="admin-history-details-button">Подробнее</button>`;
               }
             } catch (_) {}
           }
