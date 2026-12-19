@@ -9,8 +9,6 @@
 /* La Muerte — история: компактный список + отдельное окно подробностей. */
 .admin-request-clickable-row { cursor:pointer; }
 .admin-request-clickable-row:focus-visible { outline:2px solid var(--gold,#d4af37); outline-offset:-2px; }
-.admin-request-details-overlay { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
-.admin-request-details-panel { max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
 .admin-request-details-body { min-width:0; }
 @media(max-width:650px){
   html, body {
@@ -686,63 +684,70 @@ html.lm-page-leaving body {
 
 </style>
 
-<style>
-
-/* La Muerte — единое окно подробностей истории. */
-.admin-request-details-overlay {
-  display:none;
+<style id="lm-native-history-dialog-styles">
+/* История La Muerte: нативный dialog в browser top layer.
+   Не зависит от 100dvh, transform родительских блоков и stacking context. */
+dialog.admin-request-details-dialog {
   position:fixed;
   inset:0;
-  z-index:2147483646;
+  width:auto;
+  height:auto;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:12px;
+  border:0;
   box-sizing:border-box;
-  width:100%;
-  height:100%;
-  padding:20px;
+  background:transparent;
+  color:#eee;
+  overflow:hidden;
   align-items:center;
   justify-content:center;
-  overflow:auto;
-  background:rgba(0,0,0,.82);
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior:contain;
-  pointer-events:auto;
+  z-index:2147483647;
 }
-.admin-request-details-overlay.is-open {
+dialog.admin-request-details-dialog[open] {
   display:flex!important;
-  visibility:visible!important;
-  opacity:1!important;
+}
+dialog.admin-request-details-dialog::backdrop {
+  background:rgba(0,0,0,.84);
+}
+dialog.admin-request-details-dialog.is-fallback {
+  background:rgba(0,0,0,.84);
 }
 .admin-request-details-panel {
   position:relative;
   display:flex;
   flex-direction:column;
   width:min(680px,100%);
-  max-height:calc(100% - 8px);
+  max-width:100%;
+  height:auto;
   min-height:0;
-  margin:auto;
+  max-height:100%;
+  margin:0 auto;
   padding:22px;
   box-sizing:border-box;
-  overflow-y:auto;
   overflow-x:hidden;
+  overflow-y:auto;
   border:1px solid rgba(212,175,55,.32);
   border-left:4px solid #b9362b;
   border-radius:16px;
-  background:#111010;
+  background:linear-gradient(155deg,#191414,#0b0b0c);
   color:#eee;
   box-shadow:0 18px 70px rgba(0,0,0,.7);
   -webkit-overflow-scrolling:touch;
   overscroll-behavior:contain;
   touch-action:pan-y;
-  pointer-events:auto;
 }
 .admin-request-details-head {
   position:sticky;
-  top:-22px;
+  top:0;
   z-index:2;
   display:flex;
+  flex:0 0 auto;
   align-items:center;
   justify-content:space-between;
   gap:12px;
-  margin:-4px 0 12px;
+  margin:0 0 12px;
   padding:8px 0 14px;
   border-bottom:1px solid rgba(255,255,255,.1);
   background:#111010;
@@ -812,42 +817,26 @@ html.lm-page-leaving body {
   position:relative!important;
   z-index:1!important;
 }
+.admin-request-clickable-row { cursor:pointer!important; }
 @media(max-width:650px) {
-  .admin-request-details-overlay {
-    padding:10px!important;
-    height:100dvh!important;
-    max-height:100dvh!important;
-    align-items:center!important;
-    justify-content:center!important;
-  }
+  dialog.admin-request-details-dialog { padding:10px; }
   .admin-request-details-panel {
-    width:100%!important;
-    max-width:none!important;
-    max-height:calc(100dvh - 20px)!important;
-    padding:14px!important;
-    border-radius:14px!important;
+    width:100%;
+    max-width:100%;
+    max-height:100%;
+    padding:14px;
+    border-radius:14px;
   }
-  .admin-request-details-head {
-    top:-14px;
-    margin-top:-4px;
-    padding:8px 0 12px;
-  }
+  .admin-request-details-head { padding:8px 0 12px; }
+  .admin-request-details-head h3 { font-size:1.03rem; }
   .admin-request-detail-row {
-    grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
-    gap:10px;
+    grid-template-columns:minmax(0,1fr);
+    gap:5px;
     padding:11px 0;
   }
   .admin-request-detail-label { font-size:.8rem; }
-  .admin-request-detail-value { font-size:.9rem; }
+  .admin-request-detail-value { font-size:.92rem; text-align:left; }
 }
-
-</style>
-<style id="lm-history-details-delegated-fix">
-.admin-request-details-overlay { display:none; position:fixed; inset:0; z-index:2147483647; }
-.admin-request-details-overlay.is-open { display:flex!important; visibility:visible!important; opacity:1!important; pointer-events:auto!important; }
-.admin-request-details-panel { pointer-events:auto!important; }
-.admin-request-clickable-row { cursor:pointer!important; }
-.admin-history-details-button { pointer-events:auto!important; touch-action:manipulation!important; }
 </style>
 
 </head>
@@ -1350,46 +1339,59 @@ html.lm-page-leaving body {
       }[ch]));
     }
 
-    // Единое окно подробностей заявки: удобно открывается касанием на телефоне.
+    // Единое нативное окно подробностей истории.
+    // HTMLDialogElement.showModal() переносит окно в browser top layer:
+    // его не обрезают transform, overflow и stacking context страницы.
     function showAdminRequestDetails(title, fields, screenshotUrl) {
       let modal = document.getElementById('adminRequestDetailsModal');
-      if (!modal) {
-        modal = document.createElement('div');
+
+      if (!modal || modal.tagName !== 'DIALOG') {
+        if (modal) modal.remove();
+        modal = document.createElement('dialog');
         modal.id = 'adminRequestDetailsModal';
-        modal.className = 'admin-request-details-overlay';
-        modal.setAttribute('aria-hidden', 'true');
+        modal.className = 'admin-request-details-dialog';
+        modal.setAttribute('aria-labelledby', 'adminRequestDetailsTitle');
         modal.innerHTML = `
-          <section class="admin-request-details-panel" role="dialog" aria-modal="true" aria-labelledby="adminRequestDetailsTitle">
+          <section class="admin-request-details-panel">
             <header class="admin-request-details-head">
               <h3 id="adminRequestDetailsTitle"></h3>
               <button type="button" class="admin-request-details-close" aria-label="Закрыть">×</button>
             </header>
             <div class="admin-request-details-body"></div>
           </section>`;
-        // Портал в корень документа: body анимируется page-transitions.js
-        // через transform, из-за чего position:fixed внутри body привязывается к нему,
-        // а не к окну браузера (на мобильных это схлопывает overlay).
-        document.documentElement.appendChild(modal);
+
+        // В DOM остаётся обычным потомком body, но showModal() отображает его
+        // в top layer браузера поверх всей страницы.
+        document.body.appendChild(modal);
+
         const close = () => {
-          modal.classList.remove('is-open');
-          modal.setAttribute('aria-hidden', 'true');
-          document.body.style.overflow = '';
+          if (modal.open && typeof modal.close === 'function') {
+            modal.close();
+          } else {
+            modal.removeAttribute('open');
+            modal.classList.remove('is-fallback');
+          }
         };
+
         modal.querySelector('.admin-request-details-close').addEventListener('click', close);
-        modal.addEventListener('click', event => { if (event.target === modal) close(); });
-        modal.__closeDetails = close;
-        document.addEventListener('keydown', event => {
-          if (event.key === 'Escape' && modal.classList.contains('is-open')) close();
+        modal.addEventListener('click', event => {
+          if (event.target === modal) close();
         });
+        modal.addEventListener('cancel', () => {
+          // Нативный Escape закрывает dialog самостоятельно.
+        });
+        modal.__closeDetails = close;
       }
-      const safeFields = (fields || []).filter(item => item && item.label);
+
+      const safeFields = (Array.isArray(fields) ? fields : []).filter(item => item && item.label);
       modal.querySelector('#adminRequestDetailsTitle').textContent = title || 'Подробности заявки';
-      const body = modal.querySelector('.admin-request-details-body');
-      body.innerHTML = safeFields.map(item => `
+      const detailsBody = modal.querySelector('.admin-request-details-body');
+      detailsBody.innerHTML = safeFields.map(item => `
         <div class="admin-request-detail-row">
           <div class="admin-request-detail-label">${escapeApprovalHtml(item.label)}</div>
           <div class="admin-request-detail-value">${escapeApprovalHtml(item.value ?? '—')}</div>
         </div>`).join('');
+
       let validScreenshot = '';
       if (screenshotUrl) {
         try {
@@ -1398,79 +1400,22 @@ html.lm-page-leaving body {
         } catch (_) {}
       }
       if (validScreenshot) {
-        body.insertAdjacentHTML('beforeend', `
+        detailsBody.insertAdjacentHTML('beforeend', `
           <div class="admin-request-detail-screenshot">
             <div class="admin-request-detail-label">Скриншот / подтверждение</div>
             <a href="${escapeApprovalHtml(validScreenshot)}" target="_blank" rel="noopener noreferrer">Открыть вложение ↗</a>
           </div>`);
       }
-      // Android WebView иногда сообщает неверное значение для 100vh/100dvh
-      // (в частности, 20px). Поэтому берём реальные размеры VisualViewport
-      // и задаём их в пикселях, а не через CSS viewport units.
-      const syncAdminDetailsViewport = () => {
-        const vv = window.visualViewport;
-        const viewportWidth = Math.max(1, Math.round(vv?.width || document.documentElement.clientWidth || window.innerWidth || 1));
-        const viewportHeight = Math.max(1, Math.round(vv?.height || document.documentElement.clientHeight || window.innerHeight || 1));
-        const offsetTop = Math.round(vv?.offsetTop || 0);
-        const offsetLeft = Math.round(vv?.offsetLeft || 0);
-        modal.style.setProperty('position', 'fixed', 'important');
-        modal.style.setProperty('top', offsetTop + 'px', 'important');
-        modal.style.setProperty('left', offsetLeft + 'px', 'important');
-        modal.style.setProperty('right', 'auto', 'important');
-        modal.style.setProperty('bottom', 'auto', 'important');
-        modal.style.setProperty('inset', 'auto', 'important');
-        modal.style.setProperty('width', viewportWidth + 'px', 'important');
-        modal.style.setProperty('height', viewportHeight + 'px', 'important');
-        modal.style.setProperty('min-height', viewportHeight + 'px', 'important');
-        modal.style.setProperty('max-height', viewportHeight + 'px', 'important');
-        modal.style.setProperty('display', 'flex', 'important');
-        modal.style.setProperty('align-items', 'center', 'important');
-        modal.style.setProperty('justify-content', 'center', 'important');
-        modal.style.setProperty('padding', '10px', 'important');
-        modal.style.setProperty('box-sizing', 'border-box', 'important');
-        modal.style.setProperty('overflow-y', 'auto', 'important');
-        modal.style.setProperty('overflow-x', 'hidden', 'important');
 
-        const panel = modal.querySelector('.admin-request-details-panel');
-        if (panel) {
-          const panelMaxHeight = Math.max(120, viewportHeight - 20);
-          const panelMaxWidth = Math.max(1, viewportWidth - 20);
-          panel.style.setProperty('position', 'relative', 'important');
-          panel.style.setProperty('display', 'flex', 'important');
-          panel.style.setProperty('flex-direction', 'column', 'important');
-          panel.style.setProperty('width', Math.min(680, panelMaxWidth) + 'px', 'important');
-          panel.style.setProperty('max-width', panelMaxWidth + 'px', 'important');
-          panel.style.setProperty('height', 'auto', 'important');
-          panel.style.setProperty('min-height', '0px', 'important');
-          panel.style.setProperty('max-height', panelMaxHeight + 'px', 'important');
-          panel.style.setProperty('overflow-y', 'auto', 'important');
-          panel.style.setProperty('overflow-x', 'hidden', 'important');
-          panel.style.setProperty('box-sizing', 'border-box', 'important');
-          panel.style.setProperty('-webkit-overflow-scrolling', 'touch', 'important');
-        }
-      };
-
-      // Один комплект обработчиков на модальное окно; повторные открытия
-      // не накапливают resize/scroll listeners.
-      if (!modal.__lmViewportListenersInstalled) {
-        modal.__lmViewportListenersInstalled = true;
-        modal.__lmSyncViewport = syncAdminDetailsViewport;
-        window.addEventListener('resize', syncAdminDetailsViewport, { passive: true });
-        window.addEventListener('orientationchange', syncAdminDetailsViewport, { passive: true });
-        if (window.visualViewport) {
-          window.visualViewport.addEventListener('resize', syncAdminDetailsViewport, { passive: true });
-          window.visualViewport.addEventListener('scroll', syncAdminDetailsViewport, { passive: true });
+      if (!modal.open) {
+        if (typeof modal.showModal === 'function') {
+          modal.showModal();
+        } else {
+          // Резервный режим для очень старых WebView без showModal().
+          modal.classList.add('is-fallback');
+          modal.setAttribute('open', '');
         }
       }
-      syncAdminDetailsViewport();
-
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
-      // Повторный замер после фактического показа: WebView уже должен иметь
-      // корректный VisualViewport для открытого слоя.
-      syncAdminDetailsViewport();
-      setTimeout(syncAdminDetailsViewport, 0);
-      document.body.style.overflow = 'hidden';
     }
 
     function makeAdminDetailRowClickable(row, onOpen) {
