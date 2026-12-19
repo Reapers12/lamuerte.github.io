@@ -37,6 +37,11 @@
     html { background-color: #0a0a0a; }
     html:not(.dark) { background-color: #f4f4f7; }
   
+    #notificationPrefsForm .telegram-connect-card { display:grid; gap:.7rem; padding:.9rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); }
+    #notificationPrefsForm .telegram-connect-heading { display:flex; align-items:flex-start; gap:.7rem; }
+    #notificationPrefsForm .telegram-connect-icon { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; flex:0 0 2rem; border-radius:9px; background:rgba(42,160,220,.12); font-size:1.1rem; }
+    #notificationPrefsForm #connectTelegramButton { width:100%; }
+    #notificationPrefsForm #connectTelegramButton:disabled { opacity:.6; cursor:wait; }
     #notificationPrefsForm .push-switch-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); cursor:pointer; }
     #notificationPrefsForm .push-switch { appearance:none; -webkit-appearance:none; position:relative; flex:0 0 48px; width:48px; height:28px; margin:0; border:0; border-radius:99px; background:#777; cursor:pointer; transition:background .2s; }
     #notificationPrefsForm .push-switch::before { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0004; transition:transform .2s; }
@@ -44,11 +49,6 @@
     #notificationPrefsForm .push-switch:checked::before { transform:translateX(20px); }
     #notificationPrefsForm .push-switch:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
     #notificationPrefsForm .push-switch:disabled { opacity:.5; cursor:not-allowed; }
-    #notificationPrefsForm .telegram-connect-card { display:grid; gap:.7rem; padding:.9rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); }
-    #notificationPrefsForm .telegram-connect-heading { display:flex; align-items:flex-start; gap:.7rem; }
-    #notificationPrefsForm .telegram-connect-icon { display:inline-flex; align-items:center; justify-content:center; width:2rem; height:2rem; flex:0 0 2rem; border-radius:9px; background:rgba(42,160,220,.12); font-size:1.1rem; }
-    #notificationPrefsForm #connectTelegramButton { width:100%; }
-    #notificationPrefsForm #connectTelegramButton:disabled { opacity:.55; cursor:not-allowed; }
     #notificationPrefsForm .notify-section { display:grid; gap:.75rem; padding:1rem; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
     #notificationPrefsForm .notify-section h3 { color:var(--gold); font-size:1rem; }
     #notificationPrefsForm .notify-hint { color:var(--muted); font-size:.82rem; margin-top:-.35rem; }
@@ -1359,8 +1359,12 @@ function gwDemo(root,admin,db,user,userName){
                         <p class="notify-hint">Подключите бота La Muerte, чтобы получать уведомления в Telegram.</p>
                       </div>
                     </div>
-                    <button type="button" class="btn-outline" id="connectTelegramButton" disabled>Подключить Telegram</button>
-                    <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">Подключение будет доступно после настройки привязки аккаунта.</p>
+                    <button type="button" class="btn-outline" id="connectTelegramButton">
+                      Подключить Telegram
+                    </button>
+                    <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">
+                      Нажмите кнопку, чтобы получить персональную ссылку для привязки.
+                    </p>
                   </div>
                 </section>
                 <section class="notify-section">
@@ -1489,6 +1493,58 @@ function gwDemo(root,admin,db,user,userName){
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Telegram account linking: super-worker creates a short-lived, one-time link code.
+    const connectTelegramButton = document.getElementById('connectTelegramButton');
+    const telegramConnectStatus = document.getElementById('telegramConnectStatus');
+
+    function setTelegramConnectStatus(message, type = 'info') {
+      if (!telegramConnectStatus) return;
+      telegramConnectStatus.textContent = message;
+      telegramConnectStatus.style.color = type === 'error'
+        ? 'var(--accent)'
+        : type === 'success' ? 'var(--green, #2e7d32)' : 'var(--muted)';
+    }
+
+    if (connectTelegramButton) {
+      connectTelegramButton.addEventListener('click', async () => {
+        if (!currentUser || isViewingOther) {
+          setTelegramConnectStatus('Войдите в свой аккаунт La Muerte, чтобы подключить Telegram.', 'error');
+          return;
+        }
+
+        // Open a blank tab synchronously in the click gesture so popup blockers allow it.
+        const telegramWindow = window.open('about:blank', '_blank');
+        if (!telegramWindow) {
+          setTelegramConnectStatus('Разрешите всплывающие окна для La Muerte и нажмите кнопку ещё раз.', 'error');
+          return;
+        }
+
+        connectTelegramButton.disabled = true;
+        setTelegramConnectStatus('Создаём персональную ссылку для подключения…');
+
+        try {
+          const { data, error } = await supabase.functions.invoke('super-worker', {
+            body: {}
+          });
+
+          if (error) throw error;
+          if (!data?.bot_url || !data?.code) {
+            throw new Error(data?.error || 'Функция не вернула ссылку привязки. Проверьте super-worker.');
+          }
+
+          telegramWindow.location.href = data.bot_url;
+          setTelegramConnectStatus('В Telegram нажмите Start. Код действует 10 минут. После подтверждения вернитесь сюда.', 'success');
+        } catch (error) {
+          telegramWindow.close();
+          console.error('[La Muerte Telegram] Не удалось создать ссылку:', error);
+          const message = error?.message || 'Не удалось создать ссылку подключения.';
+          setTelegramConnectStatus('Ошибка подключения: ' + message, 'error');
+        } finally {
+          connectTelegramButton.disabled = false;
+        }
+      });
+    }
 
     let currentUser = null;
 
