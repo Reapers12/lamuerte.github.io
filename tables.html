@@ -732,6 +732,96 @@ html.lm-page-leaving body {
 </style>
 <style>#tab-workshop [hidden]{display:none!important}</style>
   <script src="guest-access.js" defer></script>
+
+<style id="lm-timer-fullwidth-pinned-speedup">
+  /* Свёрнутая панель: отдельная закреплённая кнопка ускорения. */
+  .timer-collapsed-actions {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px 10px;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+  #timerWidget.collapsed .timer-collapsed-actions {
+    display: flex;
+  }
+  .timer-collapsed-speedup {
+    width: 100%;
+    min-height: 42px;
+    border: 1px solid var(--accent);
+    border-radius: 9px;
+    padding: 9px 12px;
+    background: linear-gradient(135deg, var(--accent), #9f3028);
+    color: #fff;
+    font: inherit;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(192,57,43,.22);
+  }
+  .timer-collapsed-speedup:disabled {
+    background: var(--bg);
+    color: var(--muted);
+    border-color: var(--border);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 850px) {
+    /* Развёрнутая плашка занимает почти всю ширину телефона. */
+    #timerWidget,
+    #timerWidget.collapsed {
+      box-sizing: border-box !important;
+      width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px) !important;
+      min-width: 0 !important;
+      left: 8px !important;
+      right: 8px !important;
+      top: auto !important;
+      bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      margin: 0 !important;
+      transform: none !important;
+    }
+    #timerWidget:not(.collapsed) {
+      max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    #timerWidget.collapsed {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: hidden !important;
+    }
+    #timerWidget.collapsed .timer-header {
+      min-height: 44px;
+      padding: 7px 9px 7px 30px;
+    }
+    #timerWidget.collapsed .timer-header-title {
+      font-size: 0.92rem;
+    }
+    #timerWidget.collapsed .timer-collapsed-actions {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 480px) {
+    #timerWidget,
+    #timerWidget.collapsed {
+      width: calc(100vw - 12px) !important;
+      max-width: calc(100vw - 12px) !important;
+      left: 6px !important;
+      right: 6px !important;
+    }
+    .timer-collapsed-speedup {
+      min-height: 46px;
+      font-size: 0.95rem;
+    }
+  }
+</style>
+
 </head>
 <body>
   <header>
@@ -1768,6 +1858,11 @@ html.lm-page-leaving body {
         </button>
       </div>
     </div>
+    <div class="timer-collapsed-actions" id="timerCollapsedActions">
+      <button type="button" class="timer-collapsed-speedup" id="btnSpeedupCollapsed" onclick="applySpeedup()">
+        ⚡ Ускорить блюдо
+      </button>
+    </div>
     <div class="timer-mini-progress">
       <div class="timer-mini-progress-fill" id="timerMiniProgress"></div>
     </div>
@@ -2429,27 +2524,37 @@ html.lm-page-leaving body {
 
     function updateSpeedupCooldownUI() {
       const btn = document.getElementById('btnSpeedup');
+      const miniBtn = document.getElementById('btnSpeedupCollapsed');
       const box = document.getElementById('speedupCooldown');
       const cd = document.getElementById('cdTimer');
       if (!btn || !box || !cd) return;
       const left = Math.max(0, speedupCooldownUntil - Date.now());
       if (left > 0) {
-        btn.disabled = true;
-        btn.textContent = '⏳ Ускорение на перезарядке';
-        box.style.display = 'block';
         const total = Math.ceil(left / 1000);
         const h = Math.floor(total / 3600);
         const m = Math.floor((total % 3600) / 60);
         const sec = total % 60;
-        cd.textContent = h > 0
+        const countdown = h > 0
           ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
           : `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+        btn.disabled = true;
+        btn.textContent = '⏳ Ускорение на перезарядке';
+        box.style.display = 'block';
+        cd.textContent = countdown;
+        if (miniBtn) {
+          miniBtn.disabled = true;
+          miniBtn.textContent = `⏳ Ускорение через ${countdown}`;
+        }
       } else {
         speedupCooldownUntil = 0;
         localStorage.removeItem(COOLDOWN_STORAGE_KEY);
         btn.disabled = false;
         btn.textContent = '⚡ Ускорить готовку';
         box.style.display = 'none';
+        if (miniBtn) {
+          miniBtn.disabled = false;
+          miniBtn.textContent = '⚡ Ускорить блюдо';
+        }
       }
     }
 
@@ -2831,8 +2936,11 @@ html.lm-page-leaving body {
     function updateTimerModeControls(timer) {
       const sub = document.getElementById('timerDishSub');
       if (sub) { sub.textContent = ''; sub.hidden = true; }
+      const isWorkshop = timer?.timerType === 'workshop';
       const controls = document.getElementById('speedupBlock');
-      if (controls) controls.style.display = timer?.timerType === 'workshop' ? 'none' : '';
+      if (controls) controls.style.display = isWorkshop ? 'none' : '';
+      const collapsedActions = document.getElementById('timerCollapsedActions');
+      if (collapsedActions) collapsedActions.style.display = isWorkshop ? 'none' : '';
     }
 
     function restoreTimerUI(timer) {
@@ -3090,6 +3198,13 @@ html.lm-page-leaving body {
         const readyKey = `speedup-ready-v2-${cooldownStamp}`;
         const dishName = String(currentTimer?.name || 'Ваше блюдо');
 
+        // Ссылка открывает таблицы La Muerte сразу на нужном блюде.
+        // lmSpeedup дополнительно прокручивает страницу к активному таймеру.
+        const speedupUrl = new URL('./tables.html', window.location.href);
+        speedupUrl.searchParams.set('lmType', 'cooking');
+        speedupUrl.searchParams.set('lmItem', dishName);
+        speedupUrl.searchParams.set('lmSpeedup', '1');
+
         const reminders = [
           {
             category: 'speedup_soon',
@@ -3103,7 +3218,8 @@ html.lm-page-leaving body {
             dedupe_key: readyKey,
             send_at: new Date(cooldownUntilMs).toISOString(),
             title: '⚡ LA MUERTE — ускорение готово!',
-            body: `Теперь снова можно ускорить приготовление блюда «${dishName}».`
+            body: `Теперь снова можно ускорить приготовление блюда «${dishName}».`,
+            link: speedupUrl.href
           }
         ].filter(item => Date.parse(item.send_at) > Date.now());
 
@@ -3359,6 +3475,18 @@ html.lm-page-leaving body {
       if (TIMER_ROW_ID) {
         await syncFromCloud();
         await pullSpeedupCooldownFromCloud();
+
+        // Переход из Telegram: показываем пользователю активный таймер готовки.
+        if (new URLSearchParams(location.search).get('lmSpeedup') === '1') {
+          setActiveTimerType('cooking', true);
+          requestAnimationFrame(() => {
+            document.getElementById('timerWidget')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+          });
+        }
+
         subscribeTimerRealtime();
         // Realtime — основной канал; опрос раз в 2.5 секунды — резервный.
         setTimeout(pollCloudState, 1200);
