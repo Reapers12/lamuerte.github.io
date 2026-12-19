@@ -207,6 +207,8 @@
 /* Журнал действий — по центру горизонтали, почти у верхнего края */
 #logsModal {
   position:fixed;
+  isolation:isolate;
+  pointer-events:auto;
   inset:0;
   display:none;
   align-items:flex-start;
@@ -218,7 +220,7 @@
   overscroll-behavior:contain;
   touch-action:pan-y;
   padding:24px 16px;
-  z-index:20000;
+  z-index:2147483000;
 }
 #logsModal.active {
   display:flex !important;
@@ -458,8 +460,7 @@ html.lm-page-leaving body {
           <p>Поиск, подробная информация и управление аккаунтом участника</p>
         </div>
         <div class="admin-header-actions">
-          <button type="button" class="btn-clear btn-logs" id="logsBtn" style="display:none;">📜 Журнал действий</button>
-          <button class="btn-clear" onclick="clearRejectedRequests()">🗑️ Очистить отклонённые</button>
+          <button type="button" class="btn-clear btn-logs" id="logsBtn" onclick="window.openLogs(); return false;" style="display:none;">📜 Журнал действий</button>
           <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
         </div>
       </header>
@@ -619,7 +620,7 @@ html.lm-page-leaving body {
 
   <div class="modal-overlay" id="logsModal">
     <div class="modal modal-wide">
-      <button class="modal-close" onclick="closeLogs()">×</button>
+      <button type="button" class="modal-close" onclick="window.closeLogs()">×</button>
       <h2>Журнал действий администраторов</h2>
       <div style="overflow-x: auto;">
         <table class="payouts-table">
@@ -939,33 +940,6 @@ html.lm-page-leaving body {
       loadAnnouncementHistory();
     }
 
-    window.clearRejectedRequests = async function() {
-      const ok = await confirmModal({
-        title: 'Очистка отклонённых',
-        text: 'Вы уверены, что хотите безвозвратно удалить ВСЕ отклонённые заявки? Это действие нельзя отменить.',
-        okText: 'Удалить',
-        safe: false
-      });
-      if (!ok) return;
-
-      const { count } = await supabase
-        .from('payout_requests')
-        .select('*', { count: 'exact', head: true })
-        .eq('status', 'rejected');
-
-      const { error } = await supabase
-        .from('payout_requests')
-        .delete()
-        .eq('status', 'rejected');
-
-      if (error) {
-        toast('Ошибка при очистке: ' + error.message, 'error');
-      } else {
-        await logAction('payout_clear_rejected', null, null, { deleted_count: count || 0 });
-        toast('Все отклонённые заявки удалены', 'success');
-        setTimeout(() => window.location.reload(), 600);
-      }
-    };
 
     function escapeApprovalHtml(value) {
       return String(value ?? '—').replace(/[&<>"']/g, ch => ({
@@ -1773,71 +1747,83 @@ html.lm-page-leaving body {
 
     window.openLogs = async function() {
       if (!LOG_VIEW_ROLES.includes(currentRole)) {
-        toast('Недостаточно прав для просмотра журнала.', 'error');
+        window.toast('Недостаточно прав для просмотра журнала.', 'error');
         return;
       }
 
       const modal = document.getElementById('logsModal');
       const tbody = document.getElementById('logsTableBody');
       if (!modal || !tbody) {
-        toast('Не найдено окно журнала действий.', 'error');
+        window.toast('Окно журнала не найдено. Обновите страницу.', 'error');
         return;
       }
 
-      // Open immediately before the asynchronous database request.
-      modal.classList.add('active');
+      // Move the fixed overlay directly under body: transformed app containers
+      // can otherwise break position:fixed in Android WebView.
+      if (modal.parentElement !== document.body) document.body.appendChild(modal);
       modal.style.display = 'flex';
+      modal.classList.add('active');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('role', 'dialog');
       tbody.innerHTML = '<tr><td colspan="5">Загрузка журнала...</td></tr>';
 
       try {
         const { data, error } = await supabase
           .from('admin_logs')
-          .select('created_at,admin_nick,action,target_nick,details')
+          .select('id,created_at,admin_nick,action,target_nick,details')
           .order('created_at', { ascending: false })
           .limit(200);
 
         if (error) throw error;
-        if (!data || !data.length) {
+
+        if (!Array.isArray(data) || data.length === 0) {
           tbody.innerHTML = '<tr><td colspan="5">Записей пока нет.</td></tr>';
           return;
         }
 
         const labels = {
-          role_change: 'Смена роли', balance_add: 'Начисление',
-          balance_reset: 'Обнуление баланса', nickname_change: 'Смена ника',
-          payout_approve: 'Одобрение заявки', payout_reject: 'Отклонение заявки',
-          payout_clear_rejected: 'Очистка отклонённых', car_delete: 'Удаление машины',
-          money_payout: 'Выплата', approve_contract: 'Одобрение контракта'
+          role_change: 'Смена роли',
+          balance_add: 'Начисление',
+          balance_reset: 'Обнуление баланса',
+          nickname_change: 'Смена ника',
+          payout_approve: 'Одобрение заявки',
+          payout_reject: 'Отклонение заявки',
+          payout_clear_rejected: 'Очистка отклонённых',
+          car_delete: 'Удаление машины',
+          money_payout: 'Выплата',
+          approve_contract: 'Одобрение контракта'
         };
+
         tbody.innerHTML = data.map(row => {
-          const date = row.created_at ? new Date(row.created_at).toLocaleString('ru-RU') : '—';
-          const details = row.details && typeof row.details === 'object'
-            ? JSON.stringify(row.details) : row.details;
+          const date = row.created_at
+            ? new Date(row.created_at).toLocaleString('ru-RU')
+            : '—';
+          let details = row.details ?? '—';
+          if (typeof details === 'object') {
+            try { details = JSON.stringify(details); } catch { details = String(details); }
+          }
           return `<tr>
             <td>${escapeLogHtml(date)}</td>
-            <td>${escapeLogHtml(row.admin_nick)}</td>
+            <td>${escapeLogHtml(row.admin_nick || '—')}</td>
             <td>${escapeLogHtml(labels[row.action] || row.action || '—')}</td>
-            <td>${escapeLogHtml(row.target_nick)}</td>
+            <td>${escapeLogHtml(row.target_nick || '—')}</td>
             <td>${escapeLogHtml(details)}</td>
           </tr>`;
         }).join('');
       } catch (error) {
         console.error('[La Muerte] Ошибка загрузки журнала:', error);
-        tbody.innerHTML = `<tr><td colspan="5">Не удалось загрузить журнал: ${escapeLogHtml(error?.message || error)}</td></tr>`;
+        const message = error?.message || error?.details || String(error);
+        tbody.innerHTML = `<tr><td colspan="5">Ошибка загрузки журнала: ${escapeLogHtml(message)}</td></tr>`;
       }
     };
-
-    document.getElementById('logsBtn')?.addEventListener('click', event => {
-      event.preventDefault();
-      event.stopPropagation();
-      window.openLogs();
-    });
 
     window.closeLogs = function() {
       const modal = document.getElementById('logsModal');
       if (!modal) return;
       modal.classList.remove('active');
       modal.style.display = 'none';
+      modal.removeAttribute('aria-modal');
+      modal.removeAttribute('role');
     };
     document.getElementById('logsModal')?.addEventListener('click', event => {
       if (event.target.id === 'logsModal') window.closeLogs();
