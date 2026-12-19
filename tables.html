@@ -2691,6 +2691,10 @@ html.lm-page-leaving body {
             continue;
           }
           if (!Number.isFinite(cloud.endTime) || cloud.endTime <= Date.now()) {
+            if (type === 'cooking') {
+              currentTimer = cloud;
+              clearCookingSpeedupCooldown('cooking-expired-in-cloud');
+            }
             timersByType[type] = null;
             localStorage.removeItem(timerStorageKeys[type]);
             if (activeTimerType === type) {
@@ -2907,7 +2911,23 @@ html.lm-page-leaving body {
       document.getElementById('timerMiniProgress').style.width = `${percent}%`;
     }
 
+    function clearCookingSpeedupCooldown(reason = 'cooking-finished') {
+      if (currentTimer?.timerType === 'workshop') return;
+      speedupCooldownUntil = 0;
+      localStorage.removeItem(COOLDOWN_STORAGE_KEY);
+      updateSpeedupCooldownUI();
+      Promise.allSettled([
+        cancelSpeedupPushReminder(),
+        pushSpeedupCooldownToCloud()
+      ]).then(results => {
+        console.log('[PUSH] Cooking speedup cooldown cleared:', reason, results);
+      });
+    }
+
     function showFinishedState(name) {
+      if (currentTimer?.timerType !== 'workshop') {
+        clearCookingSpeedupCooldown('cooking-finished');
+      }
       updateTimerModeControls(currentTimer);
       document.getElementById('timerStatus').textContent = 'Готово';
       document.getElementById('timerDishName').textContent = name;
@@ -3039,7 +3059,7 @@ html.lm-page-leaving body {
     // существующее напоминание: это защищает его от гонки с cron send-push.
     async function scheduleSpeedupPushReminder(cooldownUntil) {
       if (!supabaseClient) {
-        console.error('[PUSH] Supabase client is unavailable; reminder not scheduled.');
+        console.error('[PUSH] Supabase client is unavailable; speedup reminders not scheduled.');
         return;
       }
 
@@ -3048,72 +3068,96 @@ html.lm-page-leaving body {
           await supabaseClient.auth.getSession();
         if (sessionError) throw sessionError;
         if (!session?.user?.id) {
-          console.warn('[PUSH] User is not logged in; no personal push reminder created.');
+          console.warn('[PUSH] User is not logged in; speedup reminders not scheduled.');
           return;
         }
 
         const userId = session.user.id;
-        const sendAtMs = Number(cooldownUntil) - 5 * 60 * 1000;
-        const dedupeKey = `speedup-ready-${Number(cooldownUntil)}`;
+        const cooldownUntilMs = Number(cooldownUntil);
+        if (!Number.isFinite(cooldownUntilMs) || cooldownUntilMs <= Date.now()) return;
 
-        // Не удаляем просроченное напоминание: cron мог ещё не обработать его.
-        if (!Number.isFinite(sendAtMs)) return;
-        if (Number(cooldownUntil) <= Date.now()) return;
+        const cooldownStamp = Math.trunc(cooldownUntilMs);
+        const soonKey = `speedup-soon-v2-${cooldownStamp}`;
+        const readyKey = `speedup-ready-v2-${cooldownStamp}`;
+        const dishName = String(currentTimer?.name || 'Ваше блюдо');
 
-        // Если напоминание для этого же КД уже есть, сохраняем его как есть.
-        const { data: existing, error: lookupError } = await supabaseClient
-          .from('push_reminders')
-          .select('id, sent, send_at')
-          .eq('user_id', userId)
-          .eq('category', 'speedup_ready')
-          .eq('dedupe_key', dedupeKey)
-          .maybeSingle();
-        if (lookupError) throw lookupError;
+        const reminders = [
+          {
+            category: 'speedup_soon',
+            dedupe_key: soonKey,
+            send_at: new Date(cooldownUntilMs - 5 * 60 * 1000).toISOString(),
+            title: '⚡ LA MUERTE — ускорение скоро будет доступно',
+            body: `Через 5 минут снова можно будет ускорить приготовление блюда «${dishName}».`
+          },
+          {
+            category: 'speedup_ready',
+            dedupe_key: readyKey,
+            send_at: new Date(cooldownUntilMs).toISOString(),
+            title: '⚡ LA MUERTE — ускорение готово!',
+            body: `Теперь снова можно ускорить приготовление блюда «${dishName}».`
+          }
+        ].filter(item => Date.parse(item.send_at) > Date.now());
 
-        // Убираем только устаревшие, ещё не отправленные напоминания.
-        const cleanup = supabaseClient
+        // Сохраняем ключи текущего КД даже если момент раннего напоминания
+        // уже наступил: cron мог ещё не успеть его обработать.
+        const keepKeys = [soonKey, readyKey];
+
+        // Удаляем только старые ожидающие напоминания об ускорении.
+        // Остальные напоминания готовки/крафта не затрагиваются.
+        let cleanup = supabaseClient
           .from('push_reminders')
           .delete()
           .eq('user_id', userId)
-          .eq('category', 'speedup_ready')
-          .eq('sent', false);
-        const { error: cleanupError } = existing
-          ? await cleanup.neq('dedupe_key', dedupeKey)
-          : await cleanup;
-        if (cleanupError) throw cleanupError;
+          .eq('sent', false)
+          .in('category', ['speedup_soon', 'speedup_ready']);
 
-        if (existing) {
-          console.log('[PUSH] Existing speedup reminder retained:', {
-            id: existing.id,
-            send_at: existing.send_at,
-            dedupe_key: dedupeKey
-          });
-          return;
+        if (keepKeys.length) {
+          cleanup = cleanup.not('dedupe_key', 'in',
+            `(${keepKeys.map(key => `"${key}"`).join(',')})`);
         }
 
-        const sendAt = new Date(sendAtMs);
-        const { error: insertError } = await supabaseClient
-          .from('push_reminders')
-          .insert({
-            user_id: userId,
-            title: '⚡ LA MUERTE — скоро доступно ускорение',
-            body: `Через 5 минут снова можно будет ускорить приготовление блюда «${currentTimer?.name || 'Ваше блюдо'}».`,
-            send_at: sendAt.toISOString(),
-            sent: false,
-            category: 'speedup_ready',
-            dedupe_key: dedupeKey
-          });
+        const { error: cleanupError } = await cleanup;
+        if (cleanupError) throw cleanupError;
 
-        // 23505 означает, что другая открытая вкладка уже создала этот ключ.
-        if (insertError && insertError.code !== '23505') throw insertError;
-        console.log('[PUSH] Speedup reminder scheduled:', {
-          user_id: userId,
-          send_at: sendAt.toISOString(),
-          cooldown_until: new Date(Number(cooldownUntil)).toISOString(),
-          dedupe_key: dedupeKey
-        });
+        for (const reminder of reminders) {
+          const { data: existing, error: lookupError } = await supabaseClient
+            .from('push_reminders')
+            .select('id, sent, send_at')
+            .eq('user_id', userId)
+            .eq('category', reminder.category)
+            .eq('dedupe_key', reminder.dedupe_key)
+            .maybeSingle();
+
+          if (lookupError) throw lookupError;
+          if (existing) {
+            console.log('[PUSH] Existing speedup reminder retained:', {
+              id: existing.id,
+              category: reminder.category,
+              send_at: existing.send_at
+            });
+            continue;
+          }
+
+          const { error: insertError } = await supabaseClient
+            .from('push_reminders')
+            .insert({
+              user_id: userId,
+              ...reminder,
+              sent: false
+            });
+
+          // 23505 означает, что другая вкладка уже создала этот ключ.
+          if (insertError && insertError.code !== '23505') throw insertError;
+
+          console.log('[PUSH] Speedup reminder scheduled:', {
+            user_id: userId,
+            category: reminder.category,
+            send_at: reminder.send_at,
+            dedupe_key: reminder.dedupe_key
+          });
+        }
       } catch (error) {
-        console.error('[PUSH] Failed to schedule speedup reminder:', error);
+        console.error('[PUSH] Failed to schedule speedup reminders:', error);
       }
     }
 
@@ -3139,8 +3183,9 @@ html.lm-page-leaving body {
           .from('push_reminders')
           .delete()
           .eq('user_id', session.user.id)
-          .eq('category', 'speedup_ready')
+          .in('category', ['speedup_soon', 'speedup_ready'])
           .eq('sent', false)
+          .like('dedupe_key', 'speedup-%')
           .select('id, dedupe_key');
 
         if (deleteError) throw deleteError;
