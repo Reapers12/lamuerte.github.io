@@ -1774,11 +1774,25 @@ function gwDemo(root,admin,db,user,userName){
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔒 Смена пароля</span><span>▼</span></div>
             <div class="settings-body">
-              <form id="changePasswordForm" style="padding-top: 1rem;">
-                <div class="form-group"><label>Новый пароль</label><input type="password" id="newPassword" placeholder="Минимум 6 символов" required minlength="6"></div>
-                <div class="form-group"><label>Повторите пароль</label><input type="password" id="confirmPassword" placeholder="Еще раз" required minlength="6"></div>
+              <form id="changePasswordForm" style="padding-top: 1rem;" autocomplete="off">
+                <div class="form-group">
+                  <label for="currentPassword">Текущий пароль</label>
+                  <input type="password" id="currentPassword" autocomplete="current-password" placeholder="Введите текущий пароль" required>
+                </div>
+                <div class="form-group" id="passwordMfaGroup" hidden>
+                  <label for="passwordMfaCode">Код Google Authenticator</label>
+                  <input type="text" id="passwordMfaCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000">
+                </div>
+                <div class="form-group">
+                  <label for="newPassword">Новый пароль (от 6 до 15 символов)</label>
+                  <input type="password" id="newPassword" autocomplete="new-password" placeholder="От 6 до 15 символов" required minlength="6" maxlength="15">
+                </div>
+                <div class="form-group">
+                  <label for="confirmPassword">Повторите новый пароль</label>
+                  <input type="password" id="confirmPassword" autocomplete="new-password" placeholder="Повторите новый пароль" required minlength="6" maxlength="15">
+                </div>
                 <button type="submit" class="btn-save" id="savePassBtn">Обновить пароль</button>
-                <p class="status-msg" id="passStatusMsg"></p>
+                <p class="status-msg" id="passStatusMsg" role="status" aria-live="polite"></p>
               </form>
             </div>
           </div>
@@ -1856,7 +1870,7 @@ function gwDemo(root,admin,db,user,userName){
   <div class="toast-container" id="toastContainer"></div>
 
   <script type="module">
-    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm';
 
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
@@ -2229,10 +2243,12 @@ function gwDemo(root,admin,db,user,userName){
         btn.disabled = true; msg.textContent = 'Проверка...'; msg.className = 'status-msg';
         const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: pendingMfaFactorId, code: code });
         if (error) {
+            await recordSecurityEvent('mfa_enable_failed', false, { reason: 'totp_enrollment_rejected' });
             msg.textContent = '❌ Ошибка: ' + error.message;
             msg.className = 'status-msg error';
             btn.disabled = false;
         } else {
+            await recordSecurityEvent('mfa_enabled', true, { method: 'totp' });
             msg.textContent = '✅ 2FA успешно включена!';
             msg.className = 'status-msg success';
             toast('Двухфакторная аутентификация включена', 'success');
@@ -2252,32 +2268,244 @@ function gwDemo(root,admin,db,user,userName){
         pendingMfaFactorId = null;
     };
 
-    window.disableMFA = async function() {
-        showCustomConfirm('Отключить 2FA?', 'Это снизит безопасность вашего аккаунта. Вы уверены?', 'danger', async () => {
-            const { data: factors } = await supabase.auth.mfa.listFactors();
-            const totpFactor = factors?.totp?.find(f => f.status === 'verified');
-            if (!totpFactor) return;
-            const { error } = await supabase.auth.mfa.unenroll({ factorId: totpFactor.id });
-            if (error) { toast('Ошибка: ' + error.message, 'error'); }
-            else {
-                toast('2FA отключена', 'success');
-                document.getElementById('mfaEnabledState').style.display = 'none';
-                document.getElementById('mfaDisabledState').style.display = 'block';
-            }
+    async function checkSecurityActionLimit(action) {
+      const { data, error } = await supabase.rpc('check_security_action_limit', { p_action: action });
+      if (error) throw new Error('Не удалось проверить ограничение безопасности. Выполнение отменено: ' + error.message);
+      const result = Array.isArray(data) ? data[0] : data;
+      if (!result?.allowed) {
+        const seconds = Math.max(1, Number(result?.retry_after_seconds || 60));
+        throw new Error(`Слишком много попыток. Повторите через ${Math.ceil(seconds / 60)} мин.`);
+      }
+      return true;
+    }
+
+    async function recordSecurityEvent(eventType, success, details = {}) {
+      try {
+        const { error } = await supabase.rpc('record_security_event', {
+          p_event_type: eventType,
+          p_success: Boolean(success),
+          p_details: details
         });
+        if (error) throw error;
+      } catch (error) {
+        console.error('[La Muerte Security] Не удалось записать событие:', error);
+      }
+    }
+
+    function requestDisableMfaCredentials() {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.88);overflow-y:auto';
+        const panel = document.createElement('form');
+        panel.style.cssText = 'width:min(440px,100%);box-sizing:border-box;padding:22px;border:1px solid var(--border,#333);border-left:4px solid var(--accent,#b33);border-radius:14px;background:var(--panel,#151515);color:var(--text,#eee);box-shadow:0 18px 60px #0009';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Подтверждение отключения 2-FA';
+        heading.style.cssText = 'margin:0 0 10px;color:var(--accent,#c0392b)';
+        const description = document.createElement('p');
+        description.textContent = 'Введите текущий пароль и действующий шестизначный код Google Authenticator. Защита отключится только после обеих проверок.';
+        description.style.cssText = 'margin:0 0 16px;color:var(--muted,#aaa);font-size:.92rem;line-height:1.5';
+        const passwordLabel = document.createElement('label');
+        passwordLabel.textContent = 'Текущий пароль';
+        passwordLabel.style.cssText = 'display:block;margin:10px 0 6px;font-weight:700';
+        const password = document.createElement('input');
+        password.type = 'password';
+        password.autocomplete = 'current-password';
+        password.required = true;
+        password.placeholder = 'Текущий пароль';
+        password.style.cssText = 'display:block;width:100%;box-sizing:border-box;padding:13px;border:1px solid var(--border,#444);border-radius:8px;background:var(--bg,#090909);color:var(--text,#fff);font-size:1rem';
+        const codeLabel = document.createElement('label');
+        codeLabel.textContent = 'Код Google Authenticator';
+        codeLabel.style.cssText = 'display:block;margin:14px 0 6px;font-weight:700';
+        const code = document.createElement('input');
+        code.type = 'text';
+        code.inputMode = 'numeric';
+        code.autocomplete = 'one-time-code';
+        code.maxLength = 6;
+        code.pattern = '[0-9]{6}';
+        code.required = true;
+        code.placeholder = '000000';
+        code.style.cssText = 'display:block;width:100%;box-sizing:border-box;padding:13px;border:1px solid var(--border,#444);border-radius:8px;background:var(--bg,#090909);color:var(--text,#fff);font-size:1.25rem;letter-spacing:7px;text-align:center';
+        code.addEventListener('input', () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); });
+        const message = document.createElement('p');
+        message.style.cssText = 'min-height:18px;margin:10px 0;color:#ff8c82;font-size:.84rem';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:10px;margin-top:12px';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn-outline';
+        cancel.textContent = 'Отмена';
+        cancel.style.cssText = 'flex:1';
+        const confirm = document.createElement('button');
+        confirm.type = 'submit';
+        confirm.className = 'btn-save';
+        confirm.textContent = 'Проверить и продолжить';
+        confirm.style.cssText = 'flex:1';
+        let finished = false;
+        const close = value => {
+          if (finished) return;
+          finished = true;
+          overlay.remove();
+          resolve(value);
+        };
+        cancel.addEventListener('click', () => close(null));
+        overlay.addEventListener('click', event => { if (event.target === overlay) close(null); });
+        panel.addEventListener('submit', event => {
+          event.preventDefault();
+          if (!password.value || !/^\d{6}$/.test(code.value)) {
+            message.textContent = 'Введите текущий пароль и шестизначный код.';
+            return;
+          }
+          close({ password: password.value, code: code.value });
+        });
+        actions.append(cancel, confirm);
+        panel.append(heading, description, passwordLabel, password, codeLabel, code, message, actions);
+        overlay.append(panel);
+        document.body.append(overlay);
+        setTimeout(() => password.focus(), 40);
+      });
+    }
+
+    window.disableMFA = async function() {
+      if (!currentUser || isViewingOther) return;
+      showCustomConfirm(
+        'Отключить 2-FA?',
+        'Для продолжения потребуется текущий пароль и действующий код Google Authenticator. После отключения остальные активные сессии будут завершены.',
+        'danger',
+        async () => {
+          const credentials = await requestDisableMfaCredentials();
+          if (!credentials) return;
+          try {
+            await checkSecurityActionLimit('mfa_disable');
+            const { data: signedIn, error: signInError } = await supabase.auth.signInWithPassword({
+              email: currentUser.email,
+              password: credentials.password
+            });
+            if (signInError || !signedIn?.user || signedIn.user.id !== currentUser.id) {
+              throw new Error('Текущий пароль неверен.');
+            }
+            currentUser = signedIn.user;
+
+            const { data: factorData, error: factorsError } = await supabase.auth.mfa.listFactors();
+            if (factorsError) throw factorsError;
+            const totpFactor = factorData?.totp?.find(f => f.status === 'verified');
+            if (!totpFactor) throw new Error('Подтверждённый фактор 2-FA не найден.');
+
+            const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
+              factorId: totpFactor.id,
+              code: credentials.code
+            });
+            if (verifyError) {
+              throw new Error('Неверный или просроченный код Google Authenticator.');
+            }
+
+            const { error: unenrollError } = await supabase.auth.mfa.unenroll({ factorId: totpFactor.id });
+            if (unenrollError) throw unenrollError;
+
+            await recordSecurityEvent('mfa_disabled', true, { method: 'password_and_totp' });
+            const { error: sessionsError } = await supabase.auth.signOut({ scope: 'others' });
+            if (sessionsError) console.warn('[La Muerte Security] Не удалось завершить остальные сессии:', sessionsError);
+            toast('2-FA отключена. Остальные активные сессии завершены.', 'success', 6500);
+            await updateMFAStatusUI();
+          } catch (error) {
+            await recordSecurityEvent('mfa_disable_failed', false, { reason: 'verification_or_operation_failed' });
+            toast(error?.message || 'Не удалось отключить 2-FA.', 'error', 6500);
+          }
+        }
+      );
     };
 
     async function updateMFAStatusUI() {
-        const { data: factors } = await supabase.auth.mfa.listFactors();
-        const hasVerified = factors?.totp?.some(f => f.status === 'verified');
-        if (hasVerified) {
-            document.getElementById('mfaEnabledState').style.display = 'block';
-            document.getElementById('mfaDisabledState').style.display = 'none';
-        } else {
-            document.getElementById('mfaEnabledState').style.display = 'none';
-            document.getElementById('mfaDisabledState').style.display = 'block';
+        const { data: factors, error } = await supabase.auth.mfa.listFactors();
+        if (error) {
+          console.error('[La Muerte Security] Не удалось получить статус 2-FA:', error);
+          return;
         }
+        const hasVerified = factors?.totp?.some(f => f.status === 'verified');
+        const enabledState = document.getElementById('mfaEnabledState');
+        const disabledState = document.getElementById('mfaDisabledState');
+        const passwordMfaGroup = document.getElementById('passwordMfaGroup');
+        if (enabledState) enabledState.style.display = hasVerified ? 'block' : 'none';
+        if (disabledState) disabledState.style.display = hasVerified ? 'none' : 'block';
+        if (passwordMfaGroup) passwordMfaGroup.hidden = !hasVerified;
     }
+
+    const changePasswordForm = document.getElementById('changePasswordForm');
+    changePasswordForm?.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!currentUser || isViewingOther) return;
+
+      const currentPassword = document.getElementById('currentPassword')?.value || '';
+      const newPassword = document.getElementById('newPassword')?.value || '';
+      const confirmPassword = document.getElementById('confirmPassword')?.value || '';
+      const mfaCode = document.getElementById('passwordMfaCode')?.value.trim() || '';
+      const status = document.getElementById('passStatusMsg');
+      const button = document.getElementById('savePassBtn');
+      status.textContent = '';
+      status.className = 'status-msg';
+
+      if (!currentPassword) {
+        status.textContent = 'Введите текущий пароль.';
+        status.classList.add('error');
+        return;
+      }
+      if (newPassword.length < 6 || newPassword.length > 15) {
+        status.textContent = 'Новый пароль должен содержать от 6 до 15 символов.';
+        status.classList.add('error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        status.textContent = 'Новые пароли не совпадают.';
+        status.classList.add('error');
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Проверка данных…';
+      try {
+        await checkSecurityActionLimit('password_change');
+
+        const { data: factorData, error: factorsError } = await supabase.auth.mfa.listFactors();
+        if (factorsError) throw factorsError;
+        const factor = factorData?.totp?.find(item => item.status === 'verified');
+        if (factor) {
+          if (!/^\d{6}$/.test(mfaCode)) throw new Error('Введите шестизначный код Google Authenticator.');
+          const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({
+            factorId: factor.id,
+            code: mfaCode
+          });
+          if (verifyError) {
+            throw new Error('Неверный или просроченный код Google Authenticator.');
+          }
+        }
+
+        button.textContent = 'Смена пароля…';
+        const { data: updated, error: updateError } = await supabase.auth.updateUser({
+          password: newPassword,
+          current_password: currentPassword
+        });
+        if (updateError) {
+          if (/current password/i.test(updateError.message || '')) throw new Error('Текущий пароль неверен.');
+          throw updateError;
+        }
+
+        currentUser = updated?.user || currentUser;
+        await recordSecurityEvent('password_changed', true, { mfa_verified: Boolean(factor) });
+        const { error: sessionsError } = await supabase.auth.signOut({ scope: 'others' });
+        if (sessionsError) console.warn('[La Muerte Security] Не удалось завершить остальные сессии:', sessionsError);
+
+        changePasswordForm.reset();
+        status.textContent = 'Пароль успешно изменён. Остальные активные сессии завершены.';
+        status.classList.add('success');
+        toast('Пароль изменён успешно', 'success', 6000);
+      } catch (error) {
+        await recordSecurityEvent('password_change_failed', false, { reason: 'verification_or_operation_failed' });
+        status.textContent = error?.message || 'Не удалось изменить пароль.';
+        status.classList.add('error');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Обновить пароль';
+      }
+    });
 
     const prefAndroid = document.getElementById('prefAndroid');
     const prefDesktop = document.getElementById('prefDesktop');

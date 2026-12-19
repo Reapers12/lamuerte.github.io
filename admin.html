@@ -839,6 +839,36 @@ dialog.admin-request-details-dialog.is-fallback {
 }
 </style>
 
+
+  <style id="lm-security-center-styles">
+    #securityCenterModal.modal-overlay {
+      display:none; position:fixed !important; inset:0 !important;
+      width:100vw; height:100vh; height:100dvh; box-sizing:border-box;
+      padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+      background:rgba(0,0,0,.84); align-items:center; justify-content:center;
+      overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain; z-index:2147483647 !important;
+    }
+    #securityCenterModal.modal-overlay.active { display:flex !important; visibility:visible !important; pointer-events:auto !important; }
+    #securityCenterModal[hidden] { display:none !important; }
+    #securityCenterModal .logs-dialog {
+      position:relative; width:min(100%,980px); max-width:980px;
+      max-height:calc(100dvh - 32px); margin:auto; padding:26px 22px 22px;
+      overflow:auto; box-sizing:border-box; background:var(--panel);
+      border:1px solid var(--border); border-radius:16px;
+      box-shadow:0 24px 80px rgba(0,0,0,.65);
+      -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    }
+    #securityCenterModal .logs-dialog h2 { margin:0 42px 18px 0; padding:0 0 12px; color:var(--text); border-bottom:1px solid var(--border); }
+    #securityCenterModal .modal-close { position:sticky; float:right; top:0; margin:-8px -8px 0 8px; z-index:3; width:38px; height:38px; border-radius:10px; background:var(--panel); }
+    #securityCenterModal .logs-table-scroll { width:100%; max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    #securityCenterModal .payouts-table { width:100%; min-width:720px; }
+    @media(max-width:600px) {
+      #securityCenterModal.modal-overlay { align-items:flex-start; padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)); }
+      #securityCenterModal .logs-dialog { width:100%; max-width:none; padding:22px 12px 16px; max-height:calc(100dvh - 20px); }
+    }
+  </style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -851,6 +881,7 @@ dialog.admin-request-details-dialog.is-fallback {
         </div>
         <div class="admin-header-actions">
           <button type="button" class="btn-clear btn-logs" id="logsBtn" style="display:none;" aria-controls="logsModal" onclick="try { window.openLogs(); } catch (e) { console.error('[La Muerte] openLogs failed', e); alert('Не удалось открыть журнал. Подробности в консоли.'); } return false;">📜 Журнал действий</button>
+          <button type="button" class="btn-clear btn-logs" id="securityCenterBtn" style="display:none;border-color:#c0392b;color:#d96b60;" aria-controls="securityCenterModal" onclick="try { window.openSecurityCenter(); } catch (e) { console.error('[La Muerte] security center failed', e); alert('Не удалось открыть центр безопасности.'); } return false;">🛡️ Центр безопасности</button>
           <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
         </div>
       </header>
@@ -865,6 +896,31 @@ dialog.admin-request-details-dialog.is-fallback {
                 <tr><th>Дата</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>Детали</th></tr>
               </thead>
               <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="securityCenterModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="securityCenterTitle" onclick="if(event.target === this) window.closeSecurityCenter()">
+        <div class="modal modal-wide logs-dialog">
+          <button type="button" class="modal-close" aria-label="Закрыть центр безопасности" onclick="window.closeSecurityCenter()">×</button>
+          <h2 id="securityCenterTitle">🛡️ Центр безопасности La Muerte</h2>
+          <p style="color:var(--muted);margin:0 0 1rem;">Доступен только Администратору. Здесь отображаются события защиты аккаунтов и активные временные ограничения.</p>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem;">
+            <button type="button" class="btn-clear btn-logs" onclick="window.loadSecurityCenter()">↻ Обновить данные</button>
+          </div>
+          <h3 style="margin:1rem 0 .5rem;color:var(--gold);">Журнал безопасности</h3>
+          <div class="logs-table-scroll">
+            <table class="payouts-table">
+              <thead><tr><th>Дата</th><th>Участник</th><th>Событие</th><th>Результат</th><th>Детали</th></tr></thead>
+              <tbody id="securityEventsBody"><tr><td colspan="5">Нажмите «Обновить данные».</td></tr></tbody>
+            </table>
+          </div>
+          <h3 style="margin:1.25rem 0 .5rem;color:var(--gold);">Активные ограничения попыток</h3>
+          <div class="logs-table-scroll">
+            <table class="payouts-table">
+              <thead><tr><th>Аккаунт ID</th><th>Действие</th><th>Попыток</th><th>Блокировка до</th></tr></thead>
+              <tbody id="securityLimitsBody"><tr><td colspan="4">Нажмите «Обновить данные».</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -1319,9 +1375,11 @@ dialog.admin-request-details-dialog.is-fallback {
         return;
       }
 
-      // Журнал доступен Главе семьи, Заместителю главы и Администратору.
+      // Общий журнал действий доступен руководству семьи; центр безопасности — только Администратору.
       const logsButton = document.getElementById('logsBtn');
       if (logsButton) logsButton.style.display = 'flex';
+      const securityButton = document.getElementById('securityCenterBtn');
+      if (securityButton) securityButton.style.display = currentRole === 'Администратор' ? 'flex' : 'none';
 
       loadUsers();
       loadAdminContractRequests();
@@ -2314,6 +2372,109 @@ dialog.admin-request-details-dialog.is-fallback {
       }[ch]));
     }
 
+    const SECURITY_EVENT_LABELS = {
+      password_changed: 'Смена пароля',
+      password_change_failed: 'Неудачная смена пароля',
+      mfa_disabled: 'Отключение 2-FA',
+      mfa_disable_failed: 'Неудачное отключение 2-FA',
+      mfa_enabled: 'Включение 2-FA',
+      mfa_enable_failed: 'Неудачное включение 2-FA',
+      security_rate_limited: 'Сработало ограничение попыток'
+    };
+
+    window.loadSecurityCenter = async function() {
+      if (currentRole !== 'Администратор' || !isSuperAdmin) {
+        window.toast('Центр безопасности доступен только Администратору.', 'error');
+        return;
+      }
+      const eventsBody = document.getElementById('securityEventsBody');
+      const limitsBody = document.getElementById('securityLimitsBody');
+      if (!eventsBody || !limitsBody) return;
+      eventsBody.innerHTML = '<tr><td colspan="5">Загрузка...</td></tr>';
+      limitsBody.innerHTML = '<tr><td colspan="4">Загрузка...</td></tr>';
+
+      try {
+        const [eventsResult, limitsResult] = await Promise.all([
+          supabase.from('security_events')
+            .select('id,created_at,actor_id,actor_nick,event_type,success,details')
+            .order('created_at', { ascending: false }).limit(200),
+          supabase.from('security_action_limits')
+            .select('user_id,action,attempts,window_started_at,blocked_until,updated_at')
+            .gt('blocked_until', new Date().toISOString())
+            .order('blocked_until', { ascending: false }).limit(100)
+        ]);
+        if (eventsResult.error) throw eventsResult.error;
+        if (limitsResult.error) throw limitsResult.error;
+
+        const events = eventsResult.data || [];
+        eventsBody.innerHTML = events.length ? events.map(row => {
+          const date = row.created_at ? new Date(row.created_at).toLocaleString('ru-RU') : '—';
+          let details = row.details ?? '—';
+          if (typeof details === 'object') {
+            try { details = JSON.stringify(details); } catch { details = String(details); }
+          }
+          return `<tr>
+            <td data-label="Дата">${escapeLogHtml(date)}</td>
+            <td data-label="Участник">${escapeLogHtml(row.actor_nick || row.actor_id || '—')}</td>
+            <td data-label="Событие">${escapeLogHtml(SECURITY_EVENT_LABELS[row.event_type] || row.event_type || '—')}</td>
+            <td data-label="Результат">${row.success ? '<span style="color:#4caf50">Успешно</span>' : '<span style="color:#d96b60">Ошибка</span>'}</td>
+            <td data-label="Детали">${escapeLogHtml(details)}</td>
+          </tr>`;
+        }).join('') : '<tr><td colspan="5">Событий пока нет.</td></tr>';
+
+        const limits = limitsResult.data || [];
+        limitsBody.innerHTML = limits.length ? limits.map(row => `
+          <tr>
+            <td data-label="Аккаунт ID">${escapeLogHtml(row.user_id)}</td>
+            <td data-label="Действие">${escapeLogHtml(row.action)}</td>
+            <td data-label="Попыток">${escapeLogHtml(row.attempts)}</td>
+            <td data-label="Блокировка до">${escapeLogHtml(row.blocked_until ? new Date(row.blocked_until).toLocaleString('ru-RU') : '—')}</td>
+          </tr>`).join('') : '<tr><td colspan="4">Активных ограничений нет.</td></tr>';
+      } catch (error) {
+        console.error('[La Muerte Security] Ошибка загрузки центра безопасности:', error);
+        const message = escapeLogHtml(error?.message || error);
+        eventsBody.innerHTML = `<tr><td colspan="5">Ошибка загрузки: ${message}</td></tr>`;
+        limitsBody.innerHTML = '<tr><td colspan="4">Данные недоступны.</td></tr>';
+      }
+    };
+
+    window.openSecurityCenter = async function() {
+      if (currentRole !== 'Администратор' || !isSuperAdmin) {
+        window.toast('Центр безопасности доступен только Администратору.', 'error');
+        return;
+      }
+      const modal = document.getElementById('securityCenterModal');
+      if (!modal) return;
+      if (modal.parentElement !== document.body) document.body.appendChild(modal);
+      modal.removeAttribute('hidden');
+      modal.hidden = false;
+      modal.classList.add('active');
+      modal.style.setProperty('position', 'fixed', 'important');
+      modal.style.setProperty('inset', '0', 'important');
+      modal.style.setProperty('width', '100vw', 'important');
+      modal.style.setProperty('height', '100dvh', 'important');
+      modal.style.setProperty('display', 'flex', 'important');
+      modal.style.setProperty('visibility', 'visible', 'important');
+      modal.style.setProperty('opacity', '1', 'important');
+      modal.style.setProperty('pointer-events', 'auto', 'important');
+      modal.style.setProperty('z-index', '2147483647', 'important');
+      modal.style.setProperty('background', 'rgba(0,0,0,.84)', 'important');
+      document.body.dataset.securityPreviousOverflow = document.body.style.overflow || '';
+      document.body.style.overflow = 'hidden';
+      await window.loadSecurityCenter();
+    };
+
+    window.closeSecurityCenter = function() {
+      const modal = document.getElementById('securityCenterModal');
+      if (!modal) return;
+      modal.classList.remove('active');
+      ['position','inset','width','height','display','visibility','opacity','pointer-events','z-index','background'].forEach(prop => modal.style.removeProperty(prop));
+      modal.hidden = true;
+      modal.setAttribute('hidden', '');
+      document.body.style.overflow = document.body.dataset.securityPreviousOverflow || '';
+      delete document.body.dataset.securityPreviousOverflow;
+    };
+
     window.openLogs = async function() {
       if (!LOG_VIEW_ROLES.includes(currentRole)) {
         window.toast('Недостаточно прав для просмотра журнала.', 'error');
@@ -2419,7 +2580,7 @@ dialog.admin-request-details-dialog.is-fallback {
       delete document.body.dataset.logsPreviousOverflow;
     };
     document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') window.closeLogs();
+      if (event.key === 'Escape') { window.closeLogs(); window.closeSecurityCenter(); }
     });
 
     init();
