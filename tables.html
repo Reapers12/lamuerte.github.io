@@ -670,7 +670,17 @@
     .adjust-input-group input { width: 100%; padding: 0.8rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-size: 1.2rem; font-family: inherit; text-align: center; font-weight: 700; }
     .adjust-input-group input:focus { outline: none; border-color: var(--accent); }
     .adjust-input-group label { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; }
-    .adjust-toggle { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; margin-bottom: 1.5rem; cursor: pointer; }
+    .adjust-toggle {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:1rem; min-height:64px; background:var(--bg);
+      border:1px solid var(--border); border-radius:8px;
+      padding:.9rem 1rem; margin-bottom:1.5rem; cursor:pointer;
+      touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+      user-select:none; -webkit-user-select:none;
+    }
+    .adjust-toggle .switch { width:52px; height:30px; pointer-events:none; }
+    .adjust-toggle .slider:before { width:24px; height:24px; left:3px; bottom:3px; }
+    .adjust-toggle input:checked + .slider:before { transform:translateX(22px); }
     .adjust-toggle-text h4 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
     .adjust-toggle-text p { font-size: 0.75rem; color: var(--muted); margin: 0; }
     .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
@@ -703,7 +713,15 @@
     .recipe-card-controls select { width: 100%; padding: 0.6rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.85rem; }
     .recipe-card-controls button { width: 100%; padding: 0.6rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; font-size: 0.85rem; cursor: pointer; white-space: nowrap; }
 
-    @media (max-width: 850px) { 
+    @media (max-width: 850px) {
+      .adjust-box { max-width: min(420px, calc(100vw - 24px)); padding:1.15rem; }
+      .adjust-toggle { min-height:72px; padding:1rem; gap:.75rem; }
+      .adjust-toggle-text { min-width:0; }
+      .adjust-toggle-text h4 { font-size:.88rem; line-height:1.25; }
+      .adjust-toggle-text p { font-size:.72rem; line-height:1.3; }
+      .adjust-actions { gap:.6rem; }
+      .adjust-btn { min-height:44px; flex:1; touch-action:manipulation; }
+
       header { flex-direction: column; padding: 1rem; }
       header .logo { margin-bottom: 0.5rem; }
       .nav-container { flex-direction: column; width: 100%; gap: 0.5rem; margin-left: 0; margin-right: 0; }
@@ -2888,34 +2906,55 @@ html.lm-page-leaving body {
     }
 
     async function pushSpeedupCooldownToCloud() {
-      if (!supabaseClient || !COOLDOWN_ROW_ID) return;
+      if (!supabaseClient || !COOLDOWN_ROW_ID) {
+        syncDiag('КД не отправлен в облако: не завершена авторизация устройства.');
+        return false;
+      }
       try {
-        // Нулевое значение означает новый рецепт: удаляем общий КД из облака.
+        // Нулевое значение означает новый рецепт: удаляем персональный КД из облака.
         if (!speedupCooldownUntil || speedupCooldownUntil <= Date.now()) {
           const { error } = await supabaseClient
             .from('site_speedup_cooldown')
             .delete()
             .eq('id', COOLDOWN_ROW_ID);
-          if (error) {
-            console.error('Ошибка сброса КД ускорения:', error);
-            syncDiag('ОШИБКА СБРОСА КД: ' + error.message);
-          } else {
-            console.log('[SYNC] КД ускорения сброшен для нового блюда.');
-          }
-          return;
+          if (error) throw error;
+          console.log('[SYNC] КД ускорения сброшен.');
+          return true;
         }
-        const { error } = await supabaseClient.from('site_speedup_cooldown').upsert({
-          id: COOLDOWN_ROW_ID,
-          cooldown_until: new Date(speedupCooldownUntil).toISOString(),
-          updated_at: new Date().toISOString()
-        }, { onConflict: 'id' });
-        if (error) {
-          console.error('Ошибка сохранения КД ускорения:', error);
-          syncDiag('ОШИБКА СОХРАНЕНИЯ КД: ' + error.message);
+
+        const expectedUntil = Number(speedupCooldownUntil);
+        const { error: writeError } = await supabaseClient
+          .from('site_speedup_cooldown')
+          .upsert({
+            id: COOLDOWN_ROW_ID,
+            cooldown_until: new Date(expectedUntil).toISOString(),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'id' });
+        if (writeError) throw writeError;
+
+        // На мобильной сети не считаем запись успешной, пока не прочитали
+        // обратно именно новое время из Supabase.
+        const { data, error: verifyError } = await supabaseClient
+          .from('site_speedup_cooldown')
+          .select('cooldown_until')
+          .eq('id', COOLDOWN_ROW_ID)
+          .maybeSingle();
+        if (verifyError) throw verifyError;
+
+        const savedUntil = data?.cooldown_until ? Date.parse(data.cooldown_until) : 0;
+        if (!savedUntil || Math.abs(savedUntil - expectedUntil) > 5000) {
+          throw new Error('Supabase не подтвердил новое время перезарядки.');
         }
+
+        speedupCooldownUntil = savedUntil;
+        localStorage.setItem(COOLDOWN_STORAGE_KEY, String(savedUntil));
+        updateSpeedupCooldownUI();
+        syncDiag('КД ускорения подтверждён Supabase: ' + new Date(savedUntil).toLocaleTimeString());
+        return true;
       } catch (e) {
         console.error('pushSpeedupCooldownToCloud failed:', e);
-        syncDiag('ОШИБКА СБРОСА/СОХРАНЕНИЯ КД: ' + (e.message || String(e)));
+        syncDiag('ОШИБКА СОХРАНЕНИЯ КД: ' + (e.message || String(e)));
+        return false;
       }
     }
 
@@ -3560,7 +3599,7 @@ html.lm-page-leaving body {
     };
     window.openAdjustModal = function() {
       const option = document.getElementById('adjustCooldownOption');
-      if (option) option.style.display = currentTimer?.timerType === 'workshop' ? 'none' : '';
+      if (option) option.style.display = timerTypeOf(currentTimer) === 'workshop' ? 'none' : '';
 
       // Каждый раз начинаем с выключенного переключателя, чтобы случайно
       // не перезапустить часовой кулдаун при следующей корректировке.
@@ -3577,53 +3616,89 @@ html.lm-page-leaving body {
     window.saveAdjustedTime = async function() {
       if (!currentTimer) return;
 
+      const saveButton = document.querySelector('#adjustModal .adjust-btn.save');
+      if (saveButton?.disabled) return;
+
       const h = Math.max(0, parseInt(document.getElementById('adjustHours').value) || 0);
       const m = Math.max(0, parseInt(document.getElementById('adjustMinutes').value) || 0);
       const newDuration = (h * 3600 + m * 60) * 1000;
-
-      // Переключатель доступен только для готовки, не для мастерской.
       const startCooldownNow =
         timerTypeOf(currentTimer) === 'cooking' &&
         document.getElementById('adjustCooldown')?.checked === true;
 
-      // 00:00 допустимо, если пользователь только запускает перезарядку.
-      // В этом случае оставшееся время приготовления не изменяем.
       if (newDuration <= 0 && !startCooldownNow) {
         alert('Введите оставшееся время до приготовления.');
         return;
       }
 
-      if (newDuration > 0) {
-        currentTimer.endTime = Date.now() + newDuration;
-        currentTimer.duration = newDuration;
-        persistActiveTimer();
-        updateTimerDisplay();
+      if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Сохранение…';
+      }
 
-        try {
+      try {
+        // На телефоне сеть/авторизация могут инициализироваться дольше.
+        // Не пытаемся писать КД, пока не получили ID текущего аккаунта.
+        if (startCooldownNow) {
+          let syncReady = await initializePersonalTimerSync();
+          if ((!syncReady || !COOLDOWN_ROW_ID) && supabaseClient) {
+            // Повторно проверяем сессию на случай, если мобильный браузер
+            // закончил восстановление авторизации уже после первой загрузки.
+            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+            if (sessionError) throw sessionError;
+            const userId = sessionData?.session?.user?.id;
+            if (userId) {
+              TIMER_ROW_ID = userId;
+              COOLDOWN_ROW_ID = userId;
+              ACTIVE_TIMER_STORAGE_KEY = `lm_active_timer_${userId}`;
+              COOLDOWN_STORAGE_KEY = `lm_speedup_cooldown_until_${userId}`;
+              syncReady = true;
+            }
+          }
+          if (!syncReady || !COOLDOWN_ROW_ID) {
+            throw new Error('Не удалось подтвердить вход в аккаунт. Обнови страницу на телефоне и попробуй снова.');
+          }
+        }
+
+        if (newDuration > 0) {
+          currentTimer.endTime = Date.now() + newDuration;
+          currentTimer.duration = newDuration;
+          persistActiveTimer();
+          updateTimerDisplay();
           await pushTimerToCloud(currentTimer);
-        } catch (error) {
-          console.error('[TIMER] Не удалось сохранить скорректированное время:', error);
+        }
+
+        if (startCooldownNow) {
+          // Час отсчитывается от момента нажатия «Сохранить».
+          const requestedUntil = Date.now() + 60 * 60 * 1000;
+          speedupCooldownUntil = requestedUntil;
+          localStorage.setItem(COOLDOWN_STORAGE_KEY, String(requestedUntil));
+          updateSpeedupCooldownUI();
+
+          const cloudSaved = await pushSpeedupCooldownToCloud();
+          if (!cloudSaved) {
+            throw new Error('Часовой КД установлен на этом устройстве, но Supabase не подтвердил синхронизацию. Проверь интернет и повтори сохранение.');
+          }
+
+          await scheduleSpeedupPushReminder(speedupCooldownUntil);
+
+          console.info('[SPEEDUP] Часовой кулдаун подтверждён облаком:', {
+            cooldown_until: new Date(speedupCooldownUntil).toISOString(),
+            device: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mobile' : 'desktop'
+          });
+          alert('Перезарядка ускорения запущена на 60 минут и синхронизирована.');
+        }
+
+        closeAdjustModal();
+      } catch (error) {
+        console.error('[TIMER] Ошибка корректировки времени:', error);
+        alert(error.message || 'Не удалось сохранить корректировку. Попробуй ещё раз.');
+      } finally {
+        if (saveButton) {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Сохранить';
         }
       }
-
-      if (startCooldownNow) {
-        // Полный час отсчитывается именно от нажатия «Сохранить»,
-        // а не от старого значения кулдауна.
-        speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
-        localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
-        updateSpeedupCooldownUI();
-
-        // Обновляем общий кулдаун Supabase и переносим напоминания
-        // на новые отметки: за 5 минут и в момент готовности ускорения.
-        await pushSpeedupCooldownToCloud();
-        await scheduleSpeedupPushReminder(speedupCooldownUntil);
-
-        console.info('[SPEEDUP] Часовой кулдаун запущен из корректировки:', {
-          cooldown_until: new Date(speedupCooldownUntil).toISOString()
-        });
-      }
-
-      closeAdjustModal();
     };
 
     // Показываем накопленную статистику ускорений из активного таймера.
