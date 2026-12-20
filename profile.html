@@ -187,24 +187,74 @@
     .stats-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
     
     .tabs-header {
-      display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
-      gap:.5rem; margin-bottom:1.5rem; padding-bottom:.5rem; align-items:stretch;
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:.5rem;
+      margin-bottom:1.5rem;
+      padding-bottom:.5rem;
+      align-items:stretch;
     }
     .tab-btn {
-      min-width:0; width:100%; background:rgba(128,128,128,.1);
-      border:1px solid transparent; color:var(--muted); font-family:inherit;
-      font-size:.85rem; font-weight:700; padding:.62rem .7rem; cursor:pointer;
-      transition:.2s; border-radius:20px; white-space:normal; text-align:center;
-      display:flex; align-items:center; justify-content:center; line-height:1.25;
+      grid-column:span 2;
+      min-width:0;
+      width:100%;
+      background:rgba(128,128,128,.1);
+      border:1px solid transparent;
+      color:var(--muted);
+      font-family:inherit;
+      font-size:.85rem;
+      font-weight:700;
+      padding:.62rem .7rem;
+      cursor:pointer;
+      transition:.2s;
+      border-radius:20px;
+      white-space:normal;
+      text-align:center;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      line-height:1.25;
     }
     .tab-btn:hover { color:var(--text); background:rgba(128,128,128,.2); }
     .tab-btn.active { color:#fff; background:var(--accent); box-shadow:0 4px 10px rgba(192,57,43,.3); }
     #tabFeedbackBtn { color:var(--gold); border-color:rgba(212,175,55,.35); background:rgba(212,175,55,.07); }
     #tabFeedbackBtn:hover { background:rgba(212,175,55,.13); }
     #tabFeedbackBtn.active { color:#fff; background:var(--accent); border-color:var(--accent); }
-    #tabMobileAppBtn { grid-column:2 / span 2; }
-    #tabSettingsBtn { grid-column:4 / span 2; }
+    /* Последний ряд: две служебные вкладки занимают по половине ширины. */
+    #tabMobileAppBtn, #tabSettingsBtn { grid-column:span 3; }
     .tab-btn[hidden] { display:none !important; }
+
+    .member-feedback-form { display:grid; gap:1rem; max-width:760px; }
+    .member-feedback-form .form-group { display:grid; gap:.45rem; }
+    .member-feedback-form label { color:var(--text); font-weight:700; font-size:.88rem; }
+    .member-feedback-form input,
+    .member-feedback-form select,
+    .member-feedback-form textarea {
+      width:100%; min-width:0; border:1px solid var(--border); border-radius:9px;
+      padding:.8rem .9rem; color:var(--text); background:var(--bg);
+      font:inherit; outline:none;
+    }
+    .member-feedback-form textarea { min-height:145px; resize:vertical; }
+    .member-feedback-form input:focus,
+    .member-feedback-form select:focus,
+    .member-feedback-form textarea:focus { border-color:var(--gold); }
+    .member-feedback-form button { justify-self:start; min-width:210px; }
+    .member-feedback-history { display:grid; gap:.75rem; margin-top:1.5rem; }
+    .member-feedback-card {
+      display:grid; gap:.55rem; padding:1rem; border:1px solid var(--border);
+      border-left:3px solid var(--gold); border-radius:10px; background:var(--bg);
+      min-width:0;
+    }
+    .member-feedback-card.status-completed { border-left-color:var(--green); }
+    .member-feedback-card.status-rejected { border-left-color:var(--accent); }
+    .member-feedback-card-head { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+    .member-feedback-type { font-size:.76rem; font-weight:800; color:var(--gold); }
+    .member-feedback-card-title { font-weight:800; overflow-wrap:anywhere; }
+    .member-feedback-card-message { color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; font-size:.9rem; }
+    .member-feedback-card-meta { color:var(--muted); font-size:.76rem; }
+    .member-feedback-admin-reply { padding:.75rem; border-radius:8px; background:rgba(212,175,55,.07); border:1px solid rgba(212,175,55,.2); }
+    .member-feedback-admin-reply strong { display:block; color:var(--gold); margin-bottom:.25rem; font-size:.82rem; }
+    .member-feedback-admin-reply p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.88rem; }
 
     .member-feedback-form { display:grid; gap:1rem; max-width:760px; }
     .member-feedback-form .form-group { display:grid; gap:.45rem; }
@@ -485,10 +535,10 @@
       .avatar-wrapper { width: 100px; height: 100px; font-size: 2.8rem; }
       .profile-name { font-size: 1.1rem; }
       .stats-card { padding: 0.8rem; }
-      .tabs-header { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; margin-bottom:1rem; }
-      .tab-btn { min-width:0; width:100%; border-radius:8px; padding:.65rem .35rem; font-size:.8rem; white-space:normal; text-align:center; background:rgba(128,128,128,.1); }
+      .tabs-header { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.3rem; margin-bottom:1rem; }
+      .tab-btn { grid-column:span 2; min-width:0; width:100%; border-radius:8px; padding:.58rem .2rem; font-size:.68rem; line-height:1.2; white-space:normal; text-align:center; background:rgba(128,128,128,.1); overflow-wrap:anywhere; }
       .tab-btn.active { background:var(--accent); color:#fff; }
-      #tabMobileAppBtn, #tabSettingsBtn { grid-column:auto; width:100%; justify-self:stretch; }
+      #tabMobileAppBtn, #tabSettingsBtn { grid-column:span 3; width:100%; justify-self:stretch; }
       .member-feedback-form button { width:100%; justify-self:stretch; }
       .stats-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
       .stat-value { font-size: 1.15rem; word-break: break-word; }
