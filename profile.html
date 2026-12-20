@@ -1932,12 +1932,6 @@ function gwDemo(root,admin,db,user,userName){
           return;
         }
 
-        const telegramWindow = window.open('about:blank', '_blank');
-        if (!telegramWindow) {
-          setTelegramConnectStatus('Разрешите всплывающие окна для La Muerte и нажмите кнопку ещё раз.', 'error');
-          return;
-        }
-
         connectTelegramButton.disabled = true;
         setTelegramConnectStatus('Создаём персональную ссылку для подключения…');
 
@@ -1947,13 +1941,23 @@ function gwDemo(root,admin,db,user,userName){
           if (!data?.bot_url || !data?.code) {
             throw new Error(data?.error || 'Функция не вернула ссылку привязки. Проверьте super-worker.');
           }
-          telegramWindow.location.href = data.bot_url;
-          setTelegramConnectStatus('В Telegram нажмите Start. Код действует 10 минут. После подтверждения вернитесь сюда.', 'success');
+
+          // Принимаем только официальные HTTPS-ссылки Telegram.
+          const telegramUrl = new URL(data.bot_url);
+          const allowedTelegramHosts = ['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me', 'telegram.dog'];
+          if (telegramUrl.protocol !== 'https:' ||
+              !allowedTelegramHosts.includes(telegramUrl.hostname.toLowerCase())) {
+            throw new Error('Сервер вернул недопустимую ссылку Telegram.');
+          }
+
+          setTelegramConnectStatus('Открываем Telegram. Нажмите Start в чате с ботом, затем вернитесь в La Muerte.', 'success');
+
+          // Не используем window.open/about:blank: Android WebView не создаёт
+          // отдельное окно без WebChromeClient и может показывать белый экран.
+          window.location.assign(telegramUrl.toString());
         } catch (error) {
-          telegramWindow.close();
-          console.error('[La Muerte Telegram] Не удалось создать ссылку:', error);
+          console.error('[La Muerte Telegram] Не удалось открыть Telegram:', error);
           setTelegramConnectStatus('Ошибка подключения: ' + (error?.message || 'неизвестная ошибка'), 'error');
-        } finally {
           connectTelegramButton.disabled = false;
         }
       });
