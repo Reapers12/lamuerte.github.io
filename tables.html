@@ -3569,6 +3569,7 @@ html.lm-page-leaving body {
       const params = new URLSearchParams(location.search);
       const itemName = params.get('lmItem');
       const itemType = params.get('lmType');
+      const itemPath = params.get('lmPath') || '';
       if (!itemName || !itemType) return;
 
       const norm = value => String(value || '').toLocaleLowerCase('ru')
@@ -3594,6 +3595,49 @@ html.lm-page-leaving body {
             !content.classList.contains('open')) {
           toggleAccordion(header);
         }
+      };
+
+      const cleanHeaderTitle = header => {
+        const left = header?.querySelector('.header-left');
+        const icon = left?.querySelector('.icon')?.textContent || '';
+        return String(left?.textContent || header?.textContent || '')
+          .replace(icon, '')
+          .replace(/[▼⌄⌃]/g, '')
+          .replace(/\\s+/g, ' ')
+          .trim();
+      };
+
+      const getUpgradePath = header => {
+        const parts = [cleanHeaderTitle(header)];
+        let accordion = header?.closest('.accordion');
+
+        while (accordion) {
+          const parentContent = accordion.parentElement?.closest('.accordion-content');
+          const parentAccordion = parentContent?.closest('.accordion');
+          const parentHeader = parentAccordion?.querySelector(':scope > .accordion-header');
+          if (!parentHeader) break;
+          parts.unshift(cleanHeaderTitle(parentHeader));
+          accordion = parentAccordion;
+        }
+
+        return parts.filter(Boolean).join(' / ');
+      };
+
+      const openAccordionChain = header => {
+        const chain = [];
+        let current = header;
+
+        while (current) {
+          chain.push(current);
+          const accordion = current.closest('.accordion');
+          const parentContent = accordion?.parentElement?.closest('.accordion-content');
+          const parentAccordion = parentContent?.closest('.accordion');
+          const parentHeader = parentAccordion?.querySelector(':scope > .accordion-header');
+          if (!parentHeader || parentHeader === current) break;
+          current = parentHeader;
+        }
+
+        chain.reverse().forEach(openAccordion);
       };
 
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -3625,24 +3669,32 @@ html.lm-page-leaving body {
 
         if (itemType === 'upgrade') {
           const headers = [...document.querySelectorAll('#tab-upgrades .accordion-header')];
-          target = headers.find(el => norm(el.innerText) === wanted);
+          if (itemPath) {
+            target = headers.find(el => norm(getUpgradePath(el)) === norm(itemPath));
+          }
+          if (!target) {
+            target = headers.find(el => norm(cleanHeaderTitle(el)) === wanted);
+          }
           if (!target) {
             target = headers.find(el => {
-              const text = norm(el.innerText);
+              const text = norm(cleanHeaderTitle(el));
               return text.includes(wanted) || wanted.includes(text);
             });
           }
-          if (target) openAccordion(target);
+          if (target) openAccordionChain(target);
         }
 
         if (target) {
-          target.scrollIntoView({behavior:'smooth', block:'center'});
-          target.style.outline = '2px solid var(--accent)';
-          target.style.outlineOffset = '4px';
+          const targetElement = target;
           setTimeout(() => {
-            target.style.outline = '';
-            target.style.outlineOffset = '';
-          }, 2600);
+            targetElement.scrollIntoView({behavior:'smooth', block:'center'});
+            targetElement.style.outline = '2px solid var(--accent)';
+            targetElement.style.outlineOffset = '4px';
+            setTimeout(() => {
+              targetElement.style.outline = '';
+              targetElement.style.outlineOffset = '';
+            }, 2600);
+          }, itemType === 'upgrade' || itemType === 'cooking' ? 220 : 0);
         } else {
           console.warn('[La Muerte search] Не найден элемент:', itemName, itemType);
         }
