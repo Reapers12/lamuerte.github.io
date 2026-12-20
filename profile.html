@@ -1540,7 +1540,7 @@ function gwDemo(root,admin,db,user,userName){
           </div>
           <div class="stats-title">Информация профиля</div>
           <div class="form-group">
-            <label>Ваш Никнейм</label>
+            <label>Ваше игровое имя</label>
             <input type="text" id="inputName" readonly style="opacity: 0.7;" class="skeleton">
           </div>
           <div class="form-group" id="avatarUrlGroup">
@@ -3802,12 +3802,15 @@ function gwDemo(root,admin,db,user,userName){
         card.className = 'member-card';
         let dn = user.nickname || 'Игрок';
         if (dn.includes('@')) dn = dn.split('@')[0];
-        const av = user.avatar ? `<img src="${user.avatar}" class="member-avatar" alt="${dn}" onerror="this.style.display='none'">` : `<div class="member-avatar">${dn.charAt(0).toUpperCase()}</div>`;
+        const safeDn = String(dn).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const safeAvatar = String(user.avatar || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const av = user.avatar ? `<img src="${safeAvatar}" class="member-avatar" alt="${safeDn}" onerror="this.style.display='none'">` : `<div class="member-avatar">${safeDn.charAt(0).toUpperCase()}</div>`;
         let ls = 'Неизвестно';
         if (user.last_seen) ls = new Date(user.last_seen).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         card.style.cursor = 'pointer';
         card.onclick = () => { window.location.href = `profile.html?view_id=${user.id}`; };
-        card.innerHTML = `${av}<div class="member-info"><div class="member-name">${dn}</div><div class="member-role">${user.role || '—'}</div></div><div class="member-stats"><span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span><span>📋 ${user.contracts || 0}</span><span class="member-lastseen">🕒 ${ls}</span></div>`;
+        const safeRole = String(user.role || '—').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        card.innerHTML = `${av}<div class="member-info"><div class="member-name">${safeDn}</div><div class="member-role">${safeRole}</div></div><div class="member-stats"><span>💰 ${(user.balance || 0).toLocaleString('ru-RU')} $</span><span>📋 ${user.contracts || 0}</span><span class="member-lastseen">🕒 ${ls}</span></div>`;
         list.appendChild(card);
       });
     }

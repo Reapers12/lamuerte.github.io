@@ -56,6 +56,7 @@
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
     .form-group input { width: 100%; padding: 0.7rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.95rem; outline: none; transition: 0.2s; }
     .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.2); }
+    .form-hint { display:block; margin-top:.35rem; color:var(--muted); font-size:.75rem; line-height:1.4; }
     
     .btn-save { width: 100%; padding: 0.8rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1rem; margin-top: 1rem; }
     .btn-save:hover { background: #a93226; }
@@ -119,7 +120,12 @@ html.lm-page-leaving body {
 
     <form id="registerForm">
       <div class="form-group">
-        <label>Email</label>
+        <label for="regGameName">Укажите свое игровое имя</label>
+        <input type="text" id="regGameName" name="game_name" placeholder="Например: Muerte_Wolf" required minlength="2" maxlength="32" autocomplete="nickname">
+        <small class="form-hint">Это имя будет отображаться в вашем личном кабинете и панели администрации.</small>
+      </div>
+      <div class="form-group">
+        <label for="regEmail">Email</label>
         <input type="email" id="regEmail" placeholder="you@example.com" required>
       </div>
       <div class="form-group">
@@ -154,12 +160,18 @@ html.lm-page-leaving body {
 
     document.getElementById('registerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const gameName = document.getElementById('regGameName').value.trim().replace(/\s+/g, ' ');
       const email = document.getElementById('regEmail').value.trim();
       const password = document.getElementById('regPassword').value;
       const confirmPassword = document.getElementById('regConfirmPassword').value;
       const btn = document.getElementById('regSubmitBtn');
       const msg = document.getElementById('regStatusMsg');
 
+      if (gameName.length < 2 || gameName.length > 32) {
+        msg.textContent = '❌ Игровое имя должно содержать от 2 до 32 символов';
+        msg.className = 'status-msg error';
+        return;
+      }
       if (password !== confirmPassword) {
         msg.textContent = '❌ Пароли не совпадают';
         msg.className = 'status-msg error';
@@ -177,7 +189,16 @@ html.lm-page-leaving body {
       msg.textContent = '';
 
       try {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              game_name: gameName,
+              nickname: gameName
+            }
+          }
+        });
         if (error) throw error;
         msg.textContent = '✅ Успешно! Проверьте почту для подтверждения.';
         msg.className = 'status-msg success';

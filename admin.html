@@ -2140,7 +2140,7 @@ dialog.admin-request-details-dialog.is-fallback {
       const note = user.admin_notes ? safeAdminText(user.admin_notes) : 'Заметок пока нет.';
       panel.innerHTML = `
         <div class="admin-detail-top">
-          <div><h2 class="admin-detail-name">${safeName}</h2><div class="admin-detail-sub">ID: ${safeAdminText(user.id)}</div></div>
+          <div><h2 class="admin-detail-name">${safeName}</h2><div class="admin-detail-sub">Игровое имя участника · ID: ${safeAdminText(user.id)}</div></div>
           <div>${roleControl}</div>
         </div>
         <div class="admin-stat-grid">
@@ -2162,8 +2162,8 @@ dialog.admin-request-details-dialog.is-fallback {
         <div class="admin-detail-section">
           <h3>👤 Данные участника</h3>
           <div class="admin-detail-actions">
-            <input type="text" id="nick-${user.id}" value="${safeName}" aria-label="Никнейм участника">
-            <button type="button" class="is-add" onclick="saveNickname('${user.id}')">Сохранить ник</button>
+            <input type="text" id="nick-${user.id}" value="${safeName}" aria-label="Игровое имя участника">
+            <button type="button" class="is-add" onclick="saveNickname('${user.id}')">Сохранить игровое имя</button>
           </div>
           <div class="admin-detail-links">
             <button type="button" onclick="openLoginHistory('${user.id}','${safeName}')">🔐 История входов</button>
