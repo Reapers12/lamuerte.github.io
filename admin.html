@@ -955,6 +955,41 @@ dialog.admin-request-details-dialog.is-fallback {
   }
 </style>
 
+
+<style id="lm-history-panels-full-width">
+  /* История контрактов и история денежных выплат занимают всю ширину панели. */
+  .admin-workspace > .admin-history-full-width {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    align-self: stretch !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+  }
+  .admin-history-full-width > .contract-history-dropdown {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .admin-history-full-width .contract-history-content,
+  .admin-history-full-width > details > div {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .admin-history-full-width #contractHistoryTableWrap,
+  .admin-history-full-width #moneyPayoutHistoryTableWrap {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -1105,7 +1140,7 @@ dialog.admin-request-details-dialog.is-fallback {
 
       </section>
 
-      <section class="admin-approval-panel">
+      <section class="admin-approval-panel admin-history-full-width">
         <div class="admin-approval-heading">
           <div>
             <div class="admin-approval-title">📑 Заявки на принятие контрактов <span id="adminContractBadge" class="admin-approval-badge" style="display:none;">0</span></div>
@@ -1155,7 +1190,7 @@ dialog.admin-request-details-dialog.is-fallback {
         </details>
       </section>
 
-      <section class="admin-approval-panel" style="margin-top:22px;">
+      <section class="admin-approval-panel admin-history-full-width" style="margin-top:22px;">
         <div class="admin-approval-heading">
           <div>
             <div class="admin-approval-title">💸 Заявки на выплаты <span id="moneyPayoutAdminBadge" class="admin-approval-badge" style="display:none;">0</span></div>
