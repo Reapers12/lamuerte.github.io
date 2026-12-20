@@ -148,6 +148,99 @@
     .search-btn { padding: 0 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
     .search-btn:hover { background: #e04a3a; }
 
+    /* Выпадающие результаты единого поиска La Muerte */
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 2rem;
+      right: 2rem;
+      z-index: 40;
+      max-height: 420px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0,0,0,.32);
+      backdrop-filter: blur(16px);
+      padding: .45rem;
+    }
+    .search-dropdown[hidden] { display: none !important; }
+    .search-dropdown-message {
+      padding: .9rem 1rem;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    .search-result-group + .search-result-group {
+      border-top: 1px solid var(--border);
+      margin-top: .35rem;
+      padding-top: .35rem;
+    }
+    .search-result-heading {
+      padding: .55rem .75rem .35rem;
+      color: var(--gold);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .search-result-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      width: 100%;
+      padding: .7rem .75rem;
+      border-radius: 9px;
+      color: var(--text);
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    .search-result-item:hover,
+    .search-result-item.is-active {
+      background: rgba(192,57,43,.12);
+    }
+    .search-result-icon {
+      flex: 0 0 1.5rem;
+      width: 1.5rem;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .search-result-copy {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: .12rem;
+    }
+    .search-result-title {
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .search-result-detail {
+      color: var(--muted);
+      font-size: .82rem;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .search-result-arrow {
+      color: var(--gold);
+      padding-top: .1rem;
+    }
+    .search-dropdown-all {
+      display: block;
+      margin-top: .4rem;
+      padding: .8rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--gold);
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+    }
+    .search-dropdown-all:hover { color: var(--accent); }
+    .search-input[aria-expanded="true"] { outline: none; }
+
     section.block { padding: 4rem 2rem; max-width: 960px; margin: 0 auto; }
     section.block h2 { font-weight: 700; font-size: 1.75rem; color: var(--text); margin-bottom: 1.5rem; text-align: center; letter-spacing: 0.5px; }
     .family-intro { text-align: center; color: var(--muted); max-width: 640px; margin: 0 auto 2rem; font-size: 1.05rem; }
@@ -319,10 +412,22 @@ html.lm-page-leaving body {
   </section>
 
   <div class="search-section" id="searchSection">
-    <form class="search-form" onsubmit="handleSearch(event)">
-      <input type="text" id="globalSearchInput" class="search-input" placeholder="🔍 Поиск по таблицам (рецепты, улучшения, крафт)..." autocomplete="off">
+    <form class="search-form" id="globalSearchForm" onsubmit="handleSearch(event)">
+      <input
+        type="search"
+        id="globalSearchInput"
+        class="search-input"
+        placeholder="🔍 Поиск по таблицам (рецепты, улучшения, крафт)..."
+        autocomplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="globalSearchDropdown"
+        aria-label="Поиск по кулинарии, мастерской и улучшениям"
+      >
       <button type="submit" class="search-btn">Найти</button>
     </form>
+    <div id="globalSearchDropdown" class="search-dropdown" role="listbox" aria-label="Результаты поиска" hidden></div>
   </div>
 
   <section class="block" id="family">
@@ -435,12 +540,425 @@ html.lm-page-leaving body {
 
 
 
-    window.handleSearch = function(e) {
-      if (e) e.preventDefault();
-      const query = document.getElementById('globalSearchInput').value.trim();
-      if (!query) return;
-      window.location.href = `tables.html?search=${encodeURIComponent(query)}`;
-    };
+    // === ЕДИНЫЙ ЖИВОЙ ПОИСК ПО ТРЁМ ТАБЛИЦАМ ===
+    (function initHomepageGlobalSearch() {
+      const input = document.getElementById('globalSearchInput');
+      const dropdown = document.getElementById('globalSearchDropdown');
+      if (!input || !dropdown) return;
+
+      const groupMeta = {
+        cooking: { label: 'Кулинария', icon: '🍳' },
+        workshop: { label: 'Мастерская', icon: '🛠️' },
+        upgrade: { label: 'Улучшения', icon: '🏗️' }
+      };
+
+      let searchIndexPromise = null;
+      let debounceTimer = null;
+      let activeResultIndex = -1;
+      let resultLinks = [];
+
+      const normalize = value => String(value || '')
+        .toLocaleLowerCase('ru')
+        .replace(/ё/g, 'е')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      function setDropdownOpen(open) {
+        dropdown.hidden = !open;
+        input.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) {
+          activeResultIndex = -1;
+          input.removeAttribute('aria-activedescendant');
+        }
+      }
+
+      function decodeJsString(literal) {
+        try { return JSON.parse(literal); }
+        catch (_) { return String(literal || '').slice(1, -1); }
+      }
+
+      function findArrayEnd(source, start) {
+        let depth = 0;
+        let quote = null;
+        let escaped = false;
+
+        for (let i = start; i < source.length; i++) {
+          const char = source[i];
+
+          if (quote) {
+            if (escaped) escaped = false;
+            else if (char === '\\') escaped = true;
+            else if (char === quote) quote = null;
+            continue;
+          }
+
+          if (char === '"' || char === "'" || char === '`') {
+            quote = char;
+            continue;
+          }
+
+          if (char === '[') depth++;
+          else if (char === ']') {
+            depth--;
+            if (depth === 0) return i + 1;
+          }
+        }
+
+        return -1;
+      }
+
+      function cleanHeaderTitle(header) {
+        const left = header?.querySelector('.header-left');
+        const icon = left?.querySelector('.icon')?.textContent || '';
+        return String(left?.textContent || header?.textContent || '')
+          .replace(icon, '')
+          .replace(/[▼⌄⌃]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function getUpgradePath(header) {
+        const parts = [cleanHeaderTitle(header)];
+        let accordion = header?.closest('.accordion');
+
+        while (accordion) {
+          const parentContent = accordion.parentElement?.closest('.accordion-content');
+          const parentAccordion = parentContent?.closest('.accordion');
+          const parentHeader = parentAccordion?.querySelector(':scope > .accordion-header');
+          if (!parentHeader) break;
+          parts.unshift(cleanHeaderTitle(parentHeader));
+          accordion = parentAccordion;
+        }
+
+        return parts.filter(Boolean).join(' / ');
+      }
+
+      function makeSearchEntry(type, title, detail, path = '') {
+        const cleanTitle = String(title || '').replace(/\s+/g, ' ').trim();
+        const cleanDetail = String(detail || '').replace(/\s+/g, ' ').trim();
+        if (!cleanTitle) return null;
+
+        return {
+          type,
+          title: cleanTitle,
+          detail: cleanDetail,
+          path,
+          searchText: `${cleanTitle} ${path} ${cleanDetail}`
+        };
+      }
+
+      async function loadSearchIndex() {
+        if (searchIndexPromise) return searchIndexPromise;
+
+        searchIndexPromise = (async () => {
+          const response = await fetch('tables.html', { cache: 'no-cache' });
+          if (!response.ok) throw new Error(`Не удалось загрузить tables.html (${response.status})`);
+
+          const source = await response.text();
+          const doc = new DOMParser().parseFromString(source, 'text/html');
+          const entries = [];
+
+          // Кулинария генерируется из массива categories в tables.html.
+          const categoriesMarker = source.indexOf('const categories =');
+          const arrayStart = categoriesMarker >= 0
+            ? source.indexOf('[', categoriesMarker)
+            : -1;
+
+          if (arrayStart >= 0) {
+            const arrayEnd = findArrayEnd(source, arrayStart);
+            if (arrayEnd > arrayStart) {
+              const categorySource = source.slice(arrayStart, arrayEnd);
+              const recipePattern = /\{\s*name\s*:\s*("(?:\\.|[^"\\])*")\s*,\s*craft\s*:\s*("(?:\\.|[^"\\])*")/g;
+              let match;
+
+              while ((match = recipePattern.exec(categorySource))) {
+                const title = decodeJsString(match[1]);
+                const craft = decodeJsString(match[2]);
+                const entry = makeSearchEntry('cooking', title, craft);
+                if (entry) entries.push(entry);
+              }
+            }
+          }
+
+          // Мастерская: берём название и материалы прямо из строк таблицы.
+          doc.querySelectorAll('#tab-workshop tbody tr[data-work-name]').forEach(row => {
+            const title = row.querySelector('.name-cell')?.textContent || row.dataset.workName;
+            const detail = row.querySelector('.craft-cell')?.textContent || row.textContent;
+            const entry = makeSearchEntry('workshop', title, detail);
+            if (entry) entries.push(entry);
+          });
+
+          // Улучшения: индексируем каждый уровень и его материалы.
+          doc.querySelectorAll('#tab-upgrades .accordion-header').forEach(header => {
+            const accordion = header.closest('.accordion');
+            const title = cleanHeaderTitle(header);
+            const path = getUpgradePath(header);
+            const detailNode = header.nextElementSibling;
+            const detailClone = detailNode?.cloneNode(true);
+            // Не дублируем совпадения из вложенных уровней в родительских карточках.
+            detailClone?.querySelectorAll('.accordion').forEach(nested => nested.remove());
+            const detail = String(detailClone?.textContent || accordion?.textContent || '')
+              .replace(title, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            const entry = makeSearchEntry('upgrade', title, detail, path);
+            if (entry) entries.push(entry);
+          });
+
+          // Удаляем точные дубликаты, сохраняя разные ветки улучшений.
+          const seen = new Set();
+          return entries.filter(entry => {
+            const key = `${entry.type}|${normalize(entry.path || entry.title)}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        })();
+
+        try {
+          return await searchIndexPromise;
+        } catch (error) {
+          searchIndexPromise = null;
+          throw error;
+        }
+      }
+
+      function scoreEntry(entry, query) {
+        const q = normalize(query);
+        const title = normalize(entry.title);
+        const path = normalize(entry.path);
+        const allText = normalize(entry.searchText);
+        const tokens = q.split(' ').filter(Boolean);
+        const words = allText.match(/[a-zа-я0-9]+/gi) || [];
+
+        const matches = tokens.every(token =>
+          allText.includes(token) ||
+          (token.length >= 4 && words.some(word => word.startsWith(token.slice(0, Math.min(5, token.length)))))
+        );
+
+        if (!matches) return -1;
+        const detail = normalize(entry.detail);
+        if (title === q || path === q) return 120;
+        if (title.startsWith(q) || path.startsWith(q)) return 105;
+        if (title.includes(q) || path.includes(q)) return 90;
+        if (tokens.every(token => title.includes(token) || path.includes(token))) return 80;
+        if (detail.includes(q)) return 72;
+        return 55;
+      }
+
+      function makeExcerpt(text, query) {
+        const compact = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!compact) return '';
+        if (compact.length <= 145) return compact;
+
+        const lower = normalize(compact);
+        const q = normalize(query);
+        let index = lower.indexOf(q);
+        if (index < 0) index = lower.indexOf(q.split(' ')[0] || '');
+        if (index < 0) return compact.slice(0, 142) + '…';
+
+        const start = Math.max(0, index - 42);
+        const end = Math.min(compact.length, start + 145);
+        return (start > 0 ? '…' : '') + compact.slice(start, end) + (end < compact.length ? '…' : '');
+      }
+
+      function makeResultHref(entry) {
+        const params = new URLSearchParams();
+        params.set('lmType', entry.type);
+        params.set('lmItem', entry.title);
+        if (entry.type === 'upgrade' && entry.path) params.set('lmPath', entry.path);
+        return `tables.html?${params.toString()}`;
+      }
+
+      function setActiveResult(nextIndex) {
+        if (!resultLinks.length) return;
+        activeResultIndex = (nextIndex + resultLinks.length) % resultLinks.length;
+        resultLinks.forEach((link, index) => {
+          const active = index === activeResultIndex;
+          link.classList.toggle('is-active', active);
+          if (active) {
+            input.setAttribute('aria-activedescendant', link.id);
+            link.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      }
+
+      function renderResults(query, entries) {
+        dropdown.replaceChildren();
+        resultLinks = [];
+        activeResultIndex = -1;
+
+        const grouped = [
+          { type: 'cooking', entries: [] },
+          { type: 'workshop', entries: [] },
+          { type: 'upgrade', entries: [] }
+        ];
+
+        entries.forEach(entry => {
+          const score = scoreEntry(entry, query);
+          if (score < 0) return;
+          const group = grouped.find(item => item.type === entry.type);
+          if (group) group.entries.push({ entry, score });
+        });
+
+        let total = 0;
+        grouped.forEach(group => {
+          group.entries.sort((a, b) => b.score - a.score || a.entry.title.localeCompare(b.entry.title, 'ru'));
+          group.entries = group.entries.slice(0, 4);
+          total += group.entries.length;
+        });
+
+        if (!total) {
+          const empty = document.createElement('div');
+          empty.className = 'search-dropdown-message';
+          empty.textContent = `По запросу «${query}» ничего не найдено. Попробуйте другое название или материал.`;
+          dropdown.appendChild(empty);
+          setDropdownOpen(true);
+          return;
+        }
+
+        let linkNumber = 0;
+        grouped.forEach(group => {
+          if (!group.entries.length) return;
+
+          const meta = groupMeta[group.type];
+          const section = document.createElement('section');
+          section.className = 'search-result-group';
+
+          const heading = document.createElement('div');
+          heading.className = 'search-result-heading';
+          heading.textContent = `${meta.icon} ${meta.label} · ${group.entries.length}`;
+          section.appendChild(heading);
+
+          group.entries.forEach(({ entry }) => {
+            const link = document.createElement('a');
+            link.className = 'search-result-item';
+            link.href = makeResultHref(entry);
+            link.id = `globalSearchResult${linkNumber++}`;
+            link.setAttribute('role', 'option');
+            link.tabIndex = -1;
+
+            const icon = document.createElement('span');
+            icon.className = 'search-result-icon';
+            icon.textContent = meta.icon;
+
+            const copy = document.createElement('span');
+            copy.className = 'search-result-copy';
+
+            const title = document.createElement('span');
+            title.className = 'search-result-title';
+            title.textContent = entry.title;
+
+            const detail = document.createElement('span');
+            detail.className = 'search-result-detail';
+            const excerpt = makeExcerpt(entry.detail || entry.path, query);
+            detail.textContent = entry.type === 'upgrade' && entry.path
+              ? `${entry.path}${excerpt ? ' · ' + excerpt : ''}`
+              : excerpt;
+
+            copy.append(title, detail);
+
+            const arrow = document.createElement('span');
+            arrow.className = 'search-result-arrow';
+            arrow.textContent = '›';
+
+            link.append(icon, copy, arrow);
+            section.appendChild(link);
+            resultLinks.push(link);
+          });
+
+          dropdown.appendChild(section);
+        });
+
+        const allResults = document.createElement('a');
+        allResults.className = 'search-dropdown-all';
+        allResults.href = `tables.html?search=${encodeURIComponent(query)}`;
+        allResults.textContent = `Показать все результаты по запросу «${query}» →`;
+        dropdown.appendChild(allResults);
+
+        setDropdownOpen(true);
+      }
+
+      async function runLiveSearch(query) {
+        const q = String(query || '').trim();
+        if (normalize(q).length < 2) {
+          setDropdownOpen(false);
+          return;
+        }
+
+        const loading = document.createElement('div');
+        loading.className = 'search-dropdown-message';
+        loading.textContent = 'Ищем в кулинарии, мастерской и улучшениях…';
+        dropdown.replaceChildren(loading);
+        setDropdownOpen(true);
+
+        try {
+          const entries = await loadSearchIndex();
+          // Не показываем устаревший результат, если пользователь уже ввёл новый запрос.
+          if (normalize(input.value) !== normalize(q)) return;
+          renderResults(q, entries);
+        } catch (error) {
+          console.error('[La Muerte homepage search]', error);
+          const message = document.createElement('div');
+          message.className = 'search-dropdown-message';
+          message.textContent = 'Не удалось загрузить справочник. Нажмите «Найти», чтобы открыть поиск на странице таблиц.';
+          dropdown.replaceChildren(message);
+          setDropdownOpen(true);
+        }
+      }
+
+      input.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        const query = input.value.trim();
+
+        if (normalize(query).length < 2) {
+          dropdown.replaceChildren();
+          setDropdownOpen(false);
+          return;
+        }
+
+        debounceTimer = setTimeout(() => runLiveSearch(query), 220);
+      });
+
+      input.addEventListener('focus', () => {
+        if (normalize(input.value).length >= 2) runLiveSearch(input.value);
+      });
+
+      input.addEventListener('keydown', event => {
+        if (dropdown.hidden) return;
+
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          setActiveResult(activeResultIndex + 1);
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          setActiveResult(activeResultIndex <= 0 ? resultLinks.length - 1 : activeResultIndex - 1);
+        } else if (event.key === 'Enter' && activeResultIndex >= 0 && resultLinks[activeResultIndex]) {
+          event.preventDefault();
+          resultLinks[activeResultIndex].click();
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          setDropdownOpen(false);
+        }
+      });
+
+      document.addEventListener('pointerdown', event => {
+        if (!dropdown.contains(event.target) && !input.contains(event.target)) {
+          setDropdownOpen(false);
+        }
+      });
+
+      window.handleSearch = function(event) {
+        if (event) event.preventDefault();
+        const query = input.value.trim();
+        if (!query) {
+          input.focus();
+          return;
+        }
+        setDropdownOpen(false);
+        window.location.href = `tables.html?search=${encodeURIComponent(query)}`;
+      };
+    })();
 
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
 
