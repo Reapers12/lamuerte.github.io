@@ -2851,6 +2851,24 @@ html.lm-page-leaving body {
         }
         TIMER_ROW_ID = userId;
         COOLDOWN_ROW_ID = userId;
+
+        // Telegram Bot API не передаёт часовой пояс пользователя в callback.
+        // Сохраняем локальную IANA-зону устройства для будущих сообщений бота.
+        try {
+          const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+          const { error: timeZoneError } = await supabaseClient.rpc(
+            'set_my_telegram_timezone',
+            { p_time_zone: localTimeZone }
+          );
+          if (timeZoneError) {
+            console.warn('[Telegram] Не удалось синхронизировать часовой пояс:', timeZoneError.message);
+          } else {
+            console.info('[Telegram] Часовой пояс устройства синхронизирован:', localTimeZone);
+          }
+        } catch (timeZoneError) {
+          console.warn('[Telegram] Ошибка синхронизации часового пояса:', timeZoneError);
+        }
+
         ACTIVE_TIMER_STORAGE_KEY = `lm_active_timer_${userId}`;
         timerStorageKeys = {
           cooking: `lm_active_timer_${userId}_cooking`,
@@ -3627,6 +3645,17 @@ html.lm-page-leaving body {
         if (!userId) {
           console.info('[PUSH] Ускорение выполнено без авторизованного аккаунта; Push не создаётся.');
           return false;
+        }
+
+        try {
+          const localTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+          const { error: timeZoneError } = await supabaseClient.rpc(
+            'set_my_telegram_timezone',
+            { p_time_zone: localTimeZone }
+          );
+          if (timeZoneError) console.warn('[Telegram] Не удалось обновить часовой пояс:', timeZoneError.message);
+        } catch (timeZoneError) {
+          console.warn('[Telegram] Ошибка обновления часового пояса:', timeZoneError);
         }
 
         const finishLabel = formatCookingFinishLocalTime(timer.endTime);
