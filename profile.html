@@ -4005,7 +4005,7 @@ function gwDemo(root,admin,db,user,userName){
         const { data: member, error: memberError } = await supabase.from('profiles').select('balance,nickname').eq('id', currentUser.id).single();
         if (memberError) throw memberError;
         if (amount > Number(member.balance || 0)) throw new Error('На балансе недостаточно средств.');
-        const { data: payoutRequest, error: requestError } = await supabase
+        const { data: payoutRequest, error: insertError } = await supabase
           .from('money_payout_requests')
           .insert([{
             user_id: currentUser.id,
@@ -4020,12 +4020,14 @@ function gwDemo(root,admin,db,user,userName){
           }])
           .select('id')
           .single();
-        if (requestError) throw requestError;
+        if (insertError) throw insertError;
         if (!payoutRequest?.id) throw new Error('Заявка создана, но сервер не вернул её ID.');
 
-        // Отправляем уведомление руководству после сохранения заявки.
-        // Если Discord недоступен, саму заявку не удаляем и не откатываем.
-        let discordNotified = false;
+        amountInput.value = '';
+        await loadMoneyPayoutRequests();
+
+        // Отправляем уведомление отдельно: ошибка Discord не должна приводить
+        // к повторному созданию уже сохранённой заявки.
         try {
           const { data: discordResult, error: discordError } = await supabase.functions.invoke('discord-notify', {
             body: {
@@ -4034,24 +4036,16 @@ function gwDemo(root,admin,db,user,userName){
             }
           });
           if (discordError) throw discordError;
-          if (discordResult?.sent === true || discordResult?.duplicate === true) {
-            discordNotified = true;
-          } else {
+          if (!discordResult?.ok) {
             throw new Error(discordResult?.error || 'Discord не подтвердил отправку уведомления.');
           }
+          message.textContent = 'Заявка отправлена администрации. Уведомление в Discord отправлено.';
+          toast('Заявка на выплату отправлена', 'success');
         } catch (discordError) {
-          console.error('[La Muerte Discord] Не удалось уведомить руководство о заявке на выплату:', discordError);
+          console.error('[La Muerte Discord] Не удалось отправить уведомление о выплате:', discordError);
+          message.textContent = 'Заявка сохранена, но уведомление в Discord не отправлено. Сообщите администрации.';
+          toast('Заявка сохранена, но Discord не получил уведомление.', 'error');
         }
-
-        amountInput.value = '';
-        if (discordNotified) {
-          message.textContent = 'Заявка отправлена администрации. Глава семьи и заместитель уведомлены в Discord.';
-          toast('Заявка отправлена, руководство уведомлено в Discord', 'success');
-        } else {
-          message.textContent = 'Заявка сохранена, но Discord не получил уведомление. Руководство увидит её на сайте.';
-          toast('Заявка отправлена, но Discord-уведомление не доставлено', 'error');
-        }
-        await loadMoneyPayoutRequests();
       } catch (err) {
         message.textContent = err.message || 'Не удалось отправить заявку.';
         toast(message.textContent, 'error');
