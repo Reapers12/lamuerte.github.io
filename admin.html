@@ -1280,9 +1280,6 @@ dialog.admin-request-details-dialog.is-fallback {
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const WEBHOOK_APPROVED = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
-    const WEBHOOK_REJECTED = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
-
     const ROLE_ORDER = ['Гость', 'Друг семьи', 'Новичок', 'Стажер', 'Кровь семьи', 'Доверенный', 'Заместитель главы', 'Глава семьи', 'Администратор'];
     const rolePriority = Object.fromEntries([...ROLE_ORDER].reverse().map((role, index) => [role, index]));
 

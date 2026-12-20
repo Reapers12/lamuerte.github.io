@@ -746,7 +746,6 @@ html.lm-page-leaving body {
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const supabase = createClient('https://drumwcypxzwmwmtozrhd.supabase.co', 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY');
-    const WEBHOOK_AUDIT = 'https://discord.com/api/webhooks/1563663528131428535/bKmM1iMBGXyK-0s-ilngZ7f-ZwDa5j4AhivQS56TlLHLgj3dxJZEZ0wx5YAJMcCbh4Zi';
 
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');
@@ -976,9 +975,6 @@ html.lm-page-leaving body {
           await supabase.storage.from('cars').remove([fileName]);
         }
         await supabase.rpc('log_admin_action', { p_action: 'car_delete', p_target_user_id: null, p_target_nick: carName, p_details: { car_id: id, image_url: imageUrl } });
-        if (WEBHOOK_AUDIT) {
-          await fetch(WEBHOOK_AUDIT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: "La Muerte | Аудит", content: `🚗 **Удаление транспорта**\n**Админ:** ${currentNickname}\n**Удалил машину:** ${carName}`, allowed_mentions: { parse: [] } }) }).catch(() => {});
-        }
         toast('Транспорт успешно удален', 'success');
         loadCars();
       } catch (err) { console.error(err); toast('Ошибка при удалении: ' + err.message, 'error'); }
