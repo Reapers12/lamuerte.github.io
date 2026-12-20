@@ -992,6 +992,16 @@ dialog.admin-request-details-dialog.is-fallback {
 
 
 <style id="lm-contract-cycle-admin-styles">
+  .lm-contract-cycle-panel{padding:0!important;overflow:hidden}
+  .lm-cycle-panel-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;cursor:pointer;list-style:none}
+  .lm-cycle-panel-summary::-webkit-details-marker{display:none}
+  .lm-cycle-panel-summary:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+  .lm-cycle-panel-summary p{margin:4px 0 0;color:var(--muted);font-size:.8rem}
+  .lm-cycle-panel-chevron{flex-shrink:0;color:var(--gold);font-size:.9rem;transition:transform .2s ease}
+  .lm-contract-cycle-panel[open] .lm-cycle-panel-chevron{transform:rotate(180deg)}
+  .lm-cycle-panel-body{padding:0 16px 16px}
+  .lm-cycle-panel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .lm-cycle-panel-toolbar .lm-cycle-admin-note{flex:1;margin:0}
   .lm-cycle-admin-note{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;margin:0 0 16px;color:var(--muted);font-size:.82rem}
   .lm-cycle-admin-note strong{color:var(--gold)}
   .lm-cycle-admin-groups{display:grid;grid-template-columns:1fr;gap:10px}
@@ -1180,21 +1190,26 @@ dialog.admin-request-details-dialog.is-fallback {
       </section>
 
 
-      <section class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
-        <div class="admin-approval-heading">
+      <details class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
+        <summary class="lm-cycle-panel-summary">
           <div>
             <div class="admin-approval-title">⏱️ Счётчики контрактов и КД</div>
-            <p>Каждая подтверждённая сдача занимает один слот. При 5/5 автоматически запускается КД.</p>
+            <p>У каждого контракта свой лимит участников. При достижении лимита автоматически запускается КД.</p>
           </div>
-          <button type="button" class="btn-clear" id="refreshContractCyclesBtn">↻ Обновить</button>
+          <span class="lm-cycle-panel-chevron" aria-hidden="true">▼</span>
+        </summary>
+        <div class="lm-cycle-panel-body">
+          <div class="lm-cycle-panel-toolbar">
+            <div class="lm-cycle-admin-note">
+              <span>+ / − — ручная корректировка. Длительность КД применяется к следующим циклам.</span>
+              <span>Оставшееся время можно задать вручную в формате <strong>ЧЧ:ММ</strong>.</span>
+            </div>
+            <button type="button" class="btn-clear" id="refreshContractCyclesBtn">↻ Обновить</button>
+          </div>
+          <div id="contractCycleAdminMessage" class="admin-approval-message">Загрузка счётчиков...</div>
+          <div id="contractCycleAdminGroups" class="lm-cycle-admin-groups"></div>
         </div>
-        <div class="lm-cycle-admin-note">
-          <span>+ / − — ручная корректировка. Длительность КД применяется к следующим циклам.</span>
-          <span>Оставшееся время можно задать вручную в формате <strong>чч:мм:сс</strong>.</span>
-        </div>
-        <div id="contractCycleAdminMessage" class="admin-approval-message">Загрузка счётчиков...</div>
-        <div id="contractCycleAdminGroups" class="lm-cycle-admin-groups"></div>
-      </section>
+      </details>
 
       <section class="admin-approval-panel admin-history-full-width">
         <div class="admin-approval-heading">
@@ -2158,18 +2173,19 @@ dialog.admin-request-details-dialog.is-fallback {
 
     // === ЦИКЛЫ КОНТРАКТОВ / КД ===
     function formatContractDuration(seconds) {
-      const total = Math.max(0, Math.floor(Number(seconds) || 0));
-      const hours = Math.floor(total / 3600);
-      const minutes = Math.floor((total % 3600) / 60);
-      const secs = total % 60;
-      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      // Показываем только часы и минуты; активный остаток округляем вверх,
+      // чтобы таймер не показывал 00:00 до фактического завершения КД.
+      const totalMinutes = Math.ceil(Math.max(0, Number(seconds) || 0) / 60);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
     }
 
     function parseContractDuration(value) {
-      const match = String(value || '').trim().match(/^(\d{1,4}):([0-5]\d):([0-5]\d)$/);
-      if (!match) throw new Error('Введите время в формате чч:мм:сс, например 02:30:00');
-      const seconds = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
-      if (seconds < 1 || seconds > 2592000) throw new Error('Время должно быть больше нуля и не превышать 30 дней');
+      const match = String(value || '').trim().match(/^(\d{1,4}):([0-5]\d)$/);
+      if (!match) throw new Error('Введите время в формате ЧЧ:ММ, например 02:30');
+      const seconds = Number(match[1]) * 3600 + Number(match[2]) * 60;
+      if (seconds < 60 || seconds > 2592000) throw new Error('Время должно быть от 00:01 до 720:00 (не более 30 дней)');
       return seconds;
     }
 
@@ -2189,19 +2205,43 @@ dialog.admin-request-details-dialog.is-fallback {
       if (!panel || !message || !groups) return;
       if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
 
+      // Сохраняем раскрытые категории и введённые значения перед автообновлением.
+      // Иначе периодический опрос Supabase закрывал раскрытые меню примерно каждые 15 секунд.
+      const openCategories = new Set(
+        Array.from(groups.querySelectorAll('.lm-cycle-category[open]'))
+          .map(item => item.dataset.category)
+      );
+      const savedInputs = new Map(
+        Array.from(groups.querySelectorAll('.lm-cycle-admin-row[data-cycle-id]')).map(row => [
+          row.dataset.cycleId,
+          {
+            duration: row.querySelector('[data-cycle-duration]')?.value ?? '',
+            remaining: row.querySelector('[data-cycle-remaining]')?.value ?? ''
+          }
+        ])
+      );
+      const activeElement = document.activeElement;
+      const activeRow = activeElement?.closest?.('.lm-cycle-admin-row[data-cycle-id]');
+      const activeCycleId = activeRow?.dataset.cycleId || '';
+      const activeField = activeElement?.matches?.('[data-cycle-duration]')
+        ? 'duration'
+        : (activeElement?.matches?.('[data-cycle-remaining]') ? 'remaining' : '');
+      const selectionStart = typeof activeElement?.selectionStart === 'number' ? activeElement.selectionStart : null;
+      const selectionEnd = typeof activeElement?.selectionEnd === 'number' ? activeElement.selectionEnd : null;
+
       message.style.display = 'block';
-      message.textContent = 'Загрузка счётчиков...';
-      groups.innerHTML = '';
+      message.textContent = groups.children.length ? 'Обновление счётчиков...' : 'Загрузка счётчиков...';
 
       try {
         const { data, error } = await supabase
           .from('contract_cycle_state')
-          .select('id,contract_key,category,contract_name,sort_order,submitted_count,cycle_number,status,cooldown_duration_seconds,cooldown_ends_at,ready_since')
+          .select('id,contract_key,category,contract_name,sort_order,required_people,submitted_count,cycle_number,status,cooldown_duration_seconds,cooldown_ends_at,ready_since')
           .order('sort_order', { ascending: true });
         if (error) throw error;
 
         const rows = data || [];
         if (!rows.length) {
+          groups.innerHTML = '';
           message.textContent = 'Каталог контрактов пуст. Выполните SQL-миграцию contract-cooldown-system.sql.';
           return;
         }
@@ -2216,13 +2256,14 @@ dialog.admin-request-details-dialog.is-fallback {
         for (const [category, items] of byCategory.entries()) {
           const cards = items.map(row => {
             const count = Number(row.submitted_count || 0);
-            const percent = Math.max(0, Math.min(100, count * 20));
+            const target = Math.max(1, Number(row.required_people || 5));
+            const percent = Math.max(0, Math.min(100, (count / target) * 100));
             const isCooldown = row.status === 'cooldown' && row.cooldown_ends_at;
             const stateClass = isCooldown ? 'is-cooldown' : (row.status === 'ready' ? 'is-ready' : 'is-collecting');
             const stateText = isCooldown ? 'КД активен' : (row.status === 'ready' ? 'Можно активировать' : 'Сбор сдач');
             const timer = isCooldown
               ? `<span class="lm-cycle-countdown" data-ends-at="${escapeApprovalHtml(row.cooldown_ends_at)}">${formatContractDuration(Math.max(0, Math.ceil((Date.parse(row.cooldown_ends_at)-Date.now())/1000)))}</span>`
-              : `<span class="lm-cycle-countdown">${row.status === 'ready' ? `Следующий цикл ${count}/5` : 'Ожидает 5 сдач'}</span>`;
+              : `<span class="lm-cycle-countdown">${row.status === 'ready' ? `Следующий цикл ${count}/${target}` : `Ожидает ${target} ${target === 1 ? 'человека' : 'человек'}`}</span>`;
 
             return `
               <article class="lm-cycle-admin-row" data-cycle-id="${escapeApprovalHtml(row.id)}">
@@ -2230,7 +2271,7 @@ dialog.admin-request-details-dialog.is-fallback {
                   <div class="lm-cycle-admin-name">${escapeApprovalHtml(row.contract_name)}<span class="lm-cycle-admin-category">${escapeApprovalHtml(category)} · цикл ${Number(row.cycle_number || 1)}</span></div>
                   <div class="lm-cycle-admin-counter">
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="decrement" aria-label="Уменьшить счётчик" ${count <= 0 || isCooldown ? 'disabled' : ''}>−</button>
-                    <strong>${count}/5</strong>
+                    <strong>${count}/${target}</strong>
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="increment" aria-label="Увеличить счётчик" ${isCooldown ? 'disabled' : ''}>+</button>
                   </div>
                 </div>
@@ -2241,13 +2282,13 @@ dialog.admin-request-details-dialog.is-fallback {
                 </div>
                 <div class="lm-cycle-admin-controls">
                   <div class="lm-cycle-admin-control">
-                    <label>Длительность КД · чч:мм:сс</label>
-                    <input type="text" inputmode="numeric" maxlength="10" data-cycle-duration value="${formatContractDuration(row.cooldown_duration_seconds)}" aria-label="Длительность КД для ${escapeApprovalHtml(row.contract_name)}">
+                    <label>Длительность КД · ЧЧ:ММ</label>
+                    <input type="text" inputmode="numeric" maxlength="7" data-cycle-duration value="${formatContractDuration(row.cooldown_duration_seconds)}" aria-label="Длительность КД для ${escapeApprovalHtml(row.contract_name)}">
                     <button type="button" data-cycle-action="save-duration">Сохранить КД</button>
                   </div>
                   <div class="lm-cycle-admin-control">
-                    <label>Осталось до активации · чч:мм:сс</label>
-                    <input type="text" inputmode="numeric" maxlength="10" data-cycle-remaining placeholder="Например, 01:45:00" aria-label="Оставшееся время для ${escapeApprovalHtml(row.contract_name)}">
+                    <label>Осталось до активации · ЧЧ:ММ</label>
+                    <input type="text" inputmode="numeric" maxlength="7" data-cycle-remaining placeholder="Например, 01:45" aria-label="Оставшееся время для ${escapeApprovalHtml(row.contract_name)}">
                     <button type="button" data-cycle-action="start-timer">Запустить / изменить</button>
                   </div>
                   <button type="button" class="lm-cycle-reset" data-cycle-action="reset">Сбросить КД и счётчик</button>
@@ -2256,13 +2297,48 @@ dialog.admin-request-details-dialog.is-fallback {
           }).join('');
 
           html.push(`
-            <details class="lm-cycle-category">
+            <details class="lm-cycle-category" data-category="${escapeApprovalHtml(category)}">
               <summary><strong>${escapeApprovalHtml(category)}</strong><span>${items.length} контрактов</span></summary>
               <div class="lm-cycle-category-items">${cards}</div>
             </details>`);
         }
 
         groups.innerHTML = html.join('');
+
+        // Возвращаем раскрытое состояние категорий после обновления данных.
+        groups.querySelectorAll('.lm-cycle-category').forEach(details => {
+          details.open = openCategories.has(details.dataset.category || '');
+        });
+
+        // Не теряем время, которое администратор уже набрал в полях.
+        groups.querySelectorAll('.lm-cycle-admin-row[data-cycle-id]').forEach(row => {
+          const saved = savedInputs.get(row.dataset.cycleId);
+          if (!saved) return;
+          const durationInput = row.querySelector('[data-cycle-duration]');
+          const remainingInput = row.querySelector('[data-cycle-remaining]');
+          if (durationInput && saved.duration !== durationInput.value) {
+            durationInput.value = saved.duration;
+          }
+          if (remainingInput && saved.remaining) {
+            remainingInput.value = saved.remaining;
+          }
+        });
+
+        // Если автообновление произошло во время ввода, возвращаем фокус и курсор.
+        if (activeCycleId && activeField) {
+          const activeTargetRow = Array.from(groups.querySelectorAll('.lm-cycle-admin-row[data-cycle-id]'))
+            .find(row => row.dataset.cycleId === activeCycleId);
+          const input = activeTargetRow?.querySelector(
+            activeField === 'duration' ? '[data-cycle-duration]' : '[data-cycle-remaining]'
+          );
+          if (input) {
+            input.focus({ preventScroll: true });
+            if (selectionStart !== null && selectionEnd !== null) {
+              try { input.setSelectionRange(selectionStart, selectionEnd); } catch (_) {}
+            }
+          }
+        }
+
         message.style.display = 'none';
         renderContractCycleCountdowns();
       } catch (error) {
@@ -2301,9 +2377,11 @@ dialog.admin-request-details-dialog.is-fallback {
           rpcName = 'admin_start_contract_cycle_cooldown';
           rpcArgs.p_remaining_seconds = parseContractDuration(row.querySelector('[data-cycle-remaining]')?.value);
         } else if (action === 'reset') {
+          const currentCounter = row.querySelector('.lm-cycle-admin-counter strong')?.textContent || '0/5';
+          const counterLimit = currentCounter.split('/')[1] || '5';
           const confirmed = await confirmModal({
             title: 'Сбросить КД и счётчик?',
-            text: 'Текущий таймер будет отменён, счётчик станет 0/5. Это действие нельзя отменить.',
+            text: `Текущий таймер будет отменён, счётчик станет 0/${counterLimit}. Это действие нельзя отменить.`,
             okText: 'Сбросить',
             safe: false
           });
@@ -2317,9 +2395,14 @@ dialog.admin-request-details-dialog.is-fallback {
         const { data, error } = await supabase.rpc(rpcName, rpcArgs);
         if (error) throw error;
 
+        if (action === 'start-timer' || action === 'reset') {
+          const remainingInput = row.querySelector('[data-cycle-remaining]');
+          if (remainingInput) remainingInput.value = '';
+        }
+
         if (action === 'increment' || action === 'decrement') {
           toast(data?.status === 'cooldown'
-            ? 'Счётчик достиг 5/5. КД запущен.'
+            ? 'Достигнут лимит участников. КД запущен.'
             : 'Счётчик обновлён.', 'success');
         } else if (action === 'start-timer') {
           toast('Таймер активации запущен / обновлён.', 'success');
@@ -2660,7 +2743,7 @@ dialog.admin-request-details-dialog.is-fallback {
             if (cycleResult?.counted) {
               await loadAdminContractCycles();
               if (cycleResult.status === 'cooldown') {
-                toast(`Для контракта «${cycleResult.contract_name}» заполнено 5/5. КД запущен.`, 'success');
+                toast(`Для контракта «${cycleResult.contract_name}» достигнут лимит ${cycleResult.submitted_count}/${cycleResult.required_people}. КД запущен.`, 'success');
               }
             } else if (cycleResult?.reason === 'cooldown' || cycleResult?.reason === 'submitted_during_cooldown') {
               console.info('[La Muerte] Approved request was not counted in the current cooldown cycle:', cycleResult);
@@ -2668,6 +2751,8 @@ dialog.admin-request-details-dialog.is-fallback {
               toast('Заявка одобрена, но этот участник уже занимает слот в текущем цикле.', 'info');
             } else if (cycleResult?.reason === 'unknown_contract') {
               toast('Заявка одобрена, но её название не сопоставлено со счётчиком. Проверьте каталог контрактов.', 'error');
+            } else if (cycleResult?.reason === 'not_tracked') {
+              console.info('[La Muerte] Эта заявка не относится к контрактам, участвующим в циклах КД.');
             }
           } catch (cycleError) {
             console.error('[La Muerte] Выплата начислена, но счётчик цикла не обновился:', cycleError);

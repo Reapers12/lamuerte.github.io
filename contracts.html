@@ -940,11 +940,10 @@ html.lm-page-leaving body {
     }
 
     function formatPublicCycleTime(seconds) {
-      const total = Math.max(0, Math.floor(Number(seconds) || 0));
-      const h = Math.floor(total / 3600);
-      const m = Math.floor((total % 3600) / 60);
-      const s = total % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const totalMinutes = Math.ceil(Math.max(0, Number(seconds) || 0) / 60);
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
     }
 
     function getContractCardCategory(item) {
@@ -977,16 +976,17 @@ html.lm-page-leaving body {
 
         item.classList.add('lm-cycle-enabled');
         const count = Number(state.submitted_count || 0);
+        const target = Math.max(1, Number(state.required_people || 5));
         if (state.status === 'cooldown' && state.cooldown_ends_at) {
           const remaining = Math.max(0, Math.ceil((Date.parse(state.cooldown_ends_at) - Date.now()) / 1000));
           statusNode.className = 'lm-contract-cycle-status is-cooldown';
           statusNode.innerHTML = `<span>⏳ КД · до активации</span><strong>${formatPublicCycleTime(remaining)}</strong>`;
         } else if (state.status === 'ready') {
           statusNode.className = 'lm-contract-cycle-status is-ready';
-          statusNode.innerHTML = `<span>✓ Можно активировать · следующий цикл</span><strong>${count}/5</strong>`;
+          statusNode.innerHTML = `<span>✓ Можно активировать · следующий цикл</span><strong>${count}/${target}</strong>`;
         } else {
           statusNode.className = 'lm-contract-cycle-status is-collecting';
-          statusNode.innerHTML = `<span>Подтверждено в текущем цикле</span><strong>${count}/5</strong>`;
+          statusNode.innerHTML = `<span>Подтверждено в текущем цикле</span><strong>${count}/${target}</strong>`;
         }
       });
     }
@@ -995,7 +995,7 @@ html.lm-page-leaving body {
       try {
         const { data, error } = await supabase
           .from('contract_cycle_state')
-          .select('contract_key,category,contract_name,submitted_count,status,cooldown_ends_at,cycle_number');
+          .select('contract_key,category,contract_name,required_people,submitted_count,status,cooldown_ends_at,cycle_number');
         if (error) throw error;
         contractCycleStateMap.clear();
         (data || []).forEach(row => contractCycleStateMap.set(row.contract_key, row));
