@@ -221,7 +221,8 @@
       align-items: center;
       padding: 16px;
       overflow-y: auto;
-      overscroll-behavior: contain;
+      overscroll-behavior: auto;
+      touch-action: pan-y;
     }
     .confirm-overlay.active { display: flex; }
     .confirm-box {
@@ -1494,7 +1495,8 @@ dialog.admin-request-details-dialog.is-fallback {
         }
 
         // Move the overlay out of page sections/scroll containers. A fixed
-        // overlay attached to body is centered in the viewport currently shown.
+        // overlay attached to body stays centered in the visible viewport.
+        // The page behind it remains scrollable while the confirmation is open.
         if (overlay.parentElement !== document.body) {
           document.body.appendChild(overlay);
         }
@@ -1507,9 +1509,6 @@ dialog.admin-request-details-dialog.is-fallback {
 
         // `anchor` is intentionally not used: confirmations now open in the
         // center of the current visible screen, so no page scrolling is needed.
-        const previousHtmlOverflow = document.documentElement.style.overflow;
-        const previousBodyOverflow = document.body.style.overflow;
-
         const syncVisibleViewport = () => {
           const vv = window.visualViewport;
           if (vv) {
@@ -1528,19 +1527,12 @@ dialog.admin-request-details-dialog.is-fallback {
         syncVisibleViewport();
         overlay.classList.add('active');
 
-        // Prevent the page behind the dialog from moving while the decision is made.
-        document.documentElement.style.overflow = 'hidden';
-        document.body.style.overflow = 'hidden';
-
         const cleanup = () => {
           overlay.classList.remove('active');
           overlay.style.top = '';
           overlay.style.left = '';
           overlay.style.width = '';
           overlay.style.height = '';
-
-          document.documentElement.style.overflow = previousHtmlOverflow;
-          document.body.style.overflow = previousBodyOverflow;
 
           window.removeEventListener('resize', syncVisibleViewport);
           window.removeEventListener('scroll', syncVisibleViewport);
