@@ -1439,7 +1439,7 @@ html.lm-page-leaving body {
         <button type="button" id="lmClosePriceManager" class="lm-price-manager-close" aria-label="Закрыть окно">×</button>
       </div>
     <section id="lm-cooking-modifiers" aria-label="Модификаторы кулинарии">
-      <div class="lm-modifiers-heading">МОДИФИКАТОРЫ <span>ДЕМО-РЕЖИМ</span></div>
+      <div class="lm-modifiers-heading">МОДИФИКАТОРЫ</div>
       <div class="lm-modifier-grid">
         <div class="lm-modifier-card lm-quality-card">
           <div class="lm-modifier-head">
@@ -5346,6 +5346,42 @@ html.lm-page-leaving body {
     ['min1', 'max1', 'min100', 'max100'].forEach(key => setField(key, config?.[key]));
   }
 
+  function fitPriceManagerDialog() {
+    if (!priceManagerDialog || !priceManagerDialog.open) return;
+
+    // На Android <dialog> с height:auto иногда схлопывается почти до нуля.
+    // Оставляем ограничение по экрану, измеряем полный scrollHeight и задаём
+    // фактическую высоту по содержимому. Скролл нужен только при нехватке места.
+    const viewportHeight = Math.max(
+      240,
+      Math.floor(window.visualViewport?.height || window.innerHeight || 0)
+    );
+    const maxHeight = Math.max(216, viewportHeight - 24);
+
+    priceManagerDialog.style.setProperty('height', 'auto', 'important');
+    priceManagerDialog.style.setProperty('min-height', '0', 'important');
+    priceManagerDialog.style.setProperty('max-height', `${maxHeight}px`, 'important');
+    priceManagerDialog.style.setProperty('overflow-y', 'hidden', 'important');
+
+    requestAnimationFrame(() => {
+      if (!priceManagerDialog || !priceManagerDialog.open) return;
+
+      const naturalHeight = Math.ceil(priceManagerDialog.scrollHeight);
+      const targetHeight = Math.min(naturalHeight, maxHeight);
+
+      priceManagerDialog.style.setProperty('height', `${targetHeight}px`, 'important');
+      priceManagerDialog.style.setProperty('min-height', '0', 'important');
+      priceManagerDialog.style.setProperty('max-height', `${maxHeight}px`, 'important');
+      priceManagerDialog.style.setProperty(
+        'overflow-y',
+        naturalHeight > maxHeight ? 'auto' : 'hidden',
+        'important'
+      );
+      priceManagerDialog.style.setProperty('overflow-x', 'hidden', 'important');
+      priceManagerDialog.style.setProperty('box-sizing', 'border-box', 'important');
+    });
+  }
+
   function openPriceManager() {
     if (!priceManagerDialog) return;
     if (typeof priceManagerDialog.showModal === 'function') {
@@ -5353,6 +5389,7 @@ html.lm-page-leaving body {
     } else {
       priceManagerDialog.setAttribute('open', '');
     }
+    requestAnimationFrame(fitPriceManagerDialog);
   }
 
   function closePriceManager() {
@@ -5504,6 +5541,11 @@ html.lm-page-leaving body {
 
   openPriceManagerButton?.addEventListener('click', openPriceManager);
   closePriceManagerButton?.addEventListener('click', closePriceManager);
+
+  // Пересчитываем высоту при повороте телефона, изменении окна или появлении клавиатуры.
+  window.addEventListener('resize', fitPriceManagerDialog, { passive: true });
+  window.visualViewport?.addEventListener('resize', fitPriceManagerDialog, { passive: true });
+
   priceManagerDialog?.addEventListener('click', event => {
     if (event.target === priceManagerDialog) closePriceManager();
   });
