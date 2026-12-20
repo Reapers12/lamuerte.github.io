@@ -1074,6 +1074,32 @@ dialog.admin-request-details-dialog.is-fallback {
       .car-submission-actions { display:grid; grid-template-columns:1fr 1fr; }
       .car-submission-actions button { min-width:0; }
     }
+
+  <style id="lm-member-feedback-admin-styles">
+    .member-feedback-admin-list { display:grid; gap:12px; margin-top:14px; }
+    .member-feedback-admin-card {
+      display:grid; gap:12px; padding:15px; border:1px solid var(--border);
+      border-left:3px solid var(--gold); border-radius:11px; background:var(--bg);
+      min-width:0;
+    }
+    .member-feedback-admin-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    .member-feedback-admin-title { font-weight:850; overflow-wrap:anywhere; }
+    .member-feedback-admin-meta { color:var(--muted); font-size:.78rem; }
+    .member-feedback-admin-message { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text); }
+    .member-feedback-admin-controls { display:grid; grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr); gap:10px; align-items:end; }
+    .member-feedback-admin-controls label { display:grid; gap:5px; color:var(--muted); font-size:.78rem; font-weight:700; }
+    .member-feedback-admin-controls select,.member-feedback-admin-controls textarea {
+      width:100%; min-width:0; padding:9px 10px; border:1px solid var(--border);
+      border-radius:8px; color:var(--text); background:var(--panel); font:inherit;
+    }
+    .member-feedback-admin-controls textarea { min-height:70px; resize:vertical; }
+    .member-feedback-admin-save { justify-self:start; min-width:190px; }
+    @media(max-width:650px) {
+      .member-feedback-admin-controls { grid-template-columns:1fr; }
+      .member-feedback-admin-save { width:100%; }
+    }
+  </style>
+
   </style>
 
 </head>
@@ -1160,6 +1186,37 @@ dialog.admin-request-details-dialog.is-fallback {
         </div>
       </section>
 
+
+
+      <section class="admin-approval-panel admin-history-full-width" id="memberFeedbackAdminPanel">
+        <div class="admin-approval-heading">
+          <div>
+            <div class="admin-approval-title">💬 Предложения и жалобы <span id="memberFeedbackAdminBadge" class="admin-approval-badge" style="display:none;">0</span></div>
+            <p>Обращения участников семьи. Ответ и изменение статуса будут видны автору в личном кабинете.</p>
+          </div>
+          <button type="button" class="btn-clear" id="refreshMemberFeedbackAdminBtn">↻ Обновить</button>
+        </div>
+        <div class="admin-approval-stats">
+          <div><span>🆕 Новые</span><strong id="memberFeedbackAdminNewCount">—</strong></div>
+          <div><span>🔎 На рассмотрении</span><strong id="memberFeedbackAdminReviewingCount">—</strong></div>
+          <div><span>📋 Всего</span><strong id="memberFeedbackAdminTotalCount">—</strong></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin:12px 0;">
+          <select id="memberFeedbackAdminFilter" aria-label="Фильтр обращений" style="max-width:260px;width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);">
+            <option value="all">Все обращения</option>
+            <option value="new">Новые</option>
+            <option value="reviewing">На рассмотрении</option>
+            <option value="accepted">Принятые</option>
+            <option value="rejected">Отклонённые</option>
+            <option value="completed">Выполненные</option>
+          </select>
+        </div>
+        <div id="memberFeedbackAdminError" class="admin-approval-error" style="display:none;" role="alert"></div>
+        <div id="memberFeedbackAdminEmpty" class="admin-approval-message" style="display:none;">Обращений пока нет.</div>
+        <div id="memberFeedbackAdminList" class="member-feedback-admin-list" aria-live="polite">
+          <div class="admin-approval-message">Загрузка обращений...</div>
+        </div>
+      </section>
 
       <section class="admin-approval-panel car-submissions-panel" id="carSubmissionsPanel">
         <div class="admin-approval-heading">
@@ -2168,6 +2225,174 @@ dialog.admin-request-details-dialog.is-fallback {
       reviewCarSubmission(button.dataset.id, button.dataset.carSubmissionAction);
     });
 
+
+    const MEMBER_FEEDBACK_ADMIN_STATUS = {
+      new: 'Новое',
+      reviewing: 'На рассмотрении',
+      accepted: 'Принято',
+      rejected: 'Отклонено',
+      completed: 'Выполнено'
+    };
+    let memberFeedbackAdminCache = [];
+
+    function renderMemberFeedbackAdmin() {
+      const list = document.getElementById('memberFeedbackAdminList');
+      const empty = document.getElementById('memberFeedbackAdminEmpty');
+      const filter = document.getElementById('memberFeedbackAdminFilter')?.value || 'all';
+      if (!list || !empty) return;
+
+      const rows = memberFeedbackAdminCache.filter(row => filter === 'all' || row.status === filter);
+      list.innerHTML = '';
+      if (!rows.length) {
+        empty.style.display = 'block';
+        empty.textContent = filter === 'all' ? 'Обращений пока нет.' : 'Обращений с таким статусом нет.';
+        return;
+      }
+      empty.style.display = 'none';
+
+      rows.forEach(row => {
+        const typeLabel = row.type === 'complaint' ? '⚠️ Жалоба / проблема' : '💡 Предложение';
+        const date = row.created_at ? new Date(row.created_at).toLocaleString('ru-RU') : '—';
+        const card = document.createElement('article');
+        card.className = 'member-feedback-admin-card';
+        card.dataset.memberFeedbackCard = row.id;
+
+        const head = document.createElement('div');
+        head.className = 'member-feedback-admin-head';
+
+        const titleWrap = document.createElement('div');
+        const title = document.createElement('div');
+        title.className = 'member-feedback-admin-title';
+        title.textContent = row.subject || 'Без темы';
+        const meta = document.createElement('div');
+        meta.className = 'member-feedback-admin-meta';
+        meta.textContent = `${typeLabel} · ${row.nickname || 'Участник'} · ${row.role || '—'} · ${date}`;
+        titleWrap.append(title, meta);
+
+        const statusText = document.createElement('strong');
+        statusText.className = 'member-feedback-admin-meta';
+        statusText.textContent = MEMBER_FEEDBACK_ADMIN_STATUS[row.status] || row.status || 'Новое';
+        head.append(titleWrap, statusText);
+
+        const message = document.createElement('p');
+        message.className = 'member-feedback-admin-message';
+        message.textContent = row.message || '';
+
+        const idLine = document.createElement('div');
+        idLine.className = 'member-feedback-admin-meta';
+        idLine.textContent = `ID обращения: ${row.id} · ID участника: ${row.user_id}`;
+
+        const controls = document.createElement('div');
+        controls.className = 'member-feedback-admin-controls';
+
+        const statusLabel = document.createElement('label');
+        statusLabel.textContent = 'Статус обращения';
+        const statusSelect = document.createElement('select');
+        statusSelect.dataset.memberFeedbackStatus = '';
+        Object.entries(MEMBER_FEEDBACK_ADMIN_STATUS).forEach(([value, label]) => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = label;
+          statusSelect.append(option);
+        });
+        statusSelect.value = row.status || 'new';
+        statusLabel.append(statusSelect);
+
+        const replyLabel = document.createElement('label');
+        replyLabel.textContent = 'Ответ администрации (необязательно)';
+        const reply = document.createElement('textarea');
+        reply.maxLength = 3000;
+        reply.value = row.admin_reply || '';
+        reply.placeholder = 'Напишите ответ участнику...';
+        reply.dataset.memberFeedbackReply = '';
+        replyLabel.append(reply);
+
+        controls.append(statusLabel, replyLabel);
+
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'btn-clear member-feedback-admin-save';
+        save.dataset.memberFeedbackSave = '';
+        save.textContent = 'Сохранить изменения';
+
+        card.append(head, message, idLine, controls, save);
+        list.append(card);
+      });
+    }
+
+    async function loadMemberFeedbackAdmin() {
+      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
+      const list = document.getElementById('memberFeedbackAdminList');
+      const errorBox = document.getElementById('memberFeedbackAdminError');
+      const empty = document.getElementById('memberFeedbackAdminEmpty');
+      if (!list) return;
+
+      errorBox.style.display = 'none';
+      empty.style.display = 'none';
+      list.innerHTML = '<div class="admin-approval-message">Загрузка обращений...</div>';
+
+      try {
+        const { data, error } = await supabase
+          .from('member_feedback')
+          .select('id,user_id,nickname,role,type,subject,message,status,admin_reply,created_at,updated_at,processed_by_nick,processed_at')
+          .order('created_at', { ascending: false })
+          .limit(300);
+        if (error) throw error;
+
+        memberFeedbackAdminCache = data || [];
+        const newCount = memberFeedbackAdminCache.filter(row => row.status === 'new').length;
+        const reviewingCount = memberFeedbackAdminCache.filter(row => row.status === 'reviewing').length;
+        document.getElementById('memberFeedbackAdminNewCount').textContent = String(newCount);
+        document.getElementById('memberFeedbackAdminReviewingCount').textContent = String(reviewingCount);
+        document.getElementById('memberFeedbackAdminTotalCount').textContent = String(memberFeedbackAdminCache.length);
+
+        const badge = document.getElementById('memberFeedbackAdminBadge');
+        badge.textContent = newCount > 99 ? '99+' : String(newCount);
+        badge.style.display = newCount ? 'inline-flex' : 'none';
+        renderMemberFeedbackAdmin();
+      } catch (error) {
+        console.error('[La Muerte] Не удалось загрузить предложения и жалобы:', error);
+        list.innerHTML = '';
+        errorBox.textContent = 'Не удалось загрузить обращения. Выполните SQL-миграцию member-feedback.sql. ' + (error.message || '');
+        errorBox.style.display = 'block';
+      }
+    }
+
+    async function saveMemberFeedbackAdmin(card) {
+      if (!card || !['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
+      const id = card.dataset.memberFeedbackCard;
+      const status = card.querySelector('[data-member-feedback-status]')?.value;
+      const reply = card.querySelector('[data-member-feedback-reply]')?.value.trim() || '';
+      const button = card.querySelector('[data-member-feedback-save]');
+      if (!id || !Object.hasOwn(MEMBER_FEEDBACK_ADMIN_STATUS, status)) return;
+
+      button.disabled = true;
+      try {
+        const { data, error } = await supabase
+          .from('member_feedback')
+          .update({ status, admin_reply: reply || null })
+          .eq('id', id)
+          .select('id')
+          .maybeSingle();
+        if (error) throw error;
+        if (!data) throw new Error('Обращение не найдено или уже изменено.');
+        toast('Обращение обновлено. Участник увидит ответ в личном кабинете.', 'success');
+        await loadMemberFeedbackAdmin();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка обновления обращения:', error);
+        toast(error.message || 'Не удалось сохранить обращение.', 'error');
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById('refreshMemberFeedbackAdminBtn')?.addEventListener('click', loadMemberFeedbackAdmin);
+    document.getElementById('memberFeedbackAdminFilter')?.addEventListener('change', renderMemberFeedbackAdmin);
+    document.getElementById('memberFeedbackAdminList')?.addEventListener('click', event => {
+      const button = event.target.closest('[data-member-feedback-save]');
+      if (!button || button.disabled) return;
+      saveMemberFeedbackAdmin(button.closest('[data-member-feedback-card]'));
+    });
+
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
@@ -2205,6 +2430,7 @@ dialog.admin-request-details-dialog.is-fallback {
       loadContractHistory();
       loadAnnouncementRecipients();
       loadAnnouncementHistory();
+      loadMemberFeedbackAdmin();
       loadFamilyApplications();
       loadCarSubmissions();
       subscribeFamilyApplicationsRealtime();
