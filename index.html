@@ -1104,7 +1104,14 @@ html.lm-page-leaving body {
       e.preventDefault();
       const statusEl = document.getElementById('formStatus');
       const btn = document.getElementById('submitBtn');
-      const nameValue = joinNameInput.value.trim();
+      // Read the active tab directly as the source of truth, then sync the input.
+      // This prevents a stale JS state from putting a real name into game_name (or vice versa).
+      const selectedNameType = joinGameNameTab.classList.contains('active') ? 'game' : 'real';
+      joinNameType = selectedNameType;
+      joinNameValues[selectedNameType] = joinNameInput.value.trim();
+      const nameValue = joinNameValues[selectedNameType];
+      const realNameValue = selectedNameType === 'real' ? nameValue : null;
+      const gameNameValue = selectedNameType === 'game' ? nameValue : null;
       const characterAge = Number(document.getElementById('age').value);
       const timezone = document.getElementById('timezone').value.trim();
       const previousFamilies = document.getElementById('previousFamilies').value.trim();
@@ -1127,9 +1134,9 @@ html.lm-page-leaving body {
 
       try {
         const application = {
-          name_type: joinNameType,
-          real_name: joinNameType === 'real' ? nameValue : null,
-          game_name: joinNameType === 'game' ? nameValue : null,
+          name_type: selectedNameType,
+          real_name: realNameValue,
+          game_name: gameNameValue,
           character_age: characterAge,
           timezone,
           previous_families: previousFamilies,
@@ -1160,9 +1167,9 @@ html.lm-page-leaving body {
             method: 'POST',
             body: JSON.stringify({
               action: 'join',
-              realName: joinNameType === 'real' ? nameValue : 'Не указано (выбрано игровое имя)',
-              icName: joinNameType === 'game' ? nameValue : 'Не указано (выбрано реальное имя)',
-              nameType: joinNameType,
+              realName: realNameValue || '—',
+              icName: gameNameValue || '—',
+              nameType: selectedNameType,
               nameValue,
               age: String(characterAge),
               timezone,
