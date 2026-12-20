@@ -204,32 +204,48 @@
     .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
     @keyframes toastIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
 
-    /* CONFIRM */
-    .confirm-overlay { display: none; position: fixed; inset: 0; width: 100%; height: 100%; box-sizing: border-box; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 10000; justify-content: center; align-items: center; padding: 1rem; }
-    .confirm-overlay.active { display: flex; }
-    /* Подтверждение появляется рядом с кнопкой, вызвавшей действие. */
-    .confirm-overlay.anchored {
-      align-items: flex-start;
-      justify-content: flex-start;
-      padding: 0;
-      touch-action: pan-y;
-    }
-    .confirm-overlay.anchored {
-      pointer-events: auto;
-    }
-    .confirm-box.confirm-box-floating {
+    /* CONFIRM — fixed in the currently visible browser viewport */
+    .confirm-overlay {
+      display: none;
       position: fixed !important;
-      z-index: 10001 !important;
-      width: min(420px, calc(100vw - 24px)) !important;
-      max-width: 420px !important;
-      box-sizing: border-box !important;
-      margin: 0 !important;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      box-sizing: border-box;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
     }
-    .confirm-box { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.75rem; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; }
+    .confirm-overlay.active { display: flex; }
+    .confirm-box {
+      position: relative;
+      flex: 0 1 420px;
+      width: 100%;
+      max-width: 420px;
+      max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      box-sizing: border-box;
+      margin: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      animation: confirmIn 0.2s ease;
+    }
     @keyframes confirmIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     .confirm-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.6rem; }
-    .confirm-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5; }
-    .confirm-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
+    .confirm-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5; overflow-wrap: anywhere; }
+    .confirm-actions { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
     .confirm-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
     .confirm-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .confirm-btn.cancel:hover { border-color: var(--muted); }
@@ -237,6 +253,19 @@
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
     .confirm-btn.ok.safe { background: var(--green); }
     .confirm-btn.ok.safe:hover { background: #3d8b40; }
+
+    @media (max-width: 520px) {
+      .confirm-overlay { padding: 12px; }
+      .confirm-box {
+        flex-basis: 100%;
+        max-width: 100%;
+        padding: 1.25rem;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+      }
+      .confirm-actions { gap: 0.5rem; }
+      .confirm-btn { padding: 0.65rem 1rem; }
+    }
 
     .form-group { margin-bottom: 1.25rem; }
     .form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
@@ -1454,12 +1483,21 @@ dialog.admin-request-details-dialog.is-fallback {
     } = {}) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('confirmOverlay');
-        const originalBox = overlay?.querySelector('.confirm-box');
-        const box = originalBox;
         const titleEl = document.getElementById('confirmTitle');
         const textEl  = document.getElementById('confirmText');
         const okBtn   = document.getElementById('confirmOk');
         const cancelBtn = document.getElementById('confirmCancel');
+
+        if (!overlay || !titleEl || !textEl || !okBtn || !cancelBtn) {
+          resolve(false);
+          return;
+        }
+
+        // Move the overlay out of page sections/scroll containers. A fixed
+        // overlay attached to body is centered in the viewport currently shown.
+        if (overlay.parentElement !== document.body) {
+          document.body.appendChild(overlay);
+        }
 
         titleEl.textContent = title;
         textEl.textContent = text;
@@ -1467,109 +1505,50 @@ dialog.admin-request-details-dialog.is-fallback {
         cancelBtn.textContent = cancelText;
         okBtn.classList.toggle('safe', !!safe);
 
-        const hasAnchor = !!(anchor && typeof anchor.getBoundingClientRect === 'function');
-        const originalParent = box?.parentNode || null;
-        const originalNextSibling = box?.nextSibling || null;
+        // `anchor` is intentionally not used: confirmations now open in the
+        // center of the current visible screen, so no page scrolling is needed.
+        const previousHtmlOverflow = document.documentElement.style.overflow;
+        const previousBodyOverflow = document.body.style.overflow;
 
-        overlay.classList.toggle('anchored', hasAnchor);
+        const syncVisibleViewport = () => {
+          const vv = window.visualViewport;
+          if (vv) {
+            overlay.style.top = `${vv.offsetTop}px`;
+            overlay.style.left = `${vv.offsetLeft}px`;
+            overlay.style.width = `${vv.width}px`;
+            overlay.style.height = `${vv.height}px`;
+          } else {
+            overlay.style.top = '0px';
+            overlay.style.left = '0px';
+            overlay.style.width = '100vw';
+            overlay.style.height = '100vh';
+          }
+        };
 
-        // A separate floating dialog avoids the overlay's backdrop-filter/flex
-        // layout from changing the coordinate system of the anchored dialog.
-        if (hasAnchor && box) {
-          document.body.appendChild(box);
-          box.classList.add('confirm-box-floating');
-        }
-
+        syncVisibleViewport();
         overlay.classList.add('active');
 
-        let positionFrame = 0;
-        let resizeObserver = null;
-
-        const positionNearAnchor = () => {
-          if (!hasAnchor || !box || !anchor.isConnected) return;
-
-          const rect = anchor.getBoundingClientRect();
-          const boxRect = box.getBoundingClientRect();
-          const margin = 12;
-          const gap = 10;
-          const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
-          const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-          const maxLeft = Math.max(margin, viewportWidth - boxRect.width - margin);
-          const maxTop = Math.max(margin, viewportHeight - boxRect.height - margin);
-
-          // Align the dialog with the actual clicked control.
-          let left = rect.left + rect.width / 2 - boxRect.width / 2;
-          left = Math.max(margin, Math.min(left, maxLeft));
-
-          const roomBelow = viewportHeight - rect.bottom - margin;
-          const roomAbove = rect.top - margin;
-          let top = roomBelow >= boxRect.height + gap || roomBelow >= roomAbove
-            ? rect.bottom + gap
-            : rect.top - boxRect.height - gap;
-
-          // If the button is close to an edge, keep the dialog visible.
-          top = Math.max(margin, Math.min(top, maxTop));
-
-          box.style.left = `${left}px`;
-          box.style.top = `${top}px`;
-        };
-
-        const schedulePosition = () => {
-          if (!hasAnchor || positionFrame) return;
-          positionFrame = requestAnimationFrame(() => {
-            positionFrame = 0;
-            positionNearAnchor();
-          });
-        };
-
-        if (hasAnchor && box) {
-          schedulePosition();
-
-          // Capture scroll from the document and nested scrollable panels.
-          document.addEventListener('scroll', schedulePosition, { capture: true, passive: true });
-          window.addEventListener('scroll', schedulePosition, { passive: true });
-          window.addEventListener('resize', schedulePosition, { passive: true });
-
-          if (window.visualViewport) {
-            window.visualViewport.addEventListener('scroll', schedulePosition, { passive: true });
-            window.visualViewport.addEventListener('resize', schedulePosition, { passive: true });
-          }
-
-          if (typeof ResizeObserver !== 'undefined') {
-            resizeObserver = new ResizeObserver(schedulePosition);
-            resizeObserver.observe(anchor);
-            resizeObserver.observe(box);
-          }
-        }
-
-        const restoreBox = () => {
-          if (!box || !originalParent) return;
-          box.classList.remove('confirm-box-floating');
-          box.style.left = '';
-          box.style.top = '';
-          if (originalNextSibling && originalNextSibling.parentNode === originalParent) {
-            originalParent.insertBefore(box, originalNextSibling);
-          } else {
-            originalParent.appendChild(box);
-          }
-        };
+        // Prevent the page behind the dialog from moving while the decision is made.
+        document.documentElement.style.overflow = 'hidden';
+        document.body.style.overflow = 'hidden';
 
         const cleanup = () => {
-          overlay.classList.remove('active', 'anchored');
-          if (positionFrame) cancelAnimationFrame(positionFrame);
-          if (resizeObserver) resizeObserver.disconnect();
+          overlay.classList.remove('active');
+          overlay.style.top = '';
+          overlay.style.left = '';
+          overlay.style.width = '';
+          overlay.style.height = '';
 
-          if (hasAnchor) {
-            document.removeEventListener('scroll', schedulePosition, true);
-            window.removeEventListener('scroll', schedulePosition);
-            window.removeEventListener('resize', schedulePosition);
-            if (window.visualViewport) {
-              window.visualViewport.removeEventListener('scroll', schedulePosition);
-              window.visualViewport.removeEventListener('resize', schedulePosition);
-            }
+          document.documentElement.style.overflow = previousHtmlOverflow;
+          document.body.style.overflow = previousBodyOverflow;
+
+          window.removeEventListener('resize', syncVisibleViewport);
+          window.removeEventListener('scroll', syncVisibleViewport);
+          if (window.visualViewport) {
+            window.visualViewport.removeEventListener('resize', syncVisibleViewport);
+            window.visualViewport.removeEventListener('scroll', syncVisibleViewport);
           }
 
-          restoreBox();
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
           overlay.removeEventListener('click', onOverlay);
@@ -1583,6 +1562,13 @@ dialog.admin-request-details-dialog.is-fallback {
           if (e.key === 'Escape') onCancel();
           if (e.key === 'Enter') onOk();
         };
+
+        window.addEventListener('resize', syncVisibleViewport, { passive: true });
+        window.addEventListener('scroll', syncVisibleViewport, { passive: true });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', syncVisibleViewport, { passive: true });
+          window.visualViewport.addEventListener('scroll', syncVisibleViewport, { passive: true });
+        }
 
         okBtn.addEventListener('click', onOk);
         cancelBtn.addEventListener('click', onCancel);
