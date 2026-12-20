@@ -934,6 +934,7 @@ html.lm-page-leaving body {
 
     // === СЧЁТЧИКИ И КД КОНТРАКТОВ ===
     const contractCycleStateMap = new Map();
+    let metallurgyGroupCooldown = null;
 
     function contractCycleKey(category, name) {
       return `${String(category || '').trim().toLocaleLowerCase('ru-RU')}::${String(name || '').trim().toLocaleLowerCase('ru-RU')}`;
@@ -977,10 +978,29 @@ html.lm-page-leaving body {
         item.classList.add('lm-cycle-enabled');
         const count = Number(state.submitted_count || 0);
         const target = Math.max(1, Number(state.required_people || 5));
-        if (state.status === 'cooldown' && state.cooldown_ends_at) {
-          const remaining = Math.max(0, Math.ceil((Date.parse(state.cooldown_ends_at) - Date.now()) / 1000));
+        const isMetallurgy = String(category || '').trim().toLocaleLowerCase('ru-RU') === 'металлургия';
+        const sharedEnd = isMetallurgy && metallurgyGroupCooldown
+          ? Date.parse(metallurgyGroupCooldown.cooldown_ends_at)
+          : 0;
+        const sharedRemaining = sharedEnd > Date.now()
+          ? Math.ceil((sharedEnd - Date.now()) / 1000)
+          : 0;
+
+        if (sharedRemaining > 0) {
           statusNode.className = 'lm-contract-cycle-status is-cooldown';
-          statusNode.innerHTML = `<span>⏳ КД · до активации</span><strong>${formatPublicCycleTime(remaining)}</strong>`;
+          statusNode.innerHTML = `<span>⏳ Общий КД металлургии · ${count}/${target}</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`;
+        } else if (state.status === 'cooldown' && state.cooldown_ends_at) {
+          const end = Date.parse(state.cooldown_ends_at);
+          const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+          if (remaining > 0) {
+            statusNode.className = 'lm-contract-cycle-status is-cooldown';
+            statusNode.innerHTML = `<span>⏳ КД · до активации</span><strong>${formatPublicCycleTime(remaining)}</strong>`;
+          } else {
+            // Не ждём следующего фонового запуска worker: завершившийся КД
+            // визуально уже доступен, а SQL обработает цикл перед новой заявкой.
+            statusNode.className = 'lm-contract-cycle-status is-ready';
+            statusNode.innerHTML = `<span>✓ КД завершён · можно активировать</span><strong>Готово</strong>`;
+          }
         } else if (state.status === 'ready') {
           statusNode.className = 'lm-contract-cycle-status is-ready';
           statusNode.innerHTML = `<span>✓ Можно активировать · следующий цикл</span><strong>${count}/${target}</strong>`;
@@ -993,12 +1013,21 @@ html.lm-page-leaving body {
 
     async function loadPublicContractCycleStates() {
       try {
-        const { data, error } = await supabase
-          .from('contract_cycle_state')
-          .select('contract_key,category,contract_name,required_people,submitted_count,status,cooldown_ends_at,cycle_number');
+        const [{ data, error }, { data: groupData, error: groupError }] = await Promise.all([
+          supabase
+            .from('contract_cycle_state')
+            .select('contract_key,category,contract_name,required_people,submitted_count,status,cooldown_ends_at,cycle_number'),
+          supabase
+            .from('contract_cycle_group_cooldowns')
+            .select('group_key,trigger_contract_id,trigger_contract_name,cooldown_ends_at')
+            .eq('group_key', 'metallurgy')
+            .maybeSingle()
+        ]);
         if (error) throw error;
+        if (groupError) throw groupError;
         contractCycleStateMap.clear();
         (data || []).forEach(row => contractCycleStateMap.set(row.contract_key, row));
+        metallurgyGroupCooldown = groupData || null;
         renderPublicContractCycleStates();
       } catch (error) {
         console.warn('[La Muerte] Не удалось загрузить счётчики контрактов:', error.message || error);

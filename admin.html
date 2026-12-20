@@ -1039,69 +1039,6 @@ dialog.admin-request-details-dialog.is-fallback {
   @media(max-width:600px){.lm-cycle-admin-controls{grid-template-columns:1fr 1fr}.lm-cycle-admin-row{padding:10px}.lm-cycle-admin-main{align-items:flex-start}}
 </style>
 
-
-  <style id="lm-car-submissions-admin-styles">
-    .car-submissions-panel { margin:0 0 22px; }
-    .car-submissions-list { display:grid; gap:12px; margin-top:14px; }
-    .car-submission-card {
-      display:grid; grid-template-columns:minmax(170px,240px) minmax(0,1fr);
-      gap:16px; padding:14px; border:1px solid var(--border);
-      border-left:3px solid var(--accent); border-radius:11px;
-      background:var(--bg); min-width:0;
-    }
-    .car-submission-photo { width:100%; min-height:130px; max-height:190px; object-fit:cover; border-radius:8px; background:var(--panel); }
-    .car-submission-no-photo { min-height:130px; display:grid; place-items:center; border-radius:8px; background:var(--panel); color:var(--muted); }
-    .car-submission-content { min-width:0; display:grid; gap:10px; align-content:start; }
-    .car-submission-title { font-size:1.02rem; font-weight:850; overflow-wrap:anywhere; }
-    .car-submission-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
-    .car-submission-meta div { min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:rgba(128,128,128,.05); }
-    .car-submission-meta small { display:block; color:var(--muted); font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px; }
-    .car-submission-meta strong { display:block; font-size:.84rem; overflow-wrap:anywhere; }
-    .car-submission-rank-select {
-      display:block; width:100%; min-width:0; margin-top:5px; padding:9px 10px;
-      color:var(--text); background:var(--panel); border:1px solid var(--border);
-      border-radius:7px; font:inherit; font-size:.84rem;
-    }
-    .car-submission-rank-field { grid-column:1 / -1; }
-    .car-submission-actions { display:flex; flex-wrap:wrap; gap:8px; }
-    .car-submission-actions button { min-width:125px; }
-    .car-submission-actions .car-submission-reject { background:#7e2924; color:#fff; border:0; border-radius:7px; padding:10px 14px; font-weight:750; cursor:pointer; }
-    .car-submission-actions button:disabled { opacity:.55; cursor:wait; }
-    @media(max-width:650px) {
-      .car-submission-card { grid-template-columns:1fr; }
-      .car-submission-photo { max-height:220px; }
-      .car-submission-meta { grid-template-columns:1fr 1fr; }
-      .car-submission-actions { display:grid; grid-template-columns:1fr 1fr; }
-      .car-submission-actions button { min-width:0; }
-    }
-
-  <style id="lm-member-feedback-admin-styles">
-    .member-feedback-admin-list { display:grid; gap:12px; margin-top:14px; }
-    .member-feedback-admin-card {
-      display:grid; gap:12px; padding:15px; border:1px solid var(--border);
-      border-left:3px solid var(--gold); border-radius:11px; background:var(--bg);
-      min-width:0;
-    }
-    .member-feedback-admin-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-    .member-feedback-admin-title { font-weight:850; overflow-wrap:anywhere; }
-    .member-feedback-admin-meta { color:var(--muted); font-size:.78rem; }
-    .member-feedback-admin-message { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--text); }
-    .member-feedback-admin-controls { display:grid; grid-template-columns:minmax(180px,.7fr) minmax(0,1.3fr); gap:10px; align-items:end; }
-    .member-feedback-admin-controls label { display:grid; gap:5px; color:var(--muted); font-size:.78rem; font-weight:700; }
-    .member-feedback-admin-controls select,.member-feedback-admin-controls textarea {
-      width:100%; min-width:0; padding:9px 10px; border:1px solid var(--border);
-      border-radius:8px; color:var(--text); background:var(--panel); font:inherit;
-    }
-    .member-feedback-admin-controls textarea { min-height:70px; resize:vertical; }
-    .member-feedback-admin-save { justify-self:start; min-width:190px; }
-    @media(max-width:650px) {
-      .member-feedback-admin-controls { grid-template-columns:1fr; }
-      .member-feedback-admin-save { width:100%; }
-    }
-  </style>
-
-  </style>
-
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -1183,56 +1120,6 @@ dialog.admin-request-details-dialog.is-fallback {
           <div id="announcementHistoryContent">
             <div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div>
           </div>
-        </div>
-      </section>
-
-
-
-      <section class="admin-approval-panel admin-history-full-width" id="memberFeedbackAdminPanel">
-        <div class="admin-approval-heading">
-          <div>
-            <div class="admin-approval-title">💬 Предложения и жалобы <span id="memberFeedbackAdminBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Обращения участников семьи. Ответ и изменение статуса будут видны автору в личном кабинете.</p>
-          </div>
-          <button type="button" class="btn-clear" id="refreshMemberFeedbackAdminBtn">↻ Обновить</button>
-        </div>
-        <div class="admin-approval-stats">
-          <div><span>🆕 Новые</span><strong id="memberFeedbackAdminNewCount">—</strong></div>
-          <div><span>🔎 На рассмотрении</span><strong id="memberFeedbackAdminReviewingCount">—</strong></div>
-          <div><span>📋 Всего</span><strong id="memberFeedbackAdminTotalCount">—</strong></div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;margin:12px 0;">
-          <select id="memberFeedbackAdminFilter" aria-label="Фильтр обращений" style="max-width:260px;width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);">
-            <option value="all">Все обращения</option>
-            <option value="new">Новые</option>
-            <option value="reviewing">На рассмотрении</option>
-            <option value="accepted">Принятые</option>
-            <option value="rejected">Отклонённые</option>
-            <option value="completed">Выполненные</option>
-          </select>
-        </div>
-        <div id="memberFeedbackAdminError" class="admin-approval-error" style="display:none;" role="alert"></div>
-        <div id="memberFeedbackAdminEmpty" class="admin-approval-message" style="display:none;">Обращений пока нет.</div>
-        <div id="memberFeedbackAdminList" class="member-feedback-admin-list" aria-live="polite">
-          <div class="admin-approval-message">Загрузка обращений...</div>
-        </div>
-      </section>
-
-      <section class="admin-approval-panel car-submissions-panel" id="carSubmissionsPanel">
-        <div class="admin-approval-heading">
-          <div>
-            <div class="admin-approval-title">🚘 Заявки на добавление транспорта <span id="carSubmissionsBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Участники семьи предлагают машины. После одобрения транспорт автоматически добавляется в общий гараж.</p>
-          </div>
-          <button type="button" class="btn-clear" id="refreshCarSubmissionsBtn">↻ Обновить</button>
-        </div>
-        <div class="admin-approval-stats">
-          <div><span>⏳ Ожидают решения</span><strong id="carSubmissionsPendingCount">—</strong></div>
-        </div>
-        <div id="carSubmissionsError" class="admin-approval-error" style="display:none;" role="alert"></div>
-        <div id="carSubmissionsEmpty" class="admin-approval-message" style="display:none;">Новых заявок на транспорт нет.</div>
-        <div id="carSubmissionsList" class="car-submissions-list" aria-live="polite">
-          <div class="admin-approval-message">Загрузка заявок на транспорт...</div>
         </div>
       </section>
 
@@ -2001,398 +1888,6 @@ dialog.admin-request-details-dialog.is-fallback {
         });
     }
 
-    let carSubmissionsCache = [];
-
-    function carSubmissionRankOptions() {
-      return [
-        '<option value="">Выберите ранг...</option>',
-        '<option value="1">1 ранг — Новичок</option>',
-        '<option value="2">2 ранг — Стажер</option>',
-        '<option value="3">3 ранг — Кровь семьи</option>',
-        '<option value="4">4 ранг — Доверенный</option>',
-        '<option value="5">5 ранг — Заместитель главы</option>',
-        '<option value="6">6 ранг — Глава семьи</option>'
-      ].join('');
-    }
-
-    function renderCarSubmissions() {
-      const list = document.getElementById('carSubmissionsList');
-      const empty = document.getElementById('carSubmissionsEmpty');
-      const badge = document.getElementById('carSubmissionsBadge');
-      const count = document.getElementById('carSubmissionsPendingCount');
-      if (!list || !empty || !count) return;
-
-      const rows = carSubmissionsCache;
-      count.textContent = String(rows.length);
-      if (badge) {
-        badge.textContent = String(rows.length);
-        badge.style.display = rows.length ? 'inline-flex' : 'none';
-      }
-      empty.style.display = rows.length ? 'none' : 'block';
-
-      if (!rows.length) {
-        list.innerHTML = '';
-        return;
-      }
-
-      list.innerHTML = rows.map(item => {
-        const id = escapeApprovalHtml(item.id);
-        const date = item.created_at
-          ? new Date(item.created_at).toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
-          : '—';
-        const image = item.preview_url
-          ? `<a href="${escapeApprovalHtml(item.preview_url)}" target="_blank" rel="noopener noreferrer"><img class="car-submission-photo" src="${escapeApprovalHtml(item.preview_url)}" alt="Фото ${escapeApprovalHtml(item.name)}"></a>`
-          : `<div class="car-submission-no-photo">Фото недоступно</div>`;
-        const speed = item.max_speed ? `${escapeApprovalHtml(item.max_speed)} км/ч` : 'Не указана';
-        return `
-          <article class="car-submission-card" data-car-submission-card="${id}">
-            <div>${image}</div>
-            <div class="car-submission-content">
-              <div>
-                <div class="car-submission-title">${escapeApprovalHtml(item.name)}</div>
-                <div class="family-application-meta">Отправил: ${escapeApprovalHtml(item.submitter_nick || 'Участник')} · ${escapeApprovalHtml(date)}</div>
-              </div>
-              <div class="car-submission-meta">
-                <div><small>Топливо</small><strong>${escapeApprovalHtml(item.fuel)}</strong></div>
-                <div class="car-submission-rank-field">
-                  <small>Доступно с ранга — выбор администрации</small>
-                  <select class="car-submission-rank-select" data-car-submission-rank="${id}" aria-label="Выбрать ранг для ${escapeApprovalHtml(item.name)}">
-                    ${carSubmissionRankOptions()}
-                  </select>
-                </div>
-                <div><small>Максимальная скорость</small><strong>${speed}</strong></div>
-                <div><small>Дрифт-чип</small><strong>${item.drift_chip ? 'Есть' : 'Не имеется'}</strong></div>
-              </div>
-              <div class="car-submission-actions">
-                <button type="button" class="btn-upload" data-car-submission-action="approve" data-id="${id}">✓ Одобрить</button>
-                <button type="button" class="car-submission-reject" data-car-submission-action="reject" data-id="${id}">✕ Отклонить</button>
-              </div>
-            </div>
-          </article>`;
-      }).join('');
-    }
-
-    async function loadCarSubmissions() {
-      const list = document.getElementById('carSubmissionsList');
-      const errorBox = document.getElementById('carSubmissionsError');
-      if (!list || !errorBox) return;
-
-      errorBox.style.display = 'none';
-      list.innerHTML = '<div class="admin-approval-message">Загрузка заявок на транспорт...</div>';
-
-      try {
-        const { data, error } = await supabase
-          .from('car_submissions')
-          .select('id,created_at,user_id,submitter_nick,name,fuel,max_speed,drift_chip,image_path')
-          .order('created_at', { ascending: false })
-          .limit(200);
-        if (error) throw error;
-
-        const rows = Array.isArray(data) ? data : [];
-        carSubmissionsCache = await Promise.all(rows.map(async item => {
-          try {
-            const { data: signed, error: signedError } = await supabase.storage
-              .from('car-submissions')
-              .createSignedUrl(item.image_path, 3600);
-            if (signedError) throw signedError;
-            return {...item, preview_url: signed?.signedUrl || ''};
-          } catch (imageError) {
-            console.warn('[La Muerte] Не удалось получить фото заявки на транспорт:', imageError);
-            return {...item, preview_url: ''};
-          }
-        }));
-
-        renderCarSubmissions();
-      } catch (error) {
-        console.error('[La Muerte] Ошибка загрузки заявок на транспорт:', error);
-        carSubmissionsCache = [];
-        renderCarSubmissions();
-        errorBox.textContent = 'Не удалось загрузить заявки: ' + (error.message || String(error));
-        errorBox.style.display = 'block';
-      }
-    }
-
-    async function reviewCarSubmission(id, action) {
-      const item = carSubmissionsCache.find(row => String(row.id) === String(id));
-      if (!item) return;
-      if (action === 'reject' && !window.confirm(`Отклонить заявку на «${item.name}»? Заявка и загруженное фото будут удалены.`)) return;
-
-      const card = document.querySelector(`[data-car-submission-card="${CSS.escape(String(id))}"]`);
-      let selectedRank = null;
-      if (action === 'approve') {
-        const rankSelect = card?.querySelector('[data-car-submission-rank]');
-        selectedRank = Number(rankSelect?.value);
-        if (!rankSelect?.value || !Number.isInteger(selectedRank) || selectedRank < 1 || selectedRank > 6) {
-          toast('Перед одобрением выберите ранг, с которого будет доступен автомобиль', 'error');
-          rankSelect?.focus();
-          return;
-        }
-      }
-
-      const buttons = card ? Array.from(card.querySelectorAll('button')) : [];
-      buttons.forEach(button => button.disabled = true);
-
-      let newPublicPath = null;
-      try {
-        if (action === 'approve') {
-          const { data: imageBlob, error: downloadError } = await supabase.storage
-            .from('car-submissions')
-            .download(item.image_path);
-          if (downloadError) throw downloadError;
-          if (!imageBlob) throw new Error('Не удалось скачать фотографию заявки');
-
-          const ext = (String(item.image_path).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-          const unique = window.crypto && typeof window.crypto.randomUUID === 'function'
-            ? window.crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-          newPublicPath = `approved/${unique}.${ext}`;
-
-          const { error: uploadError } = await supabase.storage
-            .from('cars')
-            .upload(newPublicPath, imageBlob, {
-              cacheControl: '3600',
-              upsert: false,
-              contentType: imageBlob.type || 'image/jpeg'
-            });
-          if (uploadError) throw uploadError;
-
-          const { data: publicData } = supabase.storage.from('cars').getPublicUrl(newPublicPath);
-          const { error: approveError } = await supabase.rpc('approve_car_submission', {
-            p_submission_id: item.id,
-            p_image_url: publicData.publicUrl,
-            p_min_rank: selectedRank
-          });
-          if (approveError) throw approveError;
-
-          const { error: cleanupError } = await supabase.storage
-            .from('car-submissions')
-            .remove([item.image_path]);
-          if (cleanupError) console.warn('[La Muerte] Заявка одобрена, но временное фото не удалено:', cleanupError);
-
-          toast('Транспорт одобрен и добавлен в общий гараж', 'success');
-        } else if (action === 'reject') {
-          const { data: result, error: rejectError } = await supabase.rpc('reject_car_submission', {
-            p_submission_id: item.id
-          });
-          if (rejectError) throw rejectError;
-
-          const imagePath = result?.image_path || item.image_path;
-          const { error: cleanupError } = await supabase.storage
-            .from('car-submissions')
-            .remove([imagePath]);
-          if (cleanupError) {
-            console.warn('[La Muerte] Заявка отклонена, но временное фото не удалено:', cleanupError);
-            toast('Заявка отклонена, но фото не удалось удалить автоматически', 'error');
-          } else {
-            toast('Заявка отклонена и удалена', 'success');
-          }
-        }
-
-        await loadCarSubmissions();
-      } catch (error) {
-        console.error('[La Muerte] Ошибка обработки заявки на транспорт:', error);
-        if (newPublicPath) {
-          // Если ответ RPC потерялся по сети, проверяем, осталась ли заявка.
-          // Если её уже нет, вероятно, машина была добавлена успешно — фото не удаляем.
-          let stillPending = true;
-          try {
-            const { data: pendingRow, error: checkError } = await supabase
-              .from('car_submissions')
-              .select('id')
-              .eq('id', id)
-              .maybeSingle();
-            if (!checkError) stillPending = !!pendingRow;
-          } catch (_) {}
-          if (stillPending) {
-            const { error: cleanupError } = await supabase.storage.from('cars').remove([newPublicPath]);
-            if (cleanupError) console.warn('[La Muerte] Не удалось удалить временный публичный файл после неудачного одобрения:', cleanupError);
-          } else {
-            console.warn('[La Muerte] Заявка уже исчезла после ответа с ошибкой; оставляем фото, чтобы не сломать одобренную машину.');
-          }
-        }
-        toast('Не удалось обработать заявку: ' + (error.message || String(error)), 'error');
-        buttons.forEach(button => button.disabled = false);
-      }
-    }
-
-    window.loadCarSubmissions = loadCarSubmissions;
-    window.reviewCarSubmission = reviewCarSubmission;
-
-    document.getElementById('refreshCarSubmissionsBtn')?.addEventListener('click', loadCarSubmissions);
-    document.getElementById('carSubmissionsList')?.addEventListener('click', event => {
-      const button = event.target.closest('button[data-car-submission-action]');
-      if (!button || button.disabled) return;
-      reviewCarSubmission(button.dataset.id, button.dataset.carSubmissionAction);
-    });
-
-
-    const MEMBER_FEEDBACK_ADMIN_STATUS = {
-      new: 'Новое',
-      reviewing: 'На рассмотрении',
-      accepted: 'Принято',
-      rejected: 'Отклонено',
-      completed: 'Выполнено'
-    };
-    let memberFeedbackAdminCache = [];
-
-    function renderMemberFeedbackAdmin() {
-      const list = document.getElementById('memberFeedbackAdminList');
-      const empty = document.getElementById('memberFeedbackAdminEmpty');
-      const filter = document.getElementById('memberFeedbackAdminFilter')?.value || 'all';
-      if (!list || !empty) return;
-
-      const rows = memberFeedbackAdminCache.filter(row => filter === 'all' || row.status === filter);
-      list.innerHTML = '';
-      if (!rows.length) {
-        empty.style.display = 'block';
-        empty.textContent = filter === 'all' ? 'Обращений пока нет.' : 'Обращений с таким статусом нет.';
-        return;
-      }
-      empty.style.display = 'none';
-
-      rows.forEach(row => {
-        const typeLabel = row.type === 'complaint' ? '⚠️ Жалоба / проблема' : '💡 Предложение';
-        const date = row.created_at ? new Date(row.created_at).toLocaleString('ru-RU') : '—';
-        const card = document.createElement('article');
-        card.className = 'member-feedback-admin-card';
-        card.dataset.memberFeedbackCard = row.id;
-
-        const head = document.createElement('div');
-        head.className = 'member-feedback-admin-head';
-
-        const titleWrap = document.createElement('div');
-        const title = document.createElement('div');
-        title.className = 'member-feedback-admin-title';
-        title.textContent = row.subject || 'Без темы';
-        const meta = document.createElement('div');
-        meta.className = 'member-feedback-admin-meta';
-        meta.textContent = `${typeLabel} · ${row.nickname || 'Участник'} · ${row.role || '—'} · ${date}`;
-        titleWrap.append(title, meta);
-
-        const statusText = document.createElement('strong');
-        statusText.className = 'member-feedback-admin-meta';
-        statusText.textContent = MEMBER_FEEDBACK_ADMIN_STATUS[row.status] || row.status || 'Новое';
-        head.append(titleWrap, statusText);
-
-        const message = document.createElement('p');
-        message.className = 'member-feedback-admin-message';
-        message.textContent = row.message || '';
-
-        const idLine = document.createElement('div');
-        idLine.className = 'member-feedback-admin-meta';
-        idLine.textContent = `ID обращения: ${row.id} · ID участника: ${row.user_id}`;
-
-        const controls = document.createElement('div');
-        controls.className = 'member-feedback-admin-controls';
-
-        const statusLabel = document.createElement('label');
-        statusLabel.textContent = 'Статус обращения';
-        const statusSelect = document.createElement('select');
-        statusSelect.dataset.memberFeedbackStatus = '';
-        Object.entries(MEMBER_FEEDBACK_ADMIN_STATUS).forEach(([value, label]) => {
-          const option = document.createElement('option');
-          option.value = value;
-          option.textContent = label;
-          statusSelect.append(option);
-        });
-        statusSelect.value = row.status || 'new';
-        statusLabel.append(statusSelect);
-
-        const replyLabel = document.createElement('label');
-        replyLabel.textContent = 'Ответ администрации (необязательно)';
-        const reply = document.createElement('textarea');
-        reply.maxLength = 3000;
-        reply.value = row.admin_reply || '';
-        reply.placeholder = 'Напишите ответ участнику...';
-        reply.dataset.memberFeedbackReply = '';
-        replyLabel.append(reply);
-
-        controls.append(statusLabel, replyLabel);
-
-        const save = document.createElement('button');
-        save.type = 'button';
-        save.className = 'btn-clear member-feedback-admin-save';
-        save.dataset.memberFeedbackSave = '';
-        save.textContent = 'Сохранить изменения';
-
-        card.append(head, message, idLine, controls, save);
-        list.append(card);
-      });
-    }
-
-    async function loadMemberFeedbackAdmin() {
-      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
-      const list = document.getElementById('memberFeedbackAdminList');
-      const errorBox = document.getElementById('memberFeedbackAdminError');
-      const empty = document.getElementById('memberFeedbackAdminEmpty');
-      if (!list) return;
-
-      errorBox.style.display = 'none';
-      empty.style.display = 'none';
-      list.innerHTML = '<div class="admin-approval-message">Загрузка обращений...</div>';
-
-      try {
-        const { data, error } = await supabase
-          .from('member_feedback')
-          .select('id,user_id,nickname,role,type,subject,message,status,admin_reply,created_at,updated_at,processed_by_nick,processed_at')
-          .order('created_at', { ascending: false })
-          .limit(300);
-        if (error) throw error;
-
-        memberFeedbackAdminCache = data || [];
-        const newCount = memberFeedbackAdminCache.filter(row => row.status === 'new').length;
-        const reviewingCount = memberFeedbackAdminCache.filter(row => row.status === 'reviewing').length;
-        document.getElementById('memberFeedbackAdminNewCount').textContent = String(newCount);
-        document.getElementById('memberFeedbackAdminReviewingCount').textContent = String(reviewingCount);
-        document.getElementById('memberFeedbackAdminTotalCount').textContent = String(memberFeedbackAdminCache.length);
-
-        const badge = document.getElementById('memberFeedbackAdminBadge');
-        badge.textContent = newCount > 99 ? '99+' : String(newCount);
-        badge.style.display = newCount ? 'inline-flex' : 'none';
-        renderMemberFeedbackAdmin();
-      } catch (error) {
-        console.error('[La Muerte] Не удалось загрузить предложения и жалобы:', error);
-        list.innerHTML = '';
-        errorBox.textContent = 'Не удалось загрузить обращения. Выполните SQL-миграцию member-feedback.sql. ' + (error.message || '');
-        errorBox.style.display = 'block';
-      }
-    }
-
-    async function saveMemberFeedbackAdmin(card) {
-      if (!card || !['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
-      const id = card.dataset.memberFeedbackCard;
-      const status = card.querySelector('[data-member-feedback-status]')?.value;
-      const reply = card.querySelector('[data-member-feedback-reply]')?.value.trim() || '';
-      const button = card.querySelector('[data-member-feedback-save]');
-      if (!id || !Object.hasOwn(MEMBER_FEEDBACK_ADMIN_STATUS, status)) return;
-
-      button.disabled = true;
-      try {
-        const { data, error } = await supabase
-          .from('member_feedback')
-          .update({ status, admin_reply: reply || null })
-          .eq('id', id)
-          .select('id')
-          .maybeSingle();
-        if (error) throw error;
-        if (!data) throw new Error('Обращение не найдено или уже изменено.');
-        toast('Обращение обновлено. Участник увидит ответ в личном кабинете.', 'success');
-        await loadMemberFeedbackAdmin();
-      } catch (error) {
-        console.error('[La Muerte] Ошибка обновления обращения:', error);
-        toast(error.message || 'Не удалось сохранить обращение.', 'error');
-        button.disabled = false;
-      }
-    }
-
-    document.getElementById('refreshMemberFeedbackAdminBtn')?.addEventListener('click', loadMemberFeedbackAdmin);
-    document.getElementById('memberFeedbackAdminFilter')?.addEventListener('change', renderMemberFeedbackAdmin);
-    document.getElementById('memberFeedbackAdminList')?.addEventListener('click', event => {
-      const button = event.target.closest('[data-member-feedback-save]');
-      if (!button || button.disabled) return;
-      saveMemberFeedbackAdmin(button.closest('[data-member-feedback-card]'));
-    });
-
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
@@ -2430,9 +1925,7 @@ dialog.admin-request-details-dialog.is-fallback {
       loadContractHistory();
       loadAnnouncementRecipients();
       loadAnnouncementHistory();
-      loadMemberFeedbackAdmin();
       loadFamilyApplications();
-      loadCarSubmissions();
       subscribeFamilyApplicationsRealtime();
     }
 
@@ -2740,11 +2233,24 @@ dialog.admin-request-details-dialog.is-fallback {
       message.textContent = groups.children.length ? 'Обновление счётчиков...' : 'Загрузка счётчиков...';
 
       try {
-        const { data, error } = await supabase
-          .from('contract_cycle_state')
-          .select('id,contract_key,category,contract_name,sort_order,required_people,submitted_count,cycle_number,status,cooldown_duration_seconds,cooldown_ends_at,ready_since')
-          .order('sort_order', { ascending: true });
+        const [{ data, error }, { data: groupData, error: groupError }] = await Promise.all([
+          supabase
+            .from('contract_cycle_state')
+            .select('id,contract_key,category,contract_name,sort_order,required_people,submitted_count,cycle_number,status,cooldown_duration_seconds,cooldown_ends_at,ready_since')
+            .order('sort_order', { ascending: true }),
+          supabase
+            .from('contract_cycle_group_cooldowns')
+            .select('group_key,trigger_contract_id,trigger_contract_name,cooldown_ends_at')
+            .eq('group_key', 'metallurgy')
+            .maybeSingle()
+        ]);
         if (error) throw error;
+        if (groupError) throw groupError;
+
+        const activeMetallurgyGroupCooldown = groupData &&
+          Date.parse(groupData.cooldown_ends_at) > Date.now()
+          ? groupData
+          : null;
 
         const rows = data || [];
         if (!rows.length) {
@@ -2764,13 +2270,26 @@ dialog.admin-request-details-dialog.is-fallback {
           const cards = items.map(row => {
             const count = Number(row.submitted_count || 0);
             const target = Math.max(1, Number(row.required_people || 5));
-            const percent = Math.max(0, Math.min(100, (count / target) * 100));
-            const isCooldown = row.status === 'cooldown' && row.cooldown_ends_at;
-            const stateClass = isCooldown ? 'is-cooldown' : (row.status === 'ready' ? 'is-ready' : 'is-collecting');
-            const stateText = isCooldown ? 'КД активен' : (row.status === 'ready' ? 'Можно активировать' : 'Сбор сдач');
+            const isMetallurgy = String(row.category || '').trim().toLocaleLowerCase('ru-RU') === 'металлургия';
+            const isGroupLocked = isMetallurgy && !!activeMetallurgyGroupCooldown;
+            const isGroupTrigger = isGroupLocked &&
+              String(row.id) === String(activeMetallurgyGroupCooldown.trigger_contract_id);
+            const ownCooldownEnd = row.cooldown_ends_at ? Date.parse(row.cooldown_ends_at) : 0;
+            const ownCooldownActive = row.status === 'cooldown' && ownCooldownEnd > Date.now();
+            const ownCooldownExpired = row.status === 'cooldown' && ownCooldownEnd > 0 && ownCooldownEnd <= Date.now();
+            const displayCount = !isGroupLocked && ownCooldownExpired ? 0 : count;
+            const percent = Math.max(0, Math.min(100, (displayCount / target) * 100));
+            const isCooldown = isGroupLocked || ownCooldownActive;
+            const effectiveEnd = isGroupLocked
+              ? activeMetallurgyGroupCooldown.cooldown_ends_at
+              : row.cooldown_ends_at;
+            const stateClass = isCooldown ? 'is-cooldown' : (row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? 'is-ready' : 'is-collecting');
+            const stateText = isGroupLocked
+              ? (isGroupTrigger ? 'Общий КД запущен этим контрактом' : 'Общий КД металлургии')
+              : (ownCooldownActive ? 'КД активен' : (row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? 'Можно активировать' : 'Сбор сдач'));
             const timer = isCooldown
-              ? `<span class="lm-cycle-countdown" data-ends-at="${escapeApprovalHtml(row.cooldown_ends_at)}">${formatContractDuration(Math.max(0, Math.ceil((Date.parse(row.cooldown_ends_at)-Date.now())/1000)))}</span>`
-              : `<span class="lm-cycle-countdown">${row.status === 'ready' ? `Следующий цикл ${count}/${target}` : `Ожидает ${target} ${target === 1 ? 'человека' : 'человек'}`}</span>`;
+              ? `<span class="lm-cycle-countdown" data-ends-at="${escapeApprovalHtml(effectiveEnd)}">${formatContractDuration(Math.max(0, Math.ceil((Date.parse(effectiveEnd)-Date.now())/1000)))}</span>`
+              : `<span class="lm-cycle-countdown">${row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? `Следующий цикл ${row.status === 'cooldown' ? 0 : count}/${target}` : `Ожидает ${target} ${target === 1 ? 'человека' : 'человек'}`}</span>`;
 
             return `
               <article class="lm-cycle-admin-row" data-cycle-id="${escapeApprovalHtml(row.id)}">
@@ -2778,7 +2297,7 @@ dialog.admin-request-details-dialog.is-fallback {
                   <div class="lm-cycle-admin-name">${escapeApprovalHtml(row.contract_name)}<span class="lm-cycle-admin-category">${escapeApprovalHtml(category)} · цикл ${Number(row.cycle_number || 1)}</span></div>
                   <div class="lm-cycle-admin-counter">
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="decrement" aria-label="Уменьшить счётчик" ${count <= 0 || isCooldown ? 'disabled' : ''}>−</button>
-                    <strong>${count}/${target}</strong>
+                    <strong>${displayCount}/${target}</strong>
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="increment" aria-label="Увеличить счётчик" ${isCooldown ? 'disabled' : ''}>+</button>
                   </div>
                 </div>
@@ -2796,9 +2315,9 @@ dialog.admin-request-details-dialog.is-fallback {
                   <div class="lm-cycle-admin-control">
                     <label>Осталось до активации · ЧЧ:ММ</label>
                     <input type="text" inputmode="numeric" maxlength="7" data-cycle-remaining placeholder="Например, 01:45" aria-label="Оставшееся время для ${escapeApprovalHtml(row.contract_name)}">
-                    <button type="button" data-cycle-action="start-timer">Запустить / изменить</button>
+                    <button type="button" data-cycle-action="start-timer" ${(isGroupLocked && !isGroupTrigger) ? 'disabled title="Общий КД запущен другим контрактом"' : ''}>Запустить / изменить</button>
                   </div>
-                  <button type="button" class="lm-cycle-reset" data-cycle-action="reset">Сбросить КД и счётчик</button>
+                  <button type="button" class="lm-cycle-reset" data-cycle-action="reset" ${(isGroupLocked && !isGroupTrigger) ? 'disabled title="Общий КД можно сбросить только у контракта, который запустил таймер"' : ''}>${isGroupLocked && isGroupTrigger ? 'Сбросить общий КД и счётчик' : 'Сбросить КД и счётчик'}</button>
                 </div>
               </article>`;
           }).join('');
