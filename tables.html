@@ -3559,21 +3559,70 @@ html.lm-page-leaving body {
       }
     };
     window.openAdjustModal = function() {
-      document.getElementById('adjustCooldownOption').style.display = currentTimer?.timerType === 'workshop' ? 'none' : '';
+      const option = document.getElementById('adjustCooldownOption');
+      if (option) option.style.display = currentTimer?.timerType === 'workshop' ? 'none' : '';
+
+      // Каждый раз начинаем с выключенного переключателя, чтобы случайно
+      // не перезапустить часовой кулдаун при следующей корректировке.
+      const cooldownToggle = document.getElementById('adjustCooldown');
+      if (cooldownToggle) cooldownToggle.checked = false;
+
       document.getElementById('adjustModal').classList.add('active');
     };
-    window.closeAdjustModal = function() { document.getElementById('adjustModal').classList.remove('active'); };
-    window.saveAdjustedTime = function() {
+    window.closeAdjustModal = function() {
+      const cooldownToggle = document.getElementById('adjustCooldown');
+      if (cooldownToggle) cooldownToggle.checked = false;
+      document.getElementById('adjustModal').classList.remove('active');
+    };
+    window.saveAdjustedTime = async function() {
       if (!currentTimer) return;
-      const h = parseInt(document.getElementById('adjustHours').value) || 0;
-      const m = parseInt(document.getElementById('adjustMinutes').value) || 0;
+
+      const h = Math.max(0, parseInt(document.getElementById('adjustHours').value) || 0);
+      const m = Math.max(0, parseInt(document.getElementById('adjustMinutes').value) || 0);
       const newDuration = (h * 3600 + m * 60) * 1000;
-      if (newDuration <= 0) { alert('Введите время'); return; }
-      currentTimer.endTime = Date.now() + newDuration;
-      currentTimer.duration = newDuration;
-      persistActiveTimer();
-      pushTimerToCloud(currentTimer);
-      updateTimerDisplay();
+
+      // Переключатель доступен только для готовки, не для мастерской.
+      const startCooldownNow =
+        timerTypeOf(currentTimer) === 'cooking' &&
+        document.getElementById('adjustCooldown')?.checked === true;
+
+      // 00:00 допустимо, если пользователь только запускает перезарядку.
+      // В этом случае оставшееся время приготовления не изменяем.
+      if (newDuration <= 0 && !startCooldownNow) {
+        alert('Введите оставшееся время до приготовления.');
+        return;
+      }
+
+      if (newDuration > 0) {
+        currentTimer.endTime = Date.now() + newDuration;
+        currentTimer.duration = newDuration;
+        persistActiveTimer();
+        updateTimerDisplay();
+
+        try {
+          await pushTimerToCloud(currentTimer);
+        } catch (error) {
+          console.error('[TIMER] Не удалось сохранить скорректированное время:', error);
+        }
+      }
+
+      if (startCooldownNow) {
+        // Полный час отсчитывается именно от нажатия «Сохранить»,
+        // а не от старого значения кулдауна.
+        speedupCooldownUntil = Date.now() + 60 * 60 * 1000;
+        localStorage.setItem(COOLDOWN_STORAGE_KEY, String(speedupCooldownUntil));
+        updateSpeedupCooldownUI();
+
+        // Обновляем общий кулдаун Supabase и переносим напоминания
+        // на новые отметки: за 5 минут и в момент готовности ускорения.
+        await pushSpeedupCooldownToCloud();
+        await scheduleSpeedupPushReminder(speedupCooldownUntil);
+
+        console.info('[SPEEDUP] Часовой кулдаун запущен из корректировки:', {
+          cooldown_until: new Date(speedupCooldownUntil).toISOString()
+        });
+      }
+
       closeAdjustModal();
     };
 
