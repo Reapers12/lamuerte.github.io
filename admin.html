@@ -841,9 +841,11 @@ dialog.admin-request-details-dialog.is-fallback {
 
 
   <style id="lm-security-center-styles">
+    /* Высоту overlay и внутренней панели задаёт JS в px:
+       Android WebView на некоторых устройствах возвращает 0 для vh/dvh. */
     #securityCenterModal.modal-overlay {
       display:none; position:fixed !important; inset:0 !important;
-      width:100vw; height:100vh; height:100dvh; box-sizing:border-box;
+      width:100vw; height:auto; max-height:none; box-sizing:border-box;
       padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
       background:rgba(0,0,0,.84); align-items:center; justify-content:center;
       overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch;
@@ -853,7 +855,7 @@ dialog.admin-request-details-dialog.is-fallback {
     #securityCenterModal[hidden] { display:none !important; }
     #securityCenterModal .logs-dialog {
       position:relative; width:min(100%,980px); max-width:980px;
-      max-height:calc(100dvh - 32px); margin:auto; padding:26px 22px 22px;
+      max-height:none; margin:auto; padding:26px 22px 22px;
       overflow:auto; box-sizing:border-box; background:var(--panel);
       border:1px solid var(--border); border-radius:16px;
       box-shadow:0 24px 80px rgba(0,0,0,.65);
@@ -865,7 +867,7 @@ dialog.admin-request-details-dialog.is-fallback {
     #securityCenterModal .payouts-table { width:100%; min-width:720px; }
     @media(max-width:600px) {
       #securityCenterModal.modal-overlay { align-items:flex-start; padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom)); }
-      #securityCenterModal .logs-dialog { width:100%; max-width:none; padding:22px 12px 16px; max-height:calc(100dvh - 20px); }
+      #securityCenterModal .logs-dialog { width:100%; max-width:none; padding:22px 12px 16px; }
     }
     /* Мобильный доступ к Центру безопасности: кнопка видна только после проверки роли Администратора. */
     @media (max-width: 700px) {
@@ -885,8 +887,8 @@ dialog.admin-request-details-dialog.is-fallback {
       }
       body.lm-security-admin #securityCenterModal.modal-overlay {
         position: fixed !important; inset: 0 !important;
-        width: 100vw !important; height: 100vh !important; height: 100dvh !important;
-        max-height: 100dvh !important; box-sizing: border-box !important;
+        width: 100vw !important; height: auto !important; max-height: none !important;
+        box-sizing: border-box !important;
         display: none; align-items: center !important; justify-content: center !important;
         overflow-x: hidden !important; overflow-y: auto !important;
         -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
@@ -897,7 +899,7 @@ dialog.admin-request-details-dialog.is-fallback {
       }
       body.lm-security-admin #securityCenterModal .logs-dialog {
         width: 100% !important; max-width: 560px !important;
-        max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+        max-height: none !important;
         margin: auto !important; padding: 20px 12px 16px !important;
         box-sizing: border-box !important; overflow-x: hidden !important;
         overflow-y: auto !important; -webkit-overflow-scrolling: touch;
@@ -2484,6 +2486,57 @@ dialog.admin-request-details-dialog.is-fallback {
       }
     };
 
+    // Android WebView на части устройств некорректно вычисляет vh/dvh (получается 0px).
+    // Для Центра безопасности используем фактическую высоту visualViewport/innerHeight в px.
+    function syncSecurityCenterViewport() {
+      const modal = document.getElementById('securityCenterModal');
+      if (!modal || !modal.classList.contains('active')) return;
+
+      const viewport = window.visualViewport;
+      const viewportHeight = Math.max(1, Math.round(
+        window.innerHeight || (viewport && viewport.height) || document.documentElement.clientHeight || 1
+      ));
+      const viewportWidth = Math.max(1, Math.round(
+        window.innerWidth || (viewport && viewport.width) || document.documentElement.clientWidth || 1
+      ));
+      const viewportTop = Math.max(0, Math.round((viewport && viewport.offsetTop) || 0));
+      const viewportLeft = Math.max(0, Math.round((viewport && viewport.offsetLeft) || 0));
+
+      modal.style.setProperty('top', `${viewportTop}px`, 'important');
+      modal.style.setProperty('left', `${viewportLeft}px`, 'important');
+      modal.style.setProperty('right', 'auto', 'important');
+      modal.style.setProperty('bottom', 'auto', 'important');
+      modal.style.setProperty('width', `${viewportWidth}px`, 'important');
+      modal.style.setProperty('height', `${viewportHeight}px`, 'important');
+      modal.style.setProperty('max-height', 'none', 'important');
+      modal.style.setProperty('box-sizing', 'border-box', 'important');
+
+      const panel = modal.querySelector('.logs-dialog');
+      if (panel) {
+        // Оставляем запас под отступы overlay и safe-area телефона.
+        panel.style.setProperty('max-height', `${Math.max(120, viewportHeight - 40)}px`, 'important');
+        panel.style.setProperty('overflow-x', 'hidden', 'important');
+        panel.style.setProperty('overflow-y', 'auto', 'important');
+        panel.style.setProperty('-webkit-overflow-scrolling', 'touch');
+      }
+    }
+
+    let securityCenterViewportSyncQueued = false;
+    function scheduleSecurityCenterViewportSync() {
+      if (securityCenterViewportSyncQueued) return;
+      securityCenterViewportSyncQueued = true;
+      requestAnimationFrame(() => {
+        securityCenterViewportSyncQueued = false;
+        syncSecurityCenterViewport();
+      });
+    }
+    window.addEventListener('resize', scheduleSecurityCenterViewportSync, { passive: true });
+    window.addEventListener('orientationchange', scheduleSecurityCenterViewportSync, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', scheduleSecurityCenterViewportSync, { passive: true });
+      window.visualViewport.addEventListener('scroll', scheduleSecurityCenterViewportSync, { passive: true });
+    }
+
     window.openSecurityCenter = async function() {
       if (currentRole !== 'Администратор' || !isSuperAdmin) {
         window.toast('Центр безопасности доступен только Администратору.', 'error');
@@ -2491,30 +2544,43 @@ dialog.admin-request-details-dialog.is-fallback {
       }
       const modal = document.getElementById('securityCenterModal');
       if (!modal) return;
+
+      // Убираем transform-анимацию body: она создаёт containing block для position:fixed.
+      document.documentElement.classList.remove('lm-page-enter');
       if (modal.parentElement !== document.body) document.body.appendChild(modal);
+
       modal.removeAttribute('hidden');
       modal.hidden = false;
       modal.classList.add('active');
       modal.style.setProperty('position', 'fixed', 'important');
       modal.style.setProperty('inset', '0', 'important');
-      modal.style.setProperty('width', '100vw', 'important');
-      modal.style.setProperty('height', '100dvh', 'important');
       modal.style.setProperty('display', 'flex', 'important');
       modal.style.setProperty('visibility', 'visible', 'important');
       modal.style.setProperty('opacity', '1', 'important');
       modal.style.setProperty('pointer-events', 'auto', 'important');
       modal.style.setProperty('z-index', '2147483647', 'important');
       modal.style.setProperty('background', 'rgba(0,0,0,.84)', 'important');
+
       document.body.dataset.securityPreviousOverflow = document.body.style.overflow || '';
       document.body.style.overflow = 'hidden';
+
+      // Применяем пиксельные размеры сразу, не ожидая загрузки данных.
+      syncSecurityCenterViewport();
       await window.loadSecurityCenter();
+      // Повторно измеряем после заполнения таблиц и возможной перерисовки WebView.
+      syncSecurityCenterViewport();
     };
 
     window.closeSecurityCenter = function() {
       const modal = document.getElementById('securityCenterModal');
       if (!modal) return;
       modal.classList.remove('active');
-      ['position','inset','width','height','display','visibility','opacity','pointer-events','z-index','background'].forEach(prop => modal.style.removeProperty(prop));
+
+      const panel = modal.querySelector('.logs-dialog');
+      if (panel) {
+        ['max-height','overflow-x','overflow-y','-webkit-overflow-scrolling'].forEach(prop => panel.style.removeProperty(prop));
+      }
+      ['position','inset','top','left','right','bottom','width','height','max-height','box-sizing','display','visibility','opacity','pointer-events','z-index','background'].forEach(prop => modal.style.removeProperty(prop));
       modal.hidden = true;
       modal.setAttribute('hidden', '');
       document.body.style.overflow = document.body.dataset.securityPreviousOverflow || '';
