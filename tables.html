@@ -1065,6 +1065,7 @@ html.lm-page-leaving body {
     border-color:var(--accent); color:var(--accent); background:rgba(192,57,43,.08);
   }
   .lm-price-manager-dialog {
+    /* CSS-centering avoids visualViewport offsets that can move the dialog off-screen on Android. */
     position:fixed !important;
     inset:auto !important;
     left:50% !important;
@@ -1073,11 +1074,13 @@ html.lm-page-leaving body {
     bottom:auto !important;
     transform:translate(-50%,-50%) !important;
     margin:0 !important;
-    width:min(560px,calc(100vw - 24px));
-    max-width:560px;
-    max-height:calc(100dvh - 24px);
+    width:min(760px,calc(100vw - 24px));
+    max-width:760px;
+    max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
     overflow-y:auto;
     overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
     padding:0;
     border:1px solid var(--border);
     border-left:3px solid var(--accent);
@@ -1098,8 +1101,8 @@ html.lm-page-leaving body {
     margin:0 !important;
   }
   .lm-price-manager-dialog::backdrop {
-    background:rgba(0,0,0,.76);
-    backdrop-filter:blur(4px);
+    /* Dim the page without blurring the entire phone screen. */
+    background:rgba(0,0,0,.78);
   }
   #lm-price-manager {
     position:relative;
@@ -1200,6 +1203,7 @@ html.lm-page-leaving body {
   .lm-mobile-price .lm-recipe-price { grid-column:1; }
   .lm-mobile-price .lm-price-edit { grid-column:2; grid-row:2; margin:0; min-height:34px; padding:.4rem .55rem; }
   .lm-price-dialog {
+    /* Use the same stable CSS centering for the individual-price editor. */
     position:fixed !important;
     inset:auto !important;
     left:50% !important;
@@ -1210,8 +1214,9 @@ html.lm-page-leaving body {
     margin:0 !important;
     width:min(620px,calc(100vw - 24px));
     max-width:620px;
-    max-height:calc(100dvh - 24px);
-    overflow:visible;
+    max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+    overflow:hidden;
     padding:0;
     border:1px solid var(--border);
     border-left:4px solid var(--accent);
@@ -1231,8 +1236,8 @@ html.lm-page-leaving body {
     transform:translate(-50%,-50%) !important;
     margin:0 !important;
   }
-  .lm-price-dialog::backdrop { background:rgba(0,0,0,.78); backdrop-filter:blur(4px); }
-  .lm-price-dialog-inner { padding:1.1rem; overflow-y:auto; max-height:calc(100dvh - 48px); overscroll-behavior:contain; }
+  .lm-price-dialog::backdrop { background:rgba(0,0,0,.8); }
+  .lm-price-dialog-inner { padding:1.1rem; overflow-y:auto; max-height:calc(100dvh - 48px); overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .lm-price-dialog-head { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem; }
   .lm-price-dialog-head h3 { font-size:1rem; font-weight:800; }
   .lm-price-dialog-head p { color:var(--accent); font-size:.75rem; font-weight:700; margin-top:.12rem; }
@@ -1350,7 +1355,22 @@ html.lm-page-leaving body {
     .lm-price-manager-dialog {
       width:calc(100vw - 16px);
       max-width:calc(100vw - 16px);
-      max-height:calc(100dvh - 16px);
+      max-height:calc(100vh - 20px);
+      max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+    }
+    .lm-price-dialog {
+      width:calc(100vw - 16px);
+      max-width:calc(100vw - 16px);
+      max-height:calc(100vh - 20px);
+      max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+    }
+    .lm-price-dialog-inner {
+      max-height:calc(100vh - 40px);
+      max-height:calc(100dvh - max(30px,env(safe-area-inset-top)) - max(30px,env(safe-area-inset-bottom)));
+      overflow-y:auto;
+      -webkit-overflow-scrolling:touch;
     }
     #lmPriceManagerDialog #lm-cooking-modifiers,
     #lmPriceManagerDialog #lm-price-manager {
@@ -5326,23 +5346,6 @@ html.lm-page-leaving body {
     ['min1', 'max1', 'min100', 'max100'].forEach(key => setField(key, config?.[key]));
   }
 
-  function centerPriceManager() {
-    if (!priceManagerDialog) return;
-    const viewport = window.visualViewport;
-    if (viewport) {
-      const centerX = viewport.offsetLeft + viewport.width / 2;
-      const centerY = viewport.offsetTop + viewport.height / 2;
-      priceManagerDialog.style.setProperty('left', `${centerX}px`, 'important');
-      priceManagerDialog.style.setProperty('top', `${centerY}px`, 'important');
-    } else {
-      priceManagerDialog.style.setProperty('left', '50%', 'important');
-      priceManagerDialog.style.setProperty('top', '50%', 'important');
-    }
-    priceManagerDialog.style.setProperty('position', 'fixed', 'important');
-    priceManagerDialog.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
-    priceManagerDialog.style.setProperty('margin', '0', 'important');
-  }
-
   function openPriceManager() {
     if (!priceManagerDialog) return;
     if (typeof priceManagerDialog.showModal === 'function') {
@@ -5350,8 +5353,6 @@ html.lm-page-leaving body {
     } else {
       priceManagerDialog.setAttribute('open', '');
     }
-    centerPriceManager();
-    requestAnimationFrame(centerPriceManager);
   }
 
   function closePriceManager() {
@@ -5361,24 +5362,6 @@ html.lm-page-leaving body {
     } else {
       priceManagerDialog.removeAttribute('open');
     }
-  }
-
-  function centerEditor() {
-    if (!priceDialog) return;
-    // Keep the dialog centered in the visible viewport, including mobile browser chrome.
-    const viewport = window.visualViewport;
-    if (viewport) {
-      const centerX = viewport.offsetLeft + viewport.width / 2;
-      const centerY = viewport.offsetTop + viewport.height / 2;
-      priceDialog.style.setProperty('left', `${centerX}px`, 'important');
-      priceDialog.style.setProperty('top', `${centerY}px`, 'important');
-    } else {
-      priceDialog.style.setProperty('left', '50%', 'important');
-      priceDialog.style.setProperty('top', '50%', 'important');
-    }
-    priceDialog.style.setProperty('position', 'fixed', 'important');
-    priceDialog.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
-    priceDialog.style.setProperty('margin', '0', 'important');
   }
 
   function openEditor(name) {
@@ -5393,11 +5376,8 @@ html.lm-page-leaving body {
 
     if (typeof priceDialog.showModal === 'function') {
       if (!priceDialog.open) priceDialog.showModal();
-      centerEditor();
-      requestAnimationFrame(centerEditor);
     } else {
       priceDialog.setAttribute('open', '');
-      centerEditor();
     }
   }
 
@@ -5548,24 +5528,7 @@ html.lm-page-leaving body {
     closeEditor();
   });
 
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (priceDialog?.open) centerEditor();
-      if (priceManagerDialog?.open) centerPriceManager();
-    });
-    window.visualViewport.addEventListener('scroll', () => {
-      if (priceDialog?.open) centerEditor();
-      if (priceManagerDialog?.open) centerPriceManager();
-    });
-  }
-  window.addEventListener('resize', () => {
-    if (priceDialog?.open) centerEditor();
-    if (priceManagerDialog?.open) centerPriceManager();
-  });
-  window.addEventListener('scroll', () => {
-    if (priceDialog?.open) centerEditor();
-    if (priceManagerDialog?.open) centerPriceManager();
-  }, true);
+  // Dialog placement is controlled by CSS; no JS viewport-offset adjustments are needed.
 
   populateDishSearch();
   updateExtraPriceBonus();
