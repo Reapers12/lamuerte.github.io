@@ -429,6 +429,99 @@
     tr.row-color-3 { background: linear-gradient(90deg, rgba(192, 57, 43, 0.15), transparent) !important; border-left: 3px solid var(--accent); }
     tr.row-color-3 .name-cell { color: var(--accent); }
 
+    /* Легенда блюд для контрактов — использует те же цвета, что и пометки рецептов. */
+    .contract-dishes-legend {
+      max-width: 1300px;
+      margin: 0 auto 1.15rem;
+      padding: 0 2rem;
+    }
+    .contract-dishes-legend__inner {
+      padding: .8rem .9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .contract-dishes-legend__heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+      margin: 0 0 .55rem;
+      flex-wrap: wrap;
+    }
+    .contract-dishes-legend__title {
+      color: var(--gold);
+      font-size: .82rem;
+      font-weight: 800;
+      letter-spacing: .035em;
+      text-transform: uppercase;
+    }
+    .contract-dishes-legend__note {
+      color: var(--muted);
+      font-size: .7rem;
+    }
+    .contract-dishes-legend__rows { display: grid; gap: .4rem; }
+    .contract-dishes-legend__row {
+      display: grid;
+      grid-template-columns: minmax(150px, 190px) minmax(0, 1fr);
+      align-items: center;
+      gap: .55rem .8rem;
+      padding: .5rem .65rem;
+      border-left: 3px solid;
+      border-radius: 5px;
+    }
+    .contract-dishes-legend__row--1 {
+      background: linear-gradient(90deg, rgba(212, 175, 55, .15), transparent);
+      border-left-color: var(--gold);
+    }
+    .contract-dishes-legend__row--2 {
+      background: linear-gradient(90deg, rgba(52, 152, 219, .15), transparent);
+      border-left-color: var(--blue);
+    }
+    .contract-dishes-legend__row--3 {
+      background: linear-gradient(90deg, rgba(192, 57, 43, .15), transparent);
+      border-left-color: var(--accent);
+    }
+    .contract-dishes-legend__label {
+      font-size: .77rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .contract-dishes-legend__row--1 .contract-dishes-legend__label { color: var(--gold); }
+    .contract-dishes-legend__row--2 .contract-dishes-legend__label { color: var(--blue); }
+    .contract-dishes-legend__row--3 .contract-dishes-legend__label { color: var(--accent); }
+    .contract-dishes-legend__items { display: flex; flex-wrap: wrap; gap: .35rem; min-width: 0; }
+    .contract-dishes-legend__dish {
+      border: 1px solid currentColor;
+      border-radius: 5px;
+      padding: .22rem .42rem;
+      background: rgba(0, 0, 0, .08);
+      font: inherit;
+      font-size: .71rem;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .contract-dishes-legend__dish:hover { transform: translateY(-1px); }
+    .contract-dishes-legend__dish--1 { color: var(--gold); }
+    .contract-dishes-legend__dish--1:hover { background: rgba(212, 175, 55, .16); }
+    .contract-dishes-legend__dish--2 { color: var(--blue); }
+    .contract-dishes-legend__dish--2:hover { background: rgba(52, 152, 219, .16); }
+    .contract-dishes-legend__dish--3 { color: var(--accent); }
+    .contract-dishes-legend__dish--3:hover { background: rgba(192, 57, 43, .16); }
+    .contract-dishes-legend__dish:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .contract-dish-highlight { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .contract-dish-highlight.row-color-2 { outline-color: var(--blue); }
+    .contract-dish-highlight.row-color-3 { outline-color: var(--accent); }
+    @media (max-width: 760px) {
+      .contract-dishes-legend { padding: 0 1rem; margin-bottom: .85rem; }
+      .contract-dishes-legend__inner { padding: .65rem; }
+      .contract-dishes-legend__heading { align-items: flex-start; flex-direction: column; gap: .12rem; }
+      .contract-dishes-legend__row { grid-template-columns: 1fr; gap: .35rem; padding: .5rem .55rem; }
+      .contract-dishes-legend__label { font-size: .74rem; }
+      .contract-dishes-legend__dish { font-size: .69rem; padding: .22rem .38rem; }
+    }
+
     .time-control-cell { display: flex; flex-direction: column; gap: 0.4rem; align-items: center; min-width: 160px; }
     .qty-select { padding: 0.3rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-family: inherit; font-size: 0.75rem; cursor: pointer; outline: none; width: 100%; text-align: center; }
     .qty-select:hover { border-color: var(--accent); }
@@ -881,6 +974,7 @@ html.lm-page-leaving body {
     <div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
     </div>
+    <div id="contractDishLegend" class="contract-dishes-legend" aria-label="Легенда блюд для контрактов"></div>
     <div id="tablesContainer"></div>
   </div>
 
@@ -2140,6 +2234,67 @@ html.lm-page-leaving body {
       }
     ];
 
+    // Легенда строится из тех же color-пометок, что и рецепты в таблице.
+    function renderContractDishLegend() {
+      const root = document.getElementById('contractDishLegend');
+      if (!root) return;
+
+      const groups = [
+        { color: 1, icon: '🍔', title: 'Курьер фастфуда' },
+        { color: 2, icon: '☕', title: 'Курьер кафе' },
+        { color: 3, icon: '🍽️', title: 'Курьер ресторана' }
+      ];
+      const inner = document.createElement('div');
+      inner.className = 'contract-dishes-legend__inner';
+
+      const heading = document.createElement('div');
+      heading.className = 'contract-dishes-legend__heading';
+      const title = document.createElement('div');
+      title.className = 'contract-dishes-legend__title';
+      title.textContent = 'Легенда цветов для Персональных контрактов';
+      const note = document.createElement('div');
+      note.className = 'contract-dishes-legend__note';
+      note.textContent = 'Нажмите на блюдо, чтобы перейти к его рецепту.';
+      heading.append(title, note);
+      inner.append(heading);
+
+      const rows = document.createElement('div');
+      rows.className = 'contract-dishes-legend__rows';
+
+      groups.forEach(group => {
+        const dishes = categories.flatMap(category => category.rows)
+          .filter(row => Number(row.color) === group.color);
+        if (!dishes.length) return;
+
+        const row = document.createElement('div');
+        row.className = `contract-dishes-legend__row contract-dishes-legend__row--${group.color}`;
+        const label = document.createElement('div');
+        label.className = 'contract-dishes-legend__label';
+        label.textContent = `${group.icon} ${group.title}`;
+        const items = document.createElement('div');
+        items.className = 'contract-dishes-legend__items';
+
+        dishes.forEach(dish => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = `contract-dishes-legend__dish contract-dishes-legend__dish--${group.color}`;
+          button.dataset.recipeName = dish.name;
+          button.textContent = dish.name;
+          button.title = `Открыть рецепт: ${dish.name}`;
+          items.append(button);
+        });
+
+        row.append(label, items);
+        rows.append(row);
+      });
+
+      inner.append(rows);
+      root.replaceChildren(inner);
+      root.onclick = event => {
+        const button = event.target.closest('button[data-recipe-name]');
+        if (button) window.jumpToContractDish(button.dataset.recipeName);
+      };
+    }
 
     // Пересчёт материалов при выборе количества блюд.
     // Базовый рецепт сохраняется отдельно, чтобы не умножать результат повторно.
@@ -2403,6 +2558,42 @@ html.lm-page-leaving body {
 
       return [...container.querySelectorAll('.cook-table tbody tr[data-name]')]
         .filter(item => item.style.display !== 'none').length;
+    };
+
+    window.jumpToContractDish = function(name) {
+      const search = document.getElementById('searchInput');
+      if (search && search.value) {
+        search.value = '';
+        window.filterRecipes('');
+      }
+
+      const wanted = normalizeTableSearch(name);
+      const isMobile = window.matchMedia('(max-width: 760px)').matches;
+      const selector = isMobile
+        ? '#tablesContainer .recipe-card[data-name]'
+        : '#tablesContainer .cook-table tbody tr[data-name]';
+      let target = [...document.querySelectorAll(selector)].find(item =>
+        normalizeTableSearch(item.dataset.name) === wanted
+      );
+      if (!target) {
+        target = [...document.querySelectorAll('#tablesContainer [data-name]')].find(item =>
+          normalizeTableSearch(item.dataset.name) === wanted
+        );
+      }
+      if (!target) return;
+
+      const accordion = target.closest('.accordion');
+      const header = accordion?.firstElementChild;
+      const panel = header?.nextElementSibling;
+      if (header && panel && !panel.classList.contains('open')) {
+        window.toggleAccordion(header);
+      }
+
+      window.setTimeout(() => {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('contract-dish-highlight');
+        window.setTimeout(() => target.classList.remove('contract-dish-highlight'), 2200);
+      }, 380);
     };
 
     window.filterWorkshop = function(query) {
@@ -3562,6 +3753,7 @@ html.lm-page-leaving body {
     }
 
     // === ЗАПУСК ===
+    renderContractDishLegend();
     buildTables();
 
     // === ОТКРЫТИЕ РЕЗУЛЬТАТА ГЛОБАЛЬНОГО ПОИСКА ===
