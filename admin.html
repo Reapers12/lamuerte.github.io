@@ -2732,32 +2732,8 @@ dialog.admin-request-details-dialog.is-fallback {
             throw balanceError;
           }
 
-          // Счётчик циклов обновляется только после успешного начисления выплаты.
-          // Повторная сдача тем же участником в текущем цикле не займёт второй слот.
-          try {
-            const { data: cycleResult, error: cycleError } = await supabase.rpc(
-              'register_approved_contract_submission',
-              { p_request_id: req.id }
-            );
-            if (cycleError) throw cycleError;
-            if (cycleResult?.counted) {
-              await loadAdminContractCycles();
-              if (cycleResult.status === 'cooldown') {
-                toast(`Для контракта «${cycleResult.contract_name}» достигнут лимит ${cycleResult.submitted_count}/${cycleResult.required_people}. КД запущен.`, 'success');
-              }
-            } else if (cycleResult?.reason === 'cooldown' || cycleResult?.reason === 'submitted_during_cooldown') {
-              console.info('[La Muerte] Approved request was not counted in the current cooldown cycle:', cycleResult);
-            } else if (cycleResult?.reason === 'participant_already_counted') {
-              toast('Заявка одобрена, но этот участник уже занимает слот в текущем цикле.', 'info');
-            } else if (cycleResult?.reason === 'unknown_contract') {
-              toast('Заявка одобрена, но её название не сопоставлено со счётчиком. Проверьте каталог контрактов.', 'error');
-            } else if (cycleResult?.reason === 'not_tracked') {
-              console.info('[La Muerte] Эта заявка не относится к контрактам, участвующим в циклах КД.');
-            }
-          } catch (cycleError) {
-            console.error('[La Muerte] Выплата начислена, но счётчик цикла не обновился:', cycleError);
-            toast('Выплата начислена, но счётчик цикла не обновился. Проверьте SQL-функцию register_approved_contract_submission.', 'error');
-          }
+          // Слот уже был занят автоматически при отправке заявки.
+          // Одобрение и начисление выплаты не меняют счётчик цикла.
 
           await logAction('payout_approve', req.user_id, member.nickname || req.nickname || 'Игрок', {
             request_id: req.id, amount, details: req.details || req.category || req.resource || null,
@@ -2768,6 +2744,9 @@ dialog.admin-request-details-dialog.is-fallback {
             request_id: req.id, amount, details: req.details || req.category || req.resource || null
           });
         }
+
+        // Обновляем счётчики после решения администрации: при отклонении SQL-триггер освобождает слот.
+        await loadAdminContractCycles();
 
         // Выплата уже начислена штатной логикой выше. Теперь отдельно уведомляем Discord.
         // Ошибка Discord не откатывает баланс и не отменяет обработку заявки.

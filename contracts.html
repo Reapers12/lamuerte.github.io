@@ -986,7 +986,7 @@ html.lm-page-leaving body {
           statusNode.innerHTML = `<span>✓ Можно активировать · следующий цикл</span><strong>${count}/${target}</strong>`;
         } else {
           statusNode.className = 'lm-contract-cycle-status is-collecting';
-          statusNode.innerHTML = `<span>Подтверждено в текущем цикле</span><strong>${count}/${target}</strong>`;
+          statusNode.innerHTML = `<span>Подано заявок в текущем цикле</span><strong>${count}/${target}</strong>`;
         }
       });
     }
@@ -1189,6 +1189,9 @@ html.lm-page-leaving body {
         }]);
         if (error) throw error;
 
+        // Счётчик уже обновлён триггером Supabase в той же транзакции.
+        await loadPublicContractCycleStates();
+
         let discordSent = false;
         try {
           const { error: invokeError } = await supabase.functions.invoke('discord-notify', {
@@ -1217,9 +1220,16 @@ html.lm-page-leaving body {
         currentBasePrice = 0;
       } catch (error) {
         console.error(error);
-        statusMsg.textContent = '❌ Ошибка отправки. Попробуйте позже.';
+        const dbMessage = String(error?.message || '');
+        let userMessage = '❌ Ошибка отправки. Попробуйте позже.';
+        if (dbMessage.includes('LM_CONTRACT_ON_COOLDOWN')) {
+          userMessage = '⏳ Этот контракт сейчас на КД. Дождитесь окончания таймера.';
+        } else if (dbMessage.includes('LM_DUPLICATE_CONTRACT_SUBMISSION')) {
+          userMessage = 'Вы уже подали заявку по этому контракту в текущем цикле.';
+        }
+        statusMsg.textContent = userMessage;
         statusMsg.className = 'status-msg error';
-        toast('Ошибка отправки. Попробуйте позже', 'error');
+        toast(userMessage.replace(/^❌\s*/, ''), 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Отправить заявку';
