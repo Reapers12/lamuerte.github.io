@@ -1074,12 +1074,43 @@ html.lm-page-leaving body {
           btn.textContent = 'Отправить заявку';
           return;
         }
+        // UUID создаём до INSERT, чтобы серверная функция могла безопасно найти эту заявку.
+        const requestId = crypto.randomUUID();
         const { error } = await supabase.from('payout_requests').insert([{
-          user_id: session.user.id, nickname, category, details: displayResource, amount: reward, screenshot, discord: discordId, comment, status: 'pending'
+          id: requestId,
+          user_id: session.user.id,
+          nickname,
+          category,
+          details: displayResource,
+          amount: reward,
+          screenshot,
+          discord: discordId,
+          comment,
+          status: 'pending'
         }]);
         if (error) throw error;
+
+        let discordSent = false;
+        try {
+          const { error: invokeError } = await supabase.functions.invoke('discord-notify', {
+            body: {
+              event: 'contract_submitted',
+              record_id: requestId
+            }
+          });
+          if (invokeError) throw invokeError;
+          discordSent = true;
+        } catch (discordError) {
+          console.error('[La Muerte] Контракт сохранён, но Discord не подтвердил отправку:', discordError);
+        }
+
         closeForm();
-        toast('Заявка отправлена! Ожидайте решения админа', 'success');
+        toast(
+          discordSent
+            ? 'Заявка отправлена! Руководство получило уведомление в Discord.'
+            : 'Заявка сохранена на сайте, но Discord не ответил. Руководство увидит её в панели.',
+          discordSent ? 'success' : 'info'
+        );
         document.getElementById('payoutForm').reset();
         document.getElementById('resourceGroup').classList.remove('visible');
         document.getElementById('qtyGroup').classList.remove('visible');

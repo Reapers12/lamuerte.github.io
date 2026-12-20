@@ -1036,7 +1036,6 @@ html.lm-page-leaving body {
       };
     })();
 
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
 
     let joinNameType = 'real';
     const joinNameValues = { real: '', game: '' };
@@ -1133,7 +1132,10 @@ html.lm-page-leaving body {
       statusEl.className = 'form-status';
 
       try {
+        // Генерируем UUID заранее: публичная форма не получает право читать таблицу заявок.
+        const applicationId = crypto.randomUUID();
         const application = {
+          id: applicationId,
           name_type: selectedNameType,
           real_name: realNameValue,
           game_name: gameNameValue,
@@ -1146,45 +1148,20 @@ html.lm-page-leaving body {
           additional_info: additionalInfo || null
         };
 
-        // Сначала надёжно сохраняем анкету в Supabase, чтобы она появилась у руководства.
+        // Сначала сохраняем анкету в Supabase. Ошибка Discord не удалит заявку.
         const { error: saveError } = await supabase.from('family_applications').insert(application);
         if (saveError) throw new Error('Не удалось сохранить заявку в панели управления: ' + saveError.message);
-
-        // Совместимость с действующим Apps Script: все новые ответы также включены
-        // в старое поле plans, а отдельные значения передаются дополнительными ключами.
-        const discordPlans = [
-          `Часовой пояс: ${timezone}`,
-          `Предыдущие семьи: ${previousFamilies}`,
-          `Почему хочет вступить в La Muerte: ${motivation}`,
-          `Чем планирует заниматься в семье: ${plans}`,
-          additionalInfo ? `Дополнительная информация: ${additionalInfo}` : ''
-        ].filter(Boolean).join('\n\n');
 
         let discordSent = false;
         let discordError = '';
         try {
-          const response = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            body: JSON.stringify({
-              action: 'join',
-              realName: realNameValue || '—',
-              icName: gameNameValue || '—',
-              nameType: selectedNameType,
-              nameValue,
-              age: String(characterAge),
-              timezone,
-              previousFamilies,
-              motivation,
-              discord,
-              plans: discordPlans,
-              plansText: plans,
-              additionalInfo
-            })
+          const { error: invokeError } = await supabase.functions.invoke('discord-notify', {
+            body: {
+              event: 'family_application_submitted',
+              record_id: applicationId
+            }
           });
-          const result = await response.json();
-          if (!response.ok || result.status !== 'ok') {
-            throw new Error(result.message || 'Discord не подтвердил приём заявки');
-          }
+          if (invokeError) throw invokeError;
           discordSent = true;
         } catch (discordSendError) {
           discordError = discordSendError?.message || 'Не удалось связаться с Discord';

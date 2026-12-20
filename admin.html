@@ -2375,6 +2375,23 @@ dialog.admin-request-details-dialog.is-fallback {
           });
         }
 
+        // Выплата уже начислена штатной логикой выше. Теперь отдельно уведомляем Discord.
+        // Ошибка Discord не откатывает баланс и не отменяет обработку заявки.
+        if (isApprove) {
+          try {
+            const { error: discordInvokeError } = await supabase.functions.invoke('discord-notify', {
+              body: {
+                event: 'contract_paid',
+                record_id: req.id
+              }
+            });
+            if (discordInvokeError) throw discordInvokeError;
+          } catch (discordError) {
+            console.error('[La Muerte] Выплата начислена, но Discord-уведомление не отправлено:', discordError);
+            toast('Выплата начислена, но Discord не получил уведомление. Проверьте Edge Function.', 'error');
+          }
+        }
+
         // Создаём серверные Push-задачи. Центр уведомлений заполняет send-push
         // по push_reminder_id, поэтому прямую INSERT-запись здесь не создаём:
         // это исключает дубликаты в колокольчике.
