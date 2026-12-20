@@ -212,6 +212,7 @@
       align-items: flex-start;
       justify-content: flex-start;
       padding: 0;
+      touch-action: pan-y;
     }
     .confirm-overlay.anchored .confirm-box {
       position: absolute;
@@ -1448,8 +1449,7 @@ dialog.admin-request-details-dialog.is-fallback {
     } = {}) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('confirmOverlay');
-        // Keep the confirmation overlay directly under body so transformed page
-        // containers cannot shift its fixed positioning.
+        // Keep the overlay at document root so viewport coordinates stay accurate.
         if (overlay && overlay.parentElement !== document.body) {
           document.body.appendChild(overlay);
         }
@@ -1474,35 +1474,59 @@ dialog.admin-request-details-dialog.is-fallback {
 
         overlay.classList.add('active');
 
-        // Place the dialog close to the clicked action button. If there is not
-        // enough room below it, place the dialog above; clamp it to the viewport.
-        if (hasAnchor && box) {
-          requestAnimationFrame(() => {
-            const rect = anchor.getBoundingClientRect();
-            const boxRect = box.getBoundingClientRect();
-            const margin = 12;
-            const gap = 10;
-            const maxLeft = Math.max(margin, window.innerWidth - boxRect.width - margin);
-            let left = rect.left + rect.width / 2 - boxRect.width / 2;
-            left = Math.max(margin, Math.min(left, maxLeft));
+        let positionFrame = 0;
+        const positionNearAnchor = () => {
+          if (!hasAnchor || !box || !anchor.isConnected) return;
 
-            let top = rect.bottom + gap;
-            if (top + boxRect.height > window.innerHeight - margin) {
-              top = rect.top - boxRect.height - gap;
-            }
-            if (top < margin) {
-              top = Math.max(
-                margin,
-                Math.min(
-                  window.innerHeight - boxRect.height - margin,
-                  rect.top + rect.height / 2 - boxRect.height / 2
-                )
-              );
-            }
+          const rect = anchor.getBoundingClientRect();
+          const boxRect = box.getBoundingClientRect();
+          const margin = 12;
+          const gap = 10;
+          const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+          const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+          const maxLeft = Math.max(margin, viewportWidth - boxRect.width - margin);
 
-            box.style.left = `${left}px`;
-            box.style.top = `${top}px`;
+          // Keep the dialog horizontally aligned with the actual clicked button.
+          let left = rect.left + rect.width / 2 - boxRect.width / 2;
+          left = Math.max(margin, Math.min(left, maxLeft));
+
+          // Prefer the side with more room, while keeping the dialog attached
+          // to the button after every page or nested-container scroll.
+          const below = viewportHeight - rect.bottom - margin;
+          const above = rect.top - margin;
+          let top;
+
+          if (below >= boxRect.height + gap || below >= above) {
+            top = rect.bottom + gap;
+          } else {
+            top = rect.top - boxRect.height - gap;
+          }
+
+          // If the button is close to a viewport edge, clamp the dialog so it
+          // remains fully visible instead of jumping to an unrelated position.
+          top = Math.max(margin, Math.min(top, viewportHeight - boxRect.height - margin));
+
+          box.style.left = `${left}px`;
+          box.style.top = `${top}px`;
+        };
+
+        const schedulePosition = () => {
+          if (!hasAnchor || positionFrame) return;
+          positionFrame = requestAnimationFrame(() => {
+            positionFrame = 0;
+            positionNearAnchor();
           });
+        };
+
+        // Initial placement and continuous tracking on window + nested scrollers.
+        if (hasAnchor) {
+          schedulePosition();
+          window.addEventListener('scroll', schedulePosition, { capture: true, passive: true });
+          window.addEventListener('resize', schedulePosition, { passive: true });
+          if (window.visualViewport) {
+            window.visualViewport.addEventListener('scroll', schedulePosition, { passive: true });
+            window.visualViewport.addEventListener('resize', schedulePosition, { passive: true });
+          }
         }
 
         const cleanup = () => {
@@ -1510,6 +1534,15 @@ dialog.admin-request-details-dialog.is-fallback {
           if (box) {
             box.style.left = '';
             box.style.top = '';
+          }
+          if (positionFrame) cancelAnimationFrame(positionFrame);
+          if (hasAnchor) {
+            window.removeEventListener('scroll', schedulePosition, true);
+            window.removeEventListener('resize', schedulePosition);
+            if (window.visualViewport) {
+              window.visualViewport.removeEventListener('scroll', schedulePosition);
+              window.visualViewport.removeEventListener('resize', schedulePosition);
+            }
           }
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
