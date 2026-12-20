@@ -334,6 +334,73 @@ html.lm-page-leaving body {
       .contracts-total { text-align:left; }
     }
 
+    /* Компактные карточки контрактов на телефонах.
+       На компьютере остаётся прежняя строка с оплатой. */
+    .contract-mobile-metrics { display:none; }
+    @media(max-width:600px) {
+      .contract-item[data-mobile-card="true"] {
+        display:grid;
+        grid-template-columns:minmax(0,1fr);
+        align-items:stretch;
+        justify-content:stretch;
+        gap:.6rem;
+        min-height:0;
+        padding:.65rem .75rem;
+      }
+      .contract-item[data-mobile-card="true"].centered {
+        grid-column:auto;
+        justify-content:stretch;
+      }
+      .contract-item[data-mobile-card="true"] .contract-info {
+        width:100%;
+        min-width:0;
+        flex:1 1 auto;
+        justify-content:flex-start;
+        gap:.65rem;
+      }
+      .contract-item[data-mobile-card="true"] .contract-payment {
+        display:none !important;
+      }
+      .contract-mobile-metrics {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:8px;
+        width:100%;
+      }
+      .contract-mobile-metric {
+        display:flex;
+        min-width:0;
+        flex-direction:column;
+        justify-content:center;
+        gap:3px;
+        padding:8px 9px;
+        border:1px solid rgba(212,175,55,.07);
+        border-radius:8px;
+        background:rgba(212,175,55,.12);
+      }
+      .contract-mobile-metric.is-full { grid-column:1/-1; }
+      .contract-mobile-label {
+        color:var(--gold);
+        opacity:.82;
+        font-size:.62rem;
+        font-weight:800;
+        letter-spacing:.45px;
+        line-height:1.2;
+      }
+      .contract-mobile-value {
+        color:var(--gold);
+        font-size:clamp(.9rem,3.8vw,1rem);
+        font-weight:800;
+        line-height:1.15;
+        white-space:nowrap;
+      }
+      .contract-mobile-note {
+        color:var(--muted);
+        font-size:.68rem;
+        line-height:1.15;
+      }
+    }
+
   
     /* Updated payout request dialog */
     .modal-content {
@@ -781,6 +848,68 @@ html.lm-page-leaving body {
     }
 
     initContractFilters();
+
+    // Готовим мобильные блоки «Стоимость / Лимит» из существующего текста.
+    // Исходная строка оплаты остаётся нетронутой для десктопной версии.
+    function initMobileContractCards() {
+      document.querySelectorAll('.contract-item').forEach(item => {
+        const payment = item.querySelector('.contract-payment');
+        if (!payment || item.dataset.mobileCard === 'true') return;
+
+        const originalText = payment.textContent.trim();
+        if (!originalText) return;
+
+        const limitMatch = originalText.match(/^(.*?)\s*[·•]\s*лимит\s+(.+?)\s*шт\.?$/i);
+        let priceText = originalText;
+        let limitText = '';
+        let priceNote = '';
+
+        if (limitMatch) {
+          priceText = limitMatch[1].trim();
+          limitText = limitMatch[2].trim();
+        }
+
+        if (/\/\s*шт\.?/i.test(priceText)) {
+          priceText = priceText.replace(/\s*\/\s*шт\.?/i, '').trim();
+          priceNote = 'за штуку';
+        } else if (/форм/i.test(item.querySelector('.contract-name')?.textContent || '')) {
+          priceNote = 'за форму';
+        }
+
+        const metrics = document.createElement('div');
+        metrics.className = 'contract-mobile-metrics';
+
+        const addMetric = (label, value, note, fullWidth = false) => {
+          const metric = document.createElement('div');
+          metric.className = `contract-mobile-metric${fullWidth ? ' is-full' : ''}`;
+
+          const labelNode = document.createElement('span');
+          labelNode.className = 'contract-mobile-label';
+          labelNode.textContent = label;
+
+          const valueNode = document.createElement('span');
+          valueNode.className = 'contract-mobile-value';
+          valueNode.textContent = value;
+
+          metric.append(labelNode, valueNode);
+          if (note) {
+            const noteNode = document.createElement('span');
+            noteNode.className = 'contract-mobile-note';
+            noteNode.textContent = note;
+            metric.append(noteNode);
+          }
+          metrics.append(metric);
+        };
+
+        addMetric('СТОИМОСТЬ', priceText, priceNote, !limitText);
+        if (limitText) addMetric('ЛИМИТ', limitText, 'штук');
+
+        item.dataset.mobileCard = 'true';
+        item.append(metrics);
+      });
+    }
+
+    initMobileContractCards();
 
     window.goToProfile = function(e) {
       if (e) e.preventDefault();
