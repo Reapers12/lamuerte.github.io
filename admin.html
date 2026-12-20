@@ -1501,7 +1501,8 @@ dialog.admin-request-details-dialog.is-fallback {
       const id = escapeFamilyApplicationHtml(app.id);
       const isGameName = app.name_type === 'game';
       const nameLabel = isGameName ? 'Игровое имя' : 'Реальное имя';
-      const applicantName = isGameName ? app.game_name : app.real_name;
+      // Основное имя берём из выбранного поля, но оставляем fallback для старых/неполных записей.
+      const applicantName = (isGameName ? app.game_name : app.real_name) || app.real_name || app.game_name || '';
       const status = ['pending','reviewing','approved','rejected'].includes(app.status) ? app.status : 'pending';
       const displayName = escapeFamilyApplicationHtml(applicantName || 'Имя не указано');
       const reviewer = app.reviewer_name ? ` · Рассмотрел: ${escapeFamilyApplicationHtml(app.reviewer_name)}` : '';
@@ -1536,6 +1537,8 @@ dialog.admin-request-details-dialog.is-fallback {
             <summary>Открыть полную анкету</summary>
             <div class="family-app-fields">
               ${field('Тип имени', nameLabel)}
+              ${app.real_name ? field('Реальное имя', app.real_name) : ''}
+              ${app.game_name ? field('Игровое имя', app.game_name) : ''}
               ${field('Возраст персонажа', app.character_age)}
               ${field('Часовой пояс', app.timezone)}
               ${field('Предыдущие семьи', app.previous_families, true)}
