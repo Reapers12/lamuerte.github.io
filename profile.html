@@ -1789,7 +1789,7 @@ function gwDemo(root,admin,db,user,userName){
           <div id="moneyPayoutHistoryLoading" style="color:var(--muted);">Загрузка...</div>
           <div id="moneyPayoutHistoryEmpty" class="empty-state" style="display:none;">Заявок на выплату пока нет.</div>
           <div id="moneyPayoutHistoryWrap" style="display:none;overflow-x:auto;">
-            <table class="history-table"><thead><tr><th>Дата</th><th>Сумма</th><th>Статус</th><th>Действие</th></tr></thead><tbody id="moneyPayoutHistoryBody"></tbody></table>
+            <table class="history-table"><thead><tr><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="moneyPayoutHistoryBody"></tbody></table>
           </div>
         </div>
 
@@ -3973,49 +3973,7 @@ function gwDemo(root,admin,db,user,userName){
           const [label, cls] = statusMap[req.status] || ['—', ''];
           const date = req.created_at ? new Date(req.created_at).toLocaleString('ru-RU') : '—';
           const safe = value => String(value ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-          tr.innerHTML = `<td>${safe(date)}</td><td>${Number(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="${cls}">${label}</span></td><td></td>`;
-
-          // Повторная отправка уведомления для уже созданной заявки — без создания дубликата выплаты.
-          if (req.status === 'pending') {
-            const actionCell = tr.lastElementChild;
-            const retryButton = document.createElement('button');
-            retryButton.type = 'button';
-            retryButton.textContent = 'Повторить уведомление';
-            retryButton.style.cssText = 'padding:7px 10px;border:1px solid #8a7430;border-radius:8px;background:transparent;color:#d4af37;cursor:pointer;font-weight:600;white-space:nowrap;';
-            retryButton.addEventListener('click', async () => {
-              retryButton.disabled = true;
-              retryButton.textContent = 'Отправка...';
-              const formMessage = document.getElementById('moneyPayoutFormMessage');
-              try {
-                const { data: discordResult, error: discordError } = await supabase.functions.invoke('discord-notify', {
-                  body: {
-                    event: 'withdrawal_submitted',
-                    record_id: String(req.id)
-                  }
-                });
-                if (discordError) throw discordError;
-                if (!discordResult?.ok) {
-                  throw new Error(discordResult?.error || 'Discord не подтвердил отправку уведомления.');
-                }
-                const alreadySent = Boolean(discordResult.duplicate);
-                retryButton.textContent = alreadySent ? 'Уже отправлено' : 'Уведомление отправлено';
-                if (formMessage) formMessage.textContent = alreadySent
-                  ? 'Уведомление по этой заявке уже было отправлено ранее.'
-                  : 'Уведомление о существующей заявке отправлено в Discord.';
-                toast(alreadySent ? 'Уведомление уже было отправлено' : 'Уведомление отправлено в Discord', 'success');
-              } catch (retryError) {
-                console.error('[La Muerte Discord] Повторная отправка уведомления о выплате не удалась:', retryError);
-                retryButton.disabled = false;
-                retryButton.textContent = 'Повторить уведомление';
-                if (formMessage) formMessage.textContent = 'Заявка сохранена, но Discord не получил уведомление: ' + (retryError.message || 'неизвестная ошибка');
-                toast('Не удалось отправить уведомление в Discord', 'error');
-              }
-            });
-            actionCell.appendChild(retryButton);
-          } else {
-            tr.lastElementChild.textContent = '—';
-          }
-
+          tr.innerHTML = `<td>${safe(date)}</td><td>${Number(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="${cls}">${label}</span></td>`;
           tbody.appendChild(tr);
         });
         wrap.style.display = 'block';
@@ -4085,7 +4043,7 @@ function gwDemo(root,admin,db,user,userName){
           toast('Заявка на выплату отправлена', 'success');
         } catch (discordError) {
           console.error('[La Muerte Discord] Не удалось отправить уведомление о выплате:', discordError);
-          message.textContent = 'Заявка сохранена, но Discord не получил уведомление. Можно повторить отправку в истории заявок.';
+          message.textContent = 'Заявка сохранена, но уведомление в Discord не отправлено. Сообщите администрации.';
           toast('Заявка сохранена, но Discord не получил уведомление.', 'error');
         }
       } catch (err) {
