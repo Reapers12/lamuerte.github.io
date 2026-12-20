@@ -213,6 +213,8 @@
       height: 100vh;
       height: 100dvh;
       box-sizing: border-box;
+      /* The modal is portaled outside body, so restore the site's body font explicitly. */
+      font-family: 'Overpass', sans-serif;
       background: rgba(0,0,0,0.75);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
@@ -247,7 +249,7 @@
     .confirm-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.6rem; }
     .confirm-text { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; line-height: 1.5; overflow-wrap: anywhere; }
     .confirm-actions { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; }
-    .confirm-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: inherit; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+    .confirm-btn { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-family: 'Overpass', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
     .confirm-btn.cancel { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .confirm-btn.cancel:hover { border-color: var(--muted); }
     .confirm-btn.ok { background: var(--accent); color: #fff; }
