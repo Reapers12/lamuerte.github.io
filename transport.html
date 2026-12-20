@@ -701,13 +701,6 @@ html.lm-page-leaving body {
               </select>
             </div>
             <div class="form-group">
-              <label>Доступно с ранга</label>
-              <select id="requestCarRank">
-                <option value="" disabled selected>Выберите ранг...</option>
-                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Заместитель главы</option><option value="6">6 ранг — Глава семьи</option>
-              </select>
-            </div>
-            <div class="form-group">
               <label>Максимальная скорость (км/ч)</label>
               <input type="number" id="requestCarMaxSpeed" min="1" max="1000" step="1" placeholder="Например: 220">
             </div>
@@ -984,7 +977,6 @@ html.lm-page-leaving body {
 
       const name = document.getElementById('requestCarName').value.trim();
       const fuel = document.getElementById('requestCarFuel').value;
-      const rank = document.getElementById('requestCarRank').value;
       const speedValue = document.getElementById('requestCarMaxSpeed').value.trim();
       const maxSpeed = speedValue ? Number(speedValue) : null;
       const driftValue = document.getElementById('requestCarDriftChip').value;
@@ -993,8 +985,8 @@ html.lm-page-leaving body {
       const file = fileInput.files && fileInput.files[0];
       const btn = document.getElementById('submitCarRequestBtn');
 
-      if (!name || !fuel || !rank || driftChip === null || !file) {
-        toast('Заполните название, топливо, ранг, дрифт-чип и приложите фотографию', 'error');
+      if (!name || !fuel || driftChip === null || !file) {
+        toast('Заполните название, топливо, дрифт-чип и приложите фотографию', 'error');
         return;
       }
       if (name.length > 80) {
@@ -1041,7 +1033,6 @@ html.lm-page-leaving body {
           .insert([{
             name,
             fuel,
-            min_rank: Number(rank),
             max_speed: maxSpeed,
             drift_chip: driftChip,
             image_path: imagePath
@@ -1050,7 +1041,6 @@ html.lm-page-leaving body {
 
         document.getElementById('requestCarName').value = '';
         document.getElementById('requestCarFuel').value = '';
-        document.getElementById('requestCarRank').value = '';
         document.getElementById('requestCarMaxSpeed').value = '';
         document.getElementById('requestCarDriftChip').value = '';
         fileInput.value = '';

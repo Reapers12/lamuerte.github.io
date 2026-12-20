@@ -1057,6 +1057,12 @@ dialog.admin-request-details-dialog.is-fallback {
     .car-submission-meta div { min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:rgba(128,128,128,.05); }
     .car-submission-meta small { display:block; color:var(--muted); font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px; }
     .car-submission-meta strong { display:block; font-size:.84rem; overflow-wrap:anywhere; }
+    .car-submission-rank-select {
+      display:block; width:100%; min-width:0; margin-top:5px; padding:9px 10px;
+      color:var(--text); background:var(--panel); border:1px solid var(--border);
+      border-radius:7px; font:inherit; font-size:.84rem;
+    }
+    .car-submission-rank-field { grid-column:1 / -1; }
     .car-submission-actions { display:flex; flex-wrap:wrap; gap:8px; }
     .car-submission-actions button { min-width:125px; }
     .car-submission-actions .car-submission-reject { background:#7e2924; color:#fff; border:0; border-radius:7px; padding:10px 14px; font-weight:750; cursor:pointer; }
@@ -1940,16 +1946,16 @@ dialog.admin-request-details-dialog.is-fallback {
 
     let carSubmissionsCache = [];
 
-    function carSubmissionRankLabel(rank) {
-      const labels = {
-        1: '1 ранг — Новичок',
-        2: '2 ранг — Стажер',
-        3: '3 ранг — Кровь семьи',
-        4: '4 ранг — Доверенный',
-        5: '5 ранг — Заместитель главы',
-        6: '6 ранг — Глава семьи'
-      };
-      return labels[Number(rank)] || `Ранг ${rank}`;
+    function carSubmissionRankOptions() {
+      return [
+        '<option value="">Выберите ранг...</option>',
+        '<option value="1">1 ранг — Новичок</option>',
+        '<option value="2">2 ранг — Стажер</option>',
+        '<option value="3">3 ранг — Кровь семьи</option>',
+        '<option value="4">4 ранг — Доверенный</option>',
+        '<option value="5">5 ранг — Заместитель главы</option>',
+        '<option value="6">6 ранг — Глава семьи</option>'
+      ].join('');
     }
 
     function renderCarSubmissions() {
@@ -1991,7 +1997,12 @@ dialog.admin-request-details-dialog.is-fallback {
               </div>
               <div class="car-submission-meta">
                 <div><small>Топливо</small><strong>${escapeApprovalHtml(item.fuel)}</strong></div>
-                <div><small>Доступно с ранга</small><strong>${escapeApprovalHtml(carSubmissionRankLabel(item.min_rank))}</strong></div>
+                <div class="car-submission-rank-field">
+                  <small>Доступно с ранга — выбор администрации</small>
+                  <select class="car-submission-rank-select" data-car-submission-rank="${id}" aria-label="Выбрать ранг для ${escapeApprovalHtml(item.name)}">
+                    ${carSubmissionRankOptions()}
+                  </select>
+                </div>
                 <div><small>Максимальная скорость</small><strong>${speed}</strong></div>
                 <div><small>Дрифт-чип</small><strong>${item.drift_chip ? 'Есть' : 'Не имеется'}</strong></div>
               </div>
@@ -2015,7 +2026,7 @@ dialog.admin-request-details-dialog.is-fallback {
       try {
         const { data, error } = await supabase
           .from('car_submissions')
-          .select('id,created_at,user_id,submitter_nick,name,fuel,min_rank,max_speed,drift_chip,image_path')
+          .select('id,created_at,user_id,submitter_nick,name,fuel,max_speed,drift_chip,image_path')
           .order('created_at', { ascending: false })
           .limit(200);
         if (error) throw error;
@@ -2050,6 +2061,17 @@ dialog.admin-request-details-dialog.is-fallback {
       if (action === 'reject' && !window.confirm(`Отклонить заявку на «${item.name}»? Заявка и загруженное фото будут удалены.`)) return;
 
       const card = document.querySelector(`[data-car-submission-card="${CSS.escape(String(id))}"]`);
+      let selectedRank = null;
+      if (action === 'approve') {
+        const rankSelect = card?.querySelector('[data-car-submission-rank]');
+        selectedRank = Number(rankSelect?.value);
+        if (!rankSelect?.value || !Number.isInteger(selectedRank) || selectedRank < 1 || selectedRank > 6) {
+          toast('Перед одобрением выберите ранг, с которого будет доступен автомобиль', 'error');
+          rankSelect?.focus();
+          return;
+        }
+      }
+
       const buttons = card ? Array.from(card.querySelectorAll('button')) : [];
       buttons.forEach(button => button.disabled = true);
 
@@ -2080,7 +2102,8 @@ dialog.admin-request-details-dialog.is-fallback {
           const { data: publicData } = supabase.storage.from('cars').getPublicUrl(newPublicPath);
           const { error: approveError } = await supabase.rpc('approve_car_submission', {
             p_submission_id: item.id,
-            p_image_url: publicData.publicUrl
+            p_image_url: publicData.publicUrl,
+            p_min_rank: selectedRank
           });
           if (approveError) throw approveError;
 
