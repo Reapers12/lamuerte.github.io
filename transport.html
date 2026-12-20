@@ -610,6 +610,30 @@ html.lm-page-leaving body {
   <style id="lm-member-car-request-styles">
     #memberCarRequestArea .admin-panel { margin-top: 1rem; }
     #memberCarRequestArea .upload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    /* Центрируем подписи четырёх основных полей заявки. */
+    #memberCarRequestArea .upload-grid > .form-group > label {
+      width: 100%;
+      text-align: center;
+    }
+
+    /* Дрифт-чип занимает всю ширину своей колонки, как остальные поля. */
+    #memberCarRequestArea .drift-chip-field {
+      align-items: stretch;
+      text-align: center;
+    }
+    #memberCarRequestArea .drift-chip-field label {
+      width: 100%;
+      text-align: center;
+    }
+    #memberCarRequestArea .drift-chip-field select {
+      width: 100%;
+      max-width: none;
+      margin-inline: 0;
+      text-align: center;
+      text-align-last: center;
+    }
+
     #memberCarRequestArea .btn-upload:disabled { opacity: .65; cursor: wait; }
     @media (max-width: 720px) {
       #memberCarRequestArea .upload-grid { grid-template-columns: 1fr; }
