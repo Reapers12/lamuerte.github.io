@@ -1536,10 +1536,10 @@ dialog.admin-request-details-dialog.is-fallback {
           <details class="family-app-details">
             <summary>Открыть полную анкету</summary>
             <div class="family-app-fields">
-              ${field('Тип имени', nameLabel)}
-              ${app.real_name ? field('Реальное имя', app.real_name) : ''}
-              ${app.game_name ? field('Игровое имя', app.game_name) : ''}
-              ${field('Возраст персонажа', app.character_age)}
+              ${field('Тип имени', nameLabel, true)}
+              ${field('Реальное имя', app.real_name || '—')}
+              ${field('Игровое имя', app.game_name || '—')}
+              ${field('Реальный возраст', app.character_age)}
               ${field('Часовой пояс', app.timezone)}
               ${field('Предыдущие семьи', app.previous_families, true)}
               ${field('Почему хочет вступить в La Muerte', app.motivation, true)}
