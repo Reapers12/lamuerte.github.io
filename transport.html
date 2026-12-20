@@ -606,6 +606,17 @@ html.lm-page-leaving body {
   </style>
 
   <script src="guest-access.js" defer></script>
+
+  <style id="lm-member-car-request-styles">
+    #memberCarRequestArea .admin-panel { margin-top: 1rem; }
+    #memberCarRequestArea .upload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #memberCarRequestArea .btn-upload:disabled { opacity: .65; cursor: wait; }
+    @media (max-width: 720px) {
+      #memberCarRequestArea .upload-grid { grid-template-columns: 1fr; }
+      #memberCarRequestArea { min-width: 0; }
+    }
+  </style>
+
 </head>
 <body>
   <header>
@@ -668,6 +679,60 @@ html.lm-page-leaving body {
     </div>
 
     </section>
+
+    <section class="garage-sidebar garage-management" id="memberCarRequestArea" style="display: none;">
+      <button class="management-toggle" id="memberCarRequestToggle" type="button" aria-expanded="false" aria-controls="memberCarRequestWrap">
+        <span><span class="management-icon">🚘</span><span><strong>Предложить транспорт</strong><small>Заявка на добавление машины в общий гараж</small></span></span>
+        <span class="management-arrow" id="memberCarRequestArrow">＋</span>
+      </button>
+      <div id="memberCarRequestWrap" hidden>
+        <div class="admin-panel active">
+          <h3>Предложить транспорт в гараж</h3>
+          <div class="upload-grid">
+            <div class="form-group">
+              <label>Название машины</label>
+              <input type="text" id="requestCarName" maxlength="80" placeholder="Например: BMW M5 F90">
+            </div>
+            <div class="form-group">
+              <label>Топливо</label>
+              <select id="requestCarFuel">
+                <option value="" disabled selected>Выберите топливо...</option>
+                <option value="Regular">Regular</option><option value="Plus">Plus</option><option value="Premium">Premium</option><option value="Diesel">Diesel</option><option value="Electro">Electro</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Доступно с ранга</label>
+              <select id="requestCarRank">
+                <option value="" disabled selected>Выберите ранг...</option>
+                <option value="1">1 ранг — Новичок</option><option value="2">2 ранг — Стажер</option><option value="3">3 ранг — Кровь семьи</option><option value="4">4 ранг — Доверенный</option><option value="5">5 ранг — Заместитель главы</option><option value="6">6 ранг — Глава семьи</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Максимальная скорость (км/ч)</label>
+              <input type="number" id="requestCarMaxSpeed" min="1" max="1000" step="1" placeholder="Например: 220">
+            </div>
+            <div class="form-group drift-chip-field">
+              <label>Дрифт-чип</label>
+              <select id="requestCarDriftChip">
+                <option value="" disabled selected>Выберите наличие...</option>
+                <option value="true">Есть</option>
+                <option value="false">Не имеется</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Фотография машины (с устройства)</label>
+            <input type="file" id="requestCarImage" accept="image/jpeg,image/png,image/webp">
+            <small style="display:block;color:var(--muted);margin-top:6px;">JPG, PNG или WebP, до 5 МБ.</small>
+          </div>
+          <button class="btn-upload" id="submitCarRequestBtn" type="button" onclick="submitCarRequest()">Отправить на рассмотрение</button>
+          <p style="color:var(--muted);font-size:.82rem;line-height:1.45;margin-top:12px;text-align:center;">
+            Машина появится в общем гараже только после одобрения администрации.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <section class="garage-sidebar garage-management" id="adminArea" style="display: none;">
       <button class="management-toggle" id="managementToggle" type="button" aria-expanded="false" aria-controls="adminFormWrap">
         <span><span class="management-icon">⚙</span><span><strong>Управление гаражом</strong><small>Добавление транспорта и история удалений</small></span></span>
@@ -810,6 +875,19 @@ html.lm-page-leaving body {
         currentUser = session.user;
         const { data: profile } = await supabase.from('profiles').select('role, nickname').eq('id', currentUser.id).single();
         if (profile) currentNickname = profile.nickname;
+        const familyMemberRoles = ['Новичок', 'Стажер', 'Кровь семьи', 'Доверенный', 'Заместитель главы', 'Глава семьи'];
+        if (profile && familyMemberRoles.includes(String(profile.role || '').trim())) {
+          document.getElementById('memberCarRequestArea').style.display = 'block';
+          const requestToggle = document.getElementById('memberCarRequestToggle');
+          const requestWrap = document.getElementById('memberCarRequestWrap');
+          const requestArrow = document.getElementById('memberCarRequestArrow');
+          requestToggle?.addEventListener('click', () => {
+            const opening = requestWrap.hidden;
+            requestWrap.hidden = !opening;
+            requestToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            if (requestArrow) requestArrow.textContent = opening ? '−' : '＋';
+          });
+        }
         if (profile && ['Администратор', 'Глава семьи', 'Заместитель главы'].includes(profile.role)) {
           isAdmin = true;
           document.body.classList.add('is-admin');
@@ -897,6 +975,98 @@ html.lm-page-leaving body {
         tbody.innerHTML += `<tr><td style="color: var(--muted); font-size: 0.85rem;">${date}</td><td>${log.admin_nick || 'Неизвестный'}</td><td class="h-name">${log.target_nick || '—'}</td></tr>`;
       });
     }
+
+    window.submitCarRequest = async function() {
+      if (!currentUser) {
+        toast('Войдите в аккаунт, чтобы предложить транспорт', 'error');
+        return;
+      }
+
+      const name = document.getElementById('requestCarName').value.trim();
+      const fuel = document.getElementById('requestCarFuel').value;
+      const rank = document.getElementById('requestCarRank').value;
+      const speedValue = document.getElementById('requestCarMaxSpeed').value.trim();
+      const maxSpeed = speedValue ? Number(speedValue) : null;
+      const driftValue = document.getElementById('requestCarDriftChip').value;
+      const driftChip = driftValue === 'true' ? true : driftValue === 'false' ? false : null;
+      const fileInput = document.getElementById('requestCarImage');
+      const file = fileInput.files && fileInput.files[0];
+      const btn = document.getElementById('submitCarRequestBtn');
+
+      if (!name || !fuel || !rank || driftChip === null || !file) {
+        toast('Заполните название, топливо, ранг, дрифт-чип и приложите фотографию', 'error');
+        return;
+      }
+      if (name.length > 80) {
+        toast('Название машины должно быть не длиннее 80 символов', 'error');
+        return;
+      }
+      if (maxSpeed !== null && (!Number.isInteger(maxSpeed) || maxSpeed < 1 || maxSpeed > 1000)) {
+        toast('Укажите максимальную скорость от 1 до 1000 км/ч', 'error');
+        return;
+      }
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        toast('Можно загрузить только JPG, PNG или WebP', 'error');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast('Фотография должна быть не больше 5 МБ', 'error');
+        return;
+      }
+
+      const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+      const randomPart = window.crypto && typeof window.crypto.randomUUID === 'function'
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const imagePath = `${currentUser.id}/${randomPart}.${extension}`;
+
+      btn.disabled = true;
+      btn.textContent = 'Отправка заявки...';
+
+      let uploaded = false;
+      try {
+        const { error: uploadError } = await supabase.storage
+          .from('car-submissions')
+          .upload(imagePath, file, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: file.type
+          });
+        if (uploadError) throw uploadError;
+        uploaded = true;
+
+        const { error: insertError } = await supabase
+          .from('car_submissions')
+          .insert([{
+            name,
+            fuel,
+            min_rank: Number(rank),
+            max_speed: maxSpeed,
+            drift_chip: driftChip,
+            image_path: imagePath
+          }]);
+        if (insertError) throw insertError;
+
+        document.getElementById('requestCarName').value = '';
+        document.getElementById('requestCarFuel').value = '';
+        document.getElementById('requestCarRank').value = '';
+        document.getElementById('requestCarMaxSpeed').value = '';
+        document.getElementById('requestCarDriftChip').value = '';
+        fileInput.value = '';
+        toast('Заявка отправлена администрации на рассмотрение', 'success');
+      } catch (error) {
+        console.error('[La Muerte] Ошибка отправки заявки на транспорт:', error);
+        if (uploaded) {
+          const { error: cleanupError } = await supabase.storage.from('car-submissions').remove([imagePath]);
+          if (cleanupError) console.warn('[La Muerte] Не удалось удалить временное фото заявки:', cleanupError);
+        }
+        toast('Не удалось отправить заявку: ' + (error.message || String(error)), 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Отправить на рассмотрение';
+      }
+    };
 
     window.uploadCar = async function() {
       const name = document.getElementById('carName').value.trim();
