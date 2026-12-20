@@ -207,6 +207,18 @@
     /* CONFIRM */
     .confirm-overlay { display: none; position: fixed; inset: 0; width: 100%; height: 100%; box-sizing: border-box; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 10000; justify-content: center; align-items: center; padding: 1rem; }
     .confirm-overlay.active { display: flex; }
+    /* Подтверждение появляется рядом с кнопкой, вызвавшей действие. */
+    .confirm-overlay.anchored {
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    .confirm-overlay.anchored .confirm-box {
+      position: absolute;
+      width: min(420px, calc(100vw - 24px));
+      max-width: 420px;
+      margin: 0;
+    }
     .confirm-box { background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 1.75rem; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); animation: confirmIn 0.2s ease; }
     @keyframes confirmIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     .confirm-title { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.6rem; }
@@ -1426,14 +1438,22 @@ dialog.admin-request-details-dialog.is-fallback {
     };
 
     // === CONFIRM ===
-    window.confirmModal = function({ title = 'Подтверждение', text = '', okText = 'OK', cancelText = 'Отмена', safe = false } = {}) {
+    window.confirmModal = function({
+      title = 'Подтверждение',
+      text = '',
+      okText = 'OK',
+      cancelText = 'Отмена',
+      safe = false,
+      anchor = null
+    } = {}) {
       return new Promise((resolve) => {
         const overlay = document.getElementById('confirmOverlay');
         // Keep the confirmation overlay directly under body so transformed page
-        // containers cannot shift its fixed positioning towards the bottom.
+        // containers cannot shift its fixed positioning.
         if (overlay && overlay.parentElement !== document.body) {
           document.body.appendChild(overlay);
         }
+        const box = overlay?.querySelector('.confirm-box');
         const titleEl = document.getElementById('confirmTitle');
         const textEl  = document.getElementById('confirmText');
         const okBtn   = document.getElementById('confirmOk');
@@ -1445,10 +1465,52 @@ dialog.admin-request-details-dialog.is-fallback {
         cancelBtn.textContent = cancelText;
         okBtn.classList.toggle('safe', !!safe);
 
+        const hasAnchor = !!(anchor && typeof anchor.getBoundingClientRect === 'function');
+        overlay.classList.toggle('anchored', hasAnchor);
+        if (box) {
+          box.style.left = '';
+          box.style.top = '';
+        }
+
         overlay.classList.add('active');
 
+        // Place the dialog close to the clicked action button. If there is not
+        // enough room below it, place the dialog above; clamp it to the viewport.
+        if (hasAnchor && box) {
+          requestAnimationFrame(() => {
+            const rect = anchor.getBoundingClientRect();
+            const boxRect = box.getBoundingClientRect();
+            const margin = 12;
+            const gap = 10;
+            const maxLeft = Math.max(margin, window.innerWidth - boxRect.width - margin);
+            let left = rect.left + rect.width / 2 - boxRect.width / 2;
+            left = Math.max(margin, Math.min(left, maxLeft));
+
+            let top = rect.bottom + gap;
+            if (top + boxRect.height > window.innerHeight - margin) {
+              top = rect.top - boxRect.height - gap;
+            }
+            if (top < margin) {
+              top = Math.max(
+                margin,
+                Math.min(
+                  window.innerHeight - boxRect.height - margin,
+                  rect.top + rect.height / 2 - boxRect.height / 2
+                )
+              );
+            }
+
+            box.style.left = `${left}px`;
+            box.style.top = `${top}px`;
+          });
+        }
+
         const cleanup = () => {
-          overlay.classList.remove('active');
+          overlay.classList.remove('active', 'anchored');
+          if (box) {
+            box.style.left = '';
+            box.style.top = '';
+          }
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
           overlay.removeEventListener('click', onOverlay);
@@ -1457,7 +1519,10 @@ dialog.admin-request-details-dialog.is-fallback {
         const onOk = () => { cleanup(); resolve(true); };
         const onCancel = () => { cleanup(); resolve(false); };
         const onOverlay = (e) => { if (e.target === overlay) onCancel(); };
-        const onKey = (e) => { if (e.key === 'Escape') onCancel(); if (e.key === 'Enter') onOk(); };
+        const onKey = (e) => {
+          if (e.key === 'Escape') onCancel();
+          if (e.key === 'Enter') onOk();
+        };
 
         okBtn.addEventListener('click', onOk);
         cancelBtn.addEventListener('click', onCancel);
@@ -1792,7 +1857,7 @@ dialog.admin-request-details-dialog.is-fallback {
       }
     }
 
-    async function updateFamilyApplicationStatus(id, status) {
+    async function updateFamilyApplicationStatus(id, status, button = null) {
       const app = familyApplicationsCache.find(item => item.id === id);
       if (!app) return;
 
@@ -1804,7 +1869,7 @@ dialog.admin-request-details-dialog.is-fallback {
       const prompt = labels[status];
       if (!prompt) return;
 
-      const confirmed = await confirmModal({ ...prompt, safe: status === 'approved' });
+      const confirmed = await confirmModal({ ...prompt, safe: status === 'approved', anchor: button });
       if (!confirmed) return;
 
       try {
@@ -1857,9 +1922,9 @@ dialog.admin-request-details-dialog.is-fallback {
           saveFamilyApplicationComment(id);
           return;
         }
-        if (action === 'review') updateFamilyApplicationStatus(id, 'reviewing');
-        if (action === 'approve') updateFamilyApplicationStatus(id, 'approved');
-        if (action === 'reject') updateFamilyApplicationStatus(id, 'rejected');
+        if (action === 'review') updateFamilyApplicationStatus(id, 'reviewing', button);
+        if (action === 'approve') updateFamilyApplicationStatus(id, 'approved', button);
+        if (action === 'reject') updateFamilyApplicationStatus(id, 'rejected', button);
       });
     }
 
@@ -2501,7 +2566,7 @@ dialog.admin-request-details-dialog.is-fallback {
     async function processMoneyPayoutRequest(req,status,button){
       if(!['approved','rejected'].includes(status))return;
       const approve=status==='approved', amount=Number(req.amount||0);
-      const confirmed=await confirmModal({title:approve?'Подтвердить выплату?':'Отклонить заявку?',text:approve?`Подтвердите, что участнику фактически выплачено ${amount.toLocaleString('ru-RU')} $. Эта сумма будет списана с баланса.`:'Отклонить запрос на вывод денег?',okText:approve?'Да, выплачено':'Отклонить',safe:!approve});
+      const confirmed=await confirmModal({title:approve?'Подтвердить выплату?':'Отклонить заявку?',text:approve?`Подтвердите, что участнику фактически выплачено ${amount.toLocaleString('ru-RU')} $. Эта сумма будет списана с баланса.`:'Отклонить запрос на вывод денег?',okText:approve?'Да, выплачено':'Отклонить',safe:!approve,anchor:button});
       if(!confirmed)return;
       button.disabled=true;
       try{
@@ -2694,7 +2759,8 @@ dialog.admin-request-details-dialog.is-fallback {
           ? `Начислить участнику ${amount.toLocaleString('ru-RU')} $ и добавить 1 выполненный контракт?`
           : 'Отклонить эту заявку на контракт?',
         okText: isApprove ? 'Да, одобрить' : 'Да, отклонить',
-        safe: isApprove
+        safe: isApprove,
+        anchor: button
       });
       if (!confirmed) return;
 
@@ -3192,7 +3258,8 @@ dialog.admin-request-details-dialog.is-fallback {
         title: 'Обнуление баланса',
         text: `Обнулить баланс ${nickname}? Текущий баланс: ${before} $. Это действие нельзя отменить.`,
         okText: 'Обнулить',
-        safe: false
+        safe: false,
+        anchor: btn
       });
       if (!ok) return;
 
