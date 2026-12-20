@@ -216,7 +216,7 @@
       background: rgba(0,0,0,0.75);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
-      z-index: 10000;
+      z-index: 2147483647;
       justify-content: center;
       align-items: center;
       padding: 16px;
@@ -1494,11 +1494,12 @@ dialog.admin-request-details-dialog.is-fallback {
           return;
         }
 
-        // Move the overlay out of page sections/scroll containers. A fixed
-        // overlay attached to body stays centered in the visible viewport.
+        // The page body has a transform animation, which creates a containing
+        // block for position:fixed descendants. Portal the dialog outside body
+        // so its fixed coordinates are relative to the browser viewport.
         // The page behind it remains scrollable while the confirmation is open.
-        if (overlay.parentElement !== document.body) {
-          document.body.appendChild(overlay);
+        if (overlay.parentElement !== document.documentElement) {
+          document.documentElement.appendChild(overlay);
         }
 
         titleEl.textContent = title;
