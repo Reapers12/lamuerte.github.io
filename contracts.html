@@ -449,6 +449,26 @@ html.lm-page-leaving body {
 
 </style>
   <script src="guest-access.js" defer></script>
+
+<style id="lm-contract-cycle-public-styles">
+  .contract-item.lm-cycle-enabled{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:7px}
+  .contract-item.lm-cycle-enabled .contract-info{grid-column:1;grid-row:1;min-width:0}
+  .contract-item.lm-cycle-enabled .contract-payment{grid-column:2;grid-row:1;justify-self:end}
+  .lm-contract-cycle-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding-top:5px;border-top:1px solid var(--border);font-size:.72rem;color:var(--muted)}
+  .lm-contract-cycle-status strong{font-variant-numeric:tabular-nums;color:var(--gold);white-space:nowrap}
+  .lm-contract-cycle-status.is-cooldown strong{color:var(--gold)}
+  .lm-contract-cycle-status.is-ready strong{color:var(--green)}
+  .lm-contract-cycle-status.is-collecting strong{color:var(--muted)}
+  @media(max-width:600px){
+    .contract-item[data-mobile-card="true"].lm-cycle-enabled{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto}
+    .contract-item[data-mobile-card="true"].lm-cycle-enabled .contract-info,
+    .contract-item[data-mobile-card="true"].lm-cycle-enabled .contract-payment,
+    .contract-item[data-mobile-card="true"].lm-cycle-enabled .lm-contract-cycle-status{grid-column:1;justify-self:stretch}
+    .contract-item[data-mobile-card="true"].lm-cycle-enabled .contract-payment{grid-row:2;justify-self:start}
+    .contract-item[data-mobile-card="true"].lm-cycle-enabled .lm-contract-cycle-status{grid-row:4}
+  }
+</style>
+
 </head>
 <body>
   <header>
@@ -910,6 +930,85 @@ html.lm-page-leaving body {
     }
 
     initMobileContractCards();
+
+
+    // === СЧЁТЧИКИ И КД КОНТРАКТОВ ===
+    const contractCycleStateMap = new Map();
+
+    function contractCycleKey(category, name) {
+      return `${String(category || '').trim().toLocaleLowerCase('ru-RU')}::${String(name || '').trim().toLocaleLowerCase('ru-RU')}`;
+    }
+
+    function formatPublicCycleTime(seconds) {
+      const total = Math.max(0, Math.floor(Number(seconds) || 0));
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getContractCardCategory(item) {
+      return item.closest('.accordion')?.querySelector('.accordion-header .header-left span:last-child')?.textContent?.trim() || '';
+    }
+
+    function getContractCardName(item, category) {
+      let name = item.querySelector('.contract-name')?.textContent?.trim() || '';
+      name = name.replace(/^[^\p{L}\p{N}]+/u, '').trim();
+      if (category === 'Ателье' && /форм/i.test(name)) return '1 форма';
+      if (category === 'Товар с самолёта' && /выплата/i.test(name)) return 'Выплата';
+      return name;
+    }
+
+    function renderPublicContractCycleStates() {
+      document.querySelectorAll('.contract-item').forEach(item => {
+        const category = getContractCardCategory(item);
+        const name = getContractCardName(item, category);
+        const state = contractCycleStateMap.get(contractCycleKey(category, name));
+        if (!state) return;
+
+        let statusNode = item.querySelector('.lm-contract-cycle-status');
+        if (!statusNode) {
+          statusNode = document.createElement('div');
+          statusNode.className = 'lm-contract-cycle-status';
+          const mobileMetrics = item.querySelector('.contract-mobile-metrics');
+          if (mobileMetrics) item.insertBefore(statusNode, mobileMetrics);
+          else item.appendChild(statusNode);
+        }
+
+        item.classList.add('lm-cycle-enabled');
+        const count = Number(state.submitted_count || 0);
+        if (state.status === 'cooldown' && state.cooldown_ends_at) {
+          const remaining = Math.max(0, Math.ceil((Date.parse(state.cooldown_ends_at) - Date.now()) / 1000));
+          statusNode.className = 'lm-contract-cycle-status is-cooldown';
+          statusNode.innerHTML = `<span>⏳ КД · до активации</span><strong>${formatPublicCycleTime(remaining)}</strong>`;
+        } else if (state.status === 'ready') {
+          statusNode.className = 'lm-contract-cycle-status is-ready';
+          statusNode.innerHTML = `<span>✓ Можно активировать · следующий цикл</span><strong>${count}/5</strong>`;
+        } else {
+          statusNode.className = 'lm-contract-cycle-status is-collecting';
+          statusNode.innerHTML = `<span>Подтверждено в текущем цикле</span><strong>${count}/5</strong>`;
+        }
+      });
+    }
+
+    async function loadPublicContractCycleStates() {
+      try {
+        const { data, error } = await supabase
+          .from('contract_cycle_state')
+          .select('contract_key,category,contract_name,submitted_count,status,cooldown_ends_at,cycle_number');
+        if (error) throw error;
+        contractCycleStateMap.clear();
+        (data || []).forEach(row => contractCycleStateMap.set(row.contract_key, row));
+        renderPublicContractCycleStates();
+      } catch (error) {
+        console.warn('[La Muerte] Не удалось загрузить счётчики контрактов:', error.message || error);
+      }
+    }
+
+    loadPublicContractCycleStates();
+    setInterval(renderPublicContractCycleStates, 1000);
+    setInterval(loadPublicContractCycleStates, 15000);
+
 
     window.goToProfile = function(e) {
       if (e) e.preventDefault();

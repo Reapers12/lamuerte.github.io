@@ -990,6 +990,45 @@ dialog.admin-request-details-dialog.is-fallback {
   }
 </style>
 
+
+<style id="lm-contract-cycle-admin-styles">
+  .lm-cycle-admin-note{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 18px;margin:0 0 16px;color:var(--muted);font-size:.82rem}
+  .lm-cycle-admin-note strong{color:var(--gold)}
+  .lm-cycle-admin-groups{display:grid;grid-template-columns:1fr;gap:10px}
+  .lm-cycle-category{border:1px solid var(--border);border-radius:11px;background:rgba(128,128,128,.035);overflow:hidden}
+  .lm-cycle-category>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:800}
+  .lm-cycle-category>summary::-webkit-details-marker{display:none}
+  .lm-cycle-category>summary span{font-size:.78rem;color:var(--muted);font-weight:600}
+  .lm-cycle-category-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 10px}
+  .lm-cycle-admin-row{min-width:0;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+  .lm-cycle-admin-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lm-cycle-admin-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
+  .lm-cycle-admin-category{display:block;color:var(--muted);font-size:.72rem;font-weight:600;margin-top:2px}
+  .lm-cycle-admin-counter{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .lm-cycle-admin-counter strong{min-width:42px;text-align:center;color:var(--gold);font-size:1.05rem;font-variant-numeric:tabular-nums}
+  .lm-cycle-adjust{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);font:800 1.15rem 'Overpass',sans-serif;cursor:pointer;background:rgba(128,128,128,.1);color:var(--text)}
+  .lm-cycle-adjust[data-cycle-action="increment"]{color:#fff;background:#347b4a;border-color:#347b4a}
+  .lm-cycle-adjust[data-cycle-action="decrement"]{color:#fff;background:#9b3933;border-color:#9b3933}
+  .lm-cycle-adjust:disabled{opacity:.35;cursor:not-allowed}
+  .lm-cycle-progress{height:6px;border-radius:99px;background:rgba(128,128,128,.18);overflow:hidden}
+  .lm-cycle-progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b3933,#d4af37);transition:width .2s}
+  .lm-cycle-admin-status{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.78rem}
+  .lm-cycle-admin-status strong{color:var(--gold)}
+  .lm-cycle-state-label.is-cooldown{color:#d4af37}
+  .lm-cycle-state-label.is-ready{color:#4caf50}
+  .lm-cycle-state-label.is-collecting{color:var(--muted)}
+  .lm-cycle-countdown{font-variant-numeric:tabular-nums;font-weight:800;color:var(--gold)}
+  .lm-cycle-admin-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lm-cycle-admin-control{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .lm-cycle-admin-control label{font-size:.7rem;color:var(--muted);font-weight:700}
+  .lm-cycle-admin-control input{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font:600 .82rem 'Overpass',sans-serif;font-variant-numeric:tabular-nums}
+  .lm-cycle-admin-control button,.lm-cycle-reset{border:0;border-radius:7px;padding:7px 9px;font:700 .75rem 'Overpass',sans-serif;cursor:pointer;background:rgba(212,175,55,.15);color:var(--gold)}
+  .lm-cycle-reset{grid-column:1/-1;background:rgba(192,57,43,.12);color:var(--accent)}
+  .lm-cycle-admin-control button:disabled,.lm-cycle-reset:disabled{opacity:.5;cursor:wait}
+  @media(max-width:850px){.lm-cycle-category-items{grid-template-columns:1fr}}
+  @media(max-width:600px){.lm-cycle-admin-controls{grid-template-columns:1fr 1fr}.lm-cycle-admin-row{padding:10px}.lm-cycle-admin-main{align-items:flex-start}}
+</style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -1138,6 +1177,23 @@ dialog.admin-request-details-dialog.is-fallback {
           </div>
         </details>
 
+      </section>
+
+
+      <section class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
+        <div class="admin-approval-heading">
+          <div>
+            <div class="admin-approval-title">⏱️ Счётчики контрактов и КД</div>
+            <p>Каждая подтверждённая сдача занимает один слот. При 5/5 автоматически запускается КД.</p>
+          </div>
+          <button type="button" class="btn-clear" id="refreshContractCyclesBtn">↻ Обновить</button>
+        </div>
+        <div class="lm-cycle-admin-note">
+          <span>+ / − — ручная корректировка. Длительность КД применяется к следующим циклам.</span>
+          <span>Оставшееся время можно задать вручную в формате <strong>чч:мм:сс</strong>.</span>
+        </div>
+        <div id="contractCycleAdminMessage" class="admin-approval-message">Загрузка счётчиков...</div>
+        <div id="contractCycleAdminGroups" class="lm-cycle-admin-groups"></div>
       </section>
 
       <section class="admin-approval-panel admin-history-full-width">
@@ -1848,6 +1904,7 @@ dialog.admin-request-details-dialog.is-fallback {
 
       loadUsers();
       loadAdminContractRequests();
+      loadAdminContractCycles();
         loadMoneyPayoutAdminRequests();
         loadMoneyPayoutHistory();
       loadContractHistory();
@@ -2098,6 +2155,198 @@ dialog.admin-request-details-dialog.is-fallback {
         errorBox.style.display = 'block';
       }
     }
+
+    // === ЦИКЛЫ КОНТРАКТОВ / КД ===
+    function formatContractDuration(seconds) {
+      const total = Math.max(0, Math.floor(Number(seconds) || 0));
+      const hours = Math.floor(total / 3600);
+      const minutes = Math.floor((total % 3600) / 60);
+      const secs = total % 60;
+      return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function parseContractDuration(value) {
+      const match = String(value || '').trim().match(/^(\d{1,4}):([0-5]\d):([0-5]\d)$/);
+      if (!match) throw new Error('Введите время в формате чч:мм:сс, например 02:30:00');
+      const seconds = Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+      if (seconds < 1 || seconds > 2592000) throw new Error('Время должно быть больше нуля и не превышать 30 дней');
+      return seconds;
+    }
+
+    function renderContractCycleCountdowns() {
+      document.querySelectorAll('.lm-cycle-countdown[data-ends-at]').forEach(node => {
+        const end = Date.parse(node.dataset.endsAt || '');
+        if (!Number.isFinite(end)) { node.textContent = '—'; return; }
+        const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        node.textContent = remaining > 0 ? formatContractDuration(remaining) : 'Завершение...';
+      });
+    }
+
+    async function loadAdminContractCycles() {
+      const panel = document.getElementById('contractCycleAdminPanel');
+      const message = document.getElementById('contractCycleAdminMessage');
+      const groups = document.getElementById('contractCycleAdminGroups');
+      if (!panel || !message || !groups) return;
+      if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
+
+      message.style.display = 'block';
+      message.textContent = 'Загрузка счётчиков...';
+      groups.innerHTML = '';
+
+      try {
+        const { data, error } = await supabase
+          .from('contract_cycle_state')
+          .select('id,contract_key,category,contract_name,sort_order,submitted_count,cycle_number,status,cooldown_duration_seconds,cooldown_ends_at,ready_since')
+          .order('sort_order', { ascending: true });
+        if (error) throw error;
+
+        const rows = data || [];
+        if (!rows.length) {
+          message.textContent = 'Каталог контрактов пуст. Выполните SQL-миграцию contract-cooldown-system.sql.';
+          return;
+        }
+
+        const byCategory = new Map();
+        rows.forEach(row => {
+          if (!byCategory.has(row.category)) byCategory.set(row.category, []);
+          byCategory.get(row.category).push(row);
+        });
+
+        const html = [];
+        for (const [category, items] of byCategory.entries()) {
+          const cards = items.map(row => {
+            const count = Number(row.submitted_count || 0);
+            const percent = Math.max(0, Math.min(100, count * 20));
+            const isCooldown = row.status === 'cooldown' && row.cooldown_ends_at;
+            const stateClass = isCooldown ? 'is-cooldown' : (row.status === 'ready' ? 'is-ready' : 'is-collecting');
+            const stateText = isCooldown ? 'КД активен' : (row.status === 'ready' ? 'Можно активировать' : 'Сбор сдач');
+            const timer = isCooldown
+              ? `<span class="lm-cycle-countdown" data-ends-at="${escapeApprovalHtml(row.cooldown_ends_at)}">${formatContractDuration(Math.max(0, Math.ceil((Date.parse(row.cooldown_ends_at)-Date.now())/1000)))}</span>`
+              : `<span class="lm-cycle-countdown">${row.status === 'ready' ? `Следующий цикл ${count}/5` : 'Ожидает 5 сдач'}</span>`;
+
+            return `
+              <article class="lm-cycle-admin-row" data-cycle-id="${escapeApprovalHtml(row.id)}">
+                <div class="lm-cycle-admin-main">
+                  <div class="lm-cycle-admin-name">${escapeApprovalHtml(row.contract_name)}<span class="lm-cycle-admin-category">${escapeApprovalHtml(category)} · цикл ${Number(row.cycle_number || 1)}</span></div>
+                  <div class="lm-cycle-admin-counter">
+                    <button type="button" class="lm-cycle-adjust" data-cycle-action="decrement" aria-label="Уменьшить счётчик" ${count <= 0 || isCooldown ? 'disabled' : ''}>−</button>
+                    <strong>${count}/5</strong>
+                    <button type="button" class="lm-cycle-adjust" data-cycle-action="increment" aria-label="Увеличить счётчик" ${isCooldown ? 'disabled' : ''}>+</button>
+                  </div>
+                </div>
+                <div class="lm-cycle-progress"><span style="width:${percent}%"></span></div>
+                <div class="lm-cycle-admin-status">
+                  <span class="lm-cycle-state-label ${stateClass}">${stateText}</span>
+                  ${timer}
+                </div>
+                <div class="lm-cycle-admin-controls">
+                  <div class="lm-cycle-admin-control">
+                    <label>Длительность КД · чч:мм:сс</label>
+                    <input type="text" inputmode="numeric" maxlength="10" data-cycle-duration value="${formatContractDuration(row.cooldown_duration_seconds)}" aria-label="Длительность КД для ${escapeApprovalHtml(row.contract_name)}">
+                    <button type="button" data-cycle-action="save-duration">Сохранить КД</button>
+                  </div>
+                  <div class="lm-cycle-admin-control">
+                    <label>Осталось до активации · чч:мм:сс</label>
+                    <input type="text" inputmode="numeric" maxlength="10" data-cycle-remaining placeholder="Например, 01:45:00" aria-label="Оставшееся время для ${escapeApprovalHtml(row.contract_name)}">
+                    <button type="button" data-cycle-action="start-timer">Запустить / изменить</button>
+                  </div>
+                  <button type="button" class="lm-cycle-reset" data-cycle-action="reset">Сбросить КД и счётчик</button>
+                </div>
+              </article>`;
+          }).join('');
+
+          html.push(`
+            <details class="lm-cycle-category">
+              <summary><strong>${escapeApprovalHtml(category)}</strong><span>${items.length} контрактов</span></summary>
+              <div class="lm-cycle-category-items">${cards}</div>
+            </details>`);
+        }
+
+        groups.innerHTML = html.join('');
+        message.style.display = 'none';
+        renderContractCycleCountdowns();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка загрузки циклов контрактов:', error);
+        message.textContent = 'Не удалось загрузить циклы контрактов: ' + (error.message || 'ошибка') + '. Проверьте, что SQL-миграция выполнена.';
+        message.style.display = 'block';
+      }
+    }
+
+    document.getElementById('refreshContractCyclesBtn')?.addEventListener('click', loadAdminContractCycles);
+
+    document.getElementById('contractCycleAdminGroups')?.addEventListener('click', async event => {
+      const button = event.target.closest('button[data-cycle-action]');
+      if (!button || button.disabled) return;
+      const row = button.closest('[data-cycle-id]');
+      if (!row) return;
+
+      const contractId = row.dataset.cycleId;
+      const action = button.dataset.cycleAction;
+      const setBusy = busy => {
+        row.querySelectorAll('button').forEach(item => { item.disabled = busy; });
+      };
+
+      try {
+        setBusy(true);
+        let rpcName = '';
+        let rpcArgs = { p_contract_id: contractId };
+
+        if (action === 'increment' || action === 'decrement') {
+          rpcName = 'admin_adjust_contract_cycle';
+          rpcArgs.p_delta = action === 'increment' ? 1 : -1;
+        } else if (action === 'save-duration') {
+          rpcName = 'admin_set_contract_cycle_duration';
+          rpcArgs.p_duration_seconds = parseContractDuration(row.querySelector('[data-cycle-duration]')?.value);
+        } else if (action === 'start-timer') {
+          rpcName = 'admin_start_contract_cycle_cooldown';
+          rpcArgs.p_remaining_seconds = parseContractDuration(row.querySelector('[data-cycle-remaining]')?.value);
+        } else if (action === 'reset') {
+          const confirmed = await confirmModal({
+            title: 'Сбросить КД и счётчик?',
+            text: 'Текущий таймер будет отменён, счётчик станет 0/5. Это действие нельзя отменить.',
+            okText: 'Сбросить',
+            safe: false
+          });
+          if (!confirmed) { setBusy(false); return; }
+          rpcName = 'admin_reset_contract_cycle';
+        } else {
+          setBusy(false);
+          return;
+        }
+
+        const { data, error } = await supabase.rpc(rpcName, rpcArgs);
+        if (error) throw error;
+
+        if (action === 'increment' || action === 'decrement') {
+          toast(data?.status === 'cooldown'
+            ? 'Счётчик достиг 5/5. КД запущен.'
+            : 'Счётчик обновлён.', 'success');
+        } else if (action === 'start-timer') {
+          toast('Таймер активации запущен / обновлён.', 'success');
+        } else if (action === 'save-duration') {
+          toast('Длительность КД сохранена для следующих циклов.', 'success');
+        } else {
+          toast('КД и счётчик сброшены.', 'success');
+        }
+
+        await loadAdminContractCycles();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка управления циклом контракта:', error);
+        toast(error.message || 'Не удалось изменить цикл контракта.', 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    window.loadAdminContractCycles = loadAdminContractCycles;
+    if (!window.__lmContractCycleCountdownTimer) {
+      window.__lmContractCycleCountdownTimer = setInterval(renderContractCycleCountdowns, 1000);
+    }
+    if (!window.__lmContractCycleRefreshTimer) {
+      window.__lmContractCycleRefreshTimer = setInterval(loadAdminContractCycles, 15000);
+    }
+
+
     async function loadMoneyPayoutAdminRequests() {
       if (!['Администратор', 'Глава семьи', 'Заместитель главы'].includes(currentRole)) return;
       const loader=document.getElementById('moneyPayoutAdminLoader'), wrap=document.getElementById('moneyPayoutAdminTableWrap');
@@ -2398,6 +2647,31 @@ dialog.admin-request-details-dialog.is-fallback {
               approved_by_nick: null
             }).eq('id', req.id).eq('status', newStatus);
             throw balanceError;
+          }
+
+          // Счётчик циклов обновляется только после успешного начисления выплаты.
+          // Повторная сдача тем же участником в текущем цикле не займёт второй слот.
+          try {
+            const { data: cycleResult, error: cycleError } = await supabase.rpc(
+              'register_approved_contract_submission',
+              { p_request_id: req.id }
+            );
+            if (cycleError) throw cycleError;
+            if (cycleResult?.counted) {
+              await loadAdminContractCycles();
+              if (cycleResult.status === 'cooldown') {
+                toast(`Для контракта «${cycleResult.contract_name}» заполнено 5/5. КД запущен.`, 'success');
+              }
+            } else if (cycleResult?.reason === 'cooldown' || cycleResult?.reason === 'submitted_during_cooldown') {
+              console.info('[La Muerte] Approved request was not counted in the current cooldown cycle:', cycleResult);
+            } else if (cycleResult?.reason === 'participant_already_counted') {
+              toast('Заявка одобрена, но этот участник уже занимает слот в текущем цикле.', 'info');
+            } else if (cycleResult?.reason === 'unknown_contract') {
+              toast('Заявка одобрена, но её название не сопоставлено со счётчиком. Проверьте каталог контрактов.', 'error');
+            }
+          } catch (cycleError) {
+            console.error('[La Muerte] Выплата начислена, но счётчик цикла не обновился:', cycleError);
+            toast('Выплата начислена, но счётчик цикла не обновился. Проверьте SQL-функцию register_approved_contract_submission.', 'error');
           }
 
           await logAction('payout_approve', req.user_id, member.nickname || req.nickname || 'Игрок', {
