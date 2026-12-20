@@ -3578,6 +3578,103 @@ html.lm-page-leaving body {
       savedEl.textContent = savedText;
     }
 
+    // Форматируем дату готовности в локальном часовом поясе устройства,
+    // на котором игрок нажал «Ускорить».
+    function formatCookingFinishLocalTime(timestamp) {
+      const date = new Date(Number(timestamp));
+      if (!Number.isFinite(date.getTime())) {
+        throw new Error('Не удалось определить время готовности блюда.');
+      }
+
+      const weekday = new Intl.DateTimeFormat('ru-RU', {
+        weekday: 'long'
+      }).format(date);
+      const datePart = new Intl.DateTimeFormat('ru-RU', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(date);
+      const timePart = new Intl.DateTimeFormat('ru-RU', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).format(date);
+
+      return `${weekday.charAt(0).toLocaleUpperCase('ru-RU')}${weekday.slice(1)}, ${datePart}, ${timePart}`;
+    }
+
+    function formatSpeedupSavedDuration(savedMs) {
+      const totalMinutes = Math.max(0, Math.floor((Number(savedMs) || 0) / 60000));
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+
+      if (hours && minutes) return `${hours} ч ${minutes} мин`;
+      if (hours) return `${hours} ч`;
+      return `${minutes} мин`;
+    }
+
+    // Отправляем подтверждение ускорения через общую очередь Push.
+    // send-push доставит один и тот же текст в Центр уведомлений, Chrome и Android.
+    async function sendCookingSpeedupNotification(timer, savedMs) {
+      if (!supabaseClient || !timer || timerTypeOf(timer) !== 'cooking') return false;
+
+      try {
+        const { data: { session }, error: sessionError } =
+          await supabaseClient.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        const userId = session?.user?.id;
+        if (!userId) {
+          console.info('[PUSH] Ускорение выполнено без авторизованного аккаунта; Push не создаётся.');
+          return false;
+        }
+
+        const finishLabel = formatCookingFinishLocalTime(timer.endTime);
+        const savedLabel = formatSpeedupSavedDuration(savedMs);
+        const startStamp = Math.trunc(Number(timer.startTime) || Date.now());
+        const speedupCount = Math.max(1, Number(timer.speedupCount) || 1);
+        const dedupeKey = `speedup-notice-cooking-${startStamp}-${speedupCount}`;
+
+        const targetUrl = new URL('./tables.html', window.location.href);
+        targetUrl.searchParams.set('lmType', 'cooking');
+        targetUrl.searchParams.set('lmItem', String(timer.name || ''));
+        targetUrl.searchParams.set('lmSpeedup', '1');
+
+        const { error } = await supabaseClient
+          .from('push_reminders')
+          .insert({
+            user_id: userId,
+            category: 'cooking_speedup',
+            dedupe_key: dedupeKey,
+            title: `✅ Блюдо «${timer.name}» ускорено!`,
+            body:
+              `⚡ Сэкономлено: ${savedLabel}\n` +
+              `🍳 Приготовится: ${finishLabel}\n` +
+              `⏳ Следующее ускорение будет доступно через 1 час.\n\n` +
+              `Сайт и приложение обновятся автоматически.`,
+            send_at: new Date().toISOString(),
+            sent: false,
+            link: targetUrl.href
+          });
+
+        // Повторная попытка того же события не должна создавать дубль.
+        if (error && error.code !== '23505') throw error;
+
+        console.info('[PUSH] Cooking speedup notification queued:', {
+          user_id: userId,
+          dish: timer.name,
+          finish_at: new Date(timer.endTime).toISOString(),
+          local_finish_at: finishLabel,
+          saved: savedLabel,
+          dedupe_key: dedupeKey
+        });
+        return true;
+      } catch (error) {
+        console.error('[PUSH] Не удалось поставить уведомление об ускорении в очередь:', error);
+        return false;
+      }
+    }
+
     // Напоминание за 5 минут до окончания часовой перезарядки.
     // Повторное открытие страницы не должно удалять и пересоздавать уже
     // существующее напоминание: это защищает его от гонки с cron send-push.
@@ -3755,7 +3852,10 @@ html.lm-page-leaving body {
       persistActiveTimer();
       updateSpeedupCooldownUI();
       await Promise.all([pushTimerToCloud(currentTimer), pushSpeedupCooldownToCloud()]);
-      await scheduleSpeedupPushReminder(speedupCooldownUntil);
+      await Promise.all([
+        scheduleSpeedupPushReminder(speedupCooldownUntil),
+        sendCookingSpeedupNotification(currentTimer, savedMs)
+      ]);
 
       updateSpeedupStatsUI();
       updateTimerDisplay();
