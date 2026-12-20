@@ -942,6 +942,429 @@ html.lm-page-leaving body {
   }
 </style>
 
+
+<style id="lm-cooking-price-demo-styles">
+  #lm-cooking-modifiers, #lm-price-manager {
+    width: calc(100% - 4rem);
+    max-width: 1300px;
+    margin: 0 auto 1rem;
+    color: var(--text);
+    font-family: 'Overpass', sans-serif;
+  }
+  .lm-modifiers-heading {
+    margin: 0 0 .45rem .25rem;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .lm-modifiers-heading span {
+    display: inline-block;
+    margin-left: .45rem;
+    padding: .12rem .38rem;
+    border: 1px solid rgba(192,57,43,.5);
+    border-radius: 4px;
+    color: var(--accent);
+    font-size: .58rem;
+    letter-spacing: .06em;
+    vertical-align: 1px;
+  }
+  .lm-modifier-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1.5fr) minmax(190px, .8fr);
+    gap: .6rem;
+  }
+  .lm-modifier-card {
+    min-width: 0;
+    min-height: 92px;
+    padding: .7rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  }
+  .lm-modifier-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: .45rem;
+  }
+  .lm-modifier-head strong, .lm-extra-bonus-toggle strong {
+    display: block;
+    font-size: .78rem;
+    line-height: 1.3;
+    font-weight: 800;
+  }
+  .lm-modifier-head small {
+    display: block;
+    margin-top: .12rem;
+    color: var(--muted);
+    font-size: .7rem;
+    line-height: 1.25;
+  }
+  .lm-modifier-head > b {
+    color: var(--accent);
+    font-size: .92rem;
+    white-space: nowrap;
+  }
+  .lm-info { color: var(--muted); font-size: .72rem; cursor: help; }
+  .lm-quality-slider {
+    display: block;
+    width: 100%;
+    height: 7px;
+    margin: .55rem 0 .1rem;
+    border: 0;
+    border-radius: 99px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 100%);
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .lm-quality-slider::-webkit-slider-thumb {
+    width: 13px; height: 13px; border: 2px solid #fff; border-radius: 50%;
+    appearance: none; -webkit-appearance: none; background: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .lm-quality-slider::-moz-range-thumb {
+    width: 10px; height: 10px; border: 2px solid #fff; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 1px var(--accent);
+  }
+  .lm-range-labels { display:flex; justify-content:space-between; color:var(--muted); font-size:.62rem; }
+  .lm-extra-bonus-card { display:flex; align-items:center; justify-content:center; }
+  .lm-extra-bonus-toggle { display:flex; align-items:center; justify-content:center; gap:.75rem; width:100%; min-height:54px; cursor:pointer; }
+  .lm-extra-bonus-toggle input { position:absolute; opacity:0; width:1px; height:1px; }
+  .lm-extra-bonus-switch {
+    position:relative; flex:0 0 38px; width:38px; height:21px; border-radius:99px;
+    background:#555; transition:background .2s ease;
+  }
+  .lm-extra-bonus-switch::after {
+    content:""; position:absolute; top:3px; left:3px; width:15px; height:15px;
+    border-radius:50%; background:#fff; transition:transform .2s ease;
+  }
+  .lm-extra-bonus-toggle input:checked + .lm-extra-bonus-switch { background:#69bd28; }
+  .lm-extra-bonus-toggle input:checked + .lm-extra-bonus-switch::after { transform:translateX(17px); }
+  .lm-extra-bonus-toggle input:focus-visible + .lm-extra-bonus-switch { outline:2px solid var(--accent); outline-offset:3px; }
+  .lm-demo-note { margin:.35rem .2rem 0; color:var(--muted); font-size:.65rem; line-height:1.35; }
+  #lmPriceManagerLauncher {
+    display:flex;
+    justify-content:center;
+    margin:.4rem auto .7rem;
+  }
+  .lm-price-manager-launch-btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:.35rem;
+    min-height:32px; padding:.38rem .78rem;
+    border:1px solid var(--border); border-radius:7px;
+    background:var(--panel); color:var(--text);
+    font:700 .72rem 'Overpass',sans-serif; cursor:pointer;
+    transition:border-color .16s ease, color .16s ease, background .16s ease;
+  }
+  .lm-price-manager-launch-btn:hover {
+    border-color:var(--accent); color:var(--accent); background:rgba(192,57,43,.08);
+  }
+  .lm-price-manager-dialog {
+    position:fixed !important;
+    inset:auto !important;
+    left:50% !important;
+    top:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+    width:min(560px,calc(100vw - 24px));
+    max-width:560px;
+    max-height:calc(100dvh - 24px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:0;
+    border:1px solid var(--border);
+    border-left:3px solid var(--accent);
+    border-radius:12px;
+    background:var(--panel);
+    color:var(--text);
+    box-shadow:0 24px 80px rgba(0,0,0,.68);
+    font-family:'Overpass',sans-serif;
+  }
+  .lm-price-manager-dialog[open] {
+    position:fixed !important;
+    inset:auto !important;
+    left:50% !important;
+    top:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+  }
+  .lm-price-manager-dialog::backdrop {
+    background:rgba(0,0,0,.76);
+    backdrop-filter:blur(4px);
+  }
+  #lm-price-manager {
+    position:relative;
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:1rem .9rem .85rem;
+    border:0;
+    border-radius:0;
+    background:transparent;
+  }
+  .lm-price-manager-close {
+    position:absolute; z-index:2; top:.48rem; right:.48rem;
+    display:grid; place-items:center;
+    width:27px; height:27px;
+    border:1px solid var(--border); border-radius:6px;
+    background:rgba(255,255,255,.025); color:var(--muted);
+    font:400 1.15rem/1 'Overpass',sans-serif; cursor:pointer;
+  }
+  .lm-price-manager-close:hover { border-color:var(--accent); color:var(--accent); }
+  .lm-price-manager-head {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:.35rem; margin-bottom:.55rem; text-align:center;
+  }
+  .lm-price-manager-head h2 { font-size:.88rem; font-weight:800; text-align:center; }
+  .lm-price-manager-head p { color:var(--muted); font-size:.62rem; text-align:center; }
+  .lm-price-dish-picker {
+    display:flex; flex-direction:column; align-items:center; gap:.2rem;
+    width:min(285px,100%); min-width:0; color:var(--muted);
+    font-size:.61rem; font-weight:700; text-align:center;
+  }
+  .lm-dish-search-wrap { position:relative; width:100%; }
+  .lm-dish-search-input {
+    display:block; width:100%; min-width:0; height:33px; padding:.38rem 2.1rem .38rem .6rem;
+    border:1px solid var(--border); border-radius:7px; outline:none;
+    background:var(--bg); color:var(--text); font:600 .7rem 'Overpass',sans-serif;
+    text-align:left;
+  }
+  .lm-dish-search-input:focus { border-color:var(--accent); box-shadow:0 0 0 2px rgba(192,57,43,.15); }
+  .lm-dish-search-toggle {
+    position:absolute; top:2px; right:3px; width:28px; height:28px;
+    border:0; border-radius:5px; background:transparent; color:var(--muted);
+    font-size:.9rem; cursor:pointer;
+  }
+  .lm-dish-search-toggle:hover { background:rgba(255,255,255,.07); color:var(--text); }
+  .lm-dish-search-results {
+    position:absolute; z-index:40; top:calc(100% + 5px); left:0; right:0;
+    max-height:260px; overflow-y:auto; overscroll-behavior:contain;
+    padding:4px; border:1px solid var(--border); border-radius:9px;
+    background:var(--panel); box-shadow:0 12px 30px rgba(0,0,0,.5);
+    text-align:left;
+  }
+  .lm-dish-search-results[hidden] { display:none !important; }
+  .lm-dish-search-option {
+    display:block; width:100%; padding:.55rem .6rem; border:0; border-radius:6px;
+    background:transparent; color:var(--text); font:600 .75rem 'Overpass',sans-serif;
+    text-align:left; cursor:pointer;
+  }
+  .lm-dish-search-option:hover, .lm-dish-search-option:focus {
+    outline:none; background:rgba(192,57,43,.16); color:#fff;
+  }
+  .lm-dish-search-empty { padding:.65rem; color:var(--muted); font-size:.72rem; text-align:center; }
+  #lmSelectedDishLabel { display:none; }
+  .lm-price-preview-grid { display:flex; justify-content:center; width:100%; }
+  .lm-price-preview {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; gap:.45rem;
+    width:min(520px,100%); padding:.45rem .6rem;
+    border:1px solid var(--border); border-radius:8px; background:rgba(255,255,255,.025);
+    text-align:center;
+  }
+  .lm-price-preview-title { font-size:.7rem; font-weight:800; text-align:center; }
+  .lm-price-preview-title span { display:inline-grid; place-items:center; width:15px; height:15px; margin-left:.12rem; border:1px solid var(--border); border-radius:4px; color:var(--muted); font-size:.58rem; }
+  .lm-price-preview > div:not(.lm-price-preview-title) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.08rem; }
+  .lm-price-preview small { color:var(--muted); font-size:.58rem; }
+  .lm-price-preview strong { font-size:.78rem; font-weight:800; white-space:nowrap; }
+  .lm-price-manager-actions { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35rem; margin-top:.45rem; text-align:center; }
+  #lmPriceStatus { color:var(--muted); font-size:.59rem; line-height:1.25; }
+  .lm-price-main-btn, .lm-price-edit {
+    display:inline-flex; align-items:center; justify-content:center; gap:.3rem;
+    border:1px solid var(--accent); border-radius:6px; background:rgba(192,57,43,.1);
+    color:var(--accent); font:700 .7rem 'Overpass',sans-serif; cursor:pointer;
+    transition:background .16s ease,color .16s ease;
+  }
+  .lm-price-main-btn { min-height:29px; padding:.3rem .6rem; font-size:.63rem; white-space:nowrap; }
+  .lm-price-main-btn:hover, .lm-price-edit:hover { background:var(--accent); color:#fff; }
+  #tab-cooking .cook-table { min-width:1190px; }
+  #tab-cooking .cook-table th:nth-child(5) { min-width:185px; }
+  .lm-price-cell { min-width:185px; text-align:center; }
+  .lm-recipe-price { display:grid; gap:.16rem; font-size:.68rem; line-height:1.25; }
+  .lm-recipe-price-line { display:flex; align-items:center; justify-content:space-between; gap:.35rem; }
+  .lm-recipe-price-line span { color:var(--muted); }
+  .lm-recipe-price-line strong { color:var(--text); font-weight:800; white-space:nowrap; }
+  .lm-recipe-price-empty { color:var(--muted); font-size:.68rem; }
+  .lm-price-edit { margin-top:.3rem; padding:.28rem .48rem; }
+  .lm-price-demo-tag { display:inline-block; margin-left:.25rem; color:var(--gold); font-size:.57rem; font-weight:800; }
+  .lm-mobile-price { display:grid; grid-template-columns:1fr auto; align-items:center; gap:.4rem .65rem; margin:.6rem 0; padding:.6rem; border:1px solid var(--border); border-radius:8px; background:rgba(255,255,255,.025); }
+  .lm-mobile-price .lm-mobile-price-title { grid-column:1/-1; color:var(--muted); font-size:.68rem; font-weight:800; }
+  .lm-mobile-price .lm-recipe-price { grid-column:1; }
+  .lm-mobile-price .lm-price-edit { grid-column:2; grid-row:2; margin:0; min-height:34px; padding:.4rem .55rem; }
+  .lm-price-dialog {
+    position:fixed !important;
+    inset:auto !important;
+    left:50% !important;
+    top:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+    width:min(620px,calc(100vw - 24px));
+    max-width:620px;
+    max-height:calc(100dvh - 24px);
+    overflow:visible;
+    padding:0;
+    border:1px solid var(--border);
+    border-left:4px solid var(--accent);
+    border-radius:12px;
+    background:var(--panel);
+    color:var(--text);
+    box-shadow:0 24px 80px rgba(0,0,0,.65);
+    font-family:'Overpass',sans-serif;
+  }
+  .lm-price-dialog[open] {
+    position:fixed !important;
+    inset:auto !important;
+    left:50% !important;
+    top:50% !important;
+    right:auto !important;
+    bottom:auto !important;
+    transform:translate(-50%,-50%) !important;
+    margin:0 !important;
+  }
+  .lm-price-dialog::backdrop { background:rgba(0,0,0,.78); backdrop-filter:blur(4px); }
+  .lm-price-dialog-inner { padding:1.1rem; overflow-y:auto; max-height:calc(100dvh - 48px); overscroll-behavior:contain; }
+  .lm-price-dialog-head { display:flex; justify-content:space-between; align-items:flex-start; gap:.75rem; }
+  .lm-price-dialog-head h3 { font-size:1rem; font-weight:800; }
+  .lm-price-dialog-head p { color:var(--accent); font-size:.75rem; font-weight:700; margin-top:.12rem; }
+  .lm-price-close { width:30px; height:30px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--muted); font-size:1.25rem; cursor:pointer; }
+  .lm-price-dialog-hint { margin:.65rem 0 .8rem; color:var(--muted); font-size:.72rem; line-height:1.45; }
+  .lm-price-edit-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:.65rem; }
+  .lm-price-edit-plan { min-width:0; padding:.65rem; border:1px solid var(--border); border-radius:8px; }
+  .lm-price-edit-plan h4 { margin-bottom:.55rem; font-size:.78rem; font-weight:800; }
+  .lm-price-edit-plan-premium { border-color:rgba(192,57,43,.45); }
+  .lm-price-edit-fields { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; }
+  .lm-price-edit-fields label { display:grid; gap:.2rem; color:var(--muted); font-size:.63rem; font-weight:700; }
+  .lm-price-edit-fields input {
+    width:100%; min-width:0; height:35px; padding:0 .45rem; border:1px solid var(--border);
+    border-radius:6px; background:var(--bg); color:var(--text); font:700 .76rem 'Overpass',sans-serif;
+  }
+  .lm-price-edit-fields input:focus { outline:0; border-color:var(--accent); box-shadow:0 0 0 2px rgba(192,57,43,.16); }
+  .lm-price-editor-error { margin-top:.55rem; color:#e57373; font-size:.7rem; }
+  .lm-price-dialog-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; margin-top:.85rem; }
+  .lm-price-actions-spacer { flex:1; }
+  .lm-price-secondary-btn, .lm-price-save-btn {
+    min-height:35px; padding:.4rem .62rem; border:1px solid var(--border); border-radius:6px;
+    background:transparent; color:var(--text); font:700 .68rem 'Overpass',sans-serif; cursor:pointer;
+  }
+  .lm-price-secondary-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .lm-price-save-btn { border-color:var(--accent); background:var(--accent); color:#fff; }
+  .lm-price-storage-note { margin-top:.6rem; color:var(--muted); font-size:.62rem; line-height:1.35; }
+  @media (max-width: 1050px) {
+    .lm-modifier-grid { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+    .lm-extra-bonus-card { grid-column:auto; min-height:68px; }
+  }
+  @media (max-width: 760px) {
+    #lm-cooking-modifiers { width:calc(100% - 1.2rem); }
+    .lm-price-manager-dialog { width:calc(100vw - 16px); max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); }
+    #lm-price-manager { width:100%; padding:.9rem .7rem .75rem; }
+    .lm-modifier-grid { grid-template-columns:1fr; gap:.5rem; }
+    .lm-modifier-card { min-height:78px; padding:.65rem .7rem; }
+    .lm-price-manager-head { align-items:center; flex-direction:column; gap:.65rem; }
+    .lm-price-dish-picker { min-width:0; width:min(285px,100%); }
+    .lm-price-preview-grid { display:flex; justify-content:center; }
+    .lm-price-preview { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.2rem; padding:.45rem .3rem; }
+    .lm-price-preview-title { font-size:.64rem; }
+    .lm-price-preview strong { font-size:.7rem; }
+    .lm-price-manager-actions { align-items:center; flex-direction:column; }
+    .lm-price-main-btn { width:auto; min-width:145px; min-height:34px; }
+    .lm-price-edit-grid { grid-template-columns:1fr; }
+    .lm-price-dialog-inner { padding:.85rem; }
+    .lm-price-dialog-actions { display:grid; grid-template-columns:1fr 1fr; }
+    .lm-price-actions-spacer { display:none; }
+    .lm-price-dialog-actions button { min-height:40px; }
+    .lm-price-dialog-actions #lmSaveDishPrice { grid-column:1/-1; }
+    .lm-mobile-price { grid-template-columns:1fr auto; }
+  }
+
+  /* Combined price popup: modifiers and per-dish price controls live together. */
+  .lm-price-manager-dialog {
+    width:min(760px,calc(100vw - 24px));
+    max-width:760px;
+  }
+  .lm-price-manager-dialog-topbar {
+    position:sticky;
+    top:0;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    min-height:42px;
+    padding:.45rem .75rem;
+    border-bottom:1px solid var(--border);
+    background:var(--panel);
+  }
+  .lm-price-manager-dialog-topbar h2 {
+    margin:0;
+    color:var(--text);
+    font-size:.9rem;
+    font-weight:800;
+  }
+  .lm-price-manager-close {
+    flex:0 0 28px;
+    display:grid;
+    place-items:center;
+    width:28px;
+    height:28px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:rgba(255,255,255,.025);
+    color:var(--muted);
+    font:400 1.15rem/1 'Overpass',sans-serif;
+    cursor:pointer;
+  }
+  .lm-price-manager-close:hover { border-color:var(--accent); color:var(--accent); }
+  #lmPriceManagerDialog #lm-cooking-modifiers {
+    width:calc(100% - 1.4rem);
+    max-width:none;
+    margin:.7rem auto .45rem;
+  }
+  #lmPriceManagerDialog .lm-modifiers-heading { margin-bottom:.4rem; }
+  #lmPriceManagerDialog .lm-modifier-grid {
+    grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+    gap:.55rem;
+  }
+  #lmPriceManagerDialog .lm-extra-bonus-card {
+    grid-column:auto;
+    min-height:64px;
+  }
+  #lmPriceManagerDialog .lm-demo-note { margin-top:.3rem; }
+  #lmPriceManagerDialog #lm-price-manager {
+    width:calc(100% - 1.4rem);
+    max-width:none;
+    margin:.35rem auto .8rem;
+    padding:.65rem .35rem .7rem;
+  }
+  #lmPriceManagerDialog .lm-price-manager-head { margin-bottom:.45rem; }
+  @media (max-width:760px) {
+    .lm-price-manager-dialog {
+      width:calc(100vw - 16px);
+      max-width:calc(100vw - 16px);
+      max-height:calc(100dvh - 16px);
+    }
+    #lmPriceManagerDialog #lm-cooking-modifiers,
+    #lmPriceManagerDialog #lm-price-manager {
+      width:calc(100% - .8rem);
+      margin-left:auto;
+      margin-right:auto;
+    }
+    #lmPriceManagerDialog .lm-modifier-grid {
+      grid-template-columns:minmax(0,1fr);
+    }
+    #lmPriceManagerDialog .lm-extra-bonus-card { grid-column:auto; }
+  }
+</style>
+
 </head>
 <body>
   <header>
@@ -984,11 +1407,105 @@ html.lm-page-leaving body {
   <div id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite" hidden></div>
 
   <div id="tab-cooking" class="tab-pane active">
+    <div id="lmPriceManagerLauncher">
+      <button type="button" id="lmOpenPriceManager" class="lm-price-manager-launch-btn"
+        aria-haspopup="dialog" aria-controls="lmPriceManagerDialog">
+        💲 Цены в барах
+      </button>
+    </div>
+    <dialog id="lmPriceManagerDialog" class="lm-price-manager-dialog" aria-label="Цены в барах">
+      <div class="lm-price-manager-dialog-topbar">
+        <h2>Цены в барах</h2>
+        <button type="button" id="lmClosePriceManager" class="lm-price-manager-close" aria-label="Закрыть окно">×</button>
+      </div>
+    <section id="lm-cooking-modifiers" aria-label="Модификаторы кулинарии">
+      <div class="lm-modifiers-heading">МОДИФИКАТОРЫ <span>ДЕМО-РЕЖИМ</span></div>
+      <div class="lm-modifier-grid">
+        <div class="lm-modifier-card lm-quality-card">
+          <div class="lm-modifier-head">
+            <div><strong>Качество блюд влияет на финальную цену</strong></div>
+            <b id="lmQualityValue">100%</b>
+          </div>
+          <input id="lmQualitySlider" class="lm-quality-slider" type="range" min="1" max="100" step="1" value="100" aria-label="Качество блюда от 1 до 100 процентов">
+          <div class="lm-range-labels"><span>1%</span><span>100%</span></div>
+        </div>
+
+        <div class="lm-modifier-card lm-extra-bonus-card">
+          <label class="lm-extra-bonus-toggle" for="lmExtraPriceBonus">
+            <input id="lmExtraPriceBonus" type="checkbox" checked>
+            <span class="lm-extra-bonus-switch" aria-hidden="true"></span>
+            <span><strong>Доп 5% к цене</strong></span>
+          </label>
+        </div>
+      </div>
+      <div class="lm-demo-note">Демо: настройки сохраняются только в этом браузере. Дополнительные 5% применяются к Min и Max, когда переключатель включён.</div>
+    </section>
+
+    <section id="lm-price-manager" aria-label="Редактор цен блюд">
+      <div class="lm-price-manager-head">
+        <div><h2>Расчёт цены</h2><p>Индивидуальные цены для каждого блюда</p></div>
+        <div class="lm-price-dish-picker">
+          <label for="lmPriceDishSearch">Поиск по блюдам</label>
+          <div class="lm-dish-search-wrap">
+            <input id="lmPriceDishSearch" class="lm-dish-search-input" type="search"
+              placeholder="🔍 Найти блюдо..." autocomplete="off" autocapitalize="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false"
+              aria-controls="lmPriceDishResults" aria-label="Поиск и выбор блюда">
+            <button type="button" id="lmDishSearchToggle" class="lm-dish-search-toggle"
+              aria-label="Показать список блюд" aria-expanded="false">⌄</button>
+            <div id="lmPriceDishResults" class="lm-dish-search-results" role="listbox" hidden></div>
+          </div>
+          <small id="lmSelectedDishLabel">Выбери блюдо из списка</small>
+        </div>
+      </div>
+      <div class="lm-price-preview-grid">
+        <div class="lm-price-preview">
+          <div class="lm-price-preview-title">Итоговая цена <span>$</span></div>
+          <div><small>Min</small><strong id="lmPriceMin">—</strong></div>
+          <div><small>Max</small><strong id="lmPriceMax">—</strong></div>
+        </div>
+      </div>
+      <div class="lm-price-manager-actions">
+        <span id="lmPriceStatus" role="status">Для демонстрации выбери блюдо и задай его цены.</span>
+        <button type="button" id="lmEditSelectedPrice" class="lm-price-main-btn">✎ Редактировать цену</button>
+      </div>
+    </section>
+    </dialog>
     <div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
     </div>
     <div id="contractDishLegend" class="accordion contract-dishes-legend" aria-label="Легенда блюд для контрактов"></div>
     <div id="tablesContainer"></div>
+
+    <dialog id="lmPriceEditor" class="lm-price-dialog" aria-labelledby="lmPriceEditorTitle">
+      <div class="lm-price-dialog-inner">
+        <div class="lm-price-dialog-head">
+          <div><h3 id="lmPriceEditorTitle">Редактирование цены</h3><p id="lmPriceEditorDish">Блюдо</p></div>
+          <button type="button" id="lmClosePriceEditor" class="lm-price-close" aria-label="Закрыть">×</button>
+        </div>
+        <p class="lm-price-dialog-hint">Укажи Min и Max для качества 1% и 100%. Остальные значения будут рассчитаны автоматически.</p>
+        <div class="lm-price-edit-grid">
+          <section class="lm-price-edit-plan">
+            <h4>Цена блюда</h4>
+            <div class="lm-price-edit-fields">
+              <label>Min · 1%<input type="number" min="0" step="1" data-price-field="min1" placeholder="Например, 10"></label>
+              <label>Max · 1%<input type="number" min="0" step="1" data-price-field="max1" placeholder="Например, 16"></label>
+              <label>Min · 100%<input type="number" min="0" step="1" data-price-field="min100" placeholder="Например, 1048"></label>
+              <label>Max · 100%<input type="number" min="0" step="1" data-price-field="max100" placeholder="Например, 1607"></label>
+            </div>
+          </section>
+        </div>
+        <div id="lmPriceEditorError" class="lm-price-editor-error" role="alert" hidden></div>
+        <div class="lm-price-dialog-actions">
+          <button type="button" id="lmUseExamplePrices" class="lm-price-secondary-btn">Пример из скриншотов</button>
+          <button type="button" id="lmClearDishPrice" class="lm-price-secondary-btn">Очистить</button>
+          <span class="lm-price-actions-spacer"></span>
+          <button type="button" id="lmCancelPriceEdit" class="lm-price-secondary-btn">Отмена</button>
+          <button type="button" id="lmSaveDishPrice" class="lm-price-save-btn">Сохранить</button>
+        </div>
+        <p class="lm-price-storage-note">Демо-режим: цены сохраняются в localStorage только на этом устройстве. Синхронизации с Supabase пока нет.</p>
+      </div>
+    </dialog>
   </div>
 
 <div id="tab-workshop" class="tab-pane"><div class="search-wrapper"><input id="workshopSearchInput" class="search-input" type="search" placeholder="🔍 Поиск по названию крафта и материалам..." oninput="filterWorkshop(this.value)"></div><div class="table-wrapper"><table class="cook-table"><thead><tr><th>Название</th><th>Крафт</th><th>Стоимость крафта</th></tr></thead><tbody><tr data-work-name="п.с.с.и 1 уровня"><td class="name-cell">П.С.С.И 1 уровня</td><td class="craft-cell"><div id="work-craft-0">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="серверная система 1 уровня"><td class="name-cell">Серверная система 1 уровня</td><td class="craft-cell"><div id="work-craft-1">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="шифратор связи 1 уровня"><td class="name-cell">Шифратор связи 1 уровня</td><td class="craft-cell"><div id="work-craft-2">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="турбо декодер"><td class="name-cell">Турбо декодер</td><td class="craft-cell"><div id="work-craft-3">x1 Металлолом, x1 Ржавый механизм</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="программатор эбу"><td class="name-cell">Программатор ЭБУ</td><td class="craft-cell"><div id="work-craft-4">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="куски рыбы"><td class="name-cell">Куски рыбы</td><td class="craft-cell"><div id="work-craft-5">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="почки буйвола"><td class="name-cell">Почки буйвола</td><td class="craft-cell"><div id="work-craft-6">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr><tr data-work-name="мясо лобстера"><td class="name-cell">Мясо лобстера</td><td class="craft-cell"><div id="work-craft-7">x2 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x20 Куски рыбы, x1 Пустой мешок</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr><tr data-work-name="пеллетсы"><td class="name-cell">Пеллетсы</td><td class="craft-cell"><div id="work-craft-8">x4 Пшеница, x2 Кукуруза, x20 Тесто, x20 Креветки</div></td><td style="color:var(--green);font-weight:700">$ 150</td></tr><tr data-work-name="поппер-лягушка"><td class="name-cell">Поппер-лягушка</td><td class="craft-cell"><div id="work-craft-9">x12 Универсальный крючок, x8 Жемчуг, x1 Виброхвост</div></td><td style="color:var(--green);font-weight:700">$ 300</td></tr><tr data-work-name="колеблющаяся блесна"><td class="name-cell">Колеблющаяся блесна</td><td class="craft-cell"><div id="work-craft-10">x12 Сверхпрочный крючок, x1 Рыболовная сеть, x20 Оловянная руда, x1 Кукуруза, x5 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 500</td></tr><tr data-work-name="узкая блесна"><td class="name-cell">Узкая блесна</td><td class="craft-cell"><div id="work-craft-11">x12 Профессиональный крючок, x5 Красный коралл, x300 Флюорокарбоновая леска 0.4, x1 Золотая руда, x1 Старинный Ланч-Бокс</div></td><td style="color:var(--green);font-weight:700">$ 700</td></tr><tr data-work-name="тритон"><td class="name-cell">Тритон</td><td class="craft-cell"><div id="work-craft-12">x6 Морская раковина, x3 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x1 Личинка, x12 Профессиональный крючок, x5 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="свимбэйт"><td class="name-cell">Свимбэйт</td><td class="craft-cell"><div id="work-craft-13">x12 Профессиональный крючок, x10 Жемчуг, x8 Морская раковина, x1 Колеблющаяся блесна, x5 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="вертушка-пуля"><td class="name-cell">Вертушка-пуля</td><td class="craft-cell"><div id="work-craft-14">x1 Узкая блесна, x12 Профессиональный крючок, x8 Красный коралл, x1 Колеблющаяся блесна, x10 Жемчуг, x2 Порошок «TOXIC»</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="промышленные металлы"><td class="name-cell">Промышленные металлы</td><td class="craft-cell"><div id="work-craft-15">x50 Железная руда, x30 Серебряная руда, x10 Медная руда, x2 Оловянная руда</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="обработанная древесина"><td class="name-cell">Обработанная древесина</td><td class="craft-cell"><div id="work-craft-16">x10 Сосновое бревно, x10 Дубовое бревно, x10 Березовое бревно, x10 Кленовое бревно</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="отмычка"><td class="name-cell">Отмычка</td><td class="craft-cell"><div id="work-craft-17">x2 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="мука"><td class="name-cell">Мука</td><td class="craft-cell"><div id="work-craft-18">x2 Пшеница</div></td><td style="color:var(--green);font-weight:700">$ 0</td></tr><tr data-work-name="п.с.с.и 2 уровня"><td class="name-cell">П.С.С.И 2 уровня</td><td class="craft-cell"><div id="work-craft-19">x16 Электронное оборудование 1 уровня, x8 Электронное оборудование 2 уровня, x12 Рация, x32 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="серверная система 2 уровня"><td class="name-cell">Серверная система 2 уровня</td><td class="craft-cell"><div id="work-craft-20">x12 Электронное оборудование 1 уровня, x6 Электронное оборудование 2 уровня, x16 Воздушный фильтр 1 уровня, x8 Воздушный фильтр 2 уровня, x16 Хранилище данных - 16 ТБ, x12 Синий военный маячок</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="шифратор связи 2 уровня"><td class="name-cell">Шифратор связи 2 уровня</td><td class="craft-cell"><div id="work-craft-21">x20 Электронное оборудование 1 уровня, x10 Электронное оборудование 2 уровня, x12 Зелёный военный маячок, x80 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="термитная установка"><td class="name-cell">Термитная установка</td><td class="craft-cell"><div id="work-craft-22">x1 Коробка с фейерверками 4, x1 Красный военный маячок, x2 Медный провод, x2 Пластик, x2 Бракованная батарейка, x1 Зажигалка</div></td><td style="color:var(--green);font-weight:700">$ 250</td></tr><tr data-work-name="глушилка gps сигнала"><td class="name-cell">Глушилка GPS сигнала</td><td class="craft-cell"><div id="work-craft-23">x1 Синий военный маячок, x2 Зелёный военный маячок, x3 Красный военный маячок, x1 Рация</div></td><td style="color:var(--green);font-weight:700">$ 500</td></tr><tr data-work-name="радар-детектор"><td class="name-cell">Радар-детектор</td><td class="craft-cell"><div id="work-craft-24">x1 Dragy, x2 Рация, x3 Синий военный маячок, x3 Зелёный военный маячок, x3 Красный военный маячок, x1 Электронное оборудование 2 уровня</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="базовый подсак"><td class="name-cell">Базовый подсак</td><td class="craft-cell"><div id="work-craft-25">x15 Рыболовная сеть, x3 Веревка, x1 Кирка, x1 Моно поводок, x5 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 2 500</td></tr><tr data-work-name="усиленный подсак"><td class="name-cell">Усиленный подсак</td><td class="craft-cell"><div id="work-craft-26">x26 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x8 Красный коралл, x8 Металлолом, x1 Базовый подсак, x1 Моно поводок Pro</div></td><td style="color:var(--green);font-weight:700">$ 5 000</td></tr><tr data-work-name="сверхпрочный подсак"><td class="name-cell">Сверхпрочный подсак</td><td class="craft-cell"><div id="work-craft-27">x36 Морская раковина, x40 Жемчуг, x1 Усиленный подсак, x300 Плетёный шнур 0.3, x1 Флюорокарбоновый Pro, x25 Пластик, x5 Порошок «TOXIC»</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="профессиональный подсак"><td class="name-cell">Профессиональный подсак</td><td class="craft-cell"><div id="work-craft-28">x45 Красный коралл, x50 Морская раковина, x30 Рыболовная сеть, x1 Сверхпрочный подсак, x8 Порошок «TOXIC», x20 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 15 000</td></tr><tr data-work-name="кусачки"><td class="name-cell">Кусачки</td><td class="craft-cell"><div id="work-craft-29">x1 Ржавый механизм, x2 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="п.с.с.и 3 уровня"><td class="name-cell">П.С.С.И 3 уровня</td><td class="craft-cell"><div id="work-craft-30">x32 Электронное оборудование 1 уровня, x16 Электронное оборудование 2 уровня, x8 Электронное оборудование 3 уровня, x24 Рация, x64 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="серверная система 3 уровня"><td class="name-cell">Серверная система 3 уровня</td><td class="craft-cell"><div id="work-craft-31">x24 Электронное оборудование 1 уровня, x12 Электронное оборудование 2 уровня, x6 Электронное оборудование 3 уровня, x32 Воздушный фильтр 1 уровня, x16 Воздушный фильтр 2 уровня, x8 Воздушный фильтр 3 уровня, x32 Хранилище данных - 16 ТБ, x24 Синий военный маячок</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="шифратор связи 3 уровня"><td class="name-cell">Шифратор связи 3 уровня</td><td class="craft-cell"><div id="work-craft-32">x40 Электронное оборудование 1 уровня, x20 Электронное оборудование 2 уровня, x10 Электронное оборудование 3 уровня, x24 Зелёный военный маячок, x160 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="сталь"><td class="name-cell">Сталь</td><td class="craft-cell"><div id="work-craft-33">x190 Марганцевая руда, x145 Кремниевая руда, x70 Хромовая руда, x20 Никелевая руда</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="стальная кирка"><td class="name-cell">Стальная кирка</td><td class="craft-cell"><div id="work-craft-34">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальной топор"><td class="name-cell">Стальной топор</td><td class="craft-cell"><div id="work-craft-35">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальной нож грибника"><td class="name-cell">Стальной нож грибника</td><td class="craft-cell"><div id="work-craft-36">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальная лейка фермера"><td class="name-cell">Стальная лейка фермера</td><td class="craft-cell"><div id="work-craft-37">x10 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="набор опытного взломщика"><td class="name-cell">Набор опытного взломщика</td><td class="craft-cell"><div id="work-craft-38">x3 Набор инструментов, x3 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="рецепт &quot;шамана&quot;"><td class="name-cell">Рецепт &quot;Шамана&quot;</td><td class="craft-cell"><div id="work-craft-39">x10 Кусочек рецепта &quot;Шамана&quot;</div></td><td style="color:var(--green);font-weight:700">$ 5 000</td></tr></tbody></table></div><div class="mobile-cards"><div class="recipe-card" data-work-name="п.с.с.и 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="турбо декодер"><div class="recipe-card-header"><div class="recipe-card-title">Турбо декодер</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Металлолом, x1 Ржавый механизм</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="программатор эбу"><div class="recipe-card-header"><div class="recipe-card-title">Программатор ЭБУ</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="куски рыбы"><div class="recipe-card-header"><div class="recipe-card-title">Куски рыбы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="почки буйвола"><div class="recipe-card-header"><div class="recipe-card-title">Почки буйвола</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div><div class="recipe-card" data-work-name="мясо лобстера"><div class="recipe-card-header"><div class="recipe-card-title">Мясо лобстера</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x20 Куски рыбы, x1 Пустой мешок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div><div class="recipe-card" data-work-name="пеллетсы"><div class="recipe-card-header"><div class="recipe-card-title">Пеллетсы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x4 Пшеница, x2 Кукуруза, x20 Тесто, x20 Креветки</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 150</strong></div></div><div class="recipe-card" data-work-name="поппер-лягушка"><div class="recipe-card-header"><div class="recipe-card-title">Поппер-лягушка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Универсальный крючок, x8 Жемчуг, x1 Виброхвост</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 300</strong></div></div><div class="recipe-card" data-work-name="колеблющаяся блесна"><div class="recipe-card-header"><div class="recipe-card-title">Колеблющаяся блесна</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Сверхпрочный крючок, x1 Рыболовная сеть, x20 Оловянная руда, x1 Кукуруза, x5 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 500</strong></div></div><div class="recipe-card" data-work-name="узкая блесна"><div class="recipe-card-header"><div class="recipe-card-title">Узкая блесна</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Профессиональный крючок, x5 Красный коралл, x300 Флюорокарбоновая леска 0.4, x1 Золотая руда, x1 Старинный Ланч-Бокс</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 700</strong></div></div><div class="recipe-card" data-work-name="тритон"><div class="recipe-card-header"><div class="recipe-card-title">Тритон</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Морская раковина, x3 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x1 Личинка, x12 Профессиональный крючок, x5 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="свимбэйт"><div class="recipe-card-header"><div class="recipe-card-title">Свимбэйт</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Профессиональный крючок, x10 Жемчуг, x8 Морская раковина, x1 Колеблющаяся блесна, x5 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="вертушка-пуля"><div class="recipe-card-header"><div class="recipe-card-title">Вертушка-пуля</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Узкая блесна, x12 Профессиональный крючок, x8 Красный коралл, x1 Колеблющаяся блесна, x10 Жемчуг, x2 Порошок «TOXIC»</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="промышленные металлы"><div class="recipe-card-header"><div class="recipe-card-title">Промышленные металлы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x50 Железная руда, x30 Серебряная руда, x10 Медная руда, x2 Оловянная руда</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="обработанная древесина"><div class="recipe-card-header"><div class="recipe-card-title">Обработанная древесина</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Сосновое бревно, x10 Дубовое бревно, x10 Березовое бревно, x10 Кленовое бревно</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="отмычка"><div class="recipe-card-header"><div class="recipe-card-title">Отмычка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="мука"><div class="recipe-card-header"><div class="recipe-card-title">Мука</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Пшеница</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 0</strong></div></div><div class="recipe-card" data-work-name="п.с.с.и 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x16 Электронное оборудование 1 уровня, x8 Электронное оборудование 2 уровня, x12 Рация, x32 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Электронное оборудование 1 уровня, x6 Электронное оборудование 2 уровня, x16 Воздушный фильтр 1 уровня, x8 Воздушный фильтр 2 уровня, x16 Хранилище данных - 16 ТБ, x12 Синий военный маячок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x20 Электронное оборудование 1 уровня, x10 Электронное оборудование 2 уровня, x12 Зелёный военный маячок, x80 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="термитная установка"><div class="recipe-card-header"><div class="recipe-card-title">Термитная установка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Коробка с фейерверками 4, x1 Красный военный маячок, x2 Медный провод, x2 Пластик, x2 Бракованная батарейка, x1 Зажигалка</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 250</strong></div></div><div class="recipe-card" data-work-name="глушилка gps сигнала"><div class="recipe-card-header"><div class="recipe-card-title">Глушилка GPS сигнала</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Синий военный маячок, x2 Зелёный военный маячок, x3 Красный военный маячок, x1 Рация</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 500</strong></div></div><div class="recipe-card" data-work-name="радар-детектор"><div class="recipe-card-header"><div class="recipe-card-title">Радар-детектор</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Dragy, x2 Рация, x3 Синий военный маячок, x3 Зелёный военный маячок, x3 Красный военный маячок, x1 Электронное оборудование 2 уровня</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="базовый подсак"><div class="recipe-card-header"><div class="recipe-card-title">Базовый подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x15 Рыболовная сеть, x3 Веревка, x1 Кирка, x1 Моно поводок, x5 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 500</strong></div></div><div class="recipe-card" data-work-name="усиленный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Усиленный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x26 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x8 Красный коралл, x8 Металлолом, x1 Базовый подсак, x1 Моно поводок Pro</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 5 000</strong></div></div><div class="recipe-card" data-work-name="сверхпрочный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Сверхпрочный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x36 Морская раковина, x40 Жемчуг, x1 Усиленный подсак, x300 Плетёный шнур 0.3, x1 Флюорокарбоновый Pro, x25 Пластик, x5 Порошок «TOXIC»</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="профессиональный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Профессиональный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x45 Красный коралл, x50 Морская раковина, x30 Рыболовная сеть, x1 Сверхпрочный подсак, x8 Порошок «TOXIC», x20 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 15 000</strong></div></div><div class="recipe-card" data-work-name="кусачки"><div class="recipe-card-header"><div class="recipe-card-title">Кусачки</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Ржавый механизм, x2 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="п.с.с.и 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x32 Электронное оборудование 1 уровня, x16 Электронное оборудование 2 уровня, x8 Электронное оборудование 3 уровня, x24 Рация, x64 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x24 Электронное оборудование 1 уровня, x12 Электронное оборудование 2 уровня, x6 Электронное оборудование 3 уровня, x32 Воздушный фильтр 1 уровня, x16 Воздушный фильтр 2 уровня, x8 Воздушный фильтр 3 уровня, x32 Хранилище данных - 16 ТБ, x24 Синий военный маячок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x40 Электронное оборудование 1 уровня, x20 Электронное оборудование 2 уровня, x10 Электронное оборудование 3 уровня, x24 Зелёный военный маячок, x160 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="сталь"><div class="recipe-card-header"><div class="recipe-card-title">Сталь</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x190 Марганцевая руда, x145 Кремниевая руда, x70 Хромовая руда, x20 Никелевая руда</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="стальная кирка"><div class="recipe-card-header"><div class="recipe-card-title">Стальная кирка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальной топор"><div class="recipe-card-header"><div class="recipe-card-title">Стальной топор</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальной нож грибника"><div class="recipe-card-header"><div class="recipe-card-title">Стальной нож грибника</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальная лейка фермера"><div class="recipe-card-header"><div class="recipe-card-title">Стальная лейка фермера</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="набор опытного взломщика"><div class="recipe-card-header"><div class="recipe-card-title">Набор опытного взломщика</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x3 Набор инструментов, x3 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="рецепт &quot;шамана&quot;"><div class="recipe-card-header"><div class="recipe-card-title">Рецепт &quot;Шамана&quot;</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Кусочек рецепта &quot;Шамана&quot;</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 5 000</strong></div></div></div></div>
@@ -2434,6 +2951,10 @@ html.lm-page-leaving body {
               </td>
               <td style="color: var(--blue); font-weight: 700;">${row.food}</td>
               <td class="bonus-cell">${row.bonus}</td>
+              <td class="lm-price-cell">
+                <div class="lm-recipe-price" data-recipe-price="${String(row.name).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></div>
+                <button type="button" class="lm-price-edit" data-price-edit="${String(row.name).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">✎ Цена</button>
+              </td>
               <td class="time-control-cell">
                 <select class="qty-select" id="qty-${rowId}" onchange="updateCraftQuantity('${rowId}', this.value)">
                   <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
@@ -2460,6 +2981,11 @@ html.lm-page-leaving body {
                 <span class="recipe-card-value gold">${row.food}</span>
               </div>
               <div class="recipe-card-bonus">${row.bonus}</div>
+              <div class="lm-mobile-price">
+                <div class="lm-mobile-price-title">Цена в барах</div>
+                <div class="lm-recipe-price" data-recipe-price="${String(row.name).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></div>
+                <button type="button" class="lm-price-edit" data-price-edit="${String(row.name).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">✎ Изменить</button>
+              </div>
               <div class="recipe-card-controls">
                 <select id="mob-qty-${rowId}" onchange="updateCraftQuantity('${rowId}', this.value)">
                   <option value="1">1 порция (${row.time1}) • ${row.exp1}</option>
@@ -2483,7 +3009,7 @@ html.lm-page-leaving body {
                 <table class="cook-table">
                   <thead>
                     <tr>
-                      <th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Время и опыт</th>
+                      <th>Название</th><th>Крафт</th><th>Еда | Вода</th><th>Бонус</th><th>Цена в барах</th><th>Время и опыт</th>
                     </tr>
                   </thead>
                   <tbody>${rowsHtml}</tbody>
@@ -2505,6 +3031,7 @@ html.lm-page-leaving body {
       }
       initializeCraftQuantityControls();
       initializeFavoriteQuantities();
+      if (typeof window.renderRecipePriceDisplays === 'function') window.renderRecipePriceDisplays();
       if (!favoriteCategory.rows.length) {
         container.firstElementChild.querySelector('.accordion-content').innerHTML =
           '<p style="padding:1rem;color:var(--muted)">Отметьте блюда звёздочкой, чтобы добавить их сюда.</p>';
@@ -4522,6 +5049,530 @@ html.lm-page-leaving body {
     })();
 
   </script>
+
+
+
+<script id="lm-cooking-price-demo-script">
+(function () {
+  'use strict';
+
+  const PRICE_KEY = 'lm_cooking_bar_prices_demo_v1';
+  const MODIFIER_KEY = 'lm_cooking_modifiers_demo_v1';
+
+  // Берём значения Premium из предыдущего демо как единую базовую цену.
+  // Бонус +5% сверху применяется отдельным переключателем.
+  const EXAMPLE = {
+    min1: 10,
+    max1: 16,
+    min100: 1048,
+    max100: 1607,
+    demo: true
+  };
+
+  const sourceCategories = typeof categories !== 'undefined' ? categories : [];
+  const dishes = sourceCategories.flatMap(category => category.rows || []);
+  const dishNames = dishes.map(dish => dish.name);
+
+  function readJSON(key, fallback) {
+    try {
+      const value = localStorage.getItem(key);
+      return value ? JSON.parse(value) : fallback;
+    } catch (error) {
+      console.warn('[La Muerte prices] Не удалось прочитать демо-настройки:', error);
+      return fallback;
+    }
+  }
+
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (error) {
+      console.warn('[La Muerte prices] Не удалось сохранить демо-настройки:', error);
+      return false;
+    }
+  }
+
+  // Миграция предыдущего демо: если у блюда были отдельные Standard/Premium,
+  // оставляем Premium как общую цену, поскольку это основной режим семьи.
+  const storedPriceData = readJSON(PRICE_KEY, null);
+  let priceData = {};
+  if (storedPriceData && typeof storedPriceData === 'object' && !Array.isArray(storedPriceData)) {
+    Object.entries(storedPriceData).forEach(([name, value]) => {
+      if (!value || typeof value !== 'object') return;
+      if (['min1', 'max1', 'min100', 'max100'].every(key => value[key] !== undefined)) {
+        priceData[name] = {
+          min1: Number(value.min1),
+          max1: Number(value.max1),
+          min100: Number(value.min100),
+          max100: Number(value.max100),
+          ...(value.demo ? { demo: true } : {})
+        };
+        return;
+      }
+      const previousCommonPrice = value.premium || value.standard;
+      if (previousCommonPrice && ['min1', 'max1', 'min100', 'max100'].every(key => previousCommonPrice[key] !== undefined)) {
+        priceData[name] = {
+          min1: Number(previousCommonPrice.min1),
+          max1: Number(previousCommonPrice.max1),
+          min100: Number(previousCommonPrice.min100),
+          max100: Number(previousCommonPrice.max100),
+          ...(value.demo ? { demo: true } : {})
+        };
+      }
+    });
+  }
+
+  if (!storedPriceData) {
+    // Только тестовый пример на первом блюде; остальные блюда настраиваются отдельно.
+    if (dishes.length) priceData[dishes[0].name] = { ...EXAMPLE };
+  }
+  saveJSON(PRICE_KEY, priceData);
+
+  const savedModifiers = readJSON(MODIFIER_KEY, {});
+  let quality = Math.max(1, Math.min(100, Number(savedModifiers.quality) || 100));
+  const savedExtraBonus = typeof savedModifiers.extraPriceBonus === 'boolean'
+    ? savedModifiers.extraPriceBonus
+    : savedModifiers.premiumBonus;
+  let extraPriceBonus = savedExtraBonus !== false;
+
+  const qualitySlider = document.getElementById('lmQualitySlider');
+  const qualityValue = document.getElementById('lmQualityValue');
+  const extraPriceToggle = document.getElementById('lmExtraPriceBonus');
+  const dishSearch = document.getElementById('lmPriceDishSearch');
+  const dishResults = document.getElementById('lmPriceDishResults');
+  const dishSearchToggle = document.getElementById('lmDishSearchToggle');
+  const selectedDishLabel = document.getElementById('lmSelectedDishLabel');
+  let selectedDishName = '';
+  let highlightedDishIndex = -1;
+  const priceDialog = document.getElementById('lmPriceEditor');
+  const priceManagerDialog = document.getElementById('lmPriceManagerDialog');
+  const openPriceManagerButton = document.getElementById('lmOpenPriceManager');
+  const closePriceManagerButton = document.getElementById('lmClosePriceManager');
+  const editorDish = document.getElementById('lmPriceEditorDish');
+  const editorError = document.getElementById('lmPriceEditorError');
+  let editingDish = '';
+
+  function formatMoney(value) {
+    return Math.round(value).toLocaleString('ru-RU').replace(/\u00a0/g, ' ');
+  }
+
+  function interpolate(start, end, percent) {
+    return Number(start) + (Number(end) - Number(start)) * ((percent - 1) / 99);
+  }
+
+  function getPrice(name) {
+    const value = priceData[name];
+    if (!value || !['min1', 'max1', 'min100', 'max100'].every(key => Number.isFinite(Number(value[key])))) {
+      return null;
+    }
+    return value;
+  }
+
+  function rangeFor(config, percent) {
+    const bonusMultiplier = extraPriceBonus ? 1.05 : 1;
+    return {
+      min: Math.round(interpolate(config.min1, config.min100, percent) * bonusMultiplier),
+      max: Math.round(interpolate(config.max1, config.max100, percent) * bonusMultiplier)
+    };
+  }
+
+  function priceText(name) {
+    const config = getPrice(name);
+    if (!config) return '<span class="lm-recipe-price-empty">Цена не задана</span>';
+
+    const price = rangeFor(config, quality);
+    const tags = [
+      extraPriceBonus ? '<span class="lm-price-demo-tag">+5%</span>' : '',
+      config.demo ? '<span class="lm-price-demo-tag">ДЕМО</span>' : ''
+    ].filter(Boolean).join(' ');
+
+    return `
+      <div class="lm-recipe-price-line"><span>Min</span><strong>${formatMoney(price.min)} $</strong></div>
+      <div class="lm-recipe-price-line"><span>Max</span><strong>${formatMoney(price.max)} $ ${tags}</strong></div>
+    `;
+  }
+
+  function renderSelectedPreview() {
+    const name = selectedDishName || '';
+    const config = getPrice(name);
+    const status = document.getElementById('lmPriceStatus');
+    const minNode = document.getElementById('lmPriceMin');
+    const maxNode = document.getElementById('lmPriceMax');
+
+    if (!name || !config) {
+      if (minNode) minNode.textContent = '—';
+      if (maxNode) maxNode.textContent = '—';
+      if (status) status.textContent = name
+        ? 'Для этого блюда цена ещё не задана. Нажми «Редактировать цену».'
+        : 'Блюда не найдены.';
+      return;
+    }
+
+    const price = rangeFor(config, quality);
+    if (minNode) minNode.textContent = formatMoney(price.min) + ' $';
+    if (maxNode) maxNode.textContent = formatMoney(price.max) + ' $';
+
+    const bonusText = extraPriceBonus ? 'Дополнительные 5% включены.' : 'Дополнительные 5% выключены.';
+    const demoText = config.demo ? ' Используются тестовые значения из скриншотов.' : '';
+    if (status) status.textContent = `Качество: ${quality}%. ${bonusText}${demoText}`;
+  }
+
+  function renderPriceDisplays() {
+    document.querySelectorAll('[data-recipe-price]').forEach(node => {
+      node.innerHTML = priceText(node.dataset.recipePrice || '');
+    });
+    renderSelectedPreview();
+  }
+  window.renderRecipePriceDisplays = renderPriceDisplays;
+
+  function persistModifiers() {
+    saveJSON(MODIFIER_KEY, { quality, extraPriceBonus });
+  }
+
+  function updateQuality() {
+    if (qualitySlider) {
+      qualitySlider.value = String(quality);
+      qualitySlider.style.background = `linear-gradient(90deg, #c0392b 0%, #c0392b ${quality}%, rgba(120,120,120,.35) ${quality}%, rgba(120,120,120,.35) 100%)`;
+    }
+    if (qualityValue) qualityValue.textContent = quality + '%';
+    renderPriceDisplays();
+    persistModifiers();
+  }
+
+  function updateExtraPriceBonus() {
+    if (extraPriceToggle) extraPriceToggle.checked = extraPriceBonus;
+    renderPriceDisplays();
+    persistModifiers();
+  }
+
+  function updateSelectedDishLabel() {
+    if (selectedDishLabel) {
+      selectedDishLabel.textContent = selectedDishName ? `Выбрано: ${selectedDishName}` : 'Выбери блюдо из списка';
+    }
+  }
+
+  function closeDishResults() {
+    if (dishResults) dishResults.hidden = true;
+    if (dishSearch) dishSearch.setAttribute('aria-expanded', 'false');
+    if (dishSearchToggle) dishSearchToggle.setAttribute('aria-expanded', 'false');
+    highlightedDishIndex = -1;
+  }
+
+  function renderDishResults(query, showAll) {
+    if (!dishResults) return;
+    const normalized = String(query || '').trim().toLocaleLowerCase('ru-RU');
+    const matches = dishNames.filter(name =>
+      showAll || !normalized || String(name).toLocaleLowerCase('ru-RU').includes(normalized)
+    );
+
+    dishResults.replaceChildren();
+    highlightedDishIndex = -1;
+
+    if (!matches.length) {
+      const empty = document.createElement('div');
+      empty.className = 'lm-dish-search-empty';
+      empty.textContent = 'Ничего не найдено';
+      dishResults.appendChild(empty);
+    } else {
+      matches.slice(0, 100).forEach(name => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'lm-dish-search-option';
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', String(name === selectedDishName));
+        option.dataset.dishName = name;
+        option.textContent = name;
+        dishResults.appendChild(option);
+      });
+    }
+
+    dishResults.hidden = false;
+    if (dishSearch) dishSearch.setAttribute('aria-expanded', 'true');
+    if (dishSearchToggle) dishSearchToggle.setAttribute('aria-expanded', 'true');
+  }
+
+  function selectDish(name) {
+    if (!dishNames.includes(name)) return;
+    selectedDishName = name;
+    if (dishSearch) dishSearch.value = name;
+    updateSelectedDishLabel();
+    closeDishResults();
+    renderSelectedPreview();
+  }
+
+  function populateDishSearch() {
+    if (!dishSearch) return;
+    if (!dishNames.length) {
+      dishSearch.placeholder = 'Блюда не найдены';
+      return;
+    }
+    selectedDishName = dishNames[0];
+    dishSearch.value = selectedDishName;
+    updateSelectedDishLabel();
+  }
+
+  function setField(key, value) {
+    const field = priceDialog?.querySelector(`[data-price-field="${key}"]`);
+    if (field) field.value = value === undefined || value === null ? '' : String(value);
+  }
+
+  function readField(key) {
+    const field = priceDialog?.querySelector(`[data-price-field="${key}"]`);
+    return field ? field.value.trim() : '';
+  }
+
+  function fillEditor(config) {
+    ['min1', 'max1', 'min100', 'max100'].forEach(key => setField(key, config?.[key]));
+  }
+
+  function centerPriceManager() {
+    if (!priceManagerDialog) return;
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const centerX = viewport.offsetLeft + viewport.width / 2;
+      const centerY = viewport.offsetTop + viewport.height / 2;
+      priceManagerDialog.style.setProperty('left', `${centerX}px`, 'important');
+      priceManagerDialog.style.setProperty('top', `${centerY}px`, 'important');
+    } else {
+      priceManagerDialog.style.setProperty('left', '50%', 'important');
+      priceManagerDialog.style.setProperty('top', '50%', 'important');
+    }
+    priceManagerDialog.style.setProperty('position', 'fixed', 'important');
+    priceManagerDialog.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+    priceManagerDialog.style.setProperty('margin', '0', 'important');
+  }
+
+  function openPriceManager() {
+    if (!priceManagerDialog) return;
+    if (typeof priceManagerDialog.showModal === 'function') {
+      if (!priceManagerDialog.open) priceManagerDialog.showModal();
+    } else {
+      priceManagerDialog.setAttribute('open', '');
+    }
+    centerPriceManager();
+    requestAnimationFrame(centerPriceManager);
+  }
+
+  function closePriceManager() {
+    if (!priceManagerDialog) return;
+    if (typeof priceManagerDialog.close === 'function' && priceManagerDialog.open) {
+      priceManagerDialog.close();
+    } else {
+      priceManagerDialog.removeAttribute('open');
+    }
+  }
+
+  function centerEditor() {
+    if (!priceDialog) return;
+    // Keep the dialog centered in the visible viewport, including mobile browser chrome.
+    const viewport = window.visualViewport;
+    if (viewport) {
+      const centerX = viewport.offsetLeft + viewport.width / 2;
+      const centerY = viewport.offsetTop + viewport.height / 2;
+      priceDialog.style.setProperty('left', `${centerX}px`, 'important');
+      priceDialog.style.setProperty('top', `${centerY}px`, 'important');
+    } else {
+      priceDialog.style.setProperty('left', '50%', 'important');
+      priceDialog.style.setProperty('top', '50%', 'important');
+    }
+    priceDialog.style.setProperty('position', 'fixed', 'important');
+    priceDialog.style.setProperty('transform', 'translate(-50%, -50%)', 'important');
+    priceDialog.style.setProperty('margin', '0', 'important');
+  }
+
+  function openEditor(name) {
+    if (!priceDialog || !name) return;
+    editingDish = name;
+    if (editorDish) editorDish.textContent = name;
+    if (editorError) {
+      editorError.hidden = true;
+      editorError.textContent = '';
+    }
+    fillEditor(getPrice(name));
+
+    if (typeof priceDialog.showModal === 'function') {
+      if (!priceDialog.open) priceDialog.showModal();
+      centerEditor();
+      requestAnimationFrame(centerEditor);
+    } else {
+      priceDialog.setAttribute('open', '');
+      centerEditor();
+    }
+  }
+
+  function closeEditor() {
+    if (priceDialog?.open) {
+      if (typeof priceDialog.close === 'function') priceDialog.close();
+      else priceDialog.removeAttribute('open');
+    }
+    editingDish = '';
+  }
+
+  function showEditorError(message) {
+    if (!editorError) return;
+    editorError.textContent = message;
+    editorError.hidden = false;
+  }
+
+  function saveEditor() {
+    const config = {};
+    for (const key of ['min1', 'max1', 'min100', 'max100']) {
+      const raw = readField(key);
+      if (raw === '' || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
+        showEditorError('Заполни все четыре поля числами от 0 и выше.');
+        return;
+      }
+      config[key] = Number(raw);
+    }
+
+    if (config.min1 > config.max1 || config.min100 > config.max100) {
+      showEditorError('Значение Min не может быть больше Max.');
+      return;
+    }
+
+    priceData[editingDish] = config;
+    if (!saveJSON(PRICE_KEY, priceData)) {
+      showEditorError('Не удалось сохранить в браузере. Проверь настройки хранилища.');
+      return;
+    }
+
+    selectDish(editingDish);
+    renderPriceDisplays();
+    closeEditor();
+  }
+
+  function clearDishPrice() {
+    if (!editingDish) return;
+    delete priceData[editingDish];
+    saveJSON(PRICE_KEY, priceData);
+    selectDish(editingDish);
+    renderPriceDisplays();
+    closeEditor();
+  }
+
+  function useExamplePrices() {
+    fillEditor(EXAMPLE);
+    if (editorError) {
+      editorError.hidden = true;
+      editorError.textContent = '';
+    }
+  }
+
+  if (qualitySlider) {
+    qualitySlider.value = String(quality);
+    qualitySlider.addEventListener('input', () => {
+      quality = Math.max(1, Math.min(100, Number(qualitySlider.value) || 1));
+      updateQuality();
+    });
+  }
+
+  if (extraPriceToggle) {
+    extraPriceToggle.addEventListener('change', () => {
+      extraPriceBonus = extraPriceToggle.checked;
+      updateExtraPriceBonus();
+    });
+  }
+
+  if (dishSearch) {
+    dishSearch.addEventListener('focus', () => {
+      dishSearch.select();
+      renderDishResults('', true);
+    });
+    dishSearch.addEventListener('input', () => renderDishResults(dishSearch.value, false));
+    dishSearch.addEventListener('keydown', event => {
+      const options = dishResults ? Array.from(dishResults.querySelectorAll('[data-dish-name]')) : [];
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (dishResults?.hidden) renderDishResults(dishSearch.value, false);
+        dishResults?.querySelector('[data-dish-name]')?.focus();
+      } else if (event.key === 'Enter') {
+        const exact = dishNames.find(name => name.toLocaleLowerCase('ru-RU') === dishSearch.value.trim().toLocaleLowerCase('ru-RU'));
+        const chosen = exact || options[0]?.dataset.dishName;
+        if (chosen) {
+          event.preventDefault();
+          selectDish(chosen);
+        }
+      } else if (event.key === 'Escape') {
+        closeDishResults();
+        dishSearch.value = selectedDishName;
+      }
+    });
+  }
+
+  if (dishSearchToggle) {
+    dishSearchToggle.addEventListener('click', () => {
+      if (dishResults?.hidden) renderDishResults('', true);
+      else closeDishResults();
+      dishSearch?.focus();
+    });
+  }
+
+  document.addEventListener('click', event => {
+    const option = event.target.closest('[data-dish-name]');
+    if (option) {
+      selectDish(option.dataset.dishName);
+      return;
+    }
+    if (!event.target.closest('.lm-dish-search-wrap')) closeDishResults();
+  });
+
+  document.addEventListener('click', event => {
+    const editButton = event.target.closest('[data-price-edit]');
+    if (editButton) openEditor(editButton.dataset.priceEdit);
+  });
+
+  openPriceManagerButton?.addEventListener('click', openPriceManager);
+  closePriceManagerButton?.addEventListener('click', closePriceManager);
+  priceManagerDialog?.addEventListener('click', event => {
+    if (event.target === priceManagerDialog) closePriceManager();
+  });
+  priceManagerDialog?.addEventListener('cancel', event => {
+    event.preventDefault();
+    closePriceManager();
+  });
+
+  document.getElementById('lmEditSelectedPrice')?.addEventListener('click', () => openEditor(selectedDishName));
+  document.getElementById('lmClosePriceEditor')?.addEventListener('click', closeEditor);
+  document.getElementById('lmCancelPriceEdit')?.addEventListener('click', closeEditor);
+  document.getElementById('lmSaveDishPrice')?.addEventListener('click', saveEditor);
+  document.getElementById('lmUseExamplePrices')?.addEventListener('click', useExamplePrices);
+  document.getElementById('lmClearDishPrice')?.addEventListener('click', clearDishPrice);
+
+  priceDialog?.addEventListener('click', event => {
+    if (event.target === priceDialog) closeEditor();
+  });
+
+  priceDialog?.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeEditor();
+  });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (priceDialog?.open) centerEditor();
+      if (priceManagerDialog?.open) centerPriceManager();
+    });
+    window.visualViewport.addEventListener('scroll', () => {
+      if (priceDialog?.open) centerEditor();
+      if (priceManagerDialog?.open) centerPriceManager();
+    });
+  }
+  window.addEventListener('resize', () => {
+    if (priceDialog?.open) centerEditor();
+    if (priceManagerDialog?.open) centerPriceManager();
+  });
+  window.addEventListener('scroll', () => {
+    if (priceDialog?.open) centerEditor();
+    if (priceManagerDialog?.open) centerPriceManager();
+  }, true);
+
+  populateDishSearch();
+  updateExtraPriceBonus();
+  updateQuality();
+  renderPriceDisplays();
+})();
+</script>
 
 
 <!-- La Muerte: регистрация Service Worker для системных Push-уведомлений -->
