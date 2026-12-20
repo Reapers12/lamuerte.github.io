@@ -912,6 +912,49 @@ dialog.admin-request-details-dialog.is-fallback {
     }
   </style>
 
+
+<style id="lm-family-applications-admin-styles">
+  .family-applications-panel { margin:0 0 22px; }
+  .family-applications-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:14px 0; }
+  .family-applications-filter { min-width:190px; max-width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text); font:inherit; }
+  .family-applications-list { display:grid; gap:10px; }
+  .family-application-card { min-width:0; padding:13px; border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; background:var(--bg); }
+  .family-application-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .family-application-person { min-width:0; display:grid; gap:4px; }
+  .family-application-person strong { font-size:.98rem; overflow-wrap:anywhere; }
+  .family-application-meta { color:var(--muted); font-size:.75rem; overflow-wrap:anywhere; }
+  .family-app-status { display:inline-flex; align-items:center; padding:4px 9px; border-radius:20px; font-size:.7rem; font-weight:800; white-space:nowrap; }
+  .family-app-status--pending { color:#e4c76d; background:rgba(212,175,55,.14); }
+  .family-app-status--reviewing { color:#76bce7; background:rgba(52,152,219,.14); }
+  .family-app-status--approved { color:#75d18b; background:rgba(76,175,80,.14); }
+  .family-app-status--rejected { color:#e58a80; background:rgba(192,57,43,.14); }
+  .family-app-details { margin-top:11px; border-top:1px solid var(--border); padding-top:9px; }
+  .family-app-details summary { cursor:pointer; color:var(--gold); font-size:.82rem; font-weight:750; padding:5px 0; }
+  .family-app-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0; }
+  .family-app-field { min-width:0; padding:9px 10px; border:1px solid var(--border); border-radius:8px; background:var(--panel); }
+  .family-app-field.full { grid-column:1/-1; }
+  .family-app-field span { display:block; color:var(--muted); font-size:.69rem; font-weight:800; text-transform:uppercase; margin-bottom:4px; }
+  .family-app-field p { margin:0; color:var(--text); font-size:.84rem; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .family-app-review { display:grid; gap:7px; margin-top:12px; }
+  .family-app-review label { color:var(--muted); font-size:.78rem; font-weight:700; }
+  .family-app-review textarea { width:100%; min-height:70px; resize:vertical; padding:9px 10px; border:1px solid var(--border); border-radius:8px; background:var(--panel); color:var(--text); font:inherit; font-size:.84rem; box-sizing:border-box; }
+  .family-app-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+  .family-app-actions button { border:0; border-radius:7px; padding:8px 11px; color:#fff; font:700 .78rem 'Overpass',sans-serif; cursor:pointer; }
+  .family-app-actions button:disabled { opacity:.55; cursor:wait; }
+  .family-app-action-review { background:#356f91; }
+  .family-app-action-approve { background:#39834b; }
+  .family-app-action-reject { background:#a9362e; }
+  .family-app-action-comment { background:#555; }
+  .family-app-reviewed { color:var(--muted); font-size:.73rem; margin-top:8px; }
+  @media(max-width:650px) {
+    .family-applications-toolbar { align-items:stretch; }
+    .family-applications-filter { width:100%; min-width:0; }
+    .family-app-fields { grid-template-columns:1fr; }
+    .family-app-field.full { grid-column:auto; }
+    .family-app-actions button { flex:1 1 42%; }
+  }
+</style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -993,6 +1036,36 @@ dialog.admin-request-details-dialog.is-fallback {
           <div id="announcementHistoryContent">
             <div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div>
           </div>
+        </div>
+      </section>
+
+      <section class="admin-approval-panel family-applications-panel" id="familyApplicationsPanel">
+        <div class="admin-approval-heading">
+          <div>
+            <div class="admin-approval-title">👥 Заявки на вступление в семью <span id="familyApplicationsBadge" class="admin-approval-badge" style="display:none;">0</span></div>
+            <p>Анкеты с главной страницы La Muerte. Заявки сохраняются здесь и одновременно отправляются в Discord.</p>
+          </div>
+          <button type="button" class="btn-clear" id="refreshFamilyApplicationsBtn">↻ Обновить</button>
+        </div>
+        <div class="admin-approval-stats">
+          <div><span>⏳ Ожидают</span><strong id="familyApplicationsPendingCount">—</strong></div>
+          <div><span>🔎 На рассмотрении</span><strong id="familyApplicationsReviewingCount">—</strong></div>
+          <div><span>📋 Всего анкет</span><strong id="familyApplicationsTotalCount">—</strong></div>
+        </div>
+        <div class="family-applications-toolbar">
+          <span class="announcement-muted">Новые заявки появляются здесь автоматически, пока панель открыта.</span>
+          <select class="family-applications-filter" id="familyApplicationsFilter" aria-label="Фильтр заявок">
+            <option value="all">Все заявки</option>
+            <option value="pending">Ожидают рассмотрения</option>
+            <option value="reviewing">На рассмотрении</option>
+            <option value="approved">Принятые</option>
+            <option value="rejected">Отклонённые</option>
+          </select>
+        </div>
+        <div id="familyApplicationsError" class="admin-approval-error" style="display:none;" role="alert"></div>
+        <div id="familyApplicationsEmpty" class="admin-approval-message" style="display:none;">Заявок пока нет.</div>
+        <div id="familyApplicationsList" class="family-applications-list" aria-live="polite">
+          <div class="admin-approval-message">Загрузка заявок...</div>
         </div>
       </section>
 
@@ -1196,6 +1269,8 @@ dialog.admin-request-details-dialog.is-fallback {
     let adminUsers = [];
     let latestLoginByUser = {};
     let selectedAdminUserId = null;
+    let familyApplicationsCache = [];
+    let familyApplicationsChannel = null;
 
     // === TOAST ===
     window.toast = function(message, type = 'success', duration = 3500) {
@@ -1400,6 +1475,244 @@ dialog.admin-request-details-dialog.is-fallback {
     });
 
 
+    // === ЗАЯВКИ НА ВСТУПЛЕНИЕ В СЕМЬЮ ===
+    function escapeFamilyApplicationHtml(value) {
+      return String(value ?? '—').replace(/[&<>"']/g, ch => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+      }[ch]));
+    }
+
+    function familyApplicationStatusLabel(status) {
+      return ({
+        pending: 'Ожидает',
+        reviewing: 'На рассмотрении',
+        approved: 'Принята',
+        rejected: 'Отклонена'
+      })[status] || 'Неизвестный статус';
+    }
+
+    function familyApplicationDate(value) {
+      if (!value) return '—';
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ru-RU');
+    }
+
+    function renderFamilyApplicationCard(app) {
+      const id = escapeFamilyApplicationHtml(app.id);
+      const isGameName = app.name_type === 'game';
+      const nameLabel = isGameName ? 'Игровое имя' : 'Реальное имя';
+      const applicantName = isGameName ? app.game_name : app.real_name;
+      const status = ['pending','reviewing','approved','rejected'].includes(app.status) ? app.status : 'pending';
+      const displayName = escapeFamilyApplicationHtml(applicantName || 'Имя не указано');
+      const reviewer = app.reviewer_name ? ` · Рассмотрел: ${escapeFamilyApplicationHtml(app.reviewer_name)}` : '';
+      const reviewedAt = app.reviewed_at ? ` · ${familyApplicationDate(app.reviewed_at)}` : '';
+
+      const field = (label, value, full = false) => `
+        <div class="family-app-field${full ? ' full' : ''}">
+          <span>${label}</span>
+          <p>${escapeFamilyApplicationHtml(value || '—')}</p>
+        </div>`;
+
+      let actions = '';
+      if (status === 'pending') {
+        actions += `<button type="button" class="family-app-action-review" data-family-app-action="review" data-app-id="${id}">Взять в работу</button>`;
+      }
+      if (status === 'pending' || status === 'reviewing') {
+        actions += `
+          <button type="button" class="family-app-action-approve" data-family-app-action="approve" data-app-id="${id}">✓ Принять</button>
+          <button type="button" class="family-app-action-reject" data-family-app-action="reject" data-app-id="${id}">✕ Отклонить</button>`;
+      }
+
+      return `
+        <article class="family-application-card" data-family-application-id="${id}">
+          <div class="family-application-top">
+            <div class="family-application-person">
+              <strong>${displayName}</strong>
+              <span class="family-application-meta">${nameLabel} · Discord: ${escapeFamilyApplicationHtml(app.discord)} · ${familyApplicationDate(app.created_at)}</span>
+            </div>
+            <span class="family-app-status family-app-status--${status}">${familyApplicationStatusLabel(status)}</span>
+          </div>
+          <details class="family-app-details">
+            <summary>Открыть полную анкету</summary>
+            <div class="family-app-fields">
+              ${field('Тип имени', nameLabel)}
+              ${field('Возраст персонажа', app.character_age)}
+              ${field('Часовой пояс', app.timezone)}
+              ${field('Предыдущие семьи', app.previous_families, true)}
+              ${field('Почему хочет вступить в La Muerte', app.motivation, true)}
+              ${field('Чем планирует заниматься', app.plans, true)}
+              ${field('Discord для связи', app.discord)}
+              ${field('Дополнительная информация', app.additional_info, true)}
+            </div>
+            <div class="family-app-review">
+              <label for="familyAppComment-${id}">Внутренний комментарий руководства</label>
+              <textarea id="familyAppComment-${id}" maxlength="3000" placeholder="Заметка для руководства, кандидат её не увидит...">${escapeFamilyApplicationHtml(app.admin_comment || '')}</textarea>
+              <div class="family-app-actions">
+                <button type="button" class="family-app-action-comment" data-family-app-action="comment" data-app-id="${id}">Сохранить комментарий</button>
+                ${actions}
+              </div>
+              ${app.reviewed_by ? `<div class="family-app-reviewed">Последнее действие: ${escapeFamilyApplicationHtml(app.reviewer_name || 'Руководство')}${reviewedAt}</div>` : ''}
+            </div>
+          </details>
+        </article>`;
+    }
+
+    function renderFamilyApplications() {
+      const list = document.getElementById('familyApplicationsList');
+      const empty = document.getElementById('familyApplicationsEmpty');
+      const filter = document.getElementById('familyApplicationsFilter')?.value || 'all';
+      if (!list || !empty) return;
+
+      const filtered = filter === 'all'
+        ? familyApplicationsCache
+        : familyApplicationsCache.filter(app => app.status === filter);
+
+      list.innerHTML = filtered.map(renderFamilyApplicationCard).join('');
+      empty.style.display = filtered.length ? 'none' : 'block';
+      if (!filtered.length) {
+        empty.textContent = familyApplicationsCache.length
+          ? 'По выбранному фильтру заявок нет.'
+          : 'Заявок пока нет.';
+      }
+    }
+
+    async function loadFamilyApplications() {
+      const list = document.getElementById('familyApplicationsList');
+      const errorBox = document.getElementById('familyApplicationsError');
+      if (!list || !errorBox) return;
+
+      errorBox.style.display = 'none';
+      list.innerHTML = '<div class="admin-approval-message">Загрузка заявок...</div>';
+
+      try {
+        const { data, error } = await supabase
+          .from('family_applications')
+          .select('id,created_at,name_type,real_name,game_name,character_age,timezone,previous_families,motivation,plans,discord,additional_info,status,admin_comment,reviewed_at,reviewed_by,reviewer_name')
+          .order('created_at', { ascending: false })
+          .limit(200);
+
+        if (error) throw error;
+        familyApplicationsCache = Array.isArray(data) ? data : [];
+
+        const pending = familyApplicationsCache.filter(app => app.status === 'pending').length;
+        const reviewing = familyApplicationsCache.filter(app => app.status === 'reviewing').length;
+        document.getElementById('familyApplicationsPendingCount').textContent = pending;
+        document.getElementById('familyApplicationsReviewingCount').textContent = reviewing;
+        document.getElementById('familyApplicationsTotalCount').textContent = familyApplicationsCache.length;
+
+        const badge = document.getElementById('familyApplicationsBadge');
+        badge.textContent = pending;
+        badge.style.display = pending ? 'inline-flex' : 'none';
+
+        renderFamilyApplications();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка загрузки заявок в семью:', error);
+        familyApplicationsCache = [];
+        list.innerHTML = '';
+        document.getElementById('familyApplicationsEmpty').style.display = 'none';
+        errorBox.textContent = 'Не удалось загрузить заявки. Проверь, что выполнен family-applications-setup.sql и настроены права Supabase. Детали: ' + (error.message || String(error));
+        errorBox.style.display = 'block';
+        document.getElementById('familyApplicationsPendingCount').textContent = '—';
+        document.getElementById('familyApplicationsReviewingCount').textContent = '—';
+        document.getElementById('familyApplicationsTotalCount').textContent = '—';
+      }
+    }
+
+    async function updateFamilyApplicationStatus(id, status) {
+      const app = familyApplicationsCache.find(item => item.id === id);
+      if (!app) return;
+
+      const labels = {
+        reviewing: { title: 'Взять заявку в работу?', text: 'Статус заявки изменится на «На рассмотрении».', okText: 'Взять в работу' },
+        approved: { title: 'Принять кандидата?', text: 'Заявка будет отмечена как принятая. Автоматическое создание аккаунта или изменение ранга не выполняется.', okText: 'Принять' },
+        rejected: { title: 'Отклонить заявку?', text: 'Заявка будет отмечена как отклонённая.', okText: 'Отклонить' }
+      };
+      const prompt = labels[status];
+      if (!prompt) return;
+
+      const confirmed = await confirmModal({ ...prompt, safe: status === 'approved' });
+      if (!confirmed) return;
+
+      try {
+        const isFinal = status === 'approved' || status === 'rejected';
+        const { error } = await supabase
+          .from('family_applications')
+          .update({
+            status,
+            reviewed_by: currentAdmin.id,
+            reviewer_name: currentAdminNick,
+            reviewed_at: isFinal ? new Date().toISOString() : null
+          })
+          .eq('id', id);
+
+        if (error) throw error;
+        toast(status === 'approved' ? 'Заявка принята' : status === 'rejected' ? 'Заявка отклонена' : 'Заявка взята в работу', 'success');
+        await loadFamilyApplications();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка изменения статуса заявки:', error);
+        toast('Не удалось изменить статус: ' + (error.message || String(error)), 'error');
+      }
+    }
+
+    async function saveFamilyApplicationComment(id) {
+      const input = document.getElementById(`familyAppComment-${id}`);
+      if (!input) return;
+      try {
+        const { error } = await supabase
+          .from('family_applications')
+          .update({ admin_comment: input.value.trim() || null })
+          .eq('id', id);
+        if (error) throw error;
+        toast('Комментарий сохранён', 'success');
+        await loadFamilyApplications();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка сохранения комментария:', error);
+        toast('Не удалось сохранить комментарий: ' + (error.message || String(error)), 'error');
+      }
+    }
+
+    const familyApplicationsListEl = document.getElementById('familyApplicationsList');
+    if (familyApplicationsListEl) {
+      familyApplicationsListEl.addEventListener('click', event => {
+        const button = event.target.closest('button[data-family-app-action]');
+        if (!button || button.disabled) return;
+        const id = button.dataset.appId;
+        const action = button.dataset.familyAppAction;
+
+        if (action === 'comment') {
+          saveFamilyApplicationComment(id);
+          return;
+        }
+        if (action === 'review') updateFamilyApplicationStatus(id, 'reviewing');
+        if (action === 'approve') updateFamilyApplicationStatus(id, 'approved');
+        if (action === 'reject') updateFamilyApplicationStatus(id, 'rejected');
+      });
+    }
+
+    document.getElementById('familyApplicationsFilter')?.addEventListener('change', renderFamilyApplications);
+    document.getElementById('refreshFamilyApplicationsBtn')?.addEventListener('click', loadFamilyApplications);
+
+    function subscribeFamilyApplicationsRealtime() {
+      if (familyApplicationsChannel) return;
+      familyApplicationsChannel = supabase
+        .channel('family-applications-admin')
+        .on('postgres_changes', {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'family_applications'
+        }, payload => {
+          const row = payload.new || {};
+          const applicant = row.name_type === 'game' ? row.game_name : row.real_name;
+          toast(`Новая заявка в семью: ${applicant || 'кандидат'}`, 'info', 6000);
+          loadFamilyApplications();
+        })
+        .subscribe(status => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.warn('[La Muerte] Realtime заявок недоступен:', status);
+          }
+        });
+    }
+
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
@@ -1436,6 +1749,8 @@ dialog.admin-request-details-dialog.is-fallback {
       loadContractHistory();
       loadAnnouncementRecipients();
       loadAnnouncementHistory();
+      loadFamilyApplications();
+      subscribeFamilyApplicationsRealtime();
     }
 
 

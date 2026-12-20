@@ -362,6 +362,61 @@ html.lm-page-leaving body {
 
 </style>
   <link rel="stylesheet" href="header-layout.css?v=3">
+
+<style id="lm-family-application-form-styles">
+  #joinModal { align-items:flex-start; padding-top:max(1.25rem, env(safe-area-inset-top)); }
+  #joinModal .modal {
+    max-height:calc(100dvh - 2rem);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .join-name-switcher {
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+    margin:0 0 1.25rem;
+    background:rgba(0,0,0,.12);
+  }
+  .join-name-switcher-title { font-size:.9rem; font-weight:750; color:var(--text); margin:0 0 .75rem; }
+  .join-name-tabs {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px;
+    padding:4px;
+    border-radius:999px;
+    background:var(--bg);
+    border:1px solid var(--border);
+    margin-bottom:1rem;
+  }
+  .join-name-tab {
+    border:0;
+    border-radius:999px;
+    padding:.65rem .45rem;
+    background:transparent;
+    color:var(--muted);
+    font:700 .82rem 'Overpass',sans-serif;
+    cursor:pointer;
+    transition:background .18s ease,color .18s ease,box-shadow .18s ease;
+    touch-action:manipulation;
+  }
+  .join-name-tab.active {
+    background:var(--panel);
+    color:var(--text);
+    box-shadow:inset 0 0 0 1px var(--border),0 2px 8px rgba(0,0,0,.2);
+  }
+  .join-name-tab:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .join-name-field { margin-bottom:0; }
+  .join-name-hint { color:var(--muted); font-size:.75rem; margin:.45rem 0 0; }
+  .join-optional { color:var(--muted); font-weight:400; font-size:.78rem; }
+  .success-message.warning { color:var(--gold); }
+  @media(max-width:600px) {
+    #joinModal .modal { max-height:calc(100dvh - 1.5rem); padding:1.5rem 1rem; }
+    .join-name-switcher { padding:10px; }
+    .join-name-tab { font-size:.74rem; }
+  }
+</style>
+
 </head>
 <body>
   <header>
@@ -449,33 +504,54 @@ html.lm-page-leaving body {
       <p class="subtitle">Заполни заявку — и стань частью семьи</p>
 
       <form id="joinForm">
+        <section class="join-name-switcher" aria-label="Выбор имени для заявки">
+          <div class="join-name-switcher-title">Как тебя указывать в заявке?</div>
+          <div class="join-name-tabs" role="tablist" aria-label="Тип имени">
+            <button type="button" class="join-name-tab active" id="joinRealNameTab" role="tab" aria-selected="true">👤 Реальное имя</button>
+            <button type="button" class="join-name-tab" id="joinGameNameTab" role="tab" aria-selected="false">🎮 Игровое имя</button>
+          </div>
+          <div class="form-group join-name-field">
+            <label for="joinNameInput" id="joinNameLabel">Твоё настоящее имя</label>
+            <input type="text" id="joinNameInput" name="joinName" maxlength="100" placeholder="Например: Александр" autocomplete="name" required>
+            <p class="join-name-hint" id="joinNameHint">Имя, по которому к тебе можно обращаться.</p>
+          </div>
+        </section>
+
         <div class="form-group">
-          <label for="realName">Реальное имя</label>
-          <input type="text" id="realName" name="realName" placeholder="Например: Александр" required>
-        </div>
-        <div class="form-group">
-          <label for="age">Возраст</label>
+          <label for="age">Возраст персонажа</label>
           <input type="number" id="age" name="age" min="14" max="99" placeholder="Например: 18" required>
         </div>
         <div class="form-group">
-          <label for="icName">IC имя</label>
-          <input type="text" id="icName" name="icName" placeholder="Имя персонажа в игре" required>
+          <label for="timezone">Часовой пояс</label>
+          <input type="text" id="timezone" name="timezone" maxlength="80" placeholder="Например: UTC+3 или Europe/Berlin" required>
         </div>
         <div class="form-group">
-          <label for="discord">Ваш Discord для связи</label>
-          <input type="text" id="discord" name="discord" placeholder="Например: username" required>
+          <label for="previousFamilies">Предыдущие семьи</label>
+          <input type="text" id="previousFamilies" name="previousFamilies" maxlength="1500" placeholder="Укажи предыдущие семьи или напиши «Не состоял»" required>
+        </div>
+        <div class="form-group">
+          <label for="motivation">Почему хочешь вступить в La Muerte?</label>
+          <textarea id="motivation" name="motivation" maxlength="2500" placeholder="Расскажи, почему тебе интересна наша семья..." required></textarea>
         </div>
         <div class="form-group">
           <label for="plans">Чем планируешь заниматься в семье?</label>
-          <textarea id="plans" name="plans" placeholder="Например: помогать с набором, участвовать в мероприятиях..." required></textarea>
+          <textarea id="plans" name="plans" maxlength="2500" placeholder="Например: помогать с набором, участвовать в мероприятиях..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="discord">Твой Discord для связи</label>
+          <input type="text" id="discord" name="discord" maxlength="120" placeholder="Например: username" required>
+        </div>
+        <div class="form-group">
+          <label for="additionalInfo">Дополнительная информация <span class="join-optional">(необязательно)</span></label>
+          <textarea id="additionalInfo" name="additionalInfo" maxlength="2500" placeholder="Если хочешь добавить что-то ещё..."></textarea>
         </div>
         <button type="submit" class="btn-submit" id="submitBtn">Отправить заявку</button>
-        <p class="form-note">Заявка уходит прямо в Discord семьи.</p>
-        <p class="form-status" id="formStatus"></p>
+        <p class="form-note">Заявка сохраняется в панели управления и одновременно отправляется в Discord семьи.</p>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
       </form>
 
       <div class="success-block" id="successBlock">
-        <p class="success-message">✅ Заявка отправлена в Discord! Ожидайте ответа в кратчайшие сроки!</p>
+        <p class="success-message" id="successMessage">✅ Заявка отправлена! Руководство семьи получило анкету.</p>
         <a href="https://discord.gg/gv4arpXuvj" target="_blank" rel="noopener" class="btn-discord">
           💬 Открыть Discord
         </a>
@@ -962,6 +1038,40 @@ html.lm-page-leaving body {
 
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzGj65zWmU3xkvRbrm_bB6G2EAjjjWuhDp0uk-qkafX0oiHmYHTk2wbe3b2nuBlyCN-2A/exec';
 
+    let joinNameType = 'real';
+    const joinNameValues = { real: '', game: '' };
+
+    const joinNameInput = document.getElementById('joinNameInput');
+    const joinNameLabel = document.getElementById('joinNameLabel');
+    const joinNameHint = document.getElementById('joinNameHint');
+    const joinRealNameTab = document.getElementById('joinRealNameTab');
+    const joinGameNameTab = document.getElementById('joinGameNameTab');
+
+    function setJoinNameType(type, preserveCurrent = true) {
+      if (type !== 'real' && type !== 'game') return;
+      if (preserveCurrent && joinNameInput) joinNameValues[joinNameType] = joinNameInput.value;
+      joinNameType = type;
+      const isReal = type === 'real';
+
+      joinRealNameTab.classList.toggle('active', isReal);
+      joinGameNameTab.classList.toggle('active', !isReal);
+      joinRealNameTab.setAttribute('aria-selected', String(isReal));
+      joinGameNameTab.setAttribute('aria-selected', String(!isReal));
+
+      joinNameLabel.textContent = isReal ? 'Твоё настоящее имя' : 'Твоё игровое имя (IC)';
+      joinNameInput.placeholder = isReal ? 'Например: Александр' : 'Например: Muerte_Wolf';
+      joinNameHint.textContent = isReal
+        ? 'Имя, по которому к тебе можно обращаться.'
+        : 'Игровой ник твоего персонажа.';
+      joinNameInput.value = joinNameValues[type] || '';
+    }
+
+    joinRealNameTab.addEventListener('click', () => setJoinNameType('real'));
+    joinGameNameTab.addEventListener('click', () => setJoinNameType('game'));
+    joinNameInput.addEventListener('input', () => {
+      joinNameValues[joinNameType] = joinNameInput.value;
+    });
+
     window.openModal = function() {
       document.getElementById('joinModal').classList.add('active');
       document.body.style.overflow = 'hidden';
@@ -976,6 +1086,13 @@ html.lm-page-leaving body {
         document.getElementById('joinForm').style.display = '';
         document.getElementById('successBlock').classList.remove('show');
         document.getElementById('joinForm').reset();
+        joinNameValues.real = '';
+        joinNameValues.game = '';
+        setJoinNameType('real', false);
+        const submitButton = document.getElementById('submitBtn');
+        submitButton.disabled = false;
+        submitButton.textContent = 'Отправить заявку';
+        document.getElementById('successMessage').classList.remove('warning');
       }, 300);
     };
 
@@ -987,37 +1104,103 @@ html.lm-page-leaving body {
       e.preventDefault();
       const statusEl = document.getElementById('formStatus');
       const btn = document.getElementById('submitBtn');
-      const realName = document.getElementById('realName').value.trim();
-      const age = document.getElementById('age').value.trim();
-      const icName = document.getElementById('icName').value.trim();
-      const discord = document.getElementById('discord').value.trim();
+      const nameValue = joinNameInput.value.trim();
+      const characterAge = Number(document.getElementById('age').value);
+      const timezone = document.getElementById('timezone').value.trim();
+      const previousFamilies = document.getElementById('previousFamilies').value.trim();
+      const motivation = document.getElementById('motivation').value.trim();
       const plans = document.getElementById('plans').value.trim();
+      const discord = document.getElementById('discord').value.trim();
+      const additionalInfo = document.getElementById('additionalInfo').value.trim();
+
+      if (!nameValue) {
+        statusEl.textContent = 'Укажи имя для заявки.';
+        statusEl.className = 'form-status err';
+        joinNameInput.focus();
+        return;
+      }
 
       btn.disabled = true;
-      btn.textContent = 'Отправка...';
+      btn.textContent = 'Сохранение заявки...';
       statusEl.textContent = '';
       statusEl.className = 'form-status';
 
       try {
-        const response = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'join',
-            realName, age, icName, discord, plans
-          })
-        });
-        const result = await response.json();
-        if (result.status === 'ok') {
-          document.getElementById('joinForm').style.display = 'none';
-          document.getElementById('successBlock').classList.add('show');
-        } else {
-          throw new Error(result.message || 'Ошибка на стороне сервера');
+        const application = {
+          name_type: joinNameType,
+          real_name: joinNameType === 'real' ? nameValue : null,
+          game_name: joinNameType === 'game' ? nameValue : null,
+          character_age: characterAge,
+          timezone,
+          previous_families: previousFamilies,
+          motivation,
+          plans,
+          discord,
+          additional_info: additionalInfo || null
+        };
+
+        // Сначала надёжно сохраняем анкету в Supabase, чтобы она появилась у руководства.
+        const { error: saveError } = await supabase.from('family_applications').insert(application);
+        if (saveError) throw new Error('Не удалось сохранить заявку в панели управления: ' + saveError.message);
+
+        // Совместимость с действующим Apps Script: все новые ответы также включены
+        // в старое поле plans, а отдельные значения передаются дополнительными ключами.
+        const discordPlans = [
+          `Часовой пояс: ${timezone}`,
+          `Предыдущие семьи: ${previousFamilies}`,
+          `Почему хочет вступить в La Muerte: ${motivation}`,
+          `Чем планирует заниматься в семье: ${plans}`,
+          additionalInfo ? `Дополнительная информация: ${additionalInfo}` : ''
+        ].filter(Boolean).join('\n\n');
+
+        let discordSent = false;
+        let discordError = '';
+        try {
+          const response = await fetch(SCRIPT_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'join',
+              realName: joinNameType === 'real' ? nameValue : 'Не указано (выбрано игровое имя)',
+              icName: joinNameType === 'game' ? nameValue : 'Не указано (выбрано реальное имя)',
+              nameType: joinNameType,
+              nameValue,
+              age: String(characterAge),
+              timezone,
+              previousFamilies,
+              motivation,
+              discord,
+              plans: discordPlans,
+              plansText: plans,
+              additionalInfo
+            })
+          });
+          const result = await response.json();
+          if (!response.ok || result.status !== 'ok') {
+            throw new Error(result.message || 'Discord не подтвердил приём заявки');
+          }
+          discordSent = true;
+        } catch (discordSendError) {
+          discordError = discordSendError?.message || 'Не удалось связаться с Discord';
+          console.error('[La Muerte] Заявка сохранена, но Discord не подтвердил отправку:', discordSendError);
         }
+
+        document.getElementById('joinForm').style.display = 'none';
+        const successMessage = document.getElementById('successMessage');
+        if (discordSent) {
+          successMessage.textContent = '✅ Заявка сохранена в панели управления и отправлена в Discord семьи. Ожидайте ответа!';
+          successMessage.classList.remove('warning');
+        } else {
+          successMessage.textContent = '⚠️ Заявка сохранена в панели управления, но отправку в Discord подтвердить не удалось. Руководство увидит её на сайте.';
+          successMessage.classList.add('warning');
+          console.warn('[La Muerte] Discord delivery warning:', discordError);
+        }
+        document.getElementById('successBlock').classList.add('show');
       } catch (err) {
-        statusEl.textContent = '❌ Ошибка: ' + err.message;
+        console.error('[La Muerte] Ошибка отправки заявки:', err);
+        statusEl.textContent = '❌ ' + (err.message || 'Не удалось отправить заявку. Попробуй ещё раз.');
         statusEl.className = 'form-status err';
         btn.disabled = false;
-        btn.textContent = 'Отправить заявку';
+        btn.textContent = 'Повторить отправку';
       }
     });
   </script>
