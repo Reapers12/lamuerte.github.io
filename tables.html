@@ -1424,6 +1424,311 @@ html.lm-page-leaving body {
   }
 </style>
 
+
+<style id="lm-upgrades-modern-ui">
+/* La Muerte — обновлённый интерфейс вкладки «Улучшения». Все правила изолированы от остальных вкладок. */
+#tab-upgrades { --lm-upgrade-surface:var(--panel); --lm-upgrade-soft:rgba(255,255,255,.035); }
+#tab-upgrades .lm-upgrades-intro,
+#tab-upgrades .lm-upgrade-overview,
+#tab-upgrades .lm-upgrade-filter-row,
+#tab-upgrades .search-wrapper,
+#tab-upgrades > section.block { max-width:1400px; margin-left:auto; margin-right:auto; }
+#tab-upgrades .lm-upgrades-intro {
+  padding:1.15rem 2rem 1rem; margin-top:.15rem;
+}
+#tab-upgrades .lm-upgrades-breadcrumb {
+  color:var(--muted); font-size:.68rem; font-weight:800; letter-spacing:.13em;
+}
+#tab-upgrades .lm-upgrades-breadcrumb span { color:var(--accent); padding:0 .35rem; }
+#tab-upgrades .lm-upgrades-breadcrumb b { color:var(--gold); }
+#tab-upgrades .lm-upgrades-head-row {
+  display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-top:.55rem;
+}
+#tab-upgrades .lm-upgrades-head-row h2 {
+  margin:0; color:var(--text); font-size:clamp(1.55rem,3vw,2.1rem); line-height:1.15; font-weight:800;
+}
+#tab-upgrades .lm-upgrades-head-row p { margin:.4rem 0 0; color:var(--muted); font-size:.86rem; }
+#tab-upgrades .lm-upgrades-live {
+  display:flex; align-items:center; gap:.5rem; color:var(--gold); font-size:.66rem;
+  font-weight:800; letter-spacing:.1em; white-space:nowrap; padding:.55rem .75rem;
+  border:1px solid rgba(212,175,55,.24); border-radius:9px; background:rgba(212,175,55,.055);
+}
+#tab-upgrades .lm-upgrades-live span {
+  width:7px; height:7px; border-radius:50%; background:var(--green);
+  box-shadow:0 0 0 4px rgba(76,175,80,.12);
+}
+#tab-upgrades .lm-upgrade-overview {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.7rem; padding:0 2rem; margin-bottom:1rem;
+}
+#tab-upgrades .lm-upgrade-overview-card {
+  min-width:0; min-height:125px; display:grid; grid-template-columns:auto 1fr; grid-template-rows:auto auto 1fr;
+  align-items:center; column-gap:.65rem; row-gap:.15rem; padding:.85rem .95rem;
+  text-align:left; color:var(--text); background:var(--panel); border:1px solid var(--border);
+  border-radius:11px; cursor:pointer; font:inherit; transition:border-color .18s,transform .18s,background .18s;
+}
+#tab-upgrades .lm-upgrade-overview-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+#tab-upgrades .lm-upgrade-overview-card.is-active {
+  border-color:rgba(192,57,43,.7); background:linear-gradient(135deg,rgba(192,57,43,.11),var(--panel) 70%);
+  box-shadow:inset 0 0 0 1px rgba(192,57,43,.12);
+}
+#tab-upgrades .lm-upgrade-overview-icon {
+  grid-row:1/3; width:38px; height:38px; display:grid; place-items:center;
+  border-radius:9px; background:rgba(192,57,43,.1); color:var(--gold); font-size:1.15rem;
+}
+#tab-upgrades .lm-upgrade-overview-meta {
+  color:var(--gold); font-size:.6rem; font-weight:800; letter-spacing:.08em;
+}
+#tab-upgrades .lm-upgrade-overview-card strong { font-size:.9rem; font-weight:800; }
+#tab-upgrades .lm-upgrade-overview-card small {
+  grid-column:1/-1; margin-top:.35rem; color:var(--muted); font-size:.7rem; line-height:1.35;
+}
+#tab-upgrades .lm-upgrade-filter-row {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.45rem; padding:0 2rem; margin-bottom:.8rem;
+}
+#tab-upgrades .lm-upgrade-filter-label {
+  color:var(--muted); font-size:.62rem; font-weight:800; letter-spacing:.1em; margin-right:.25rem;
+}
+#tab-upgrades .lm-upgrade-filter {
+  padding:.42rem .8rem; border:1px solid var(--border); border-radius:20px;
+  background:var(--panel); color:var(--muted); font:700 .72rem 'Overpass',sans-serif; cursor:pointer;
+  transition:.18s;
+}
+#tab-upgrades .lm-upgrade-filter:hover { border-color:var(--accent); color:var(--text); }
+#tab-upgrades .lm-upgrade-filter.is-active {
+  border-color:var(--accent); background:rgba(192,57,43,.14); color:var(--text);
+}
+#tab-upgrades .lm-upgrade-visible-count { margin-left:auto; color:var(--muted); font-size:.68rem; }
+#tab-upgrades .search-wrapper { padding:0 2rem; margin-bottom:1rem; }
+#tab-upgrades .search-input {
+  min-width:0; width:100%; padding:.78rem 1rem; border-radius:9px; font-size:.86rem;
+  background:var(--panel); border-color:var(--border);
+}
+#tab-upgrades > section.block { padding:.15rem 2rem .65rem; width:100%; }
+#tab-upgrades .section-divider {
+  max-width:none; margin:1.1rem 0 .75rem; border:0; position:relative;
+  display:flex; align-items:center; gap:.8rem;
+}
+#tab-upgrades .section-divider::after { content:""; height:1px; flex:1; background:var(--border); }
+#tab-upgrades .section-divider span {
+  position:static; transform:none; padding:0; background:transparent; color:var(--text);
+  font-size:.92rem; font-weight:800; letter-spacing:.015em;
+}
+#tab-upgrades .accordion { max-width:none; margin:0 0 .55rem; }
+#tab-upgrades .accordion-header {
+  min-height:52px; padding:.75rem 1rem; border-radius:9px; border:1px solid var(--border);
+  border-left:3px solid var(--accent); background:var(--panel); font-size:.86rem;
+  transition:border-color .18s,background .18s,transform .18s;
+}
+#tab-upgrades .accordion-header:hover { transform:none; border-color:rgba(192,57,43,.55); background:rgba(192,57,43,.045); }
+#tab-upgrades .accordion-header.active {
+  border-bottom-left-radius:0; border-bottom-right-radius:0; border-color:rgba(192,57,43,.48);
+  background:rgba(192,57,43,.075);
+}
+#tab-upgrades .accordion-header .header-left { gap:.7rem; min-width:0; }
+#tab-upgrades .accordion-header .icon { width:30px; height:30px; display:grid; place-items:center; border-radius:8px; background:rgba(192,57,43,.1); font-size:1rem; }
+#tab-upgrades .accordion-header .arrow { flex:0 0 auto; }
+#tab-upgrades .accordion-content {
+  border-color:var(--border); border-radius:0 0 9px 9px; background:var(--panel);
+}
+#tab-upgrades .accordion-content.open { overflow:visible; }
+#tab-upgrades .garage-house-content { padding:.7rem; }
+#tab-upgrades .garage-level-accordion { margin:.45rem 0 .6rem; }
+#tab-upgrades .garage-level-accordion > .accordion-header {
+  min-height:44px; margin:0; border-left-width:2px; border-radius:7px;
+  background:rgba(255,255,255,.025); font-size:.78rem;
+}
+#tab-upgrades .garage-level-accordion > .accordion-header.active { border-radius:7px 7px 0 0; }
+#tab-upgrades .garage-level-content { padding:.6rem; border-radius:0 0 7px 7px; }
+#tab-upgrades .garage-build-card {
+  border:1px solid var(--border); border-radius:10px; background:var(--bg); overflow:hidden;
+}
+#tab-upgrades .garage-build-heading {
+  min-height:58px; display:flex; align-items:center; gap:.75rem; padding:.65rem .85rem;
+  background:linear-gradient(90deg,rgba(192,57,43,.095),rgba(255,255,255,.015));
+  border-bottom:1px solid var(--border);
+}
+#tab-upgrades .garage-build-icon {
+  width:42px; min-height:42px; height:42px; flex:0 0 42px; margin:0;
+  border:1px solid var(--border); border-radius:9px; background:rgba(255,255,255,.045); font-size:1.15rem;
+}
+#tab-upgrades .garage-build-title { font-size:.83rem; font-weight:800; }
+#tab-upgrades .garage-build-quantity { padding:.28rem .5rem; border:1px solid var(--border); border-radius:6px; background:rgba(255,255,255,.045); font-size:.68rem; }
+#tab-upgrades .garage-build-price { margin-left:auto; color:var(--gold); font-size:.88rem; font-weight:800; }
+#tab-upgrades .garage-material-list { display:grid; gap:.45rem; padding:.65rem; }
+#tab-upgrades .garage-material-row {
+  display:grid; grid-template-columns:40px minmax(150px,1.4fr) 118px 100px 145px 68px;
+  align-items:center; gap:.45rem; min-height:58px; margin:0; padding:.5rem;
+  border:1px solid var(--border); border-radius:8px; background:var(--panel);
+}
+#tab-upgrades .garage-material-icon {
+  width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,.055); font-size:1rem;
+}
+#tab-upgrades .garage-material-name { font-size:.73rem; font-weight:800; line-height:1.3; }
+#tab-upgrades .garage-bought-control,
+#tab-upgrades .garage-unit-price {
+  height:34px; padding:0 .4rem; border-color:var(--border); border-radius:7px;
+  background:var(--bg); font-size:.66rem;
+}
+#tab-upgrades .garage-bought-input { width:38px; font-size:.75rem; }
+#tab-upgrades .garage-needed {
+  padding:.48rem .35rem; border:1px solid var(--border); background:rgba(255,255,255,.035);
+  border-radius:7px; font-size:.67rem;
+}
+#tab-upgrades .garage-unit-price span { font-size:.65rem; }
+#tab-upgrades .garage-unit-price input { font-size:.7rem; }
+#tab-upgrades .garage-stepper { gap:3px; justify-content:flex-end; }
+#tab-upgrades .garage-stepper button { width:30px; height:30px; border-radius:7px; }
+#tab-upgrades .lm-material-result {
+  grid-column:2/-1; display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  padding:.3rem .1rem 0; border-top:1px solid rgba(128,128,128,.13);
+  color:var(--muted); font-size:.66rem; line-height:1.3;
+}
+#tab-upgrades .lm-material-result b { color:var(--text); font-weight:800; }
+#tab-upgrades .lm-material-result .is-cost { color:var(--green); }
+#tab-upgrades .lm-upgrade-progress {
+  display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.6rem;
+  padding:.55rem .7rem; margin:.1rem .65rem .65rem; border:1px solid var(--border);
+  border-radius:8px; background:rgba(255,255,255,.025);
+}
+#tab-upgrades .lm-upgrade-progress-label { color:var(--muted); font-size:.66rem; font-weight:700; white-space:nowrap; }
+#tab-upgrades .lm-upgrade-progress-track { height:7px; border-radius:99px; overflow:hidden; background:var(--border); }
+#tab-upgrades .lm-upgrade-progress-fill { height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--gold)); transition:width .18s ease; }
+#tab-upgrades .lm-upgrade-progress-value { color:var(--gold); font-size:.7rem; font-weight:800; font-variant-numeric:tabular-nums; }
+#tab-upgrades .garage-features-panel {
+  margin:.6rem; padding:.75rem .85rem; border:1px solid rgba(212,175,55,.22);
+  border-left:3px solid var(--gold); border-radius:8px; background:rgba(212,175,55,.045);
+}
+#tab-upgrades .garage-features-title { color:var(--gold); font-size:.74rem; font-weight:800; }
+#tab-upgrades .garage-features-panel ul { font-size:.75rem; line-height:1.5; }
+#tab-upgrades .garage-features-panel > div:last-child { margin-top:.4rem; color:var(--muted); font-size:.7rem; font-weight:700; }
+#tab-upgrades .garage-cost-calculator {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.6rem 1rem;
+  margin:.6rem; padding:.75rem .85rem; border:1px solid rgba(76,175,80,.25);
+  border-radius:9px; background:rgba(76,175,80,.045);
+}
+#tab-upgrades .garage-cost-calculator .garage-features-title { color:var(--green); }
+#tab-upgrades .garage-cost-calculator .calc-caption { color:var(--muted); font-size:.67rem; }
+#tab-upgrades .garage-cost-calculator .calc-values { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:.4rem .8rem; font-size:.7rem; }
+#tab-upgrades .garage-cost-calculator .calc-values strong { color:var(--green); font-size:.88rem; }
+#tab-upgrades .upgrade-table { width:100%; min-width:0; font-size:.76rem; }
+#tab-upgrades .upgrade-table thead th { padding:.7rem .65rem; font-size:.66rem; }
+#tab-upgrades .upgrade-table tbody td { padding:.65rem; font-size:.76rem; }
+#tab-upgrades .upgrade-table .level-cell { width:125px; font-size:.8rem; }
+#tab-upgrades .upgrade-table .cost-cell { min-width:0; width:auto; text-align:left!important; }
+#tab-upgrades .upgrade-progress-price { margin-bottom:.55rem; font-size:.86rem; }
+#tab-upgrades .upgrade-material-list { gap:.45rem; }
+#tab-upgrades .upgrade-material-row {
+  grid-template-columns:minmax(150px,1.4fr) 112px 96px 140px 68px;
+  gap:.45rem; padding:.5rem; border:1px solid var(--border); border-radius:8px;
+  background:var(--bg);
+}
+#tab-upgrades .upgrade-material-name { font-size:.72rem; }
+#tab-upgrades .upgrade-bought-control,
+#tab-upgrades .upgrade-unit-price { height:34px; border-color:var(--border); border-radius:7px; background:var(--panel); font-size:.66rem; }
+#tab-upgrades .upgrade-needed { border:1px solid var(--border); background:rgba(255,255,255,.035); }
+#tab-upgrades .upgrade-stepper button { width:30px; height:30px; border-radius:7px; }
+#tab-upgrades .upgrade-material-summary { padding:.45rem .1rem 0; font-size:.7rem; }
+#tab-upgrades .upgrade-material-summary strong { color:var(--green); }
+#tab-upgrades .workshop-feature-panel { margin:.65rem; }
+#tab-upgrades .workshop-cost-calculator { margin:.65rem; }
+#tab-upgrades .table-wrapper { overflow-x:auto; border-radius:8px; }
+#tab-upgrades .accordion-content > .table-wrapper { padding:.45rem; }
+#tab-upgrades .accordion-content > .garage-features-panel { margin:.65rem; }
+#tab-upgrades .lm-upgrade-empty {
+  display:none; margin:1rem 2rem; padding:1rem; border:1px dashed var(--border);
+  border-radius:9px; color:var(--muted); text-align:center; font-size:.82rem;
+}
+@media(max-width:900px) {
+  #tab-upgrades .lm-upgrade-overview { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tab-upgrades .garage-material-row { grid-template-columns:38px minmax(120px,1fr) 108px 90px 130px 66px; }
+  #tab-upgrades .upgrade-material-row { grid-template-columns:minmax(125px,1fr) 100px 88px 125px 64px; }
+}
+@media(max-width:760px) {
+  #tab-upgrades .lm-upgrades-intro { padding:.85rem 1rem .7rem; }
+  #tab-upgrades .lm-upgrades-head-row { align-items:flex-start; flex-direction:column; gap:.55rem; }
+  #tab-upgrades .lm-upgrades-head-row p { font-size:.78rem; }
+  #tab-upgrades .lm-upgrades-live { padding:.42rem .6rem; font-size:.58rem; }
+  #tab-upgrades .lm-upgrade-overview { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; padding:0 1rem; }
+  #tab-upgrades .lm-upgrade-overview-card { min-height:108px; padding:.65rem; column-gap:.5rem; }
+  #tab-upgrades .lm-upgrade-overview-icon { width:32px; height:32px; font-size:1rem; }
+  #tab-upgrades .lm-upgrade-overview-meta { font-size:.54rem; }
+  #tab-upgrades .lm-upgrade-overview-card strong { font-size:.8rem; }
+  #tab-upgrades .lm-upgrade-overview-card small { font-size:.64rem; }
+  #tab-upgrades .lm-upgrade-filter-row { padding:0 1rem; gap:.35rem; }
+  #tab-upgrades .lm-upgrade-filter-label { width:100%; }
+  #tab-upgrades .lm-upgrade-filter { padding:.4rem .65rem; font-size:.67rem; }
+  #tab-upgrades .lm-upgrade-visible-count { width:100%; margin:.1rem 0 0; }
+  #tab-upgrades .search-wrapper { padding:0 1rem; margin-bottom:.7rem; }
+  #tab-upgrades > section.block { padding:0 1rem .55rem; }
+  #tab-upgrades .section-divider { margin:.9rem 0 .6rem; }
+  #tab-upgrades .section-divider span { font-size:.82rem; }
+  #tab-upgrades .accordion-header { min-height:48px; padding:.65rem .7rem; font-size:.78rem; }
+  #tab-upgrades .accordion-header .icon { width:28px; height:28px; }
+  #tab-upgrades .garage-house-content { padding:.45rem; }
+  #tab-upgrades .garage-level-content { padding:.4rem; }
+  #tab-upgrades .garage-build-heading { min-height:52px; gap:.45rem; padding:.55rem; flex-wrap:wrap; }
+  #tab-upgrades .garage-build-icon { width:34px; height:34px; min-height:34px; flex-basis:34px; margin:0; font-size:.95rem; }
+  #tab-upgrades .garage-build-title { flex:1 1 calc(100% - 45px); font-size:.74rem; }
+  #tab-upgrades .garage-build-quantity { margin-left:39px; font-size:.62rem; }
+  #tab-upgrades .garage-build-price { font-size:.78rem; }
+  #tab-upgrades .garage-material-list { padding:.45rem; gap:.4rem; }
+  #tab-upgrades .garage-material-row {
+    grid-template-columns:34px minmax(0,1fr) 84px;
+    gap:.35rem; min-height:0; padding:.45rem; align-items:center;
+  }
+  #tab-upgrades .garage-material-icon { grid-column:1; grid-row:1/3; width:30px; height:30px; }
+  #tab-upgrades .garage-material-name { grid-column:2/4; grid-row:1; font-size:.69rem; }
+  #tab-upgrades .garage-bought-control { grid-column:2; grid-row:2; width:100%; height:31px; }
+  #tab-upgrades .garage-needed { grid-column:3; grid-row:2; padding:.4rem .2rem; font-size:.63rem; }
+  #tab-upgrades .garage-unit-price { grid-column:2/3; grid-row:3; width:100%; height:31px; }
+  #tab-upgrades .garage-stepper { grid-column:3; grid-row:3; justify-content:flex-end; }
+  #tab-upgrades .garage-stepper button { width:29px; height:29px; }
+  #tab-upgrades .lm-material-result { grid-column:2/4; grid-row:4; font-size:.62rem; flex-wrap:wrap; }
+  #tab-upgrades .lm-upgrade-progress { grid-template-columns:1fr auto; gap:.4rem; margin:.1rem .45rem .5rem; padding:.5rem; }
+  #tab-upgrades .lm-upgrade-progress-label { grid-column:1/-1; }
+  #tab-upgrades .lm-upgrade-progress-track { grid-column:1; }
+  #tab-upgrades .lm-upgrade-progress-value { grid-column:2; }
+  #tab-upgrades .garage-features-panel { margin:.45rem; padding:.6rem; }
+  #tab-upgrades .garage-features-panel ul { font-size:.7rem; }
+  #tab-upgrades .garage-cost-calculator { grid-template-columns:1fr; margin:.45rem; padding:.6rem; }
+  #tab-upgrades .garage-cost-calculator .calc-values { justify-content:flex-start; font-size:.66rem; }
+  #tab-upgrades .upgrade-table { display:block; min-width:0; }
+  #tab-upgrades .upgrade-table thead { display:none; }
+  #tab-upgrades .upgrade-table tbody { display:grid; gap:.55rem; }
+  #tab-upgrades .upgrade-table tbody tr { display:grid; grid-template-columns:1fr; border:1px solid var(--border); border-radius:9px; overflow:hidden; background:var(--bg); }
+  #tab-upgrades .upgrade-table tbody td { display:block; width:100%; border-right:0; text-align:left!important; }
+  #tab-upgrades .upgrade-table tbody td.level-cell { width:100%; padding:.55rem .7rem; background:rgba(192,57,43,.08); border-bottom:1px solid var(--border); }
+  #tab-upgrades .upgrade-table tbody td.cost-cell { min-width:0; padding:.6rem; }
+  #tab-upgrades .upgrade-material-row {
+    grid-template-columns:minmax(0,1fr) 1fr 62px; gap:.35rem; padding:.45rem;
+  }
+  #tab-upgrades .upgrade-material-name { grid-column:1/-1; grid-row:1; font-size:.68rem; }
+  #tab-upgrades .upgrade-bought-control { grid-column:1; grid-row:2; height:31px; }
+  #tab-upgrades .upgrade-needed { grid-column:2; grid-row:2; padding:.4rem .2rem; }
+  #tab-upgrades .upgrade-unit-price { grid-column:1/3; grid-row:3; height:31px; }
+  #tab-upgrades .upgrade-stepper { grid-column:3; grid-row:3; }
+  #tab-upgrades .upgrade-stepper button { width:28px; height:29px; }
+  #tab-upgrades .lm-material-result { grid-column:1/-1; grid-row:4; }
+  #tab-upgrades .upgrade-material-summary { font-size:.66rem; }
+  #tab-upgrades .workshop-feature-panel { margin:.45rem; }
+  #tab-upgrades .workshop-cost-calculator { margin:.45rem; }
+}
+@media(max-width:390px) {
+  #tab-upgrades .lm-upgrade-overview-card { min-height:102px; padding:.55rem; }
+  #tab-upgrades .lm-upgrade-overview-card small { font-size:.6rem; }
+  #tab-upgrades .garage-build-price { font-size:.72rem; }
+  #tab-upgrades .garage-needed { font-size:.59rem; }
+}
+</style>
+
+
+<style id="lm-total-build-dark-backdrop">
+/* La Muerte Total Build v1: unified near-black page backdrop. */
+html, body { background-color:#050505 !important; background-image:none !important; }
+body { background:#050505 !important; }
+body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
+header { background-color:#0b0b0b !important; }
+</style>
 </head>
 <body>
   <header>
@@ -1459,6 +1764,7 @@ html.lm-page-leaving body {
   </section>
 
   <div class="tabs-container">
+    <a class="tab-toggle lm-total-prices-tab" href="prices-preview.html">💲 Цены</a>
     <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-workshop', this)">🛠️ Мастерская</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
@@ -1569,12 +1875,59 @@ html.lm-page-leaving body {
 
 <div id="tab-workshop" class="tab-pane"><div class="search-wrapper"><input id="workshopSearchInput" class="search-input" type="search" placeholder="🔍 Поиск по названию крафта и материалам..." oninput="filterWorkshop(this.value)"></div><div class="table-wrapper"><table class="cook-table"><thead><tr><th>Название</th><th>Крафт</th><th>Стоимость крафта</th></tr></thead><tbody><tr data-work-name="п.с.с.и 1 уровня"><td class="name-cell">П.С.С.И 1 уровня</td><td class="craft-cell"><div id="work-craft-0">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="серверная система 1 уровня"><td class="name-cell">Серверная система 1 уровня</td><td class="craft-cell"><div id="work-craft-1">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="шифратор связи 1 уровня"><td class="name-cell">Шифратор связи 1 уровня</td><td class="craft-cell"><div id="work-craft-2">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="турбо декодер"><td class="name-cell">Турбо декодер</td><td class="craft-cell"><div id="work-craft-3">x1 Металлолом, x1 Ржавый механизм</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="программатор эбу"><td class="name-cell">Программатор ЭБУ</td><td class="craft-cell"><div id="work-craft-4">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="куски рыбы"><td class="name-cell">Куски рыбы</td><td class="craft-cell"><div id="work-craft-5">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</div></td><td style="color:var(--green);font-weight:700">$ 50</td></tr><tr data-work-name="почки буйвола"><td class="name-cell">Почки буйвола</td><td class="craft-cell"><div id="work-craft-6">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr><tr data-work-name="мясо лобстера"><td class="name-cell">Мясо лобстера</td><td class="craft-cell"><div id="work-craft-7">x2 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x20 Куски рыбы, x1 Пустой мешок</div></td><td style="color:var(--green);font-weight:700">$ 100</td></tr><tr data-work-name="пеллетсы"><td class="name-cell">Пеллетсы</td><td class="craft-cell"><div id="work-craft-8">x4 Пшеница, x2 Кукуруза, x20 Тесто, x20 Креветки</div></td><td style="color:var(--green);font-weight:700">$ 150</td></tr><tr data-work-name="поппер-лягушка"><td class="name-cell">Поппер-лягушка</td><td class="craft-cell"><div id="work-craft-9">x12 Универсальный крючок, x8 Жемчуг, x1 Виброхвост</div></td><td style="color:var(--green);font-weight:700">$ 300</td></tr><tr data-work-name="колеблющаяся блесна"><td class="name-cell">Колеблющаяся блесна</td><td class="craft-cell"><div id="work-craft-10">x12 Сверхпрочный крючок, x1 Рыболовная сеть, x20 Оловянная руда, x1 Кукуруза, x5 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 500</td></tr><tr data-work-name="узкая блесна"><td class="name-cell">Узкая блесна</td><td class="craft-cell"><div id="work-craft-11">x12 Профессиональный крючок, x5 Красный коралл, x300 Флюорокарбоновая леска 0.4, x1 Золотая руда, x1 Старинный Ланч-Бокс</div></td><td style="color:var(--green);font-weight:700">$ 700</td></tr><tr data-work-name="тритон"><td class="name-cell">Тритон</td><td class="craft-cell"><div id="work-craft-12">x6 Морская раковина, x3 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x1 Личинка, x12 Профессиональный крючок, x5 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="свимбэйт"><td class="name-cell">Свимбэйт</td><td class="craft-cell"><div id="work-craft-13">x12 Профессиональный крючок, x10 Жемчуг, x8 Морская раковина, x1 Колеблющаяся блесна, x5 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="вертушка-пуля"><td class="name-cell">Вертушка-пуля</td><td class="craft-cell"><div id="work-craft-14">x1 Узкая блесна, x12 Профессиональный крючок, x8 Красный коралл, x1 Колеблющаяся блесна, x10 Жемчуг, x2 Порошок «TOXIC»</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="промышленные металлы"><td class="name-cell">Промышленные металлы</td><td class="craft-cell"><div id="work-craft-15">x50 Железная руда, x30 Серебряная руда, x10 Медная руда, x2 Оловянная руда</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="обработанная древесина"><td class="name-cell">Обработанная древесина</td><td class="craft-cell"><div id="work-craft-16">x10 Сосновое бревно, x10 Дубовое бревно, x10 Березовое бревно, x10 Кленовое бревно</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="отмычка"><td class="name-cell">Отмычка</td><td class="craft-cell"><div id="work-craft-17">x2 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="мука"><td class="name-cell">Мука</td><td class="craft-cell"><div id="work-craft-18">x2 Пшеница</div></td><td style="color:var(--green);font-weight:700">$ 0</td></tr><tr data-work-name="п.с.с.и 2 уровня"><td class="name-cell">П.С.С.И 2 уровня</td><td class="craft-cell"><div id="work-craft-19">x16 Электронное оборудование 1 уровня, x8 Электронное оборудование 2 уровня, x12 Рация, x32 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="серверная система 2 уровня"><td class="name-cell">Серверная система 2 уровня</td><td class="craft-cell"><div id="work-craft-20">x12 Электронное оборудование 1 уровня, x6 Электронное оборудование 2 уровня, x16 Воздушный фильтр 1 уровня, x8 Воздушный фильтр 2 уровня, x16 Хранилище данных - 16 ТБ, x12 Синий военный маячок</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="шифратор связи 2 уровня"><td class="name-cell">Шифратор связи 2 уровня</td><td class="craft-cell"><div id="work-craft-21">x20 Электронное оборудование 1 уровня, x10 Электронное оборудование 2 уровня, x12 Зелёный военный маячок, x80 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 2 000</td></tr><tr data-work-name="термитная установка"><td class="name-cell">Термитная установка</td><td class="craft-cell"><div id="work-craft-22">x1 Коробка с фейерверками 4, x1 Красный военный маячок, x2 Медный провод, x2 Пластик, x2 Бракованная батарейка, x1 Зажигалка</div></td><td style="color:var(--green);font-weight:700">$ 250</td></tr><tr data-work-name="глушилка gps сигнала"><td class="name-cell">Глушилка GPS сигнала</td><td class="craft-cell"><div id="work-craft-23">x1 Синий военный маячок, x2 Зелёный военный маячок, x3 Красный военный маячок, x1 Рация</div></td><td style="color:var(--green);font-weight:700">$ 500</td></tr><tr data-work-name="радар-детектор"><td class="name-cell">Радар-детектор</td><td class="craft-cell"><div id="work-craft-24">x1 Dragy, x2 Рация, x3 Синий военный маячок, x3 Зелёный военный маячок, x3 Красный военный маячок, x1 Электронное оборудование 2 уровня</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="базовый подсак"><td class="name-cell">Базовый подсак</td><td class="craft-cell"><div id="work-craft-25">x15 Рыболовная сеть, x3 Веревка, x1 Кирка, x1 Моно поводок, x5 Пластик</div></td><td style="color:var(--green);font-weight:700">$ 2 500</td></tr><tr data-work-name="усиленный подсак"><td class="name-cell">Усиленный подсак</td><td class="craft-cell"><div id="work-craft-26">x26 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x8 Красный коралл, x8 Металлолом, x1 Базовый подсак, x1 Моно поводок Pro</div></td><td style="color:var(--green);font-weight:700">$ 5 000</td></tr><tr data-work-name="сверхпрочный подсак"><td class="name-cell">Сверхпрочный подсак</td><td class="craft-cell"><div id="work-craft-27">x36 Морская раковина, x40 Жемчуг, x1 Усиленный подсак, x300 Плетёный шнур 0.3, x1 Флюорокарбоновый Pro, x25 Пластик, x5 Порошок «TOXIC»</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="профессиональный подсак"><td class="name-cell">Профессиональный подсак</td><td class="craft-cell"><div id="work-craft-28">x45 Красный коралл, x50 Морская раковина, x30 Рыболовная сеть, x1 Сверхпрочный подсак, x8 Порошок «TOXIC», x20 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 15 000</td></tr><tr data-work-name="кусачки"><td class="name-cell">Кусачки</td><td class="craft-cell"><div id="work-craft-29">x1 Ржавый механизм, x2 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="п.с.с.и 3 уровня"><td class="name-cell">П.С.С.И 3 уровня</td><td class="craft-cell"><div id="work-craft-30">x32 Электронное оборудование 1 уровня, x16 Электронное оборудование 2 уровня, x8 Электронное оборудование 3 уровня, x24 Рация, x64 Сломанный блок памяти</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="серверная система 3 уровня"><td class="name-cell">Серверная система 3 уровня</td><td class="craft-cell"><div id="work-craft-31">x24 Электронное оборудование 1 уровня, x12 Электронное оборудование 2 уровня, x6 Электронное оборудование 3 уровня, x32 Воздушный фильтр 1 уровня, x16 Воздушный фильтр 2 уровня, x8 Воздушный фильтр 3 уровня, x32 Хранилище данных - 16 ТБ, x24 Синий военный маячок</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="шифратор связи 3 уровня"><td class="name-cell">Шифратор связи 3 уровня</td><td class="craft-cell"><div id="work-craft-32">x40 Электронное оборудование 1 уровня, x20 Электронное оборудование 2 уровня, x10 Электронное оборудование 3 уровня, x24 Зелёный военный маячок, x160 Чип с криптовалютой</div></td><td style="color:var(--green);font-weight:700">$ 3 000</td></tr><tr data-work-name="сталь"><td class="name-cell">Сталь</td><td class="craft-cell"><div id="work-craft-33">x190 Марганцевая руда, x145 Кремниевая руда, x70 Хромовая руда, x20 Никелевая руда</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="стальная кирка"><td class="name-cell">Стальная кирка</td><td class="craft-cell"><div id="work-craft-34">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальной топор"><td class="name-cell">Стальной топор</td><td class="craft-cell"><div id="work-craft-35">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальной нож грибника"><td class="name-cell">Стальной нож грибника</td><td class="craft-cell"><div id="work-craft-36">x5 Обработанная древесина, x5 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="стальная лейка фермера"><td class="name-cell">Стальная лейка фермера</td><td class="craft-cell"><div id="work-craft-37">x10 Сталь</div></td><td style="color:var(--green);font-weight:700">$ 10 000</td></tr><tr data-work-name="набор опытного взломщика"><td class="name-cell">Набор опытного взломщика</td><td class="craft-cell"><div id="work-craft-38">x3 Набор инструментов, x3 Металлолом</div></td><td style="color:var(--green);font-weight:700">$ 1 000</td></tr><tr data-work-name="рецепт &quot;шамана&quot;"><td class="name-cell">Рецепт &quot;Шамана&quot;</td><td class="craft-cell"><div id="work-craft-39">x10 Кусочек рецепта &quot;Шамана&quot;</div></td><td style="color:var(--green);font-weight:700">$ 5 000</td></tr></tbody></table></div><div class="mobile-cards"><div class="recipe-card" data-work-name="п.с.с.и 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x8 Электронное оборудование 1 уровня, x6 Рация, x16 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Электронное оборудование 1 уровня, x8 Воздушный фильтр 1 уровня, x6 Синий военный маячок, x8 Хранилище данных - 16 ТБ</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 1 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 1 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Электронное оборудование 1 уровня, x6 Зелёный военный маячок, x40 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="турбо декодер"><div class="recipe-card-header"><div class="recipe-card-title">Турбо декодер</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Металлолом, x1 Ржавый механизм</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="программатор эбу"><div class="recipe-card-header"><div class="recipe-card-title">Программатор ЭБУ</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Сломанный блок управления, x4 Медный провод, x2 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="куски рыбы"><div class="recipe-card-header"><div class="recipe-card-title">Куски рыбы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">1 кг Краснопёрка, 1 кг Серебряный карась, x1 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 50</strong></div></div><div class="recipe-card" data-work-name="почки буйвола"><div class="recipe-card-header"><div class="recipe-card-title">Почки буйвола</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">0.5 кг Мясо зайца, x2 Жареное мясо, x2 Нож</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div><div class="recipe-card" data-work-name="мясо лобстера"><div class="recipe-card-header"><div class="recipe-card-title">Мясо лобстера</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x20 Куски рыбы, x1 Пустой мешок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 100</strong></div></div><div class="recipe-card" data-work-name="пеллетсы"><div class="recipe-card-header"><div class="recipe-card-title">Пеллетсы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x4 Пшеница, x2 Кукуруза, x20 Тесто, x20 Креветки</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 150</strong></div></div><div class="recipe-card" data-work-name="поппер-лягушка"><div class="recipe-card-header"><div class="recipe-card-title">Поппер-лягушка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Универсальный крючок, x8 Жемчуг, x1 Виброхвост</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 300</strong></div></div><div class="recipe-card" data-work-name="колеблющаяся блесна"><div class="recipe-card-header"><div class="recipe-card-title">Колеблющаяся блесна</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Сверхпрочный крючок, x1 Рыболовная сеть, x20 Оловянная руда, x1 Кукуруза, x5 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 500</strong></div></div><div class="recipe-card" data-work-name="узкая блесна"><div class="recipe-card-header"><div class="recipe-card-title">Узкая блесна</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Профессиональный крючок, x5 Красный коралл, x300 Флюорокарбоновая леска 0.4, x1 Золотая руда, x1 Старинный Ланч-Бокс</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 700</strong></div></div><div class="recipe-card" data-work-name="тритон"><div class="recipe-card-header"><div class="recipe-card-title">Тритон</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x6 Морская раковина, x3 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x1 Личинка, x12 Профессиональный крючок, x5 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="свимбэйт"><div class="recipe-card-header"><div class="recipe-card-title">Свимбэйт</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Профессиональный крючок, x10 Жемчуг, x8 Морская раковина, x1 Колеблющаяся блесна, x5 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="вертушка-пуля"><div class="recipe-card-header"><div class="recipe-card-title">Вертушка-пуля</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Узкая блесна, x12 Профессиональный крючок, x8 Красный коралл, x1 Колеблющаяся блесна, x10 Жемчуг, x2 Порошок «TOXIC»</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="промышленные металлы"><div class="recipe-card-header"><div class="recipe-card-title">Промышленные металлы</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x50 Железная руда, x30 Серебряная руда, x10 Медная руда, x2 Оловянная руда</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="обработанная древесина"><div class="recipe-card-header"><div class="recipe-card-title">Обработанная древесина</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Сосновое бревно, x10 Дубовое бревно, x10 Березовое бревно, x10 Кленовое бревно</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="отмычка"><div class="recipe-card-header"><div class="recipe-card-title">Отмычка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="мука"><div class="recipe-card-header"><div class="recipe-card-title">Мука</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x2 Пшеница</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 0</strong></div></div><div class="recipe-card" data-work-name="п.с.с.и 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x16 Электронное оборудование 1 уровня, x8 Электронное оборудование 2 уровня, x12 Рация, x32 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x12 Электронное оборудование 1 уровня, x6 Электронное оборудование 2 уровня, x16 Воздушный фильтр 1 уровня, x8 Воздушный фильтр 2 уровня, x16 Хранилище данных - 16 ТБ, x12 Синий военный маячок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 2 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 2 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x20 Электронное оборудование 1 уровня, x10 Электронное оборудование 2 уровня, x12 Зелёный военный маячок, x80 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 000</strong></div></div><div class="recipe-card" data-work-name="термитная установка"><div class="recipe-card-header"><div class="recipe-card-title">Термитная установка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Коробка с фейерверками 4, x1 Красный военный маячок, x2 Медный провод, x2 Пластик, x2 Бракованная батарейка, x1 Зажигалка</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 250</strong></div></div><div class="recipe-card" data-work-name="глушилка gps сигнала"><div class="recipe-card-header"><div class="recipe-card-title">Глушилка GPS сигнала</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Синий военный маячок, x2 Зелёный военный маячок, x3 Красный военный маячок, x1 Рация</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 500</strong></div></div><div class="recipe-card" data-work-name="радар-детектор"><div class="recipe-card-header"><div class="recipe-card-title">Радар-детектор</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Dragy, x2 Рация, x3 Синий военный маячок, x3 Зелёный военный маячок, x3 Красный военный маячок, x1 Электронное оборудование 2 уровня</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="базовый подсак"><div class="recipe-card-header"><div class="recipe-card-title">Базовый подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x15 Рыболовная сеть, x3 Веревка, x1 Кирка, x1 Моно поводок, x5 Пластик</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 2 500</strong></div></div><div class="recipe-card" data-work-name="усиленный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Усиленный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x26 Рыболовная сеть, x300 Флюорокарбоновая леска 0.4, x8 Красный коралл, x8 Металлолом, x1 Базовый подсак, x1 Моно поводок Pro</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 5 000</strong></div></div><div class="recipe-card" data-work-name="сверхпрочный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Сверхпрочный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x36 Морская раковина, x40 Жемчуг, x1 Усиленный подсак, x300 Плетёный шнур 0.3, x1 Флюорокарбоновый Pro, x25 Пластик, x5 Порошок «TOXIC»</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="профессиональный подсак"><div class="recipe-card-header"><div class="recipe-card-title">Профессиональный подсак</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x45 Красный коралл, x50 Морская раковина, x30 Рыболовная сеть, x1 Сверхпрочный подсак, x8 Порошок «TOXIC», x20 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 15 000</strong></div></div><div class="recipe-card" data-work-name="кусачки"><div class="recipe-card-header"><div class="recipe-card-title">Кусачки</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x1 Ржавый механизм, x2 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="п.с.с.и 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">П.С.С.И 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x32 Электронное оборудование 1 уровня, x16 Электронное оборудование 2 уровня, x8 Электронное оборудование 3 уровня, x24 Рация, x64 Сломанный блок памяти</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="серверная система 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Серверная система 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x24 Электронное оборудование 1 уровня, x12 Электронное оборудование 2 уровня, x6 Электронное оборудование 3 уровня, x32 Воздушный фильтр 1 уровня, x16 Воздушный фильтр 2 уровня, x8 Воздушный фильтр 3 уровня, x32 Хранилище данных - 16 ТБ, x24 Синий военный маячок</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="шифратор связи 3 уровня"><div class="recipe-card-header"><div class="recipe-card-title">Шифратор связи 3 уровня</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x40 Электронное оборудование 1 уровня, x20 Электронное оборудование 2 уровня, x10 Электронное оборудование 3 уровня, x24 Зелёный военный маячок, x160 Чип с криптовалютой</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 3 000</strong></div></div><div class="recipe-card" data-work-name="сталь"><div class="recipe-card-header"><div class="recipe-card-title">Сталь</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x190 Марганцевая руда, x145 Кремниевая руда, x70 Хромовая руда, x20 Никелевая руда</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="стальная кирка"><div class="recipe-card-header"><div class="recipe-card-title">Стальная кирка</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальной топор"><div class="recipe-card-header"><div class="recipe-card-title">Стальной топор</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальной нож грибника"><div class="recipe-card-header"><div class="recipe-card-title">Стальной нож грибника</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x5 Обработанная древесина, x5 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="стальная лейка фермера"><div class="recipe-card-header"><div class="recipe-card-title">Стальная лейка фермера</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Сталь</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 10 000</strong></div></div><div class="recipe-card" data-work-name="набор опытного взломщика"><div class="recipe-card-header"><div class="recipe-card-title">Набор опытного взломщика</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x3 Набор инструментов, x3 Металлолом</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 1 000</strong></div></div><div class="recipe-card" data-work-name="рецепт &quot;шамана&quot;"><div class="recipe-card-header"><div class="recipe-card-title">Рецепт &quot;Шамана&quot;</div></div><div class="recipe-card-row"><span class="recipe-card-label">Крафт:</span><span class="recipe-card-value">x10 Кусочек рецепта &quot;Шамана&quot;</span></div><div class="recipe-card-row"><span class="recipe-card-label">Стоимость крафта:</span><strong style="color:var(--green)">$ 5 000</strong></div></div></div></div>
   <div id="tab-upgrades" class="tab-pane">
+
+    <div class="lm-upgrades-intro">
+      <div class="lm-upgrades-breadcrumb">LA MUERTE <span>/</span> ТАБЛИЦЫ <span>/</span> <b>УЛУЧШЕНИЯ</b></div>
+      <div class="lm-upgrades-head-row">
+        <div>
+          <h2>Улучшения</h2>
+          <p>Материалы, стоимость и прогресс каждого этапа — в одном месте.</p>
+        </div>
+        <div class="lm-upgrades-live"><span></span> СПРАВОЧНИК LA MUERTE</div>
+      </div>
+    </div>
+
+    <div class="lm-upgrade-overview" aria-label="Категории улучшений">
+      <button class="lm-upgrade-overview-card is-active" type="button" data-upgrade-filter="all">
+        <span class="lm-upgrade-overview-icon">▦</span>
+        <span class="lm-upgrade-overview-meta">ВСЕ РАЗДЕЛЫ</span>
+        <strong>Все улучшения</strong>
+        <small>Полный каталог дома, гаражей и мастерской</small>
+      </button>
+      <button class="lm-upgrade-overview-card" type="button" data-upgrade-filter="home">
+        <span class="lm-upgrade-overview-icon">🏠</span>
+        <span class="lm-upgrade-overview-meta">5 НАПРАВЛЕНИЙ</span>
+        <strong>Дом и яхта</strong>
+        <small>Кухня, кладовка, склад и марина</small>
+      </button>
+      <button class="lm-upgrade-overview-card" type="button" data-upgrade-filter="garage">
+        <span class="lm-upgrade-overview-icon">🚗</span>
+        <span class="lm-upgrade-overview-meta">5 ТИПОВ ГАРАЖА</span>
+        <strong>Гараж</strong>
+        <small>От двух до десяти машиномест</small>
+      </button>
+      <button class="lm-upgrade-overview-card" type="button" data-upgrade-filter="workshop">
+        <span class="lm-upgrade-overview-icon">🔧</span>
+        <span class="lm-upgrade-overview-meta">3 УРОВНЯ</span>
+        <strong>Мастерская</strong>
+        <small>Материалы и расчёт стоимости</small>
+      </button>
+    </div>
+
+    <div class="lm-upgrade-filter-row" aria-label="Фильтр категорий улучшений">
+      <span class="lm-upgrade-filter-label">КАТЕГОРИИ</span>
+      <button type="button" class="lm-upgrade-filter is-active" data-upgrade-filter="all">Все</button>
+      <button type="button" class="lm-upgrade-filter" data-upgrade-filter="home">Дом и яхта</button>
+      <button type="button" class="lm-upgrade-filter" data-upgrade-filter="garage">Гараж</button>
+      <button type="button" class="lm-upgrade-filter" data-upgrade-filter="workshop">Мастерская</button>
+      <span class="lm-upgrade-visible-count" id="lmUpgradeVisibleCount">Показаны все разделы</span>
+    </div>
     <div class="search-wrapper">
       <input id="upgradeSearchInput" class="search-input" type="search"
         placeholder="🔍 Поиск по улучшениям и материалам..."
         oninput="filterUpgrades(this.value)">
     </div>
-    <section class="block">
+    <section class="block" data-upgrade-section="home" id="lm-upgrades-home">
       <div class="section-divider"><span>🏠 Дом и Яхта</span></div>
       
       <div class="accordion">
@@ -1682,7 +2035,7 @@ html.lm-page-leaving body {
       </div>
     </section>
 
-    <section class="block">
+    <section class="block" data-upgrade-section="garage" id="lm-upgrades-garage">
       <div class="section-divider"><span>🚗 Гараж</span></div>
       
       
@@ -2318,84 +2671,12 @@ html.lm-page-leaving body {
 </div></div>
 </div>
 </div>
-</div><div class="accordion garage-level-accordion">
-<div class="accordion-header" onclick="toggleAccordion(this)">
-<div class="header-left"><span class="icon">🏠</span><span>4-й уровень гаража</span></div>
-<span class="arrow">▼</span>
-</div>
-<div class="accordion-content garage-level-content lm-fast-panel">
-<div class="garage-build-card">
-<div class="garage-build-heading">
-<div class="garage-build-icon">🚘</div>
-<div class="garage-build-title">10 гаражных мест, Уровень 4</div>
-<span class="garage-build-quantity">1 шт</span>
-<strong class="garage-build-price">$ 3 200 000</strong>
-</div>
-<div class="garage-material-list"><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>12 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🖥️</div>
-<div class="garage-material-name">Электронное оборудование 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Электронное оборудование 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>3 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Электронное оборудование 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 1 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 1 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>12 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 1 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 2 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 2 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>6 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 2 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🧱</div>
-<div class="garage-material-name">Строительные материалы 3 уровня</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Строительные материалы 3 уровня" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>3 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Строительные материалы 3 уровня" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪨</div>
-<div class="garage-material-name">Промышленные металлы</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Промышленные металлы" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>14 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Промышленные металлы" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div><div class="garage-material-row">
-<div class="garage-material-icon">🪵</div>
-<div class="garage-material-name">Обработанная древесина</div>
-<label class="garage-bought-control"><span>Куплено</span><input aria-label="Куплено: Обработанная древесина" class="garage-bought-input" min="0" step="1" type="number" value="0"/></label>
-<div class="garage-needed">Нужно <b>14 шт</b></div>
-<label class="garage-unit-price"><span>$/шт</span><input aria-label="Цена: Обработанная древесина" min="0" placeholder="Цена/шт" step="1" type="number"/></label>
-<div class="garage-stepper"><button aria-label="Уменьшить купленное количество" onclick="changeGarageBought(this,-1)" type="button">−</button><button aria-label="Увеличить купленное количество" onclick="changeGarageBought(this,1)" type="button">＋</button></div>
-</div></div>
-</div>
-</div>
 </div></div>
 </div>
 
     </section>
 
-          <section class="block">
+          <section class="block" data-upgrade-section="workshop" id="lm-upgrades-workshop">
             <div class="section-divider"><span>🔧 Мастерская</span></div>
             
             <div class="accordion">
@@ -6482,5 +6763,181 @@ refresh();
  #tab-workshop .work-batch-price strong{min-width:0;padding:7px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg)}
 } 
 </style>
+
+<script id="lm-upgrades-experience-script">
+(function(){
+  'use strict';
+  const root = document.getElementById('tab-upgrades');
+  if (!root) return;
+
+  const sections = [...root.querySelectorAll(':scope > section.block')];
+  const search = document.getElementById('upgradeSearchInput');
+  const countLabel = document.getElementById('lmUpgradeVisibleCount');
+  const filterButtons = [...root.querySelectorAll('[data-upgrade-filter]')];
+  let activeCategory = 'all';
+  const originalFilter = window.filterUpgrades;
+
+  function applyCategoryFilter(){
+    sections.forEach(section => {
+      const match = activeCategory === 'all' || section.dataset.upgradeSection === activeCategory;
+      if (!match) section.style.display = 'none';
+    });
+    const visible = sections.filter(section => section.style.display !== 'none');
+    if (countLabel) {
+      countLabel.textContent = activeCategory === 'all'
+        ? `Показано разделов: ${visible.length}`
+        : `Показано разделов: ${visible.length}`;
+    }
+    filterButtons.forEach(button => {
+      const active = button.dataset.upgradeFilter === activeCategory;
+      button.classList.toggle('is-active', active);
+      if (button.classList.contains('lm-upgrade-overview-card')) {
+        button.classList.toggle('is-active', active);
+      }
+    });
+    return visible.length;
+  }
+
+  window.filterUpgrades = function(query){
+    if (typeof originalFilter === 'function') originalFilter(query);
+    return applyCategoryFilter();
+  };
+
+  // Глобальный поиск должен просматривать все три категории, даже если до этого
+  // пользователь выбрал только «Гараж» или «Мастерская».
+  const originalGlobalSearch = window.runGlobalTableSearch;
+  if (typeof originalGlobalSearch === 'function') {
+    window.runGlobalTableSearch = function(query){
+      activeCategory = 'all';
+      return originalGlobalSearch(query);
+    };
+  }
+
+  filterButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      activeCategory = button.dataset.upgradeFilter || 'all';
+      window.filterUpgrades(search ? search.value : '');
+      if (activeCategory !== 'all') {
+        const target = sections.find(section => section.dataset.upgradeSection === activeCategory);
+        if (target) target.scrollIntoView({behavior:'smooth', block:'start'});
+      } else if (root) {
+        root.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    });
+  });
+
+  // Показываем остаток и стоимость каждого материала отдельно.
+  const money = value => `${Math.round(value).toLocaleString('ru-RU')} $`;
+  function ensureResult(row){
+    let result = row.querySelector(':scope > .lm-material-result');
+    if (!result) {
+      result = document.createElement('div');
+      result.className = 'lm-material-result';
+      const left = document.createElement('span');
+      left.className = 'lm-material-remaining';
+      const right = document.createElement('span');
+      right.className = 'lm-material-cost';
+      result.append(left, right);
+      row.appendChild(result);
+    }
+    return result;
+  }
+
+  function updateGarageRow(row){
+    const boughtInput = row.querySelector('.garage-bought-input');
+    const priceInput = row.querySelector('.garage-unit-price input');
+    const neededText = row.querySelector('.garage-needed b')?.textContent || '0';
+    const needed = Number(neededText.replace(/[^\d]/g,'')) || 0;
+    const bought = Math.max(0, parseInt(boughtInput?.value,10) || 0);
+    const price = Math.max(0, Number(priceInput?.value) || 0);
+    const remaining = Math.max(0, needed - bought);
+    const result = ensureResult(row);
+    result.querySelector('.lm-material-remaining').textContent = `Осталось: ${remaining} шт.`;
+    result.querySelector('.lm-material-cost').textContent = `Стоимость: ${price > 0 ? money(remaining * price) : 'укажите цену'}`;
+    result.querySelector('.lm-material-cost').classList.toggle('is-cost', price > 0 && remaining > 0);
+    return {needed, bought:Math.min(bought,needed), remaining, price};
+  }
+
+  function addProgress(container, rows, type){
+    if (!rows.length) return null;
+    let progress = container.querySelector(':scope > .lm-upgrade-progress');
+    if (!progress) {
+      progress = document.createElement('div');
+      progress.className = 'lm-upgrade-progress';
+      progress.innerHTML = '<span class="lm-upgrade-progress-label">Готовность по материалам</span><div class="lm-upgrade-progress-track"><div class="lm-upgrade-progress-fill"></div></div><b class="lm-upgrade-progress-value">0%</b>';
+      if (type === 'garage') {
+        const list = container.querySelector('.garage-material-list');
+        if (list) list.after(progress);
+        else container.appendChild(progress);
+      } else {
+        const list = container.querySelector('.upgrade-material-list');
+        if (list) list.after(progress);
+        else container.appendChild(progress);
+      }
+    }
+    const fill = progress.querySelector('.lm-upgrade-progress-fill');
+    const value = progress.querySelector('.lm-upgrade-progress-value');
+    const total = rows.reduce((sum,row) => sum + row.needed, 0);
+    const bought = rows.reduce((sum,row) => sum + Math.min(row.bought,row.needed), 0);
+    const percent = total > 0 ? Math.round(bought / total * 100) : 0;
+    fill.style.width = `${percent}%`;
+    value.textContent = `${percent}%`;
+    return progress;
+  }
+
+  root.querySelectorAll('.garage-build-card').forEach(card => {
+    const rows = [...card.querySelectorAll('.garage-material-row')];
+    if (!rows.length) return;
+    const update = () => {
+      const values = rows.map(updateGarageRow);
+      addProgress(card, values, 'garage');
+    };
+    rows.forEach(row => {
+      row.querySelector('.garage-bought-input')?.addEventListener('input', update);
+      row.querySelector('.garage-bought-input')?.addEventListener('change', update);
+      row.querySelector('.garage-unit-price input')?.addEventListener('input', update);
+      row.querySelector('.garage-unit-price input')?.addEventListener('change', update);
+      row.querySelectorAll('.garage-stepper button').forEach(button => button.addEventListener('click', () => setTimeout(update,0)));
+    });
+    update();
+  });
+
+  root.querySelectorAll('.upgrade-table .cost-cell').forEach(costCell => {
+    const rows = [...costCell.querySelectorAll('.upgrade-material-row')];
+    if (!rows.length) return;
+    const update = () => {
+      const values = rows.map(row => {
+        const bought = Math.max(0, parseInt(row.querySelector('.upgrade-bought-input')?.value,10) || 0);
+        const needed = Number(row.dataset.needed) || 0;
+        const price = Math.max(0, Number(row.querySelector('.upgrade-unit-input')?.value) || 0);
+        const remaining = Math.max(0, needed - bought);
+        const result = ensureResult(row);
+        result.querySelector('.lm-material-remaining').textContent = `Осталось: ${remaining} шт.`;
+        result.querySelector('.lm-material-cost').textContent = `Стоимость: ${price > 0 ? money(remaining * price) : 'укажите цену'}`;
+        result.querySelector('.lm-material-cost').classList.toggle('is-cost', price > 0 && remaining > 0);
+        return {needed, bought:Math.min(bought,needed), remaining, price};
+      });
+      addProgress(costCell, values, 'workshop');
+    };
+    rows.forEach(row => {
+      row.querySelector('.upgrade-bought-input')?.addEventListener('input', update);
+      row.querySelector('.upgrade-bought-input')?.addEventListener('change', update);
+      row.querySelector('.upgrade-unit-input')?.addEventListener('input', update);
+      row.querySelector('.upgrade-unit-input')?.addEventListener('change', update);
+      row.querySelectorAll('.upgrade-stepper button').forEach(button => button.addEventListener('click', () => setTimeout(update,0)));
+    });
+    update();
+  });
+
+  applyCategoryFilter();
+})();
+</script>
+
+
+<style id="lm-total-prices-tab-style">
+.tabs-container .lm-total-prices-tab { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; color:var(--gold,#d4af37); border:1px solid var(--border,#333); border-radius:8px; padding:.55rem .9rem; font-weight:700; background:rgba(255,255,255,.025); }
+.tabs-container .lm-total-prices-tab:hover { border-color:var(--accent,#c0392b); background:rgba(192,57,43,.12); }
+</style>
+
 </body>
 </html>
