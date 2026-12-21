@@ -2314,6 +2314,9 @@ dialog.admin-request-details-dialog.is-fallback {
       loadAnnouncementHistory();
       loadFamilyApplications();
       subscribeFamilyApplicationsRealtime();
+
+      // Заявки на добавление транспорта должны загружаться при каждом входе в панель.
+      loadCarSubmissions();
     }
 
 
