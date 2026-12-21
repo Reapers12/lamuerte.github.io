@@ -662,6 +662,31 @@
     .confirm-btn.ok { background: var(--accent); color: #fff; }
     .confirm-btn.ok:hover { background: #a93226; transform: translateY(-1px); }
 
+
+    /* La Muerte: подтверждение синхронизации КД, без системного alert. */
+    #lmCooldownSuccess {
+      position: fixed; inset: 0; margin: auto;
+      width: min(380px, calc(100% - 32px)); max-width: 380px;
+      max-height: calc(100% - 32px); overflow: auto;
+      padding: 24px; border: 1px solid var(--gold); border-radius: 16px;
+      background: var(--panel); color: var(--text); text-align: center;
+      box-shadow: 0 22px 65px rgba(0,0,0,.45);
+      font-family: inherit;
+    }
+    #lmCooldownSuccess[open] { animation: confirmIn .2s ease; }
+    #lmCooldownSuccess::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(4px); }
+    #lmCooldownSuccess .lm-cd-icon {
+      width: 54px; height: 54px; margin: 0 auto 12px; display: grid; place-items: center;
+      color: var(--gold); background: rgba(212,175,55,.10); border: 1px solid var(--gold); border-radius: 50%;
+    }
+    #lmCooldownSuccess .lm-cd-brand { color: var(--gold); font-size: .67rem; font-weight: 800; letter-spacing: .18em; }
+    #lmCooldownSuccess h3 { font-size: 1.15rem; line-height: 1.3; margin: 6px 0 12px; }
+    #lmCooldownSuccess .lm-cd-duration { font-size: 2rem; line-height: 1.2; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+    #lmCooldownSuccess p { font-size: .88rem; color: var(--muted); line-height: 1.5; margin: 10px 0 20px; }
+    #lmCooldownSuccess .lm-cd-ok { width: 100%; min-height: 44px; padding: 10px 16px; border-radius: 8px; }
+    #lmCooldownSuccess .lm-cd-ok:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { #lmCooldownSuccess[open] { animation: none; } }
+
     .adjust-box { text-align: left; max-width: 420px; }
     .adjust-box h3 { font-size: 1.1rem; font-weight: 800; color: var(--text); margin-bottom: 0.5rem; }
     .adjust-box p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
@@ -2466,6 +2491,19 @@ html.lm-page-leaving body {
       </div>
     </div>
   </div>
+
+  <dialog id="lmCooldownSuccess" aria-labelledby="lmCooldownSuccessTitle" aria-describedby="lmCooldownSuccessText">
+    <div class="lm-cd-icon" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h8l-1 8 11-12h-8l1-8Z"/></svg>
+    </div>
+    <div class="lm-cd-brand">LA MUERTE</div>
+    <h3 id="lmCooldownSuccessTitle">Перезарядка запущена</h3>
+    <div class="lm-cd-duration">60 минут</div>
+    <p id="lmCooldownSuccessText">Кулдаун ускорения успешно запущен и синхронизирован между устройствами.</p>
+    <form method="dialog">
+      <button class="confirm-btn ok lm-cd-ok" type="submit" autofocus>Понятно</button>
+    </form>
+  </dialog>
 
   <div id="timerWidget">
     <div class="timer-header">
@@ -4479,6 +4517,17 @@ html.lm-page-leaving body {
       if (cooldownToggle) cooldownToggle.checked = false;
       document.getElementById('adjustModal').classList.remove('active');
     };
+    function showCooldownSuccessDialog() {
+      const dialog = document.getElementById('lmCooldownSuccess');
+      if (!dialog || typeof dialog.showModal !== 'function') {
+        alert('Перезарядка ускорения запущена на 60 минут и синхронизирована.');
+        return Promise.resolve();
+      }
+      return new Promise(resolve => {
+        dialog.addEventListener('close', resolve, { once: true });
+        if (!dialog.open) dialog.showModal();
+      });
+    }
     window.saveAdjustedTime = async function() {
       if (activeTimerType === 'cooking' && (speedupSaving || cookingStartPending)) return;
       if (!currentTimer) return;
@@ -4564,7 +4613,7 @@ html.lm-page-leaving body {
             cooldown_until: new Date(speedupCooldownUntil).toISOString(),
             device: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'mobile' : 'desktop'
           });
-          alert('Перезарядка ускорения запущена на 60 минут и синхронизирована.');
+          await showCooldownSuccessDialog();
         }
 
         closeAdjustModal();
