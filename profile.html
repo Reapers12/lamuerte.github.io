@@ -1852,10 +1852,56 @@ function gwDemo(root,admin,db,user,userName){
         </div>
 
         <div id="tab-settings" class="tab-content">
-          <div class="settings-accordion">
-            <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
-            <div class="settings-body">
-              <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:1rem;">
+          <form id="notificationPrefsForm" style="padding-top:1rem; display:grid; gap:0;">
+            <div class="settings-accordion">
+              <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
+              <div class="settings-body">
+                <section class="notify-section">
+                  <h3>🔔 События и оповещения</h3>
+                  <p class="notify-hint">Настройте, о каких событиях вы хотите получать уведомления.</p>
+                  <details class="notify-category"><summary>🎁 Розыгрыши</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>Создан новый розыгрыш</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_created" disabled></label>
+                    <label class="push-switch-row"><span>Я выиграл в розыгрыше</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_won" disabled></label>
+                    <label class="push-switch-row"><span>Объявлены победители</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_winners" disabled></label>
+                  </div></details>
+                  <details class="notify-category"><summary>📢 Объявления администрации</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>Новые объявления</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_announcement" disabled></label>
+                    <label class="push-switch-row"><span>Персональные сообщения</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_personal" disabled></label>
+                    <label class="push-switch-row"><span>Важные новости</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_important" disabled></label>
+                  </div></details>
+                  <details class="notify-category"><summary>🔐 Безопасность аккаунта</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>Вход с нового устройства</span><input class="push-switch event-pref" type="checkbox" data-event-pref="new_device_login" disabled></label>
+                    <label class="push-switch-row"><span>Изменение пароля</span><input class="push-switch event-pref" type="checkbox" data-event-pref="password_changed" disabled></label>
+                    <label class="push-switch-row"><span>Изменение настроек безопасности</span><input class="push-switch event-pref" type="checkbox" data-event-pref="security_settings_changed" disabled></label>
+                    <label class="push-switch-row"><span>Изменение 2FA</span><input class="push-switch event-pref" type="checkbox" data-event-pref="two_factor_changed" disabled></label>
+                  </div></details>
+                  <details class="notify-category"><summary>💰 Контракты и выплаты</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>Выплата за контракт</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_paid" disabled></label>
+                    <label class="push-switch-row"><span>Контракт принят</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_accepted" disabled></label>
+                    <label class="push-switch-row"><span>Контракт отклонён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_rejected" disabled></label>
+                    <label class="push-switch-row"><span>Контракт снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_ready" disabled></label>
+                  </div></details>
+
+                  <details class="notify-category"><summary>🍳 Кулинария и мастерская</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>🍳 Начало приготовления (Telegram)</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_started" disabled></label>
+                    <label class="push-switch-row"><span>Готовка завершена</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_ready" disabled></label>
+                    <label class="push-switch-row"><span>Крафт завершён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="workshop_ready" disabled></label>
+                    <label class="push-switch-row"><span>Осталось 5 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_soon" disabled></label>
+                    <label class="push-switch-row"><span>⚡ Ускорение готово</span><input class="push-switch event-pref" type="checkbox" data-event-pref="speedup_ready" disabled></label>
+                    <label class="push-switch-row"><span>🕒 Корректировка времени</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_adjusted" disabled></label>
+                  </div></details>
+                  <details class="notify-category"><summary>🔔 Уведомления курьера и казино</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>📦 Контракт курьера снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="courier_ready" disabled></label>
+                    <label class="push-switch-row"><span>🎟️ Жетон казино снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="casino_token_ready" disabled></label>
+                  </div></details>
+                </section>
+                <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
+                <p class="status-msg" id="prefStatus" role="status"></p>
+              </div>
+            </div>
+            <div class="settings-accordion">
+              <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⚙️ Общее</span><span>▼</span></div>
+              <div class="settings-body">
                 <section class="notify-section">
                   <h3>📱 Устройства</h3>
                   <p class="notify-hint">Выберите, на какие устройства доставлять уведомления.</p>
@@ -1891,51 +1937,9 @@ function gwDemo(root,admin,db,user,userName){
                     </div>
                   </div>
                 </section>
-                <section class="notify-section">
-                  <h3>🔔 События и оповещения</h3>
-                  <p class="notify-hint">Настройте, о каких событиях вы хотите получать уведомления.</p>
-                  <details class="notify-category"><summary>🎁 Розыгрыши</summary><div class="notify-category-content">
-                    <label class="push-switch-row"><span>Создан новый розыгрыш</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_created" disabled></label>
-                    <label class="push-switch-row"><span>Я выиграл в розыгрыше</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_won" disabled></label>
-                    <label class="push-switch-row"><span>Объявлены победители</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_winners" disabled></label>
-                  </div></details>
-                  <details class="notify-category"><summary>📢 Объявления администрации</summary><div class="notify-category-content">
-                    <label class="push-switch-row"><span>Новые объявления</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_announcement" disabled></label>
-                    <label class="push-switch-row"><span>Персональные сообщения</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_personal" disabled></label>
-                    <label class="push-switch-row"><span>Важные новости</span><input class="push-switch event-pref" type="checkbox" data-event-pref="admin_important" disabled></label>
-                  </div></details>
-                  <details class="notify-category"><summary>🔐 Безопасность аккаунта</summary><div class="notify-category-content">
-                    <label class="push-switch-row"><span>Вход с нового устройства</span><input class="push-switch event-pref" type="checkbox" data-event-pref="new_device_login" disabled></label>
-                    <label class="push-switch-row"><span>Изменение пароля</span><input class="push-switch event-pref" type="checkbox" data-event-pref="password_changed" disabled></label>
-                    <label class="push-switch-row"><span>Изменение настроек безопасности</span><input class="push-switch event-pref" type="checkbox" data-event-pref="security_settings_changed" disabled></label>
-                    <label class="push-switch-row"><span>Изменение 2FA</span><input class="push-switch event-pref" type="checkbox" data-event-pref="two_factor_changed" disabled></label>
-                  </div></details>
-                  <details class="notify-category"><summary>💰 Контракты и выплаты</summary><div class="notify-category-content">
-                    <label class="push-switch-row"><span>Выплата за контракт</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_paid" disabled></label>
-                    <label class="push-switch-row"><span>Контракт принят</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_accepted" disabled></label>
-                    <label class="push-switch-row"><span>Контракт отклонён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_rejected" disabled></label>
-                    <label class="push-switch-row"><span>Контракт снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="contract_ready" disabled></label>
-                  </div></details>
-
-                  <details class="notify-category"><summary>🍳 Кулинария и мастерская</summary><div class="notify-category-content">
-                    <label class="push-switch-row"><span>🍳 Начало приготовления (Telegram)</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_started" disabled></label>
-                    <label class="push-switch-row"><span>Готовка завершена</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_ready" disabled></label>
-                    <label class="push-switch-row"><span>Крафт завершён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="workshop_ready" disabled></label>
-                    <label class="push-switch-row"><span>Осталось 5 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_soon" disabled></label>
-                    <label class="push-switch-row"><span>⚡ Ускорение готово</span><input class="push-switch event-pref" type="checkbox" data-event-pref="speedup_ready" disabled></label>
-                    <label class="push-switch-row"><span>🕒 Корректировка времени</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_adjusted" disabled></label>
-                  </div></details>
-                  <details class="notify-category"><summary>🎮 Игровые таймеры</summary><div class="notify-category-content">
-                    <label class="push-switch-row"><span>📦 Контракт курьера снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="courier_ready" disabled></label>
-                    <label class="push-switch-row"><span>🎟️ Жетон казино снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="casino_token_ready" disabled></label>
-                  </div></details>
-                </section>
-                <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
-                <p class="status-msg" id="prefStatus" role="status"></p>
-              </form>
+              </div>
             </div>
-          </div>
-          <div class="settings-accordion lm-activity-settings-accordion">
+            <div class="settings-accordion lm-activity-settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⏱ Игровые таймеры</span><span>▼</span></div>
             <div class="settings-body">
               <div id="lm-activity-prefs" hidden>
@@ -1974,6 +1978,7 @@ function gwDemo(root,admin,db,user,userName){
               </div>
             </div>
           </div>
+          </form>
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔒 Смена пароля</span><span>▼</span></div>
             <div class="settings-body">
