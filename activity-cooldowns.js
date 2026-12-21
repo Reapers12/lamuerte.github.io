@@ -28,6 +28,7 @@
 
   let uid = null;
   let state = {};
+  let userSettings = { allowResize: true, durations: { courier: 90, casino: 240 } };
   let storageKey = null;
   let supabaseClient = null;
   let clientReady = false;
@@ -58,9 +59,7 @@
 #lm-activity-cooldowns .lm-ac-progress i{display:block;height:100%;background:var(--green,#4caf50);width:0;transition:width .25s linear}
 #lm-activity-cooldowns .lm-ac-action{grid-column:2/3;grid-row:2/3;justify-self:end;min-width:76px}
 #lm-activity-cooldowns .lm-ac-error{padding:7px 9px;background:var(--panel,#111);border:1px solid rgba(192,57,43,.5);border-radius:7px;font-size:11px;line-height:1.4;color:var(--accent,#c0392b)}
-#lm-activity-prefs{padding:.75rem 0;color:var(--text,#eaeaea)}
-#lm-activity-prefs label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border,#333)}
-#lm-activity-prefs input{accent-color:var(--accent,#c0392b);width:20px;height:20px;flex:none}
+#lm-activity-prefs{padding:.25rem 0;color:var(--text,#eaeaea)}
 @media(max-width:850px){#lm-activity-cooldowns{right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(280px,calc(100vw - 16px))}#lm-activity-cooldowns.lm-ac-inside-widget{width:100%;padding:7px 7px 0}}
 `;
   document.head.append(css);
@@ -80,10 +79,42 @@
   function defaultState() {
     return Object.fromEntries(defs.map(d => [d.id, { visible: true, end: 0, dedupeKey: null }]));
   }
+  function defaultUserSettings() {
+    return { allowResize: true, durations: Object.fromEntries(defs.map(d => [d.id, d.minutes])) };
+  }
+  function dispatchSettingsChanged() {
+    window.dispatchEvent(new CustomEvent('lm-activity-settings-changed', {
+      detail: { allowResize: userSettings.allowResize !== false }
+    }));
+  }
+  function syncPrefsUI() {
+    if (!prefs) return;
+    for (const def of defs) {
+      const item = state[def.id] || {};
+      const visibility = prefs.querySelector(`[data-lm-cooldown-pref="${def.id}"]`);
+      if (visibility) visibility.checked = item.visible !== false;
+      const total = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
+      const hours = prefs.querySelector(`[data-lm-duration-hours="${def.id}"]`);
+      const minutes = prefs.querySelector(`[data-lm-duration-minutes="${def.id}"]`);
+      if (hours && document.activeElement !== hours && hours.dataset.dirty !== 'true') hours.value = String(Math.floor(total / 60));
+      if (minutes && document.activeElement !== minutes && minutes.dataset.dirty !== 'true') minutes.value = String(total % 60);
+    }
+    const resize = prefs.querySelector('[data-lm-resize-pref]');
+    if (resize) resize.checked = userSettings.allowResize !== false;
+  }
   function readState() {
     if (!storageKey) return;
     try {
       const raw = JSON.parse(localStorage.getItem(storageKey) || '{}');
+      const savedSettings = raw?.__settings || {};
+      const defaults = defaultUserSettings();
+      userSettings = {
+        allowResize: savedSettings.allowResize !== false,
+        durations: Object.fromEntries(defs.map(d => {
+          const value = Number(savedSettings?.durations?.[d.id]);
+          return [d.id, Number.isFinite(value) && value >= 1 && value <= 10080 ? Math.round(value) : defaults.durations[d.id]];
+        }))
+      };
       state = Object.fromEntries(defs.map(d => {
         const p = raw?.[d.id] || {};
         const end = Number.isFinite(Number(p.end)) && Number(p.end) > 0 ? Number(p.end) : 0;
@@ -95,20 +126,58 @@
           testMode: p.testMode === true
         }];
       }));
+      syncPrefsUI();
+      dispatchSettingsChanged();
     } catch (error) {
       state = defaultState();
+      userSettings = defaultUserSettings();
       queueMessage = 'Не удалось прочитать локальные настройки таймеров. Проверьте хранилище браузера.';
       console.warn('[LM activity cooldowns] localStorage read failed', error);
+      syncPrefsUI();
+      dispatchSettingsChanged();
     }
   }
   function persistState() {
     if (!storageKey) return false;
-    try { localStorage.setItem(storageKey, JSON.stringify(state)); return true; }
-    catch (error) {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ ...state, __settings: userSettings }));
+      return true;
+    } catch (error) {
       queueMessage = 'Браузер не разрешил сохранить таймер. Проверьте настройки хранения сайта.';
       console.error('[LM activity cooldowns] localStorage write failed', error);
       return false;
     }
+  }
+  function saveDurationSettings() {
+    if (!prefs) return;
+    const next = {};
+    for (const def of defs) {
+      const hoursInput = prefs.querySelector(`[data-lm-duration-hours="${def.id}"]`);
+      const minutesInput = prefs.querySelector(`[data-lm-duration-minutes="${def.id}"]`);
+      const hours = Number(hoursInput?.value);
+      const minutes = Number(minutesInput?.value);
+      if (!Number.isInteger(hours) || hours < 0 || hours > 168 || !Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
+        setPrefsStatus('Проверь часы и минуты: часы от 0 до 168, минуты от 0 до 59.', true);
+        return;
+      }
+      const total = hours * 60 + minutes;
+      if (total < 1 || total > 10080) {
+        setPrefsStatus('Длительность должна быть от 1 минуты до 7 суток.', true);
+        return;
+      }
+      next[def.id] = total;
+    }
+    userSettings.durations = next;
+    const saved = persistState();
+    if (saved) prefs.querySelectorAll('[data-lm-duration-hours],[data-lm-duration-minutes]').forEach(input => { delete input.dataset.dirty; });
+    syncPrefsUI();
+    setPrefsStatus(saved ? 'Длительность сохранена. Новые значения применятся при следующем запуске.' : 'Не удалось сохранить настройки в браузере.', !saved);
+  }
+  function setPrefsStatus(message, isError = false) {
+    const status = prefs?.querySelector('#lmActivityPrefsStatus');
+    if (!status) return;
+    status.textContent = message;
+    status.style.color = isError ? 'var(--accent)' : 'var(--green)';
   }
   function fmt(ms) {
     const s = Math.max(0, Math.ceil(ms / 1000));
@@ -170,7 +239,8 @@
     return true;
   }
   async function startTimer(def) {
-    const durationMs = testMode ? (def.id === 'courier' ? 1 : 2) * 60000 : def.minutes * 60000;
+    const configuredMinutes = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
+    const durationMs = testMode ? (def.id === 'courier' ? 1 : 2) * 60000 : configuredMinutes * 60000;
     const end = Date.now() + durationMs;
     const dedupeKey = makeDedupeKey(def, end);
     state[def.id] = { ...state[def.id], end, dedupeKey, durationMs, testMode };
@@ -247,10 +317,9 @@
       const button = row.querySelector('button');
       button.textContent = running ? 'Сбросить' : item.end ? 'Запустить снова' : 'Запустить';
       button.disabled = !clientReady;
-      const check = prefs?.querySelector(`[data-lm-cooldown-pref="${def.id}"]`);
-      if (check) check.checked = item.visible;
     }
     if (prefs) prefs.hidden = !!(new URLSearchParams(location.search).get('view_id') && new URLSearchParams(location.search).get('view_id') !== uid);
+    syncPrefsUI();
     renderError();
     position();
   }
@@ -271,6 +340,18 @@
       render();
     });
   }
+  prefs?.querySelectorAll('[data-lm-duration-hours],[data-lm-duration-minutes]').forEach(input => {
+    input.addEventListener('input', () => { input.dataset.dirty = 'true'; });
+  });
+  prefs?.querySelector('#lmSaveActivityPrefs')?.addEventListener('click', saveDurationSettings);
+  prefs?.querySelector('[data-lm-resize-pref]')?.addEventListener('change', event => {
+    userSettings.allowResize = event.target.checked;
+    const saved = persistState();
+    dispatchSettingsChanged();
+    setPrefsStatus(saved
+      ? (event.target.checked ? 'Изменение размера разрешено.' : 'Изменение размера запрещено. Используется стандартный размер.')
+      : 'Не удалось сохранить настройку в браузере.', !saved);
+  });
 
   async function applyUser(userId) {
     const next = typeof userId === 'string' && userId ? userId : null;
@@ -278,8 +359,10 @@
     uid = next;
     storageKey = uid ? STORAGE_PREFIX + uid : null;
     state = defaultState();
+    userSettings = defaultUserSettings();
     queueMessage = '';
     if (storageKey) readState();
+    else dispatchSettingsChanged();
     clientReady = false;
     render();
     if (!uid) return;
@@ -305,6 +388,7 @@
         }
       }
       initialized = true;
+      dispatchSettingsChanged();
       render();
     } catch (error) {
       clientReady = false;
@@ -333,7 +417,10 @@
     }
   }
 
-  window.LMActivityCooldowns = Object.freeze({ refresh: render });
+  window.LMActivityCooldowns = Object.freeze({
+    refresh: render,
+    getSettings: () => ({ allowResize: userSettings.allowResize !== false, durations: { ...userSettings.durations } })
+  });
   window.addEventListener('storage', event => {
     if (event.key === storageKey || event.key === null) { readState(); render(); }
   });
