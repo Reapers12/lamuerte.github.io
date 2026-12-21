@@ -1713,6 +1713,49 @@ function gwDemo(root,admin,db,user,userName){
   #tabsHeader .tab-btn { font-size:.77rem; }
 }
 </style>
+
+<style id="lm-profile-dashboard-position-v3">
+/* Desktop only: move the active profile content into the space directly
+   beneath the page heading, while keeping the profile and navigation
+   in the left sidebar. Mobile/Android layout remains untouched. */
+@media (min-width: 1100px) {
+  .profile-grid {
+    grid-template-columns: 276px minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    grid-template-areas: none !important;
+    align-items: start !important;
+  }
+
+  .profile-card {
+    grid-area: auto !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .lm-profile-pagehead {
+    grid-area: auto !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  #tabsHeader {
+    grid-area: auto !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    margin-top: 360px !important;
+    align-self: start !important;
+  }
+
+  .tab-content {
+    grid-area: auto !important;
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin-top: 104px !important;
+    align-self: start !important;
+  }
+}
+</style>
+
 </head>
 <body>
   <!-- Модалка 2FA -->
