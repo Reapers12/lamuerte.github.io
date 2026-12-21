@@ -381,6 +381,9 @@
     .winner-box { background: rgba(212, 175, 55, 0.15); border: 1px solid var(--gold); border-radius: 6px; padding: 0.8rem; margin-top: 0.8rem; color: var(--gold); font-weight: 700; font-size: 0.9rem; }
     .admin-form { background: rgba(192, 57, 43, 0.05); border: 1px dashed var(--accent); padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
     .settings-accordion { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 1rem; }
+    .settings-accordion-nested { margin: .85rem 0 0; border-color: var(--border); }
+    .settings-accordion-nested > .settings-header { font-size: .86rem; padding: .72rem .9rem; }
+    .settings-accordion-nested > .settings-body { padding-left: 1rem; padding-right: 1rem; }
     .settings-header { padding: 0.8rem 1rem; background: var(--bg); font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.9rem; }
     .settings-body { height: 0; overflow: hidden; padding: 0 1.5rem; transition: height 0.3s; }
     #lm-activity-prefs { display:grid; gap:.85rem; padding-top:.2rem; color:var(--text); }
@@ -1856,6 +1859,42 @@ function gwDemo(root,admin,db,user,userName){
             <div class="settings-accordion">
               <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
               <div class="settings-body">
+                                <div class="settings-accordion settings-accordion-nested">
+                  <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⚙️ Общее</span><span>▼</span></div>
+                  <div class="settings-body">
+                    <section class="notify-section">
+                      <h3>📱 Устройства</h3>
+                      <p class="notify-hint">Выберите, на какие устройства доставлять уведомления.</p>
+                      <label class="push-switch-row"><span>💻 Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
+                      <div style="display:grid;gap:.55rem;padding:.25rem .25rem .5rem;">
+                        <p class="notify-hint" id="desktopPushStatus" role="status" aria-live="polite">Проверка Push-подписки...</p>
+                        <button type="button" class="btn-outline" id="enableDesktopPush">🔔 Подключить этот браузер</button>
+                        <button type="button" class="btn-outline" id="disableDesktopPush" hidden>Отключить Push на этом браузере</button>
+                      </div>
+                      <label class="push-switch-row"><span>📱 Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
+                      <div class="telegram-connect-card" id="telegramConnectCard">
+                        <div class="telegram-connect-heading">
+                          <span class="telegram-connect-icon" aria-hidden="true">✈️</span>
+                          <div>
+                            <strong>Telegram</strong>
+                            <p class="notify-hint">Подключите бота La Muerte, чтобы получать уведомления в Telegram.</p>
+                          </div>
+                        </div>
+                        <button type="button" class="btn-outline" id="connectTelegramButton">Подключить Telegram</button>
+                        <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">Нажмите кнопку, чтобы получить персональную ссылку для привязки.</p>
+                        <div id="telegramConnectedPanel" hidden>
+                          <p class="telegram-connected-label" id="telegramConnectedLabel">✓ Telegram подключён</p>
+                          <p class="notify-hint" id="telegramConnectedAccount"></p>
+                          <label class="push-switch-row telegram-channel-switch">
+                            <span>✈️ Получать уведомления в Telegram</span>
+                            <input class="push-switch" type="checkbox" role="switch" id="prefTelegram" disabled>
+                          </label>
+                          <button type="button" class="btn-outline" id="disconnectTelegramButton">Отключить Telegram</button>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
                 <section class="notify-section">
                   <h3>🔔 События и оповещения</h3>
                   <p class="notify-hint">Настройте, о каких событиях вы хотите получать уведомления.</p>
@@ -1897,46 +1936,7 @@ function gwDemo(root,admin,db,user,userName){
                 </section>
                 <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
                 <p class="status-msg" id="prefStatus" role="status"></p>
-              </div>
-            </div>
-            <div class="settings-accordion">
-              <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⚙️ Общее</span><span>▼</span></div>
-              <div class="settings-body">
-                <section class="notify-section">
-                  <h3>📱 Устройства</h3>
-                  <p class="notify-hint">Выберите, на какие устройства доставлять уведомления.</p>
-                  <label class="push-switch-row"><span>💻 Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
-                  <div style="display:grid;gap:.55rem;padding:.25rem .25rem .5rem;">
-                    <p class="notify-hint" id="desktopPushStatus" role="status" aria-live="polite">Проверка Push-подписки...</p>
-                    <button type="button" class="btn-outline" id="enableDesktopPush">🔔 Подключить этот браузер</button>
-                    <button type="button" class="btn-outline" id="disableDesktopPush" hidden>Отключить Push на этом браузере</button>
-                  </div>
-                  <label class="push-switch-row"><span>📱 Android (приложение)</span><input class="push-switch" type="checkbox" role="switch" id="prefAndroid" disabled></label>
-                  <div class="telegram-connect-card" id="telegramConnectCard">
-                    <div class="telegram-connect-heading">
-                      <span class="telegram-connect-icon" aria-hidden="true">✈️</span>
-                      <div>
-                        <strong>Telegram</strong>
-                        <p class="notify-hint">Подключите бота La Muerte, чтобы получать уведомления в Telegram.</p>
-                      </div>
-                    </div>
-                    <button type="button" class="btn-outline" id="connectTelegramButton">
-                      Подключить Telegram
-                    </button>
-                    <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">
-                      Нажмите кнопку, чтобы получить персональную ссылку для привязки.
-                    </p>
-                    <div id="telegramConnectedPanel" hidden>
-                      <p class="telegram-connected-label" id="telegramConnectedLabel">✓ Telegram подключён</p>
-                      <p class="notify-hint" id="telegramConnectedAccount"></p>
-                      <label class="push-switch-row telegram-channel-switch">
-                        <span>✈️ Получать уведомления в Telegram</span>
-                        <input class="push-switch" type="checkbox" role="switch" id="prefTelegram" disabled>
-                      </label>
-                      <button type="button" class="btn-outline" id="disconnectTelegramButton">Отключить Telegram</button>
-                    </div>
-                  </div>
-                </section>
+
               </div>
             </div>
             <div class="settings-accordion lm-activity-settings-accordion">
