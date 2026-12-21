@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Muerte — демо настроек игровых таймеров v5</title>
+<style>
+:root{color-scheme:dark;--bg:#0d0d0f;--panel:#171719;--panel2:#202023;--text:#f0eeee;--muted:#a7a3a3;--border:#383538;--accent:#c0392b;--gold:#d4af37;--green:#4caf50}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#2a1716 0,#101012 42%,#09090a 100%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px 14px 90px}
+.wrap{max-width:900px;margin:0 auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.skull{width:42px;height:42px;border-radius:12px;background:#2a1716;border:1px solid #6c3029;display:grid;place-items:center;font-size:23px}.brand strong{letter-spacing:.13em}.brand small{display:block;color:var(--muted);letter-spacing:0;font-size:12px}
+h1{font-size:clamp(23px,4vw,32px);margin:8px 0 5px}.intro{color:var(--muted);margin:0 0 24px}
+.settings{background:rgba(18,18,20,.94);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 14px 40px #0006}.settings h2{margin:0 0 12px;font-size:19px}.settings-accordion{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin:10px 0;background:#111113}.settings-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 15px;background:#1a191b;font-weight:750;cursor:pointer;user-select:none}.settings-header span:last-child{color:var(--gold);transition:transform .2s}.settings-header.active span:last-child{transform:rotate(180deg)}.settings-body{height:0;overflow:hidden;padding:0 14px;transition:height .28s ease}.settings-body.open{padding:14px}.placeholder{color:var(--muted);font-size:13px;padding:4px 0 12px}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:13px;margin:9px 0}.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.card-title{font-weight:750}.card-sub{display:block;color:var(--muted);font-size:12px;margin-top:3px}.switch{position:relative;display:inline-flex;flex:0 0 48px;width:48px;height:27px}.switch input{position:absolute;opacity:0;width:1px;height:1px}.switch i{position:absolute;inset:0;border-radius:99px;background:#666;transition:.2s}.switch i:before{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}.switch input:checked+i{background:var(--green)}.switch input:checked+i:before{transform:translateX(21px)}.switch input:focus-visible+i{outline:2px solid var(--gold);outline-offset:3px}
+.duration{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:13px}.duration label{display:grid;gap:4px;color:var(--muted);font-size:12px;font-weight:700}.duration input{width:84px;min-height:40px;padding:7px 9px;border:1px solid var(--border);border-radius:7px;background:#0d0d0f;color:var(--text);font:inherit}.duration input:focus{outline:2px solid #d4af3766;border-color:var(--gold)}.hint{color:var(--muted);font-size:12px;margin:10px 0 0}.btn{border:1px solid var(--accent);border-radius:8px;background:linear-gradient(135deg,#c0392b,#8e2b23);color:white;padding:11px 16px;font-weight:800;cursor:pointer;width:100%;margin-top:12px}.status{min-height:20px;font-size:13px;color:var(--green);margin:7px 0 0}
+.widget-demo{margin-top:24px;border:1px solid var(--border);border-radius:13px;background:#111113;overflow:hidden;box-shadow:0 14px 35px #0008}.widget-title{background:var(--accent);padding:12px 16px;font-weight:800;display:flex;justify-content:space-between;gap:10px}.widget-content{padding:13px;display:grid;gap:9px}.mini{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:9px 10px;border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:8px;background:#171719}.mini[hidden]{display:none}.mini strong{font-size:13px}.mini time{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;font-size:13px}.bar{height:3px;background:#39383a;border-radius:5px;grid-column:1/2;overflow:hidden}.bar i{display:block;width:40%;height:100%;background:var(--green)}.cooking{border:1px solid #31523a;background:#111b14;border-radius:9px;padding:13px}.dish{font-weight:800}.remain{font-size:32px;font-weight:900;margin:9px 0 4px}.meta{color:var(--muted);font-size:12px}.speed{border-top:1px solid #31523a;margin-top:10px;padding-top:10px;font-size:13px;color:#b9d6bd}.resize-handle{position:absolute;top:0;left:0;width:38px;height:38px;border:0;border-radius:10px 0 9px 0;background:#ffffff16;cursor:nwse-resize;touch-action:none;display:grid;place-items:center}.resize-handle:after{content:"";width:13px;height:13px;border-top:2px solid #eee;border-left:2px solid #eee}.widget-demo{position:relative}.widget-demo.no-resize .resize-handle{display:none}.widget-demo.resizing{user-select:none;transition:none}.foot{color:var(--muted);font-size:12px;margin-top:14px}
+@media(max-width:600px){body{padding:14px 10px 60px}.settings{padding:11px}.settings-body.open{padding:10px}.card{padding:11px}.duration input{width:76px}.widget-demo{width:100%}.resize-handle{width:42px;height:42px}}
+</style>
+
+<style id="lm-total-build-dark-backdrop">
+/* La Muerte Total Build v1: unified near-black page backdrop. */
+html, body { background-color:#050505 !important; background-image:none !important; }
+body { background:#050505 !important; }
+body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
+header { background-color:#0b0b0b !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="skull">💀</div><div><strong>LA MUERTE</strong><small>ПРОФИЛЬ · ДЕМО НАСТРОЕК</small></div></div>
+  <h1>Настройки профиля</h1><p class="intro">Новая вкладка игровых таймеров между уведомлениями и сменой пароля.</p>
+  <section class="settings">
+    <h2>Настройки аккаунта</h2>
+    <div class="settings-accordion"><div class="settings-header" tabindex="0"><span>🔔 Уведомления</span><span>▼</span></div><div class="settings-body"><div class="placeholder">Настройки уведомлений сайта остаются без изменений.</div></div></div>
+    <div class="settings-accordion"><div class="settings-header active" tabindex="0"><span>⏱ Игровые таймеры</span><span>▼</span></div><div class="settings-body open" id="activityBody" style="height:auto">
+      <p class="hint">Настройки сохраняются в этом браузере. Новая длительность применяется к следующему запуску и не сбрасывает уже работающий отсчёт.</p>
+      <div class="card"><div class="card-head"><div><span class="card-title">📦 Контракт курьера</span><span class="card-sub">Отображение таймера и длительность перезарядки</span></div><label class="switch" aria-label="Показывать таймер курьера"><input id="showCourier" type="checkbox" checked><i></i></label></div><div class="duration"><label>Часы<input id="courierHours" type="number" min="0" max="168" value="1" inputmode="numeric"></label><label>Минуты<input id="courierMinutes" type="number" min="0" max="59" value="30" inputmode="numeric"></label><span class="hint">По умолчанию: 1 ч 30 мин</span></div></div>
+      <div class="card"><div class="card-head"><div><span class="card-title">🎟️ Жетон казино</span><span class="card-sub">Отображение таймера и длительность перезарядки</span></div><label class="switch" aria-label="Показывать таймер казино"><input id="showCasino" type="checkbox" checked><i></i></label></div><div class="duration"><label>Часы<input id="casinoHours" type="number" min="0" max="168" value="4" inputmode="numeric"></label><label>Минуты<input id="casinoMinutes" type="number" min="0" max="59" value="0" inputmode="numeric"></label><span class="hint">По умолчанию: 4 часа</span></div></div>
+      <div class="card"><div class="card-head"><div><span class="card-title">↔️ Изменение размера таймера</span><span class="card-sub">Разрешить растягивать кулинарию и мастерскую</span></div><label class="switch" aria-label="Разрешить изменение размера"><input id="allowResize" type="checkbox" checked><i></i></label></div><p class="hint">Если выключено, карточка возвращается к стандартному размеру. На телефоне при включённой настройке можно тянуть за угол.</p></div>
+      <button class="btn" id="save">Сохранить длительность</button><p class="status" id="status" role="status"></p>
+    </div></div>
+    <div class="settings-accordion"><div class="settings-header" tabindex="0"><span>🔒 Смена пароля</span><span>▼</span></div><div class="settings-body"><div class="placeholder">Раздел смены пароля остаётся ниже.</div></div></div>
+  </section>
+  <h2 style="margin:25px 0 7px">Предпросмотр таймера</h2><p class="intro" style="margin-bottom:12px">Включи/выключи растягивание выше и попробуй изменить размер карточки за верхний левый угол.</p>
+  <section class="widget-demo" id="widget">
+    <div class="widget-title"><span>🍲 Кулинария / мастерская</span><span>▼</span></div>
+    <div class="widget-content">
+      <div class="mini" id="courierCard"><strong>📦 Контракт курьера</strong><time>01:30:00</time><div class="bar"><i></i></div></div>
+      <div class="mini" id="casinoCard"><strong>🎟️ Жетон казино</strong><time>04:00:00</time><div class="bar"><i></i></div></div>
+      <div class="cooking"><div class="dish">Мишленовский десерт «Лесная корона»</div><div class="meta">Осталось времени</div><div class="remain">71:52:54</div><div class="meta">Окончание: четверг, 24 декабря в 12:23</div><div class="bar" style="margin-top:9px"><i style="width:97%"></i></div><div class="speed">⚡ Ускорено · 2 раза<br>Время готовки сокращено на 15%<br>Сэкономлено: 1 дн. 6 ч 57 мин<br><br>⌛ Ускорение на перезарядке<br>Доступно через: 17:59<br><br>✖ Отменить готовку</div></div>
+    </div>
+    <button class="resize-handle" id="handle" aria-label="Растянуть таймер" title="Тяни, чтобы изменить размер"></button>
+  </section>
+  <p class="foot">Это автономное демо интерфейса. Настройки сохраняются только в localStorage этого браузера; настоящие уведомления и Supabase здесь не подключены.</p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const key='lm_activity_cooldowns_demo_v5';
+  const defaults={courierHours:1,courierMinutes:30,casinoHours:4,casinoMinutes:0,showCourier:true,showCasino:true,allowResize:true};
+  let prefs={...defaults};
+  try{prefs={...prefs,...JSON.parse(localStorage.getItem(key)||'{}')}}catch(_){}
+  for(const id of Object.keys(defaults)) if($(id)) $(id).value!==undefined && $(id).type==='checkbox' ? $(id).checked=!!prefs[id] : $(id).value=prefs[id];
+  function update(){ $('courierCard').hidden=!$('showCourier').checked; $('casinoCard').hidden=!$('showCasino').checked; $('widget').classList.toggle('no-resize',!$('allowResize').checked); $('handle').hidden=!$('allowResize').checked; }
+  update();
+  for(const id of ['showCourier','showCasino','allowResize']) $(id).addEventListener('change',update);
+  $('save').addEventListener('click',()=>{
+    const next={showCourier:$('showCourier').checked,showCasino:$('showCasino').checked,allowResize:$('allowResize').checked};
+    for(const id of ['courier','casino']){
+      const h=Number($(id+'Hours').value),m=Number($(id+'Minutes').value);
+      if(!Number.isInteger(h)||h<0||h>168||!Number.isInteger(m)||m<0||m>59||h*60+m<1||h*60+m>10080){$('status').textContent='Проверь время: от 1 минуты до 7 суток.';$('status').style.color='#c0392b';return;}
+      next[id+'Hours']=h;next[id+'Minutes']=m;
+    }
+    prefs=next;localStorage.setItem(key,JSON.stringify(prefs));$('status').textContent='Настройки сохранены в этом браузере.';$('status').style.color='var(--green)';update();
+  });
+  document.querySelectorAll('.settings-header').forEach(header=>{
+    const toggle=()=>{const body=header.nextElementSibling;const opening=!body.classList.contains('open');header.classList.toggle('active',opening);if(opening){body.classList.add('open');body.style.height=body.scrollHeight+'px';setTimeout(()=>body.style.height='auto',300);}else{body.style.height=body.scrollHeight+'px';requestAnimationFrame(()=>{body.style.height='0px';body.classList.remove('open')});}};
+    header.addEventListener('click',toggle);header.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+  });
+  const widget=$('widget'),handle=$('handle');let drag=null;
+  const bounds=()=>({w:document.documentElement.clientWidth,h:window.visualViewport?.height||window.innerHeight});
+  handle.addEventListener('pointerdown',e=>{if(!$('allowResize').checked)return;e.preventDefault();const r=widget.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,w:r.width,h:r.height};handle.setPointerCapture?.(e.pointerId);widget.classList.add('resizing');});
+  handle.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||!$('allowResize').checked)return;const b=bounds();widget.style.width=Math.max(240,Math.min(b.w-16,drag.w-(e.clientX-drag.x)))+'px';widget.style.height=Math.max(230,Math.min(b.h-16,drag.h-(e.clientY-drag.y)))+'px';});
+  function finish(e){if(!drag||(e&&e.pointerId!==drag.id))return;drag=null;widget.classList.remove('resizing');try{localStorage.setItem(key+'_size',JSON.stringify({w:widget.offsetWidth,h:widget.offsetHeight}));}catch(_){}}
+  handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',finish);window.addEventListener('blur',()=>finish());
+  $('allowResize').addEventListener('change',()=>{if(!$('allowResize').checked){drag=null;widget.classList.remove('resizing');widget.style.width='';widget.style.height='';}else{try{const s=JSON.parse(localStorage.getItem(key+'_size')||'null');if(s){widget.style.width=s.w+'px';widget.style.height=s.h+'px';}}catch(_){}}});
+  try{const s=JSON.parse(localStorage.getItem(key+'_size')||'null');if(s&&$('allowResize').checked){widget.style.width=s.w+'px';widget.style.height=s.h+'px';}}catch(_){}
+})();
+</script>
+</body>
+</html>
