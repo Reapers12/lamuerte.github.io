@@ -1089,6 +1089,44 @@ dialog.admin-request-details-dialog.is-fallback {
   @media(max-width:600px){.lm-cycle-admin-controls{grid-template-columns:1fr 1fr}.lm-cycle-admin-row{padding:10px}.lm-cycle-admin-main{align-items:flex-start}}
 </style>
 
+
+
+  <style id="lm-car-submissions-admin-styles">
+    .car-submissions-panel { margin:0 0 22px; }
+    .car-submissions-list { display:grid; gap:12px; margin-top:14px; }
+    .car-submission-card {
+      display:grid; grid-template-columns:minmax(170px,240px) minmax(0,1fr);
+      gap:16px; padding:14px; border:1px solid var(--border);
+      border-left:3px solid var(--accent); border-radius:11px;
+      background:var(--bg); min-width:0;
+    }
+    .car-submission-photo { width:100%; min-height:130px; max-height:190px; object-fit:cover; border-radius:8px; background:var(--panel); }
+    .car-submission-no-photo { min-height:130px; display:grid; place-items:center; border-radius:8px; background:var(--panel); color:var(--muted); }
+    .car-submission-content { min-width:0; display:grid; gap:10px; align-content:start; }
+    .car-submission-title { font-size:1.02rem; font-weight:850; overflow-wrap:anywhere; }
+    .car-submission-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
+    .car-submission-meta div { min-width:0; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:rgba(128,128,128,.05); }
+    .car-submission-meta small { display:block; color:var(--muted); font-size:.7rem; text-transform:uppercase; letter-spacing:.03em; margin-bottom:3px; }
+    .car-submission-meta strong { display:block; font-size:.84rem; overflow-wrap:anywhere; }
+    .car-submission-rank-select {
+      display:block; width:100%; min-width:0; margin-top:5px; padding:9px 10px;
+      color:var(--text); background:var(--panel); border:1px solid var(--border);
+      border-radius:7px; font:inherit; font-size:.84rem;
+    }
+    .car-submission-rank-field { grid-column:1 / -1; }
+    .car-submission-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .car-submission-actions button { min-width:125px; }
+    .car-submission-actions .car-submission-reject { background:#7e2924; color:#fff; border:0; border-radius:7px; padding:10px 14px; font-weight:750; cursor:pointer; }
+    .car-submission-actions button:disabled { opacity:.55; cursor:wait; }
+    @media(max-width:650px) {
+      .car-submission-card { grid-template-columns:1fr; }
+      .car-submission-photo { max-height:220px; }
+      .car-submission-meta { grid-template-columns:1fr 1fr; }
+      .car-submission-actions { display:grid; grid-template-columns:1fr 1fr; }
+      .car-submission-actions button { min-width:0; }
+    }
+  </style>
+
 </head>
 <body>
   <div class="admin-screen-backdrop">
@@ -1170,6 +1208,24 @@ dialog.admin-request-details-dialog.is-fallback {
           <div id="announcementHistoryContent">
             <div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div>
           </div>
+        </div>
+      </section>
+
+      <section class="admin-approval-panel car-submissions-panel" id="carSubmissionsPanel">
+        <div class="admin-approval-heading">
+          <div>
+            <div class="admin-approval-title">🚘 Заявки на добавление транспорта <span id="carSubmissionsBadge" class="admin-approval-badge" style="display:none;">0</span></div>
+            <p>Участники семьи предлагают машины. После одобрения транспорт автоматически добавляется в общий гараж.</p>
+          </div>
+          <button type="button" class="btn-clear" id="refreshCarSubmissionsBtn">↻ Обновить</button>
+        </div>
+        <div class="admin-approval-stats">
+          <div><span>⏳ Ожидают решения</span><strong id="carSubmissionsPendingCount">—</strong></div>
+        </div>
+        <div id="carSubmissionsError" class="admin-approval-error" style="display:none;" role="alert"></div>
+        <div id="carSubmissionsEmpty" class="admin-approval-message" style="display:none;">Новых заявок на транспорт нет.</div>
+        <div id="carSubmissionsList" class="car-submissions-list" aria-live="polite">
+          <div class="admin-approval-message">Загрузка заявок на транспорт...</div>
         </div>
       </section>
 
@@ -1993,6 +2049,231 @@ dialog.admin-request-details-dialog.is-fallback {
           }
         });
     }
+
+    let carSubmissionsCache = [];
+
+    function carSubmissionRankOptions() {
+      return [
+        '<option value="">Выберите ранг...</option>',
+        '<option value="1">1 ранг — Новичок</option>',
+        '<option value="2">2 ранг — Стажер</option>',
+        '<option value="3">3 ранг — Кровь семьи</option>',
+        '<option value="4">4 ранг — Доверенный</option>',
+        '<option value="5">5 ранг — Заместитель главы</option>',
+        '<option value="6">6 ранг — Глава семьи</option>'
+      ].join('');
+    }
+
+    function renderCarSubmissions() {
+      const list = document.getElementById('carSubmissionsList');
+      const empty = document.getElementById('carSubmissionsEmpty');
+      const badge = document.getElementById('carSubmissionsBadge');
+      const count = document.getElementById('carSubmissionsPendingCount');
+      if (!list || !empty || !count) return;
+
+      const rows = carSubmissionsCache;
+      count.textContent = String(rows.length);
+      if (badge) {
+        badge.textContent = String(rows.length);
+        badge.style.display = rows.length ? 'inline-flex' : 'none';
+      }
+      empty.style.display = rows.length ? 'none' : 'block';
+
+      if (!rows.length) {
+        list.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = rows.map(item => {
+        const id = escapeApprovalHtml(item.id);
+        const date = item.created_at
+          ? new Date(item.created_at).toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})
+          : '—';
+        const image = item.preview_url
+          ? `<a href="${escapeApprovalHtml(item.preview_url)}" target="_blank" rel="noopener noreferrer"><img class="car-submission-photo" src="${escapeApprovalHtml(item.preview_url)}" alt="Фото ${escapeApprovalHtml(item.name)}"></a>`
+          : `<div class="car-submission-no-photo">Фото недоступно</div>`;
+        const speed = item.max_speed ? `${escapeApprovalHtml(item.max_speed)} км/ч` : 'Не указана';
+        return `
+          <article class="car-submission-card" data-car-submission-card="${id}">
+            <div>${image}</div>
+            <div class="car-submission-content">
+              <div>
+                <div class="car-submission-title">${escapeApprovalHtml(item.name)}</div>
+                <div class="family-application-meta">Отправил: ${escapeApprovalHtml(item.submitter_nick || 'Участник')} · ${escapeApprovalHtml(date)}</div>
+              </div>
+              <div class="car-submission-meta">
+                <div><small>Топливо</small><strong>${escapeApprovalHtml(item.fuel)}</strong></div>
+                <div class="car-submission-rank-field">
+                  <small>Доступно с ранга — выбор администрации</small>
+                  <select class="car-submission-rank-select" data-car-submission-rank="${id}" aria-label="Выбрать ранг для ${escapeApprovalHtml(item.name)}">
+                    ${carSubmissionRankOptions()}
+                  </select>
+                </div>
+                <div><small>Максимальная скорость</small><strong>${speed}</strong></div>
+                <div><small>Дрифт-чип</small><strong>${item.drift_chip ? 'Есть' : 'Не имеется'}</strong></div>
+              </div>
+              <div class="car-submission-actions">
+                <button type="button" class="btn-upload" data-car-submission-action="approve" data-id="${id}">✓ Одобрить</button>
+                <button type="button" class="car-submission-reject" data-car-submission-action="reject" data-id="${id}">✕ Отклонить</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    async function loadCarSubmissions() {
+      const list = document.getElementById('carSubmissionsList');
+      const errorBox = document.getElementById('carSubmissionsError');
+      if (!list || !errorBox) return;
+
+      errorBox.style.display = 'none';
+      list.innerHTML = '<div class="admin-approval-message">Загрузка заявок на транспорт...</div>';
+
+      try {
+        const { data, error } = await supabase
+          .from('car_submissions')
+          .select('id,created_at,user_id,submitter_nick,name,fuel,max_speed,drift_chip,image_path')
+          .order('created_at', { ascending: false })
+          .limit(200);
+        if (error) throw error;
+
+        const rows = Array.isArray(data) ? data : [];
+        carSubmissionsCache = await Promise.all(rows.map(async item => {
+          try {
+            const { data: signed, error: signedError } = await supabase.storage
+              .from('car-submissions')
+              .createSignedUrl(item.image_path, 3600);
+            if (signedError) throw signedError;
+            return {...item, preview_url: signed?.signedUrl || ''};
+          } catch (imageError) {
+            console.warn('[La Muerte] Не удалось получить фото заявки на транспорт:', imageError);
+            return {...item, preview_url: ''};
+          }
+        }));
+
+        renderCarSubmissions();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка загрузки заявок на транспорт:', error);
+        carSubmissionsCache = [];
+        renderCarSubmissions();
+        errorBox.textContent = 'Не удалось загрузить заявки: ' + (error.message || String(error));
+        errorBox.style.display = 'block';
+      }
+    }
+
+    async function reviewCarSubmission(id, action) {
+      const item = carSubmissionsCache.find(row => String(row.id) === String(id));
+      if (!item) return;
+      if (action === 'reject' && !window.confirm(`Отклонить заявку на «${item.name}»? Заявка и загруженное фото будут удалены.`)) return;
+
+      const card = document.querySelector(`[data-car-submission-card="${CSS.escape(String(id))}"]`);
+      let selectedRank = null;
+      if (action === 'approve') {
+        const rankSelect = card?.querySelector('[data-car-submission-rank]');
+        selectedRank = Number(rankSelect?.value);
+        if (!rankSelect?.value || !Number.isInteger(selectedRank) || selectedRank < 1 || selectedRank > 6) {
+          toast('Перед одобрением выберите ранг, с которого будет доступен автомобиль', 'error');
+          rankSelect?.focus();
+          return;
+        }
+      }
+
+      const buttons = card ? Array.from(card.querySelectorAll('button')) : [];
+      buttons.forEach(button => button.disabled = true);
+
+      let newPublicPath = null;
+      try {
+        if (action === 'approve') {
+          const { data: imageBlob, error: downloadError } = await supabase.storage
+            .from('car-submissions')
+            .download(item.image_path);
+          if (downloadError) throw downloadError;
+          if (!imageBlob) throw new Error('Не удалось скачать фотографию заявки');
+
+          const ext = (String(item.image_path).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          const unique = window.crypto && typeof window.crypto.randomUUID === 'function'
+            ? window.crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+          newPublicPath = `approved/${unique}.${ext}`;
+
+          const { error: uploadError } = await supabase.storage
+            .from('cars')
+            .upload(newPublicPath, imageBlob, {
+              cacheControl: '3600',
+              upsert: false,
+              contentType: imageBlob.type || 'image/jpeg'
+            });
+          if (uploadError) throw uploadError;
+
+          const { data: publicData } = supabase.storage.from('cars').getPublicUrl(newPublicPath);
+          const { error: approveError } = await supabase.rpc('approve_car_submission', {
+            p_submission_id: item.id,
+            p_image_url: publicData.publicUrl,
+            p_min_rank: selectedRank
+          });
+          if (approveError) throw approveError;
+
+          const { error: cleanupError } = await supabase.storage
+            .from('car-submissions')
+            .remove([item.image_path]);
+          if (cleanupError) console.warn('[La Muerte] Заявка одобрена, но временное фото не удалено:', cleanupError);
+
+          toast('Транспорт одобрен и добавлен в общий гараж', 'success');
+        } else if (action === 'reject') {
+          const { data: result, error: rejectError } = await supabase.rpc('reject_car_submission', {
+            p_submission_id: item.id
+          });
+          if (rejectError) throw rejectError;
+
+          const imagePath = result?.image_path || item.image_path;
+          const { error: cleanupError } = await supabase.storage
+            .from('car-submissions')
+            .remove([imagePath]);
+          if (cleanupError) {
+            console.warn('[La Muerte] Заявка отклонена, но временное фото не удалено:', cleanupError);
+            toast('Заявка отклонена, но фото не удалось удалить автоматически', 'error');
+          } else {
+            toast('Заявка отклонена и удалена', 'success');
+          }
+        }
+
+        await loadCarSubmissions();
+      } catch (error) {
+        console.error('[La Muerte] Ошибка обработки заявки на транспорт:', error);
+        if (newPublicPath) {
+          // Если ответ RPC потерялся по сети, проверяем, осталась ли заявка.
+          // Если её уже нет, вероятно, машина была добавлена успешно — фото не удаляем.
+          let stillPending = true;
+          try {
+            const { data: pendingRow, error: checkError } = await supabase
+              .from('car_submissions')
+              .select('id')
+              .eq('id', id)
+              .maybeSingle();
+            if (!checkError) stillPending = !!pendingRow;
+          } catch (_) {}
+          if (stillPending) {
+            const { error: cleanupError } = await supabase.storage.from('cars').remove([newPublicPath]);
+            if (cleanupError) console.warn('[La Muerte] Не удалось удалить временный публичный файл после неудачного одобрения:', cleanupError);
+          } else {
+            console.warn('[La Muerte] Заявка уже исчезла после ответа с ошибкой; оставляем фото, чтобы не сломать одобренную машину.');
+          }
+        }
+        toast('Не удалось обработать заявку: ' + (error.message || String(error)), 'error');
+        buttons.forEach(button => button.disabled = false);
+      }
+    }
+
+    window.loadCarSubmissions = loadCarSubmissions;
+    window.reviewCarSubmission = reviewCarSubmission;
+
+    document.getElementById('refreshCarSubmissionsBtn')?.addEventListener('click', loadCarSubmissions);
+    document.getElementById('carSubmissionsList')?.addEventListener('click', event => {
+      const button = event.target.closest('button[data-car-submission-action]');
+      if (!button || button.disabled) return;
+      reviewCarSubmission(button.dataset.id, button.dataset.carSubmissionAction);
+    });
+
 
     async function init() {
       const { data: { session } } = await supabase.auth.getSession();
