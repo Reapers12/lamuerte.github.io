@@ -64,9 +64,11 @@
     #notificationPrefsForm .notify-category[open] > summary::after { content:'−'; }
     #notificationPrefsForm .notify-category[open] > summary { border-bottom:1px solid var(--border); }
     #notificationPrefsForm .notify-category-content { display:grid; gap:.55rem; padding:.75rem; }
+    #notificationPrefsForm .notify-general .notify-category-content { gap:.7rem; }
+    #notificationPrefsForm .notify-general .notify-devices-title { color:var(--text); font-size:.9rem; }
     #notificationPrefsForm .notify-category .push-switch-row { padding:.65rem .75rem; background:var(--bg); }
     #notificationPrefsForm .push-switch-row span { font-size:.88rem; }
-    @media(max-width:520px){ #notificationPrefsForm .notify-section{padding:.75rem} }
+    @media(max-width:520px){ #notificationPrefsForm .notify-section{padding:.75rem} #notificationPrefsForm .notify-general .notify-category-content{padding:.65rem;gap:.6rem} }
 </style>
   <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -1859,11 +1861,11 @@ function gwDemo(root,admin,db,user,userName){
             <div class="settings-accordion">
               <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
               <div class="settings-body">
-                                <div class="settings-accordion settings-accordion-nested">
-                  <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⚙️ Общее</span><span>▼</span></div>
-                  <div class="settings-body">
-                    <section class="notify-section">
-                      <h3>📱 Устройства</h3>
+                                <section class="notify-section">
+                  <details class="notify-category notify-general">
+                    <summary>⚙️ Общее</summary>
+                    <div class="notify-category-content">
+                      <strong class="notify-devices-title">📱 Устройства</strong>
                       <p class="notify-hint">Выберите, на какие устройства доставлять уведомления.</p>
                       <label class="push-switch-row"><span>💻 Компьютер (Web Push)</span><input class="push-switch" type="checkbox" role="switch" id="prefDesktop" disabled></label>
                       <div style="display:grid;gap:.55rem;padding:.25rem .25rem .5rem;">
@@ -1892,12 +1894,8 @@ function gwDemo(root,admin,db,user,userName){
                           <button type="button" class="btn-outline" id="disconnectTelegramButton">Отключить Telegram</button>
                         </div>
                       </div>
-                    </section>
-                  </div>
-                </div>
-                <section class="notify-section">
-                  <h3>🔔 События и оповещения</h3>
-                  <p class="notify-hint">Настройте, о каких событиях вы хотите получать уведомления.</p>
+                    </div>
+                  </details>
                   <details class="notify-category"><summary>🎁 Розыгрыши</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>Создан новый розыгрыш</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_created" disabled></label>
                     <label class="push-switch-row"><span>Я выиграл в розыгрыше</span><input class="push-switch event-pref" type="checkbox" data-event-pref="giveaway_won" disabled></label>
