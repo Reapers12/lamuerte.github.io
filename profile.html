@@ -1831,6 +1831,12 @@ function gwDemo(root,admin,db,user,userName){
         </div>
 
         <div id="tab-settings" class="tab-content">
+          <div id="lm-activity-prefs" hidden>
+            <h3>⏱ Игровые таймеры</h3>
+            <p class="notify-hint">Скрытие не останавливает отсчёт. Настройки сохраняются в этом браузере.</p>
+            <label><span>📦 Контракт курьера (1 ч 30 мин)</span><input type="checkbox" role="switch" data-lm-cooldown-pref="courier" checked></label>
+            <label><span>🎟️ Жетон казино (4 часа)</span><input type="checkbox" role="switch" data-lm-cooldown-pref="casino" checked></label>
+          </div>
           <div class="settings-accordion">
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>🔔 Уведомления</span><span>▼</span></div>
             <div class="settings-body">
@@ -1903,6 +1909,10 @@ function gwDemo(root,admin,db,user,userName){
                     <label class="push-switch-row"><span>Осталось 5 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_soon" disabled></label>
                     <label class="push-switch-row"><span>⚡ Ускорение готово</span><input class="push-switch event-pref" type="checkbox" data-event-pref="speedup_ready" disabled></label>
                     <label class="push-switch-row"><span>🕒 Корректировка времени</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_adjusted" disabled></label>
+                  </div></details>
+                  <details class="notify-category"><summary>🎮 Игровые таймеры</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>📦 Контракт курьера снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="courier_ready" disabled></label>
+                    <label class="push-switch-row"><span>🎟️ Жетон казино снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="casino_token_ready" disabled></label>
                   </div></details>
                 </section>
                 <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
@@ -3029,7 +3039,7 @@ function gwDemo(root,admin,db,user,userName){
     disableDesktopPushButton.addEventListener('click', disableDesktopPush);
     const prefStatus = document.getElementById('prefStatus');
     const eventPrefInputs = [...document.querySelectorAll('#notificationPrefsForm [data-event-pref]')];
-    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, ['contract_ready', 'timer_adjusted', 'cooking_started'].includes(input.dataset.eventPref)]));
+    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, ['contract_ready', 'timer_adjusted', 'cooking_started', 'courier_ready', 'casino_token_ready'].includes(input.dataset.eventPref)]));
 
     function lockPrefs(locked) {
       [prefAndroid, prefDesktop, ...eventPrefInputs].forEach(input => { input.disabled = locked; });
@@ -4449,6 +4459,7 @@ function gwDemo(root,admin,db,user,userName){
   </script>
 
 
-  <script src="notifications.js?v=profile-bell-fix-20261218"></script>
+  <script src="activity-cooldowns.js?v=4"></script>
+<script src="notifications.js?v=activity-cooldowns-2"></script>
 </body>
 </html>
