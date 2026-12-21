@@ -648,6 +648,11 @@
     .timer-resize-handle:hover { background: rgba(255,255,255,0.16); }
     #timerWidget.collapsed .timer-resize-handle { display: none; }
     #timerWidget.is-resizing { transition: none !important; user-select: none; }
+    #timerWidget.lm-resize-disabled .timer-resize-handle { display:none !important; }
+    @media (max-width:850px) {
+      #timerWidget:not(.collapsed) .timer-resize-handle { width:38px; height:38px; touch-action:none; }
+      #timerWidget:not(.collapsed) .timer-resize-handle span { width:13px; height:13px; }
+    }
 
     .confirm-overlay, .adjust-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); z-index: 3000; justify-content: center; align-items: center; padding: 1rem; }
     .confirm-overlay.active, .adjust-overlay.active { display: flex; }
@@ -781,7 +786,7 @@
         font-size: clamp(1.7rem, 8vw, 2.2rem);
       }
       #timerWidget.collapsed {
-        width: min(280px, calc(100vw - 20px)) !important;
+        width: min(280px, calc(100vw - 20px));
         max-width: calc(100vw - 20px);
         height: auto !important;
         min-height: 0 !important;
@@ -914,14 +919,14 @@ html.lm-page-leaving body {
   }
 
   @media (max-width: 850px) {
-    /* Развёрнутая плашка занимает почти всю ширину телефона. */
+    /* На телефоне ширина остаётся адаптивной, но JS может менять её,
+       если пользователь разрешил растягивание в настройках профиля. */
     #timerWidget,
     #timerWidget.collapsed {
       box-sizing: border-box !important;
-      width: calc(100vw - 16px) !important;
-      max-width: calc(100vw - 16px) !important;
+      max-width: calc(100vw - 16px);
       min-width: 0 !important;
-      left: 8px !important;
+      left: auto !important;
       right: 8px !important;
       top: auto !important;
       bottom: max(8px, env(safe-area-inset-bottom)) !important;
@@ -929,10 +934,14 @@ html.lm-page-leaving body {
       transform: none !important;
     }
     #timerWidget:not(.collapsed) {
+      width: min(420px, calc(100vw - 16px));
       max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
+    }
+    #timerWidget.collapsed {
+      width: min(280px, calc(100vw - 16px));
     }
     #timerWidget.collapsed {
       height: auto !important;
@@ -953,11 +962,16 @@ html.lm-page-leaving body {
   }
 
   @media (max-width: 480px) {
-    #timerWidget,
+    #timerWidget:not(.collapsed) {
+      width: calc(100vw - 12px);
+      max-width: calc(100vw - 12px);
+      left: auto !important;
+      right: 6px !important;
+    }
     #timerWidget.collapsed {
-      width: calc(100vw - 12px) !important;
-      max-width: calc(100vw - 12px) !important;
-      left: 6px !important;
+      width: min(320px, calc(100vw - 12px));
+      max-width: calc(100vw - 12px);
+      left: auto !important;
       right: 6px !important;
     }
     .timer-collapsed-speedup {
@@ -5224,6 +5238,31 @@ html.lm-page-leaving body {
       const MIN_WIDTH = 240;
       const MIN_HEIGHT = 110;
       let drag = null;
+      let resizeAllowed = true;
+
+      function clearInlineSize() {
+        widget.style.width = '';
+        widget.style.height = '';
+        widget.style.maxWidth = '';
+        widget.style.maxHeight = '';
+      }
+
+      function setResizeAllowed(allowed) {
+        resizeAllowed = allowed !== false;
+        if (!resizeAllowed) {
+          drag = null;
+          widget.classList.remove('is-resizing');
+          widget.classList.add('lm-resize-disabled');
+          handle.hidden = true;
+          handle.style.display = 'none';
+          clearInlineSize();
+          return;
+        }
+        widget.classList.remove('lm-resize-disabled');
+        handle.hidden = false;
+        handle.style.display = '';
+        restoreSize();
+      }
 
       function viewportBounds() {
         return {
@@ -5269,7 +5308,7 @@ html.lm-page-leaving body {
       }
 
       handle.addEventListener('pointerdown', (event) => {
-        if (widget.classList.contains('collapsed')) return;
+        if (!resizeAllowed || widget.classList.contains('collapsed')) return;
         event.preventDefault();
         event.stopPropagation();
 
@@ -5287,7 +5326,7 @@ html.lm-page-leaving body {
       });
 
       handle.addEventListener('pointermove', (event) => {
-        if (!drag || event.pointerId !== drag.pointerId) return;
+        if (!resizeAllowed || !drag || event.pointerId !== drag.pointerId) return;
         // Ручка находится сверху слева: движение влево/вверх увеличивает карточку.
         const width = drag.startWidth - (event.clientX - drag.startX);
         const height = drag.startHeight - (event.clientY - drag.startY);
@@ -5295,7 +5334,7 @@ html.lm-page-leaving body {
       });
 
       function finishResize(event) {
-        if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+        if (!resizeAllowed || !drag || (event && event.pointerId !== drag.pointerId)) return;
         drag = null;
         widget.classList.remove('is-resizing');
         const rect = widget.getBoundingClientRect();
@@ -5307,13 +5346,20 @@ html.lm-page-leaving body {
       window.addEventListener('blur', () => finishResize());
 
       window.addEventListener('resize', () => {
+        if (!resizeAllowed) return;
         const rect = widget.getBoundingClientRect();
         if (rect.width && rect.height && !widget.classList.contains('collapsed')) applySize(rect.width, rect.height, false);
       });
 
       window.restoreTimerWidgetSize = () => {
-        drag = null; widget.classList.remove('is-resizing'); restoreSize();
+        drag = null;
+        widget.classList.remove('is-resizing');
+        if (resizeAllowed) restoreSize();
+        else clearInlineSize();
       };
+      window.addEventListener('lm-activity-settings-changed', event => {
+        setResizeAllowed(event.detail?.allowResize !== false);
+      });
       restoreSize();
     })();
 
@@ -6079,7 +6125,7 @@ html.lm-page-leaving body {
 })();
 </script>
 
-<script src="activity-cooldowns.js?v=4"></script>
+<script src="activity-cooldowns.js?v=5"></script>
 <script src="notifications.js?v=activity-cooldowns-2"></script>
 
 <script src="page-transitions.js"></script>
