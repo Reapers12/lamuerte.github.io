@@ -3741,6 +3741,14 @@ html.lm-page-leaving body {
 
           syncDiag('Таймер «' + snapshot.name + '» успешно записан в облако (версия ' + newRevision + ').');
           await scheduleCookingReminder({ ...snapshot, cloudRevision: newRevision });
+          if (force && timerType === 'cooking' && options?.startPortions != null) {
+            try {
+              await enqueueCookingStartedNotification(snapshot, options.startPortions);
+            } catch (notificationError) {
+              console.error('[PUSH] Cooking start notification failed:', notificationError);
+              syncDiag('Таймер сохранён, но уведомление о запуске не создано: ' + (notificationError.message || notificationError));
+            }
+          }
           return true;
         } catch (e) {
           console.error('pushTimerToCloud failed', e);
@@ -3789,6 +3797,49 @@ html.lm-page-leaving body {
       } catch (error) { console.error('[PUSH] Cooking reminder failed', error); syncDiag('Ошибка напоминания: ' + error.message); }
     }
 
+
+    // Only called after a deliberate new cooking timer is confirmed in Supabase.
+    async function enqueueCookingStartedNotification(timer, portions) {
+      if (!supabaseClient || !TIMER_ROW_ID || timerTypeOf(timer) !== 'cooking') return false;
+      const start = Number(timer.startTime);
+      const end = Number(timer.endTime);
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return false;
+      const quantity = Math.max(1, Math.min(3, Math.round(Number(portions) || 1)));
+      const agent = navigator.userAgent || '';
+      const device = /Android/i.test(agent) ? 'Android' : /iPhone|iPad|iPod/i.test(agent) ? 'iPhone/iPad' : 'ПК';
+      const format = value => new Date(value).toLocaleString('ru-RU', {
+        day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+      });
+      let total = Math.max(1, Math.ceil(Number(timer.duration) / 60000));
+      const days = Math.floor(total / 1440); total %= 1440;
+      const hours = Math.floor(total / 60); const minutes = total % 60;
+      const duration = [days && `${days} дн.`, hours && `${hours} ч`, minutes && `${minutes} мин`].filter(Boolean).join(' ');
+      // A distinct prefix protects the start history from ready-reminder cleanup.
+      const dedupeKey = `timer-started-cooking-${start}`;
+      const { data: existing, error: lookupError } = await supabaseClient.from('push_reminders')
+        .select('id').eq('user_id', TIMER_ROW_ID).eq('dedupe_key', dedupeKey).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing) return true;
+      const { error } = await supabaseClient.from('push_reminders').insert({
+        user_id: TIMER_ROW_ID,
+        category: 'cooking_started',
+        title: '🍳 LA MUERTE — готовка запущена!',
+        body: [
+          `🍲 Блюдо: «${String(timer.name || 'Без названия').slice(0, 180)}»`,
+          `📦 Количество порций: ${quantity}`,
+          `🕒 Начало: ${format(start)}`,
+          `⏳ Время приготовления: ${duration}`,
+          `🏁 Готовность: ${format(end)}`,
+          `📱 Устройство: ${device}`,
+          '✅ Таймер синхронизирован.'
+        ].join('\n'),
+        dedupe_key: dedupeKey,
+        send_at: new Date().toISOString(),
+        sent: false
+      });
+      if (error && error.code !== '23505') throw error;
+      return true;
+    }
 
     async function enqueueTimerAdjustmentNotification(timer, previousEndTime, nextEndTime) {
       if (!supabaseClient || !TIMER_ROW_ID || !timer) return false;
@@ -4145,7 +4196,7 @@ html.lm-page-leaving body {
         updateSpeedupCooldownUI();
       }
       persistActiveTimer();
-      const cloudTasks = [pushTimerToCloud(currentTimer, { force: true })];
+      const cloudTasks = [pushTimerToCloud(currentTimer, { force: true, startPortions: normalizedType === 'cooking' ? qty : null })];
       if (normalizedType === 'cooking') {
         cloudTasks.push(pushSpeedupCooldownToCloud(), cancelSpeedupPushReminder());
       }

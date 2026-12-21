@@ -1897,6 +1897,7 @@ function gwDemo(root,admin,db,user,userName){
                   </div></details>
 
                   <details class="notify-category"><summary>🍳 Кулинария и мастерская</summary><div class="notify-category-content">
+                    <label class="push-switch-row"><span>🍳 Начало приготовления (Telegram)</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_started" disabled></label>
                     <label class="push-switch-row"><span>Готовка завершена</span><input class="push-switch event-pref" type="checkbox" data-event-pref="cooking_ready" disabled></label>
                     <label class="push-switch-row"><span>Крафт завершён</span><input class="push-switch event-pref" type="checkbox" data-event-pref="workshop_ready" disabled></label>
                     <label class="push-switch-row"><span>Осталось 5 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="timer_soon" disabled></label>
@@ -3028,7 +3029,7 @@ function gwDemo(root,admin,db,user,userName){
     disableDesktopPushButton.addEventListener('click', disableDesktopPush);
     const prefStatus = document.getElementById('prefStatus');
     const eventPrefInputs = [...document.querySelectorAll('#notificationPrefsForm [data-event-pref]')];
-    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, ['contract_ready', 'timer_adjusted'].includes(input.dataset.eventPref)]));
+    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, ['contract_ready', 'timer_adjusted', 'cooking_started'].includes(input.dataset.eventPref)]));
 
     function lockPrefs(locked) {
       [prefAndroid, prefDesktop, ...eventPrefInputs].forEach(input => { input.disabled = locked; });
