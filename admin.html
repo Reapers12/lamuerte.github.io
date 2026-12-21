@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
 
-  <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
+<html class="dark" lang="ru">
+<head>
+<!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
        чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
-  <meta name="theme-color" content="#0a0a0a">
-  <style>
+<meta content="#0a0a0a" name="theme-color"/>
+<style>
 /* La Muerte — история: компактный список + отдельное окно подробностей. */
 .admin-request-clickable-row { cursor:pointer; }
 .admin-request-clickable-row:focus-visible { outline:2px solid var(--gold,#d4af37); outline-offset:-2px; }
@@ -65,18 +65,17 @@
   }
 }
 </style>
-
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Админ-панель — La Muerte</title>
-  <script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Админ-панель — La Muerte</title>
+<script>
     const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
       document.documentElement.classList.add('dark');
     }
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<style>
       .contract-history-dropdown > summary::-webkit-details-marker { display:none; }
       .contract-history-dropdown[open] .contract-history-chevron { transform:rotate(180deg); }
       .contract-history-dropdown > summary:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
@@ -511,7 +510,6 @@
     @media(max-width:650px){.announcement-form{grid-template-columns:1fr}.announcement-form .full{grid-column:auto}.announcement-panel{padding:13px}}
 
 </style>
-
 <style>
 
 /* La Muerte — плавное появление и переход между страницами */
@@ -537,7 +535,6 @@ html.lm-page-leaving body {
 }
 
 </style>
-
 <style id="money-payout-admin-table-layout">
 #moneyPayoutAdminTableWrap .money-payout-admin-table{width:100%;min-width:860px;table-layout:fixed;border-collapse:collapse}
 #moneyPayoutAdminTableWrap .money-payout-admin-table th,
@@ -547,9 +544,7 @@ html.lm-page-leaving body {
 #moneyPayoutAdminTableWrap .money-payout-actions{display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 #moneyPayoutAdminTableWrap .money-payout-actions .approval-action{margin:0}
 </style>
-
-  <script src="guest-access.js" defer></script>
-
+<script defer="" src="guest-access.js"></script>
 <style id="lm-logs-modal-overlay">
   /* Журнал открывается поверх всей страницы, включая мобильный WebView. */
   #logsModal.modal-overlay {
@@ -680,8 +675,6 @@ html.lm-page-leaving body {
     #logsModal .payouts-table tbody td[colspan]::before { content: none; }
   }
 </style>
-
-
 <style id="lm-hide-admin-logs-on-mobile">
   /* Журнал действий отключён только на мобильных устройствах. */
   @media (max-width: 700px) {
@@ -733,7 +726,6 @@ html.lm-page-leaving body {
 }
 
 </style>
-
 <style id="lm-native-history-dialog-styles">
 /* История La Muerte: нативный dialog в browser top layer.
    Не зависит от 100dvh, transform родительских блоков и stacking context. */
@@ -888,9 +880,7 @@ dialog.admin-request-details-dialog.is-fallback {
   .admin-request-detail-value { font-size:.92rem; text-align:left; }
 }
 </style>
-
-
-  <style id="lm-security-center-styles">
+<style id="lm-security-center-styles">
     /* Высоту overlay и внутренней панели задаёт JS в px:
        Android WebView на некоторых устройствах возвращает 0 для vh/dvh. */
     #securityCenterModal.modal-overlay {
@@ -961,8 +951,6 @@ dialog.admin-request-details-dialog.is-fallback {
       body.lm-security-admin #securityCenterModal .payouts-table { min-width: 680px; }
     }
   </style>
-
-
 <style id="lm-family-applications-admin-styles">
   .family-applications-panel { margin:0 0 22px; }
   .family-applications-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:14px 0; }
@@ -1004,8 +992,6 @@ dialog.admin-request-details-dialog.is-fallback {
     .family-app-actions button { flex:1 1 42%; }
   }
 </style>
-
-
 <style id="lm-history-panels-full-width">
   /* История контрактов и история денежных выплат занимают всю ширину панели. */
   .admin-workspace > .admin-history-full-width {
@@ -1039,8 +1025,6 @@ dialog.admin-request-details-dialog.is-fallback {
     box-sizing: border-box !important;
   }
 </style>
-
-
 <style id="lm-contract-cycle-admin-styles">
   .lm-contract-cycle-panel{padding:0!important;overflow:hidden}
   .lm-cycle-panel-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;cursor:pointer;list-style:none}
@@ -1088,10 +1072,7 @@ dialog.admin-request-details-dialog.is-fallback {
   @media(max-width:850px){.lm-cycle-category-items{grid-template-columns:1fr}}
   @media(max-width:600px){.lm-cycle-admin-controls{grid-template-columns:1fr 1fr}.lm-cycle-admin-row{padding:10px}.lm-cycle-admin-main{align-items:flex-start}}
 </style>
-
-
-
-  <style id="lm-car-submissions-admin-styles">
+<style id="lm-car-submissions-admin-styles">
     .car-submissions-panel { margin:0 0 22px; }
     .car-submissions-list { display:grid; gap:12px; margin-top:14px; }
     .car-submission-card {
@@ -1126,366 +1107,434 @@ dialog.admin-request-details-dialog.is-fallback {
       .car-submission-actions button { min-width:0; }
     }
   </style>
-
-</head>
+<style id="lm-admin-desktop-redesign">
+/* LA MUERTE — desktop admin redesign */
+:root, html.dark {
+  --bg:#090909; --panel:#151112; --border:rgba(185,65,57,.22);
+  --text:#f2eeee; --accent:#bd3b32; --gold:#d4af37;
+  --green:#51b879; --blue:#a83a32; --muted:#9c9292;
+  color-scheme:dark;
+}
+html,body{min-height:100%;height:100%;overflow:hidden!important}
+body{padding:0!important;margin:0!important;background:#090909!important;color:#f2eeee!important;display:block!important;font-family:'Overpass',sans-serif!important}
+body::before{display:none!important}
+.admin-screen-backdrop{padding:14px!important;min-height:100vh!important;height:100vh!important;display:flex!important;align-items:stretch!important;justify-content:stretch!important;background:radial-gradient(ellipse at 18% 0%,rgba(130,26,34,.19),transparent 42%),#090909!important;overflow:hidden!important}
+.admin-workspace.lm-admin-shell{width:100%!important;max-width:1780px!important;height:calc(100vh - 28px)!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:0!important;border-radius:18px!important;overflow:hidden!important;display:grid!important;grid-template-columns:252px minmax(0,1fr)!important;gap:0!important;background:#0e0c0d!important;border:1px solid rgba(185,65,57,.25)!important;box-shadow:0 24px 80px rgba(0,0,0,.58)!important}
+.lm-admin-sidebar{min-width:0;background:linear-gradient(180deg,#151012 0%,#0d0b0c 100%);border-right:1px solid rgba(212,175,55,.15);display:flex;flex-direction:column;padding:22px 15px 16px;overflow-y:auto}
+.lm-admin-brand{display:flex;align-items:center;gap:12px;padding:2px 8px 22px;border-bottom:1px solid rgba(255,255,255,.09)}
+.lm-brand-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid rgba(190,55,48,.55);border-radius:13px;background:linear-gradient(145deg,#351719,#160f10);font-size:24px;box-shadow:0 0 22px rgba(157,35,38,.12)}
+.lm-admin-brand strong{display:block;color:#f0d7d4;font-size:15px;letter-spacing:2px;font-weight:900}
+.lm-admin-brand small{display:block;color:#857777;font-size:9px;letter-spacing:2.4px;margin-top:4px}
+.lm-sidebar-section{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#786b6b;padding:25px 10px 10px}
+.lm-admin-nav{display:grid;gap:6px}
+.lm-nav-item{width:100%;min-height:44px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b9aeae;display:flex;align-items:center;gap:12px;padding:0 12px;text-align:left;font:600 13px 'Overpass',sans-serif;cursor:pointer;transition:.18s}
+.lm-nav-item>span{width:20px;text-align:center;color:#c5a94d;font-size:17px}
+.lm-nav-item:hover{background:rgba(173,50,45,.11);color:#fff;border-color:rgba(190,55,48,.18)}
+.lm-nav-item.is-active{background:linear-gradient(100deg,rgba(137,35,39,.32),rgba(75,24,27,.2));border-color:rgba(192,57,51,.55);color:#fff;box-shadow:inset 3px 0 #b93632,0 7px 22px rgba(0,0,0,.15)}
+.lm-nav-item i{font-style:normal;margin-left:auto;min-width:21px;padding:2px 6px;border-radius:20px;background:#8e292b;color:#fff;text-align:center;font-size:10px}
+.lm-sidebar-bottom{margin-top:auto;padding-top:20px}
+.lm-sidebar-user{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);border-radius:12px}
+.lm-user-avatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#873237,#351619);color:#fff;font-weight:900;font-size:11px}
+.lm-user-meta{min-width:0;display:grid;gap:3px;flex:1}
+.lm-user-meta strong{font-size:12px;color:#eee;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-user-meta small{font-size:10px;color:#9b8e8e}
+.lm-online-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#56b97c;box-shadow:0 0 10px rgba(86,185,124,.5)}
+.lm-sidebar-back{display:block;color:#998c8c;text-decoration:none;font-size:11px;padding:13px 10px 0}
+.lm-sidebar-back:hover{color:#e1c66d}
+.lm-admin-content{min-width:0;min-height:0;height:100%;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 90% 0%,rgba(110,25,30,.09),transparent 36%),#0e0c0d}
+.admin-workspace-header{flex:0 0 auto;min-height:82px;padding:17px 26px!important;margin:0!important;align-items:center!important;border-bottom:1px solid rgba(255,255,255,.075);background:rgba(20,16,17,.92)}
+.admin-eyebrow{color:#c6a94f!important;letter-spacing:2.2px!important;font-size:9px!important}
+.admin-workspace-header h1{color:#f3eeee!important;font-size:22px!important;margin:0!important}
+.admin-workspace-header p{color:#938888!important;font-size:12px!important;margin-top:4px!important}
+.admin-header-actions{align-items:center!important;gap:9px!important}
+.admin-back-link{border:1px solid rgba(212,175,55,.24)!important;color:#d4bd73!important;background:rgba(212,175,55,.06)!important;border-radius:8px!important;padding:9px 12px!important;text-decoration:none!important;font-size:11px!important}
+.admin-back-link:hover{background:rgba(212,175,55,.13)!important}
+.theme-btn.lm-theme-toggle{position:static!important;top:auto!important;right:auto!important;width:36px!important;height:36px!important;background:#191516!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+.lm-admin-views{min-height:0;flex:1;overflow-y:auto;overflow-x:hidden;padding:25px 27px 38px;scrollbar-width:thin;scrollbar-color:#663033 #100d0e}
+.lm-admin-view{display:none;min-width:0}
+.lm-admin-view.is-active{display:block;animation:lmFadeIn .18s ease}
+@keyframes lmFadeIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:none}}
+.lm-view-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 20px}
+.lm-view-heading h2{color:#f1e9e9;font-size:20px;margin:0;font-weight:800}
+.lm-view-heading p{color:#938888;font-size:12px;margin:5px 0 0}
+.lm-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:17px}
+.lm-overview-card{position:relative;min-width:0;display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:17px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(145deg,#1b1516,#131011);box-shadow:0 8px 25px rgba(0,0,0,.16)}
+.lm-overview-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:10px;background:rgba(171,49,46,.14);border:1px solid rgba(188,58,51,.25);font-size:19px;color:#dfbd5c}
+.lm-overview-card span{display:block;color:#a89b9b;font-size:11px}
+.lm-overview-card strong{display:block;color:#f6eeee;font-size:27px;line-height:1.2;margin:5px 0}
+.lm-overview-card small{display:block;color:#817777;font-size:10px}
+.lm-overview-card button{grid-column:1/-1;justify-self:start;border:0;background:none;color:#d5b95e;font:700 10px 'Overpass',sans-serif;cursor:pointer;padding:7px 0 0}
+.lm-overview-lower{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:15px}
+.lm-dashboard-panel{min-width:0;border:1px solid rgba(255,255,255,.085);border-radius:13px;padding:18px;background:linear-gradient(150deg,#191415,#121011)}
+.lm-panel-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.lm-panel-title span{font-size:14px;font-weight:800;color:#eee4e4}
+.lm-panel-title small{font-size:10px;color:#877a7a}
+.lm-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lm-quick-grid button{display:grid;grid-template-columns:30px 1fr;column-gap:9px;align-items:center;text-align:left;padding:12px;border-radius:10px;background:#100e0f;border:1px solid rgba(255,255,255,.07);color:#eee;cursor:pointer}
+.lm-quick-grid button:hover{border-color:rgba(190,55,48,.5);background:#1b1213}
+.lm-quick-grid button>span{grid-row:span 2;color:#d4af37;font-size:18px}
+.lm-quick-grid b{font-size:11px}
+.lm-quick-grid small{font-size:9px;color:#8f8484;margin-top:3px}
+.lm-dashboard-note{display:flex;flex-direction:column;align-items:flex-start}
+.lm-note-emblem{font-size:42px;filter:drop-shadow(0 5px 14px rgba(176,45,43,.2));margin:6px 0 13px}
+.lm-dashboard-note h3{font-size:15px;color:#eadede;margin:0 0 8px}
+.lm-dashboard-note p{font-size:11px;color:#958989;line-height:1.7}
+.lm-note-footer{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:22px;font-size:10px;color:#a89999}
+.lm-admin-view .admin-approval-panel,.lm-admin-view .announcement-panel,.lm-admin-view .admin-search-panel{margin-bottom:15px!important}
+.lm-admin-view .admin-approval-panel,.lm-admin-view .announcement-panel{background:#151112!important;border-color:rgba(185,65,57,.24)!important;border-radius:12px!important}
+.lm-admin-view .admin-approval-panel{border-left-color:#b93632!important}
+.lm-admin-view .announcement-panel{border-left-color:#d4af37!important}
+.lm-admin-view .admin-approval-title,.lm-admin-view h2,.lm-admin-view h3{color:#eee!important}
+.lm-admin-view .admin-approval-panel p,.lm-admin-view .announcement-panel p{color:#a39797}
+.lm-security-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.lm-security-actions p{font-size:12px;color:#a39797;line-height:1.65;margin:0 0 15px}
+.lm-security-action-btn{display:inline-flex!important;width:auto!important;min-width:190px;justify-content:center;padding:11px 15px!important;border-radius:9px!important}
+.lm-security-action-btn.btn-logs{background:linear-gradient(135deg,#d1ad48,#a98122)!important;color:#17110a!important}
+.lm-theme-toggle .icon-sun{display:none!important}
+.lm-theme-toggle .icon-moon{display:block!important}
+#lmDesktopGate{display:none}
+#lmDesktopGate .lm-gate-card{max-width:460px;margin:8vh auto;padding:36px;border-radius:18px;background:#171112;border:1px solid rgba(185,65,57,.35);text-align:center;box-shadow:0 20px 70px rgba(0,0,0,.5)}
+#lmDesktopGate .lm-brand-mark{margin:0 auto 18px}
+#lmDesktopGate h1{font-size:22px;color:#f1e9e9;margin:0 0 10px}
+#lmDesktopGate p{font-size:14px;color:#d5b95e;margin:0 0 8px}
+#lmDesktopGate small{font-size:11px;color:#9c9090}
+#lmDesktopGate a{display:inline-block;margin-top:22px;color:#f0d275;text-decoration:none;border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:10px 16px}
+.toast-container{z-index:2147482000!important}
+@media(max-width:1100px){
+  html,body{overflow:auto!important;height:auto!important;min-height:100%!important}
+  .admin-screen-backdrop{display:none!important}
+  #lmDesktopGate{display:block!important;position:fixed;inset:0;z-index:2147482500;background:#090909;overflow:auto;padding:20px}
+}
+@media(min-width:1101px) and (max-width:1350px){
+  .lm-admin-shell{grid-template-columns:225px minmax(0,1fr)!important}
+  .lm-admin-views{padding:22px}
+  .lm-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1400px){
+  .lm-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style></head>
 <body>
-  <div class="admin-screen-backdrop">
-    <main class="admin-workspace">
-      <header class="admin-workspace-header">
-        <div>
-          <div class="admin-eyebrow">LA MUERTE · ADMINISTRATION</div>
-          <h1>Управление участниками</h1>
-          <p>Поиск, подробная информация и управление аккаунтом участника</p>
-        </div>
-        <div class="admin-header-actions">
-          <button type="button" class="btn-clear btn-logs" id="logsBtn" style="display:none;" aria-controls="logsModal" onclick="try { window.openLogs(); } catch (e) { console.error('[La Muerte] openLogs failed', e); alert('Не удалось открыть журнал. Подробности в консоли.'); } return false;">📜 Журнал действий</button>
-          <button type="button" class="btn-clear btn-logs" id="securityCenterBtn" style="display:none;border-color:#c0392b;color:#d96b60;" aria-controls="securityCenterModal" onclick="try { window.openSecurityCenter(); } catch (e) { console.error('[La Muerte] security center failed', e); alert('Не удалось открыть центр безопасности.'); } return false;">🛡️ Центр безопасности</button>
-          <a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
-        </div>
-      </header>
-
-      <div id="logsModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="logsTitle" onclick="if(event.target === this) window.closeLogs()">
-        <div class="modal modal-wide logs-dialog">
-          <button type="button" class="modal-close" aria-label="Закрыть журнал" onclick="window.closeLogs()">×</button>
-          <h2 id="logsTitle">📜 Журнал действий администраторов</h2>
-          <div class="logs-table-scroll">
-            <table class="payouts-table">
-              <thead>
-                <tr><th>Дата</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>Детали</th></tr>
-              </thead>
-              <tbody id="logsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div id="securityCenterModal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="securityCenterTitle" onclick="if(event.target === this) window.closeSecurityCenter()">
-        <div class="modal modal-wide logs-dialog">
-          <button type="button" class="modal-close" aria-label="Закрыть центр безопасности" onclick="window.closeSecurityCenter()">×</button>
-          <h2 id="securityCenterTitle">🛡️ Центр безопасности La Muerte</h2>
-          <p style="color:var(--muted);margin:0 0 1rem;">Доступен только Администратору. Здесь отображаются события защиты аккаунтов и активные временные ограничения.</p>
-          <div style="display:flex;justify-content:flex-end;margin-bottom:.75rem;">
-            <button type="button" class="btn-clear btn-logs" onclick="window.loadSecurityCenter()">↻ Обновить данные</button>
-          </div>
-          <h3 style="margin:1rem 0 .5rem;color:var(--gold);">Журнал безопасности</h3>
-          <div class="logs-table-scroll">
-            <table class="payouts-table">
-              <thead><tr><th>Дата</th><th>Участник</th><th>Событие</th><th>Результат</th><th>Детали</th></tr></thead>
-              <tbody id="securityEventsBody"><tr><td colspan="5">Нажмите «Обновить данные».</td></tr></tbody>
-            </table>
-          </div>
-          <h3 style="margin:1.25rem 0 .5rem;color:var(--gold);">Активные ограничения попыток</h3>
-          <div class="logs-table-scroll">
-            <table class="payouts-table">
-              <thead><tr><th>Аккаунт ID</th><th>Действие</th><th>Попыток</th><th>Блокировка до</th></tr></thead>
-              <tbody id="securityLimitsBody"><tr><td colspan="4">Нажмите «Обновить данные».</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+<div class="admin-screen-backdrop">
+<main class="admin-workspace lm-admin-shell"><aside class="lm-admin-sidebar">
+<div class="lm-admin-brand"><div class="lm-brand-mark">💀</div><div><strong>LA MUERTE</strong><small>CONTROL CENTER</small></div></div>
+<div class="lm-sidebar-section">УПРАВЛЕНИЕ</div>
+<nav aria-label="Навигация панели" class="lm-admin-nav">
+<button class="lm-nav-item is-active" data-lm-tab="overview" type="button"><span>▦</span><b>Обзор</b></button>
+<button class="lm-nav-item" data-lm-tab="members" type="button"><span>♟</span><b>Участники</b></button>
+<button class="lm-nav-item" data-lm-tab="applications" type="button"><span>✉</span><b>Заявки</b><i id="lmApplicationsNavBadge">0</i></button>
+<button class="lm-nav-item" data-lm-tab="contracts" type="button"><span>⚒</span><b>Контракты</b><i id="lmContractsNavBadge">0</i></button>
+<button class="lm-nav-item" data-lm-tab="payouts" type="button"><span>◈</span><b>Выплаты</b><i id="lmPayoutsNavBadge">0</i></button>
+<button class="lm-nav-item" data-lm-tab="announcements" type="button"><span>⚑</span><b>Объявления</b></button>
+<button class="lm-nav-item" data-lm-tab="security" type="button"><span>♢</span><b>Безопасность</b></button>
+</nav>
+<div class="lm-sidebar-bottom">
+<div class="lm-sidebar-user"><div class="lm-user-avatar">LM</div><div class="lm-user-meta"><strong id="lmAdminName">Администратор</strong><small id="lmAdminRole">Проверка доступа…</small></div><span class="lm-online-dot"></span></div>
+<a class="lm-sidebar-back" href="profile.html">← Вернуться в кабинет</a>
+</div>
+</aside><div class="lm-admin-content"><header class="admin-workspace-header">
+<div>
+<div class="admin-eyebrow">LA MUERTE · CONTROL CENTER</div>
+<h1>Панель управления</h1>
+<p>Управление семьёй, заявками и внутренними процессами</p>
+</div>
+<div class="admin-header-actions"><button class="theme-btn lm-theme-toggle" id="themeToggle" title="Переключить тему">
+<svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+<svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+</button>
 
 
-      <section class="announcement-panel" id="announcementPanel">
-        <div class="announcement-head">
-          <div><h2>📢 Центр объявлений администрации</h2><p>Публикуйте новости для всех участников или отправляйте персональные сообщения.</p></div>
-          <button type="button" class="btn-clear btn-logs" id="refreshAnnouncementsBtn">↻ Обновить историю</button>
-        </div>
-        <form id="announcementForm" class="announcement-form">
-          <div><label for="announcementCategory">Категория</label><select id="announcementCategory" required><option value="admin_announcement">📢 Обычное объявление</option><option value="admin_important">⭐ Важная новость</option><option value="admin_personal">✉️ Персональное сообщение</option></select></div>
-          <div><label for="announcementAudience">Получатель</label><select id="announcementAudience"><option value="all">Все участники</option></select></div>
-          <div class="full"><label for="announcementTitle">Заголовок</label><input id="announcementTitle" maxlength="120" required placeholder="Например: Важное объявление"></div>
-          <div class="full"><label for="announcementBody">Текст сообщения</label><textarea id="announcementBody" maxlength="5000" required placeholder="Напишите сообщение для участников..."></textarea></div>
-          <div class="full announcement-actions"><button type="submit" class="btn-clear" id="publishAnnouncementBtn">📢 Опубликовать</button><span class="announcement-muted" id="announcementStatus" role="status"></span></div>
-        </form>
-        <div class="announcement-history-section">
-          <div class="announcement-head announcement-history-heading">
-            <strong>🗂️ История публикаций</strong>
-            <div class="announcement-history-controls">
-              <span class="announcement-muted" id="announcementHistoryCount"></span>
-              <button type="button" class="btn-clear announcement-history-toggle" id="toggleAnnouncementHistoryBtn" aria-expanded="true" aria-controls="announcementHistoryContent">Скрыть ▲</button>
-            </div>
-          </div>
-          <div id="announcementHistoryContent">
-            <div id="announcementHistory" class="announcement-history"><div class="announcement-muted">Загрузка истории...</div></div>
-          </div>
-        </div>
-      </section>
+<a class="admin-back-link" href="profile.html">Вернуться в кабинет</a>
+</div>
+</header><div class="lm-admin-views"><section aria-label="Обзор семьи" class="lm-admin-view is-active" data-lm-panel="overview"><div class="lm-view-heading"><h2>Обзор семьи</h2><p>Текущая ситуация и быстрый переход к основным разделам.</p></div>
+<div class="lm-overview-grid">
+<article class="lm-overview-card"><div class="lm-overview-icon">✉</div><div><span>Заявки в семью</span><strong data-lm-mirror="familyApplicationsPendingCount">—</strong><small>Ожидают рассмотрения</small></div><button data-lm-go="applications" type="button">Открыть →</button></article>
+<article class="lm-overview-card"><div class="lm-overview-icon">🚘</div><div><span>Транспорт</span><strong data-lm-mirror="carSubmissionsPendingCount">—</strong><small>Новые предложения</small></div><button data-lm-go="applications" type="button">Открыть →</button></article>
+<article class="lm-overview-card"><div class="lm-overview-icon">⚒</div><div><span>Контракты</span><strong data-lm-mirror="adminContractPendingCount">—</strong><small>Заявки на обработку</small></div><button data-lm-go="contracts" type="button">Открыть →</button></article>
+<article class="lm-overview-card"><div class="lm-overview-icon">◈</div><div><span>Выплаты</span><strong data-lm-mirror="moneyPayoutPendingCount">—</strong><small>Ожидают решения</small></div><button data-lm-go="payouts" type="button">Открыть →</button></article>
+</div>
+<div class="lm-overview-lower">
+<article class="lm-dashboard-panel"><div class="lm-panel-title"><span>Быстрый доступ</span><small>Основные инструменты</small></div>
+<div class="lm-quick-grid">
+<button data-lm-go="members" type="button"><span>♟</span><b>Участники</b><small>Поиск и управление аккаунтами</small></button>
+<button data-lm-go="applications" type="button"><span>✉</span><b>Заявки</b><small>Семья и транспорт</small></button>
+<button data-lm-go="contracts" type="button"><span>⚒</span><b>Контракты</b><small>Заявки, счётчики и история</small></button>
+<button data-lm-go="payouts" type="button"><span>◈</span><b>Выплаты</b><small>Одобрение и история выплат</small></button>
+<button data-lm-go="announcements" type="button"><span>⚑</span><b>Объявления</b><small>Новости и сообщения семье</small></button>
+<button data-lm-go="security" type="button"><span>♢</span><b>Безопасность</b><small>Журнал и центр безопасности</small></button>
+</div></article>
+<article class="lm-dashboard-panel lm-dashboard-note"><div class="lm-panel-title"><span>La Muerte</span><small>Панель управления</small></div><div class="lm-note-emblem">💀</div><h3>Порядок в семье начинается здесь</h3><p>Используйте разделы слева для обработки заявок, управления участниками, контрактами и выплатами.</p><div class="lm-note-footer"><span class="lm-online-dot"></span> Панель подключена к существующей системе</div></article>
+</div>
+</section><section aria-label="Участники семьи" class="lm-admin-view" data-lm-panel="members"><div class="lm-view-heading"><h2>Участники семьи</h2><p>Поиск, подробная информация и управление аккаунтами участников.</p></div><section class="admin-search-panel">
+<label for="adminUserSearch">Найти участника</label>
+<input autocomplete="off" id="adminUserSearch" placeholder="🔎 Никнейм, ранг или заметка..." type="search"/>
+<div id="adminUserSearchCount">Загрузка списка участников...</div>
+</section><section class="admin-workspace-grid">
+<aside class="admin-results-panel">
+<div class="admin-panel-heading">
+<strong>Участники семьи</strong>
+<span id="adminResultsCount">—</span>
+</div>
+<div class="admin-user-results" id="adminUserResults">
+<div class="admin-empty-state">Загрузка участников...</div>
+</div>
+</aside>
+<section class="admin-details-panel" id="adminDetailsPanel">
+<div class="admin-empty-state admin-details-empty">
+<span class="admin-empty-icon">👤</span>
+<strong>Выберите участника</strong>
+<span>Найдите человека через поиск или выберите его в списке слева.</span>
+</div>
+</section>
+</section><div aria-hidden="true" id="usersList" style="display:none!important"></div></section><section aria-label="Заявки" class="lm-admin-view" data-lm-panel="applications"><div class="lm-view-heading"><h2>Заявки</h2><p>Заявки на вступление в семью и добавление транспорта.</p></div><section class="admin-approval-panel family-applications-panel" id="familyApplicationsPanel">
+<div class="admin-approval-heading">
+<div>
+<div class="admin-approval-title">👥 Заявки на вступление в семью <span class="admin-approval-badge" id="familyApplicationsBadge" style="display:none;">0</span></div>
+<p>Анкеты с главной страницы La Muerte. Заявки сохраняются здесь и одновременно отправляются в Discord.</p>
+</div>
+<button class="btn-clear" id="refreshFamilyApplicationsBtn" type="button">↻ Обновить</button>
+</div>
+<div class="admin-approval-stats">
+<div><span>⏳ Ожидают</span><strong id="familyApplicationsPendingCount">—</strong></div>
+<div><span>🔎 На рассмотрении</span><strong id="familyApplicationsReviewingCount">—</strong></div>
+<div><span>📋 Активные заявки</span><strong id="familyApplicationsTotalCount">—</strong></div>
+</div>
+<div class="family-applications-toolbar">
+<span class="announcement-muted">Новые заявки появляются здесь автоматически, пока панель открыта.</span>
+<select aria-label="Фильтр активных заявок" class="family-applications-filter" id="familyApplicationsFilter">
+<option value="all">Все активные заявки</option>
+<option value="pending">Ожидают рассмотрения</option>
+<option value="reviewing">На рассмотрении</option>
+</select>
+</div>
+<div class="admin-approval-error" id="familyApplicationsError" role="alert" style="display:none;"></div>
+<div class="admin-approval-message" id="familyApplicationsEmpty" style="display:none;">Заявок пока нет.</div>
+<div aria-live="polite" class="family-applications-list" id="familyApplicationsList">
+<div class="admin-approval-message">Загрузка заявок...</div>
+</div>
+<details class="contract-history-dropdown family-applications-archive" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
+<summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
+<span style="display:flex;flex-direction:column;gap:4px;">
+<strong class="admin-approval-title">🗂️ Архив принятых / отклонённых заявок</strong>
+<span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть завершённые анкеты</span>
+</span>
+<span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
+</summary>
+<div class="contract-history-content" style="padding-top:16px;">
+<div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+<button class="btn-clear" id="refreshFamilyApplicationsArchiveBtn" type="button">↻ Обновить архив</button>
+</div>
+<div class="admin-approval-stats" style="margin-bottom:14px;">
+<div><span>✅ Принятые</span><strong id="familyApplicationsApprovedCount">—</strong></div>
+<div><span>✕ Отклонённые</span><strong id="familyApplicationsRejectedCount">—</strong></div>
+</div>
+<details class="contract-history-dropdown family-applications-archive-group" style="margin:10px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:0 10px;">
+<summary style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:11px 4px;">
+<strong style="color:#75d18b;">✅ Принятые заявки</strong>
+<span id="familyApplicationsApprovedLabel" style="color:var(--muted);font-size:.78rem;">0</span>
+</summary>
+<div class="admin-approval-message" id="familyApplicationsApprovedEmpty" style="display:none;">Принятых заявок пока нет.</div>
+<div aria-live="polite" class="family-applications-list" id="familyApplicationsApprovedList"></div>
+</details>
+<details class="contract-history-dropdown family-applications-archive-group" style="margin:10px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:0 10px;">
+<summary style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:11px 4px;">
+<strong style="color:#e58a80;">✕ Отклонённые заявки</strong>
+<span id="familyApplicationsRejectedLabel" style="color:var(--muted);font-size:.78rem;">0</span>
+</summary>
+<div class="admin-approval-message" id="familyApplicationsRejectedEmpty" style="display:none;">Отклонённых заявок пока нет.</div>
+<div aria-live="polite" class="family-applications-list" id="familyApplicationsRejectedList"></div>
+</details>
+</div>
+</details>
+</section><section class="admin-approval-panel car-submissions-panel" id="carSubmissionsPanel">
+<div class="admin-approval-heading">
+<div>
+<div class="admin-approval-title">🚘 Заявки на добавление транспорта <span class="admin-approval-badge" id="carSubmissionsBadge" style="display:none;">0</span></div>
+<p>Участники семьи предлагают машины. После одобрения транспорт автоматически добавляется в общий гараж.</p>
+</div>
+<button class="btn-clear" id="refreshCarSubmissionsBtn" type="button">↻ Обновить</button>
+</div>
+<div class="admin-approval-stats">
+<div><span>⏳ Ожидают решения</span><strong id="carSubmissionsPendingCount">—</strong></div>
+</div>
+<div class="admin-approval-error" id="carSubmissionsError" role="alert" style="display:none;"></div>
+<div class="admin-approval-message" id="carSubmissionsEmpty" style="display:none;">Новых заявок на транспорт нет.</div>
+<div aria-live="polite" class="car-submissions-list" id="carSubmissionsList">
+<div class="admin-approval-message">Загрузка заявок на транспорт...</div>
+</div>
+</section></section><section aria-label="Контракты" class="lm-admin-view" data-lm-panel="contracts"><div class="lm-view-heading"><h2>Контракты</h2><p>Лимиты, заявки на принятие контрактов и история.</p></div><details class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
+<summary class="lm-cycle-panel-summary">
+<div>
+<div class="admin-approval-title">⏱️ Счётчики контрактов и КД</div>
+<p>У каждого контракта свой лимит участников. При достижении лимита автоматически запускается КД.</p>
+</div>
+<span aria-hidden="true" class="lm-cycle-panel-chevron">▼</span>
+</summary>
+<div class="lm-cycle-panel-body">
+<div class="lm-cycle-panel-toolbar">
+<div class="lm-cycle-admin-note">
+<span>+ / − — ручная корректировка. Длительность КД применяется к следующим циклам.</span>
+<span>Оставшееся время можно задать вручную в формате <strong>ЧЧ:ММ</strong>.</span>
+</div>
+<button class="btn-clear" id="refreshContractCyclesBtn" type="button">↻ Обновить</button>
+</div>
+<div class="admin-approval-message" id="contractCycleAdminMessage">Загрузка счётчиков...</div>
+<div class="lm-cycle-admin-groups" id="contractCycleAdminGroups"></div>
+</div>
+</details><section class="admin-approval-panel admin-history-full-width">
+<div class="admin-approval-heading">
+<div>
+<div class="admin-approval-title">📑 Заявки на принятие контрактов <span class="admin-approval-badge" id="adminContractBadge" style="display:none;">0</span></div>
+<p>Заявки на сдачу контрактов из раздела «Контракты». При одобрении участнику начисляется награда и засчитывается выполненный контракт.</p>
+</div>
+<button class="btn-clear" onclick="loadAdminContractRequests()" type="button">↻ Обновить</button>
+</div>
+<div class="admin-approval-stats">
+<div><span>⏳ Ожидают решения</span><strong id="adminContractPendingCount">—</strong></div>
+</div>
+<div class="admin-approval-message" id="adminContractLoader" style="display:none;">Загрузка заявок...</div>
+<div class="admin-approval-error" id="adminContractError" role="alert" style="display:none;"></div>
+<div class="admin-approval-message" id="adminContractEmpty" style="display:none;">Ожидающих заявок нет.</div>
+<div id="adminContractTableWrap" style="display:none;overflow-x:auto;">
+<table class="admin-approval-table">
+<thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Ресурс / контракт</th><th>Сумма</th><th>Скриншот</th><th>Действия</th></tr></thead>
+<tbody id="adminContractTableBody"></tbody>
+</table>
+</div>
+<details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
+<summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
+<span style="display:flex;flex-direction:column;gap:4px;">
+<strong class="admin-approval-title">🗂️ История выполненных / отклонённых контрактов</strong>
+<span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок</span>
+</span>
+<span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
+</summary>
+<div class="contract-history-content" style="padding-top:16px;">
+<div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+<button class="btn-clear" id="refreshContractHistoryBtn" type="button">↻ Обновить историю</button>
+</div>
+<div class="admin-approval-stats" style="margin-bottom:14px;">
+<div><span>✅ Одобрено контрактов</span><strong id="contractHistoryCount">—</strong></div>
+<div><span>💰 Всего выплачено</span><strong id="contractHistoryTotal">—</strong></div>
+</div>
+<div class="admin-approval-message" id="contractHistoryLoading">Загрузка истории...</div>
+<div class="admin-approval-error" id="contractHistoryError" role="alert" style="display:none;"></div>
+<div class="admin-approval-message" id="contractHistoryEmpty" style="display:none;">Заявок в истории пока нет.</div>
+<div id="contractHistoryTableWrap" style="display:none;overflow-x:auto;">
+<table class="admin-approval-table">
+<thead><tr><th>Участник</th><th>Статический ID</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Сумма</th><th>Статус</th><th>Обработал</th></tr></thead>
+<tbody id="contractHistoryTableBody"></tbody>
+</table>
+</div>
+</div>
+</details>
+</section></section><section aria-label="Выплаты" class="lm-admin-view" data-lm-panel="payouts"><div class="lm-view-heading"><h2>Выплаты</h2><p>Обработка заявок на выплаты и история операций.</p></div><section class="admin-approval-panel admin-history-full-width" style="margin-top:22px;">
+<div class="admin-approval-heading">
+<div>
+<div class="admin-approval-title">💸 Заявки на выплаты <span class="admin-approval-badge" id="moneyPayoutAdminBadge" style="display:none;">0</span></div>
+<p>Запросы на вывод денег с баланса участников. После одобрения сумма списывается с баланса.</p>
+</div>
+<button class="btn-clear" onclick="loadMoneyPayoutAdminRequests()" type="button">↻ Обновить</button>
+</div>
+<div class="admin-approval-stats"><div><span>⏳ Ожидают решения</span><strong id="moneyPayoutPendingCount">—</strong></div></div>
+<div class="admin-approval-message" id="moneyPayoutAdminLoader" style="display:none;">Загрузка заявок...</div>
+<div class="admin-approval-error" id="moneyPayoutAdminError" role="alert" style="display:none;"></div>
+<div class="admin-approval-message" id="moneyPayoutAdminEmpty" style="display:none;">Ожидающих заявок нет.</div>
+<div id="moneyPayoutAdminTableWrap" style="display:none;overflow-x:auto;">
+<table class="admin-approval-table money-payout-admin-table">
+<colgroup><col style="width:21%"/><col style="width:25%"/><col style="width:17%"/><col style="width:14%"/><col style="width:23%"/></colgroup>
+<thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Сумма</th><th>Действия</th></tr></thead>
+<tbody id="moneyPayoutAdminTableBody"></tbody>
+</table>
+</div>
+<details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
+<summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
+<span style="display:flex;flex-direction:column;gap:4px;"><strong class="admin-approval-title">🗂️ История выплаченных / отклонённых платежей</strong><span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок на выплату</span></span>
+<span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;">⌄</span>
+</summary>
+<div style="padding-top:16px;">
+<div style="display:flex;justify-content:flex-end;margin-bottom:14px;"><button class="btn-clear" id="refreshMoneyPayoutHistoryBtn" type="button">↻ Обновить историю</button></div>
+<div class="admin-approval-stats" style="margin-bottom:14px;"><div><span>💸 Всего выплачено</span><strong id="moneyPayoutHistoryTotal">—</strong></div><div><span>✅ Количество выплат</span><strong id="moneyPayoutHistoryCount">—</strong></div></div>
+<div class="admin-approval-message" id="moneyPayoutHistoryLoading">Загрузка истории...</div>
+<div class="admin-approval-error" id="moneyPayoutHistoryError" role="alert" style="display:none;"></div>
+<div class="admin-approval-message" id="moneyPayoutHistoryEmpty" style="display:none;">Заявок в истории пока нет.</div>
+<div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Статический ID</th><th>Дата обработки</th><th>Сумма заявки</th><th>Статус</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
+</div>
+</details>
+</section></section><section aria-label="Объявления администрации" class="lm-admin-view" data-lm-panel="announcements"><div class="lm-view-heading"><h2>Объявления администрации</h2><p>Новости и персональные сообщения участникам.</p></div><section class="announcement-panel" id="announcementPanel">
+<div class="announcement-head">
+<div><h2>📢 Центр объявлений администрации</h2><p>Публикуйте новости для всех участников или отправляйте персональные сообщения.</p></div>
+<button class="btn-clear btn-logs" id="refreshAnnouncementsBtn" type="button">↻ Обновить историю</button>
+</div>
+<form class="announcement-form" id="announcementForm">
+<div><label for="announcementCategory">Категория</label><select id="announcementCategory" required=""><option value="admin_announcement">📢 Обычное объявление</option><option value="admin_important">⭐ Важная новость</option><option value="admin_personal">✉️ Персональное сообщение</option></select></div>
+<div><label for="announcementAudience">Получатель</label><select id="announcementAudience"><option value="all">Все участники</option></select></div>
+<div class="full"><label for="announcementTitle">Заголовок</label><input id="announcementTitle" maxlength="120" placeholder="Например: Важное объявление" required=""/></div>
+<div class="full"><label for="announcementBody">Текст сообщения</label><textarea id="announcementBody" maxlength="5000" placeholder="Напишите сообщение для участников..." required=""></textarea></div>
+<div class="full announcement-actions"><button class="btn-clear" id="publishAnnouncementBtn" type="submit">📢 Опубликовать</button><span class="announcement-muted" id="announcementStatus" role="status"></span></div>
+</form>
+<div class="announcement-history-section">
+<div class="announcement-head announcement-history-heading">
+<strong>🗂️ История публикаций</strong>
+<div class="announcement-history-controls">
+<span class="announcement-muted" id="announcementHistoryCount"></span>
+<button aria-controls="announcementHistoryContent" aria-expanded="true" class="btn-clear announcement-history-toggle" id="toggleAnnouncementHistoryBtn" type="button">Скрыть ▲</button>
+</div>
+</div>
+<div id="announcementHistoryContent">
+<div class="announcement-history" id="announcementHistory"><div class="announcement-muted">Загрузка истории...</div></div>
+</div>
+</div>
+</section></section><section aria-label="Безопасность и журнал" class="lm-admin-view" data-lm-panel="security"><div class="lm-view-heading"><h2>Безопасность и журнал</h2><p>Журнал действий и инструменты защиты аккаунтов.</p></div>
+<div class="lm-security-actions">
+<article class="lm-dashboard-panel"><div class="lm-panel-title"><span>Журнал действий</span><small>Административный аудит</small></div><p>Просмотр действий администраторов: изменения ролей, баланса, заявок и других операций.</p><div class="lm-security-button-slot" data-lm-action="logs"><button aria-controls="logsModal" class="btn-clear btn-logs lm-security-action-btn" id="logsBtn" onclick="try { window.openLogs(); } catch (e) { console.error('[La Muerte] openLogs failed', e); alert('Не удалось открыть журнал. Подробности в консоли.'); } return false;" style="display:flex;" type="button">📜 Журнал действий</button></div></article>
+<article class="lm-dashboard-panel"><div class="lm-panel-title"><span>Центр безопасности</span><small>Только Администратор</small></div><p>События безопасности и активные ограничения попыток входа. Доступ определяется текущей ролью.</p><div class="lm-security-button-slot" data-lm-action="security"><button aria-controls="securityCenterModal" class="btn-clear btn-logs lm-security-action-btn" id="securityCenterBtn" onclick="try { window.openSecurityCenter(); } catch (e) { console.error('[La Muerte] security center failed', e); alert('Не удалось открыть центр безопасности.'); } return false;" style="display:none;" type="button">🛡️ Центр безопасности</button></div></article>
+</div>
+</section></div></div></main>
+</div>
+<!-- Модалки -->
+<div class="modal-overlay" id="historyModal">
+<div class="modal">
+<button class="modal-close" onclick="closeHistory()">×</button>
+<h2 id="historyTitle">История</h2>
+<ul class="history-list" id="historyList">
+<li>Загрузка...</li>
+</ul>
+</div>
+</div>
+<div class="modal-overlay" id="loginHistoryModal">
+<div class="modal">
+<button class="modal-close" onclick="closeLoginHistory()">×</button>
+<h2 id="loginHistoryTitle">История входов</h2>
+<ul class="history-list" id="loginHistoryList"></ul>
+</div>
+</div>
+<div class="modal-overlay" id="noteModal">
+<div class="modal">
+<button class="modal-close" onclick="closeNoteModal()">×</button>
+<h2>Заметка об игроке</h2>
+<form id="noteForm">
+<input id="noteUserId" type="hidden"/>
+<div class="form-group">
+<textarea id="noteText" placeholder="Например: Кинул на деньги, быть осторожнее"></textarea>
+</div>
+<button class="btn-save" type="submit">Сохранить заметку</button>
+</form>
+</div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<div class="confirm-overlay" id="confirmOverlay">
+<div class="confirm-box">
+<div class="confirm-title" id="confirmTitle">Подтверждение</div>
+<div class="confirm-text" id="confirmText"></div>
+<div class="confirm-actions">
+<button class="confirm-btn cancel" id="confirmCancel">Отмена</button>
+<button class="confirm-btn ok" id="confirmOk">OK</button>
+</div>
+</div>
+</div>
 
-      <section class="admin-approval-panel car-submissions-panel" id="carSubmissionsPanel">
-        <div class="admin-approval-heading">
-          <div>
-            <div class="admin-approval-title">🚘 Заявки на добавление транспорта <span id="carSubmissionsBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Участники семьи предлагают машины. После одобрения транспорт автоматически добавляется в общий гараж.</p>
-          </div>
-          <button type="button" class="btn-clear" id="refreshCarSubmissionsBtn">↻ Обновить</button>
-        </div>
-        <div class="admin-approval-stats">
-          <div><span>⏳ Ожидают решения</span><strong id="carSubmissionsPendingCount">—</strong></div>
-        </div>
-        <div id="carSubmissionsError" class="admin-approval-error" style="display:none;" role="alert"></div>
-        <div id="carSubmissionsEmpty" class="admin-approval-message" style="display:none;">Новых заявок на транспорт нет.</div>
-        <div id="carSubmissionsList" class="car-submissions-list" aria-live="polite">
-          <div class="admin-approval-message">Загрузка заявок на транспорт...</div>
-        </div>
-      </section>
-
-      <section class="admin-approval-panel family-applications-panel" id="familyApplicationsPanel">
-        <div class="admin-approval-heading">
-          <div>
-            <div class="admin-approval-title">👥 Заявки на вступление в семью <span id="familyApplicationsBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Анкеты с главной страницы La Muerte. Заявки сохраняются здесь и одновременно отправляются в Discord.</p>
-          </div>
-          <button type="button" class="btn-clear" id="refreshFamilyApplicationsBtn">↻ Обновить</button>
-        </div>
-        <div class="admin-approval-stats">
-          <div><span>⏳ Ожидают</span><strong id="familyApplicationsPendingCount">—</strong></div>
-          <div><span>🔎 На рассмотрении</span><strong id="familyApplicationsReviewingCount">—</strong></div>
-          <div><span>📋 Активные заявки</span><strong id="familyApplicationsTotalCount">—</strong></div>
-        </div>
-        <div class="family-applications-toolbar">
-          <span class="announcement-muted">Новые заявки появляются здесь автоматически, пока панель открыта.</span>
-          <select class="family-applications-filter" id="familyApplicationsFilter" aria-label="Фильтр активных заявок">
-            <option value="all">Все активные заявки</option>
-            <option value="pending">Ожидают рассмотрения</option>
-            <option value="reviewing">На рассмотрении</option>
-          </select>
-        </div>
-        <div id="familyApplicationsError" class="admin-approval-error" style="display:none;" role="alert"></div>
-        <div id="familyApplicationsEmpty" class="admin-approval-message" style="display:none;">Заявок пока нет.</div>
-        <div id="familyApplicationsList" class="family-applications-list" aria-live="polite">
-          <div class="admin-approval-message">Загрузка заявок...</div>
-        </div>
-      
-        <details class="contract-history-dropdown family-applications-archive" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
-          <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
-            <span style="display:flex;flex-direction:column;gap:4px;">
-              <strong class="admin-approval-title">🗂️ Архив принятых / отклонённых заявок</strong>
-              <span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть завершённые анкеты</span>
-            </span>
-            <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
-          </summary>
-          <div class="contract-history-content" style="padding-top:16px;">
-            <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
-              <button type="button" class="btn-clear" id="refreshFamilyApplicationsArchiveBtn">↻ Обновить архив</button>
-            </div>
-            <div class="admin-approval-stats" style="margin-bottom:14px;">
-              <div><span>✅ Принятые</span><strong id="familyApplicationsApprovedCount">—</strong></div>
-              <div><span>✕ Отклонённые</span><strong id="familyApplicationsRejectedCount">—</strong></div>
-            </div>
-
-            <details class="contract-history-dropdown family-applications-archive-group" style="margin:10px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:0 10px;">
-              <summary style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:11px 4px;">
-                <strong style="color:#75d18b;">✅ Принятые заявки</strong>
-                <span id="familyApplicationsApprovedLabel" style="color:var(--muted);font-size:.78rem;">0</span>
-              </summary>
-              <div id="familyApplicationsApprovedEmpty" class="admin-approval-message" style="display:none;">Принятых заявок пока нет.</div>
-              <div id="familyApplicationsApprovedList" class="family-applications-list" aria-live="polite"></div>
-            </details>
-
-            <details class="contract-history-dropdown family-applications-archive-group" style="margin:10px 0;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;padding:0 10px;">
-              <summary style="display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none;padding:11px 4px;">
-                <strong style="color:#e58a80;">✕ Отклонённые заявки</strong>
-                <span id="familyApplicationsRejectedLabel" style="color:var(--muted);font-size:.78rem;">0</span>
-              </summary>
-              <div id="familyApplicationsRejectedEmpty" class="admin-approval-message" style="display:none;">Отклонённых заявок пока нет.</div>
-              <div id="familyApplicationsRejectedList" class="family-applications-list" aria-live="polite"></div>
-            </details>
-          </div>
-        </details>
-
-      </section>
-
-
-      <details class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
-        <summary class="lm-cycle-panel-summary">
-          <div>
-            <div class="admin-approval-title">⏱️ Счётчики контрактов и КД</div>
-            <p>У каждого контракта свой лимит участников. При достижении лимита автоматически запускается КД.</p>
-          </div>
-          <span class="lm-cycle-panel-chevron" aria-hidden="true">▼</span>
-        </summary>
-        <div class="lm-cycle-panel-body">
-          <div class="lm-cycle-panel-toolbar">
-            <div class="lm-cycle-admin-note">
-              <span>+ / − — ручная корректировка. Длительность КД применяется к следующим циклам.</span>
-              <span>Оставшееся время можно задать вручную в формате <strong>ЧЧ:ММ</strong>.</span>
-            </div>
-            <button type="button" class="btn-clear" id="refreshContractCyclesBtn">↻ Обновить</button>
-          </div>
-          <div id="contractCycleAdminMessage" class="admin-approval-message">Загрузка счётчиков...</div>
-          <div id="contractCycleAdminGroups" class="lm-cycle-admin-groups"></div>
-        </div>
-      </details>
-
-      <section class="admin-approval-panel admin-history-full-width">
-        <div class="admin-approval-heading">
-          <div>
-            <div class="admin-approval-title">📑 Заявки на принятие контрактов <span id="adminContractBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Заявки на сдачу контрактов из раздела «Контракты». При одобрении участнику начисляется награда и засчитывается выполненный контракт.</p>
-          </div>
-          <button type="button" class="btn-clear" onclick="loadAdminContractRequests()">↻ Обновить</button>
-        </div>
-        <div class="admin-approval-stats">
-          <div><span>⏳ Ожидают решения</span><strong id="adminContractPendingCount">—</strong></div>
-        </div>
-        <div id="adminContractLoader" class="admin-approval-message" style="display:none;">Загрузка заявок...</div>
-        <div id="adminContractError" class="admin-approval-error" style="display:none;" role="alert"></div>
-        <div id="adminContractEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
-        <div id="adminContractTableWrap" style="display:none;overflow-x:auto;">
-          <table class="admin-approval-table">
-            <thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Ресурс / контракт</th><th>Сумма</th><th>Скриншот</th><th>Действия</th></tr></thead>
-            <tbody id="adminContractTableBody"></tbody>
-          </table>
-        </div>
-
-        <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
-          <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
-            <span style="display:flex;flex-direction:column;gap:4px;">
-              <strong class="admin-approval-title">🗂️ История выполненных / отклонённых контрактов</strong>
-              <span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок</span>
-            </span>
-            <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
-          </summary>
-          <div class="contract-history-content" style="padding-top:16px;">
-            <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
-              <button type="button" class="btn-clear" id="refreshContractHistoryBtn">↻ Обновить историю</button>
-            </div>
-          <div class="admin-approval-stats" style="margin-bottom:14px;">
-            <div><span>✅ Одобрено контрактов</span><strong id="contractHistoryCount">—</strong></div>
-            <div><span>💰 Всего выплачено</span><strong id="contractHistoryTotal">—</strong></div>
-          </div>
-          <div id="contractHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
-          <div id="contractHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
-          <div id="contractHistoryEmpty" class="admin-approval-message" style="display:none;">Заявок в истории пока нет.</div>
-          <div id="contractHistoryTableWrap" style="display:none;overflow-x:auto;">
-            <table class="admin-approval-table">
-              <thead><tr><th>Участник</th><th>Статический ID</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Сумма</th><th>Статус</th><th>Обработал</th></tr></thead>
-              <tbody id="contractHistoryTableBody"></tbody>
-            </table>
-          </div>
-          </div>
-        </details>
-      </section>
-
-      <section class="admin-approval-panel admin-history-full-width" style="margin-top:22px;">
-        <div class="admin-approval-heading">
-          <div>
-            <div class="admin-approval-title">💸 Заявки на выплаты <span id="moneyPayoutAdminBadge" class="admin-approval-badge" style="display:none;">0</span></div>
-            <p>Запросы на вывод денег с баланса участников. После одобрения сумма списывается с баланса.</p>
-          </div>
-          <button type="button" class="btn-clear" onclick="loadMoneyPayoutAdminRequests()">↻ Обновить</button>
-        </div>
-        <div class="admin-approval-stats"><div><span>⏳ Ожидают решения</span><strong id="moneyPayoutPendingCount">—</strong></div></div>
-        <div id="moneyPayoutAdminLoader" class="admin-approval-message" style="display:none;">Загрузка заявок...</div>
-        <div id="moneyPayoutAdminError" class="admin-approval-error" style="display:none;" role="alert"></div>
-        <div id="moneyPayoutAdminEmpty" class="admin-approval-message" style="display:none;">Ожидающих заявок нет.</div>
-        <div id="moneyPayoutAdminTableWrap" style="display:none;overflow-x:auto;">
-          <table class="admin-approval-table money-payout-admin-table">
-            <colgroup><col style="width:21%"><col style="width:25%"><col style="width:17%"><col style="width:14%"><col style="width:23%"></colgroup>
-            <thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Сумма</th><th>Действия</th></tr></thead>
-            <tbody id="moneyPayoutAdminTableBody"></tbody>
-          </table>
-        </div>
-        <details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
-          <summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
-            <span style="display:flex;flex-direction:column;gap:4px;"><strong class="admin-approval-title">🗂️ История выплаченных / отклонённых платежей</strong><span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок на выплату</span></span>
-            <span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;">⌄</span>
-          </summary>
-          <div style="padding-top:16px;">
-            <div style="display:flex;justify-content:flex-end;margin-bottom:14px;"><button type="button" class="btn-clear" id="refreshMoneyPayoutHistoryBtn">↻ Обновить историю</button></div>
-            <div class="admin-approval-stats" style="margin-bottom:14px;"><div><span>💸 Всего выплачено</span><strong id="moneyPayoutHistoryTotal">—</strong></div><div><span>✅ Количество выплат</span><strong id="moneyPayoutHistoryCount">—</strong></div></div>
-            <div id="moneyPayoutHistoryLoading" class="admin-approval-message">Загрузка истории...</div>
-            <div id="moneyPayoutHistoryError" class="admin-approval-error" style="display:none;" role="alert"></div>
-            <div id="moneyPayoutHistoryEmpty" class="admin-approval-message" style="display:none;">Заявок в истории пока нет.</div>
-            <div id="moneyPayoutHistoryTableWrap" style="display:none;overflow-x:auto;"><table class="admin-approval-table"><thead><tr><th>Участник</th><th>Статический ID</th><th>Дата обработки</th><th>Сумма заявки</th><th>Статус</th><th>Обработал</th></tr></thead><tbody id="moneyPayoutHistoryTableBody"></tbody></table></div>
-          </div>
-        </details>
-      </section>
-
-      <section class="admin-search-panel">
-        <label for="adminUserSearch">Найти участника</label>
-        <input type="search" id="adminUserSearch" placeholder="🔎 Никнейм, ранг или заметка..." autocomplete="off">
-        <div id="adminUserSearchCount">Загрузка списка участников...</div>
-      </section>
-
-      <section class="admin-workspace-grid">
-        <aside class="admin-results-panel">
-          <div class="admin-panel-heading">
-            <strong>Участники семьи</strong>
-            <span id="adminResultsCount">—</span>
-          </div>
-          <div id="adminUserResults" class="admin-user-results">
-            <div class="admin-empty-state">Загрузка участников...</div>
-          </div>
-        </aside>
-
-        <section class="admin-details-panel" id="adminDetailsPanel">
-          <div class="admin-empty-state admin-details-empty">
-            <span class="admin-empty-icon">👤</span>
-            <strong>Выберите участника</strong>
-            <span>Найдите человека через поиск или выберите его в списке слева.</span>
-          </div>
-        </section>
-      </section>
-
-      <div id="usersList" style="display:none!important" aria-hidden="true"></div>
-    </main>
-  </div>
-
-  <!-- Модалки -->
-  <div class="modal-overlay" id="historyModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeHistory()">×</button>
-      <h2 id="historyTitle">История</h2>
-      <ul class="history-list" id="historyList">
-        <li>Загрузка...</li>
-      </ul>
-    </div>
-  </div>
-
-
-
-  <div class="modal-overlay" id="loginHistoryModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeLoginHistory()">×</button>
-      <h2 id="loginHistoryTitle">История входов</h2>
-      <ul class="history-list" id="loginHistoryList"></ul>
-    </div>
-  </div>
-
-  <div class="modal-overlay" id="noteModal">
-    <div class="modal">
-      <button class="modal-close" onclick="closeNoteModal()">×</button>
-      <h2>Заметка об игроке</h2>
-      <form id="noteForm">
-        <input type="hidden" id="noteUserId">
-        <div class="form-group">
-          <textarea id="noteText" placeholder="Например: Кинул на деньги, быть осторожнее"></textarea>
-        </div>
-        <button type="submit" class="btn-save">Сохранить заметку</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="toast-container" id="toastContainer"></div>
-
-  <div class="confirm-overlay" id="confirmOverlay">
-    <div class="confirm-box">
-      <div class="confirm-title" id="confirmTitle">Подтверждение</div>
-      <div class="confirm-text" id="confirmText"></div>
-      <div class="confirm-actions">
-        <button class="confirm-btn cancel" id="confirmCancel">Отмена</button>
-        <button class="confirm-btn ok" id="confirmOk">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <button class="theme-btn" id="themeToggle" title="Переключить тему">
-    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-  </button>
-
-  <script type="module">
+<script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
@@ -2276,6 +2325,10 @@ dialog.admin-request-details-dialog.is-fallback {
 
 
     async function init() {
+      if (window.innerWidth < 1101) {
+        document.body.classList.add('lm-screen-too-small');
+        return;
+      }
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { window.location.href = 'login.html'; return; }
       currentAdmin = session.user;
@@ -2286,6 +2339,10 @@ dialog.admin-request-details-dialog.is-fallback {
         currentAdminNick = profile.nickname || currentAdmin.email || 'Администратор';
         currentRole = String(profile.role || '').trim();
         isSuperAdmin = currentRole === 'Администратор';
+        const adminNameNode = document.getElementById('lmAdminName');
+        const adminRoleNode = document.getElementById('lmAdminRole');
+        if (adminNameNode) adminNameNode.textContent = currentAdminNick;
+        if (adminRoleNode) adminRoleNode.textContent = currentRole;
       }
 
       if (!profile || !['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
@@ -3889,10 +3946,95 @@ dialog.admin-request-details-dialog.is-fallback {
 
     init();
   </script>
-
-<script src="activity-cooldowns.js?v=4"></script>
-<script src="notifications.js?v=activity-cooldowns-2"></script>
-
+<script src="notifications.js"></script>
 <script src="page-transitions.js"></script>
-</body>
+<div aria-labelledby="logsTitle" aria-modal="true" class="modal-overlay" hidden="" id="logsModal" onclick="if(event.target === this) window.closeLogs()" role="dialog">
+<div class="modal modal-wide logs-dialog">
+<button aria-label="Закрыть журнал" class="modal-close" onclick="window.closeLogs()" type="button">×</button>
+<h2 id="logsTitle">📜 Журнал действий администраторов</h2>
+<div class="logs-table-scroll">
+<table class="payouts-table">
+<thead>
+<tr><th>Дата</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>Детали</th></tr>
+</thead>
+<tbody id="logsTableBody"></tbody>
+</table>
+</div>
+</div>
+</div><div aria-labelledby="securityCenterTitle" aria-modal="true" class="modal-overlay" hidden="" id="securityCenterModal" onclick="if(event.target === this) window.closeSecurityCenter()" role="dialog">
+<div class="modal modal-wide logs-dialog">
+<button aria-label="Закрыть центр безопасности" class="modal-close" onclick="window.closeSecurityCenter()" type="button">×</button>
+<h2 id="securityCenterTitle">🛡️ Центр безопасности La Muerte</h2>
+<p style="color:var(--muted);margin:0 0 1rem;">Доступен только Администратору. Здесь отображаются события защиты аккаунтов и активные временные ограничения.</p>
+<div style="display:flex;justify-content:flex-end;margin-bottom:.75rem;">
+<button class="btn-clear btn-logs" onclick="window.loadSecurityCenter()" type="button">↻ Обновить данные</button>
+</div>
+<h3 style="margin:1rem 0 .5rem;color:var(--gold);">Журнал безопасности</h3>
+<div class="logs-table-scroll">
+<table class="payouts-table">
+<thead><tr><th>Дата</th><th>Участник</th><th>Событие</th><th>Результат</th><th>Детали</th></tr></thead>
+<tbody id="securityEventsBody"><tr><td colspan="5">Нажмите «Обновить данные».</td></tr></tbody>
+</table>
+</div>
+<h3 style="margin:1.25rem 0 .5rem;color:var(--gold);">Активные ограничения попыток</h3>
+<div class="logs-table-scroll">
+<table class="payouts-table">
+<thead><tr><th>Аккаунт ID</th><th>Действие</th><th>Попыток</th><th>Блокировка до</th></tr></thead>
+<tbody id="securityLimitsBody"><tr><td colspan="4">Нажмите «Обновить данные».</td></tr></tbody>
+</table>
+</div>
+</div>
+</div><div id="lmDesktopGate"><div class="lm-gate-card"><div class="lm-brand-mark">💀</div><h1>Панель управления La Muerte</h1><p>Панель доступна только на компьютере.</p><small>Откройте сайт на ПК с шириной окна не менее 1100 пикселей.</small><a href="profile.html">Вернуться в личный кабинет</a></div></div><script id="lm-admin-navigation-script">
+(function(){
+  const shell=document.querySelector('.lm-admin-shell');
+  if(!shell) return;
+  const tabs=[...shell.querySelectorAll('[data-lm-tab]')];
+  const panels=[...shell.querySelectorAll('[data-lm-panel]')];
+  const titles={
+    overview:['Панель управления','Управление семьёй, заявками и внутренними процессами'],
+    members:['Участники семьи','Поиск, подробная информация и управление аккаунтами участников'],
+    applications:['Заявки','Заявки на вступление в семью и добавление транспорта'],
+    contracts:['Контракты','Лимиты, заявки на принятие контрактов и история'],
+    payouts:['Выплаты','Обработка заявок на выплаты и история операций'],
+    announcements:['Объявления администрации','Новости и персональные сообщения участникам'],
+    security:['Безопасность и журнал','Журнал действий и инструменты защиты аккаунтов']
+  };
+  function activate(key){
+    if(!panels.some(p=>p.dataset.lmPanel===key)) key='overview';
+    tabs.forEach(b=>b.classList.toggle('is-active',b.dataset.lmTab===key));
+    panels.forEach(p=>p.classList.toggle('is-active',p.dataset.lmPanel===key));
+    const h=shell.querySelector('.admin-workspace-header h1');
+    const d=shell.querySelector('.admin-workspace-header p');
+    if(h) h.textContent=titles[key][0];
+    if(d) d.textContent=titles[key][1];
+    try{history.replaceState(null,'','#'+key);}catch(e){}
+    const sc=shell.querySelector('.lm-admin-views');
+    if(sc) sc.scrollTop=0;
+  }
+  tabs.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.lmTab)));
+  shell.querySelectorAll('[data-lm-go]').forEach(b=>b.addEventListener('click',()=>activate(b.dataset.lmGo)));
+  const initial=(location.hash||'').slice(1);
+  activate(initial && titles[initial] ? initial : 'overview');
+
+  const mirrors=[...shell.querySelectorAll('[data-lm-mirror]')];
+  function updateMirrors(){
+    mirrors.forEach(el=>{
+      const source=document.getElementById(el.dataset.lmMirror);
+      if(source) el.textContent=(source.textContent||'0').trim()||'0';
+    });
+    const val=id=>Number((document.getElementById(id)?.textContent||'0').replace(/[^\d]/g,''))||0;
+    const set=(id,n)=>{const el=document.getElementById(id);if(el) el.textContent=n?String(n):'0';};
+    set('lmApplicationsNavBadge',val('familyApplicationsPendingCount')+val('carSubmissionsPendingCount'));
+    set('lmContractsNavBadge',val('adminContractPendingCount'));
+    set('lmPayoutsNavBadge',val('moneyPayoutPendingCount'));
+  }
+  updateMirrors();
+  ['familyApplicationsPendingCount','carSubmissionsPendingCount','adminContractPendingCount','moneyPayoutPendingCount'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) new MutationObserver(updateMirrors).observe(el,{childList:true,subtree:true,characterData:true});
+  });
+  const resizeGate=()=>document.body.classList.toggle('lm-screen-too-small',window.innerWidth<1101);
+  resizeGate(); window.addEventListener('resize',resizeGate,{passive:true});
+})();
+</script></body>
 </html>
