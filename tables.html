@@ -3850,33 +3850,6 @@ header { background-color:#0b0b0b !important; }
       document.getElementById('timerWidget')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
-    function cleanupDuplicateLmGameTimerMarkup() {
-      const docks = Array.from(document.querySelectorAll('#lmTimerDock'));
-      const mainDock = docks[0] || null;
-      docks.slice(1).forEach(node => node.remove());
-      if (!mainDock) return;
-
-      // If an older build left a second copy of either game timer inside the dock,
-      // keep the current canonical card and remove only the extra copy.
-      for (const kind of ['courier', 'casino']) {
-        const cards = Array.from(mainDock.querySelectorAll(`[data-game-timer="${kind}"]`));
-        cards.slice(1).forEach(node => node.remove());
-      }
-
-      // Remove legacy duplicate game-timer panels outside the new dock.
-      // The current canonical cards always live inside #lmTimerDock.
-      document.querySelectorAll('body *').forEach(node => {
-        if (node.closest('#lmTimerDock') || node.children.length > 4) return;
-        const text = (node.innerText || '').replace(/\\s+/g, ' ').trim();
-        if (!text || text.length > 180) return;
-        const isGameTimer = /Контракт курьера|Жетон казино/i.test(text);
-        const hasOldAction = /Запустить снова|Запустить таймер/i.test(text);
-        if (isGameTimer && hasOldAction && node.matches('section, article, .timer-card, .game-timer, .floating-timer')) {
-          node.remove();
-        }
-      });
-    }
-
     function persistLmGameTimers() {
       try { localStorage.setItem(LM_GAME_TIMER_KEY, JSON.stringify(lmGameTimerState)); } catch (_) {}
     }
@@ -3953,7 +3926,63 @@ header { background-color:#0b0b0b !important; }
       renderLmGameTimer('courier');
       renderLmGameTimer('casino');
     }
-    cleanupDuplicateLmGameTimerMarkup();
+
+    // Удаляем старые компактные копии игровых таймеров предыдущей версии.
+    function cleanupLegacyGameTimerCards() {
+      const initialDock = document.getElementById('lmTimerDock');
+      if (!initialDock) return;
+
+      const allDocks = Array.from(document.querySelectorAll('#lmTimerDock'));
+      const keepDock = allDocks.find(node => node.querySelector('#timerWidget')) || initialDock;
+      allDocks.forEach(node => { if (node !== keepDock) node.remove(); });
+
+      for (const kind of ['courier', 'casino']) {
+        const cards = Array.from(keepDock.querySelectorAll(`[data-game-timer="${kind}"]`));
+        cards.slice(1).forEach(node => node.remove());
+      }
+
+      const specs = [
+        { kind: 'courier', title: 'Контракт курьера' },
+        { kind: 'casino', title: 'Жетон казино' }
+      ];
+
+      for (const spec of specs) {
+        const canonical = keepDock.querySelector(`[data-game-timer="${spec.kind}"]`);
+        const candidates = Array.from(document.body.querySelectorAll('section, article, aside, li, div'))
+          .filter(node => {
+            if (node === keepDock || node.contains(keepDock)) return false;
+            if (canonical && (node === canonical || node.contains(canonical))) return false;
+            if (node.closest(`[data-game-timer="${spec.kind}"]`)) return false;
+
+            const label = (node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!label || label.length > 220 || !label.toLowerCase().includes(spec.title.toLowerCase())) return false;
+
+            const actions = Array.from(node.querySelectorAll('button, a, [role="button"]'));
+            return actions.some(action => /запустить(?:\s+снова)?/i.test((action.innerText || action.textContent || '').trim()));
+          });
+
+        const candidateSet = new Set(candidates);
+        const leafCards = candidates.filter(node =>
+          !Array.from(node.children).some(child => candidateSet.has(child))
+        );
+        leafCards.forEach(node => node.remove());
+      }
+    }
+
+    cleanupLegacyGameTimerCards();
+    if (document.body && !window.__lmLegacyGameTimerCleanupObserver) {
+      let cleanupQueued = false;
+      const observer = new MutationObserver(() => {
+        if (cleanupQueued) return;
+        cleanupQueued = true;
+        setTimeout(() => {
+          cleanupQueued = false;
+          cleanupLegacyGameTimerCards();
+        }, 80);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+      window.__lmLegacyGameTimerCleanupObserver = observer;
+    }
 
     function timerTypeOf(timer) {
       return timer?.timerType === 'workshop' ? 'workshop' : 'cooking';
@@ -7556,7 +7585,11 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   }
   .lm-game-timer.collapsed .lm-game-detail,
   .lm-game-timer.collapsed .lm-game-progress { display: none; }
-  .lm-game-timer.collapsed .lm-game-action { display: block; min-height: 32px; }
+  .lm-game-timer.collapsed .lm-game-action {
+    display: block;
+    min-height: 32px;
+    margin-top: 0;
+  }
   .lm-game-timer.collapsed .lm-game-mini-progress { display: block; }
   .lm-game-timer.collapsed .lm-game-mini-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
   .lm-game-timer.collapsed .lm-game-chevron { transform: rotate(180deg); }
