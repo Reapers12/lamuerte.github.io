@@ -1764,7 +1764,7 @@ header { background-color:#0b0b0b !important; }
   </section>
 
   <div class="tabs-container">
-    <button class="tab-toggle lm-total-prices-tab" onclick="switchTableTab('tab-prices', this)">💲 Цены</button>
+    <button class="tab-toggle lm-total-prices-tab" onclick="switchTableTab('tab-prices', this)">💲 Цены в барах</button>
     <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-workshop', this)">🛠️ Мастерская</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
@@ -2848,7 +2848,6 @@ header { background-color:#0b0b0b !important; }
         <div class="lm-secondary-item"><span>Окончание</span><strong id="lmSecondaryEnd">—</strong></div>
         <div class="lm-secondary-progress"><span id="lmSecondaryProgress"></span></div>
         <div class="lm-secondary-extra" id="lmSecondaryExtra"></div>
-        <button type="button" class="lm-secondary-action" onclick="activateLmTimerCard()">Открыть полное управление</button>
       </div>
     </section>
 
@@ -3843,13 +3842,6 @@ header { background-color:#0b0b0b !important; }
       renderSecondaryTimerCard();
     };
 
-    window.activateLmTimerCard = function() {
-      const card = document.getElementById('lmSecondaryTimer');
-      const type = card?.dataset.timerType === 'cooking' ? 'cooking' : 'workshop';
-      setActiveTimerType(type, true);
-      document.getElementById('timerWidget')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    };
-
     function persistLmGameTimers() {
       try { localStorage.setItem(LM_GAME_TIMER_KEY, JSON.stringify(lmGameTimerState)); } catch (_) {}
     }
@@ -3925,63 +3917,6 @@ header { background-color:#0b0b0b !important; }
     function tickLmGameTimers() {
       renderLmGameTimer('courier');
       renderLmGameTimer('casino');
-    }
-
-    // Удаляем старые компактные копии игровых таймеров предыдущей версии.
-    function cleanupLegacyGameTimerCards() {
-      const initialDock = document.getElementById('lmTimerDock');
-      if (!initialDock) return;
-
-      const allDocks = Array.from(document.querySelectorAll('#lmTimerDock'));
-      const keepDock = allDocks.find(node => node.querySelector('#timerWidget')) || initialDock;
-      allDocks.forEach(node => { if (node !== keepDock) node.remove(); });
-
-      for (const kind of ['courier', 'casino']) {
-        const cards = Array.from(keepDock.querySelectorAll(`[data-game-timer="${kind}"]`));
-        cards.slice(1).forEach(node => node.remove());
-      }
-
-      const specs = [
-        { kind: 'courier', title: 'Контракт курьера' },
-        { kind: 'casino', title: 'Жетон казино' }
-      ];
-
-      for (const spec of specs) {
-        const canonical = keepDock.querySelector(`[data-game-timer="${spec.kind}"]`);
-        const candidates = Array.from(document.body.querySelectorAll('section, article, aside, li, div'))
-          .filter(node => {
-            if (node === keepDock || node.contains(keepDock)) return false;
-            if (canonical && (node === canonical || node.contains(canonical))) return false;
-            if (node.closest(`[data-game-timer="${spec.kind}"]`)) return false;
-
-            const label = (node.innerText || node.textContent || '').replace(/\s+/g, ' ').trim();
-            if (!label || label.length > 220 || !label.toLowerCase().includes(spec.title.toLowerCase())) return false;
-
-            const actions = Array.from(node.querySelectorAll('button, a, [role="button"]'));
-            return actions.some(action => /запустить(?:\s+снова)?/i.test((action.innerText || action.textContent || '').trim()));
-          });
-
-        const candidateSet = new Set(candidates);
-        const leafCards = candidates.filter(node =>
-          !Array.from(node.children).some(child => candidateSet.has(child))
-        );
-        leafCards.forEach(node => node.remove());
-      }
-    }
-
-    cleanupLegacyGameTimerCards();
-    if (document.body && !window.__lmLegacyGameTimerCleanupObserver) {
-      let cleanupQueued = false;
-      const observer = new MutationObserver(() => {
-        if (cleanupQueued) return;
-        cleanupQueued = true;
-        setTimeout(() => {
-          cleanupQueued = false;
-          cleanupLegacyGameTimerCards();
-        }, 80);
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-      window.__lmLegacyGameTimerCleanupObserver = observer;
     }
 
     function timerTypeOf(timer) {
@@ -7577,19 +7512,7 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   .lm-game-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
   .lm-game-action { border-color: #6b5934; color: #f0d99c; background: #211a12; }
   .lm-game-timer.done .lm-game-head-right { color: #80cf8c; }
-  .lm-game-timer.collapsed .lm-game-body {
-    display: grid;
-    gap: 0;
-    padding: 0 10px 9px;
-    background: transparent;
-  }
-  .lm-game-timer.collapsed .lm-game-detail,
-  .lm-game-timer.collapsed .lm-game-progress { display: none; }
-  .lm-game-timer.collapsed .lm-game-action {
-    display: block;
-    min-height: 32px;
-    margin-top: 0;
-  }
+  .lm-game-timer.collapsed .lm-game-body { display: none; }
   .lm-game-timer.collapsed .lm-game-mini-progress { display: block; }
   .lm-game-timer.collapsed .lm-game-mini-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
   .lm-game-timer.collapsed .lm-game-chevron { transform: rotate(180deg); }
