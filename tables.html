@@ -1764,10 +1764,14 @@ header { background-color:#0b0b0b !important; }
   </section>
 
   <div class="tabs-container">
-    <button class="tab-toggle lm-total-prices-tab" onclick="switchTableTab('tab-prices', this)">💲 Цены в барах</button>
+    <button class="tab-toggle lm-total-prices-tab" onclick="switchTableTab('tab-prices', this)">💲 Цены</button>
     <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-workshop', this)">🛠️ Мастерская</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
+    <section id="lmDesktopGameTimers" aria-label="Игровые таймеры" hidden>
+      <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
+      <p id="lmGameTimersQuiet" hidden>КД идут. Таймеры появятся за 15 минут до окончания.</p>
+    </section>
   </div>
   <div id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite" hidden></div>
 
@@ -1832,14 +1836,7 @@ header { background-color:#0b0b0b !important; }
     </section>
   </div>
   <div id="tab-cooking" class="tab-pane active">
-    <div id="lmPriceManagerLauncher">
-      <button type="button" id="lmOpenPriceManager" class="lm-price-manager-launch-btn"
-        aria-controls="tab-prices">
-        💲 Цены в барах
-      </button>
-    </div>
-
-    <div class="search-wrapper">
+<div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
     </div>
     <div id="contractDishLegend" class="accordion contract-dishes-legend" aria-label="Легенда блюд для контрактов"></div>
@@ -2849,6 +2846,22 @@ header { background-color:#0b0b0b !important; }
         <div class="lm-secondary-progress"><span id="lmSecondaryProgress"></span></div>
         <div class="lm-secondary-extra" id="lmSecondaryExtra"></div>
       </div>
+      <div class="timer-body lm-workshop-full-body" id="lmWorkshopFullBody">
+        <div class="timer-dish-box">
+          <div class="timer-dish-left"><div class="timer-dish-img">🔧</div><div><div class="timer-dish-name" id="lmWorkshopFullName">—</div><div class="timer-dish-sub">Изготовление</div></div></div>
+          <div class="timer-status-badge" id="lmWorkshopFullStatus">Активен</div>
+        </div>
+        <div class="timer-time-section">
+          <div class="timer-footer">Осталось времени</div>
+          <div class="timer-time-display" id="lmWorkshopFullTime">00:00:00</div>
+          <div class="timer-footer">Окончание: <strong id="lmWorkshopFullEnd">—</strong></div>
+          <div class="timer-progress-bar"><div class="timer-progress-fill" id="lmWorkshopFullProgress"></div></div>
+        </div>
+        <div class="lm-workshop-facts">
+          <div><span>Начало крафта</span><strong id="lmWorkshopFullStart">—</strong></div>
+          <div><span>Длительность отсчёта</span><strong id="lmWorkshopFullDuration">—</strong></div>
+        </div>
+      </div>
     </section>
 
   <div id="timerWidget">
@@ -2886,6 +2899,10 @@ header { background-color:#0b0b0b !important; }
         <div class="timer-progress-bar">
           <div class="timer-progress-fill" id="timerProgress"></div>
         </div>
+      </div>
+      <div class="lm-workshop-facts lm-workshop-primary-facts" id="lmWorkshopPrimaryFacts">
+        <div><span>Начало крафта</span><strong id="lmWorkshopPrimaryStart">—</strong></div>
+        <div><span>Длительность отсчёта</span><strong id="lmWorkshopPrimaryDuration">—</strong></div>
       </div>
       <div class="speedup-block" id="speedupBlock">
         <div class="speedup-header">
@@ -3823,6 +3840,13 @@ header { background-color:#0b0b0b !important; }
       const extra = document.getElementById('lmSecondaryExtra');
       if (isWorkshop) {
         extra.textContent = 'Мастерская · отсчёт крафта синхронизируется с Supabase.';
+        document.getElementById('lmWorkshopFullName').textContent = timer.name || 'Мастерская';
+        document.getElementById('lmWorkshopFullStatus').textContent = left > 0 ? 'Активен' : 'Готово';
+        document.getElementById('lmWorkshopFullTime').textContent = clock;
+        document.getElementById('lmWorkshopFullEnd').textContent = timerEndLabel(timer.endTime);
+        document.getElementById('lmWorkshopFullStart').textContent = timerEndLabel(timer.startTime);
+        document.getElementById('lmWorkshopFullDuration').textContent = timerClock(Number(timer.duration) || 0);
+        document.getElementById('lmWorkshopFullProgress').style.width = `${percent}%`;
       } else {
         const count = Number(timer.speedupCount || 0);
         const savedMs = Number(timer.speedupSavedMs || 0);
@@ -3842,11 +3866,29 @@ header { background-color:#0b0b0b !important; }
       renderSecondaryTimerCard();
     };
 
+
     function persistLmGameTimers() {
       try { localStorage.setItem(LM_GAME_TIMER_KEY, JSON.stringify(lmGameTimerState)); } catch (_) {}
     }
     function persistLmGameTimerCollapse() {
       try { localStorage.setItem(LM_GAME_TIMER_COLLAPSE_KEY, JSON.stringify(lmGameTimerCollapsed)); } catch (_) {}
+    }
+    const LM_GAME_WARNING_MS = 15 * 60 * 1000;
+    const lmGameDesktopMedia = window.matchMedia('(min-width: 901px)');
+    function placeLmGameTimers() {
+      const panel = document.getElementById('lmDesktopGameTimers');
+      const dock = document.getElementById('lmTimerDock');
+      const secondary = document.getElementById('lmSecondaryTimer');
+      if (!panel || !dock || !secondary) return;
+      const desktop = lmGameDesktopMedia.matches;
+      for (const id of ['lmCourierTimer', 'lmCasinoTimer']) {
+        const card = document.getElementById(id);
+        if (!card) continue;
+        if (desktop) panel.appendChild(card);
+        else dock.insertBefore(card, secondary);
+      }
+      panel.hidden = !desktop;
+      tickLmGameTimers();
     }
     function renderLmGameTimer(id) {
       const config = LM_GAME_TIMER_CONFIG[id];
@@ -3871,6 +3913,17 @@ header { background-color:#0b0b0b !important; }
       const collapsed = Boolean(lmGameTimerCollapsed[id]);
       card.classList.toggle('collapsed', collapsed);
       card.classList.toggle('done', done);
+      const desktop = lmGameDesktopMedia.matches;
+      const warning = desktop && running && remaining <= LM_GAME_WARNING_MS;
+      const quiet = desktop && running && remaining > LM_GAME_WARNING_MS;
+      card.classList.toggle('lm-game-quiet', quiet);
+      card.classList.toggle('lm-game-warning', warning);
+      card.classList.toggle('lm-game-idle', !running && !done);
+      card.hidden = quiet;
+      if (desktop) {
+        const hint = document.getElementById('lmGameTimersQuiet');
+        if (hint) hint.hidden = !['lmCourierTimer', 'lmCasinoTimer'].every(key => document.getElementById(key)?.hidden);
+      }
       const mini = document.getElementById(prefix + 'Mini');
       const status = document.getElementById(prefix + 'Status');
       const value = document.getElementById(prefix + 'Value');
@@ -3880,7 +3933,7 @@ header { background-color:#0b0b0b !important; }
       const action = document.getElementById(prefix + 'Action');
       const chevron = document.getElementById(prefix + 'Chevron');
       const head = card.querySelector('.lm-game-head');
-      const label = running ? timerClock(remaining) : done ? 'ДОСТУПЕН' : 'НЕ ЗАПУЩЕН';
+      const label = running ? timerClock(remaining) : done ? (desktop ? 'Готово' : 'ДОСТУПЕН') : (desktop ? 'Готов к запуску' : 'НЕ ЗАПУЩЕН');
       if (mini) mini.textContent = label;
       if (status) status.textContent = running ? 'Идёт отсчёт' : done ? 'Время вышло — доступен' : 'Не запущен';
       if (value) value.textContent = running ? timerClock(remaining) : done ? 'ДОСТУПЕН' : '—';
@@ -4922,6 +4975,10 @@ header { background-color:#0b0b0b !important; }
       const percent = Math.max(0, (remainingMs / currentTimer.duration) * 100);
       document.getElementById('timerProgress').style.width = `${percent}%`;
       document.getElementById('timerMiniProgress').style.width = `${percent}%`;
+      if (timerTypeOf(currentTimer) === 'workshop') {
+        document.getElementById('lmWorkshopPrimaryStart').textContent = timerEndLabel(currentTimer.startTime);
+        document.getElementById('lmWorkshopPrimaryDuration').textContent = timerClock(Number(currentTimer.duration) || 0);
+      }
       renderSecondaryTimerCard();
     }
 
@@ -5726,6 +5783,9 @@ header { background-color:#0b0b0b !important; }
 
     // Сначала определяем аккаунт и персональные ключи, только потом читаем таймер.
     // Гостевой режим остаётся локальным; облачная синхронизация доступна после входа.
+    placeLmGameTimers();
+    lmGameDesktopMedia.addEventListener('change', placeLmGameTimers);
+    setInterval(tickLmGameTimers, 1000);
     (async function bootPersonalTimer() {
       try {
         await initializePersonalTimerSync();
@@ -5737,8 +5797,6 @@ header { background-color:#0b0b0b !important; }
       timerStateReady = true;
       setActiveTimerType(activeTimerType, true);
       renderSecondaryTimerCard();
-      tickLmGameTimers();
-      setInterval(tickLmGameTimers, 1000);
       setInterval(renderSecondaryTimerCard, 1000);
       if (TIMER_ROW_ID) {
         await syncFromCloud();
@@ -6612,7 +6670,7 @@ header { background-color:#0b0b0b !important; }
 })();
 </script>
 
-<script src="activity-cooldowns.js?v=5"></script>
+<!-- Игровые КД на Tables обслуживает встроенный единственный блок. -->
 <script src="notifications.js?v=activity-cooldowns-2"></script>
 
 <script src="page-transitions.js"></script>
@@ -7538,6 +7596,100 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
     #timerWidget .timer-header-title { font-size: .82rem; }
     .lm-secondary-item, .lm-game-detail { font-size: .66rem; }
   }
+</style>
+
+
+<style id="lm-desktop-game-timers-v1">
+#lmDesktopGameTimers[hidden], #lmDesktopGameTimers [hidden] { display: none !important; }
+@media (min-width: 901px) {
+  .tabs-container { max-height: calc(100dvh - 36px); overflow-y: auto; scrollbar-width: thin; }
+  #lmDesktopGameTimers { display: grid; gap: 8px; margin-top: 13px; padding-top: 15px; border-top: 1px solid #43282a; min-width: 0; }
+  #lmDesktopGameTimers h2 { font-size: 10px; font-weight: 800; letter-spacing: 1.7px; color: #d5b45f; margin: 0 7px 3px; }
+  #lmDesktopGameTimers .lm-game-timer { box-shadow: none; min-width: 0; border-radius: 8px; border: 1px solid #463333; border-left: 2px solid #927344; background: #191415; }
+  #lmDesktopGameTimers .lm-game-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 6px; padding: 8px 9px; min-height: 0; background: #21191a; }
+  #lmDesktopGameTimers .lm-game-name { grid-column: 1; font-size: 12px; white-space: normal; line-height: 1.35; }
+  #lmDesktopGameTimers .lm-game-head-right { display: contents; }
+  #lmDesktopGameTimers .lm-game-head-right > span:first-child { grid-column: 1; grid-row: 2; font-size: 11px; color: #c4a467; font-weight: 700; }
+  #lmDesktopGameTimers .lm-game-chevron { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 13px; color: #b99b68; transform: none; }
+  #lmDesktopGameTimers .lm-game-body { padding: 8px; gap: 6px; background: #151112; }
+  #lmDesktopGameTimers .lm-game-detail { gap: 4px; font-size: 10px; flex-wrap: wrap; }
+  #lmDesktopGameTimers .lm-game-action { min-height: 30px; padding: 5px 6px; font-size: 11px; }
+  #lmDesktopGameTimers .lm-game-timer.collapsed:is(.lm-game-idle,.done) .lm-game-body { display: grid; }
+  #lmDesktopGameTimers .lm-game-timer.collapsed:is(.lm-game-idle,.done) .lm-game-body > :not(.lm-game-action) { display: none; }
+  #lmDesktopGameTimers .lm-game-timer:is(.lm-game-idle,.done) .lm-game-mini-progress { display: none; }
+  #lmDesktopGameTimers .lm-game-warning { border-color: #a77a36; border-left-color: #e0b457; animation: lmGameAppear .38s ease-out both; }
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head { background: linear-gradient(100deg,#3a2b1b,#21191a); }
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head-right > span:first-child { color: #f2cc77; font-size: 15px; font-variant-numeric: tabular-nums; }
+  #lmDesktopGameTimers .lm-game-timer.done { border-color: #376346; border-left-color: #79be87; }
+  #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right > span:first-child { color: #86d198; }
+  #lmGameTimersQuiet { font-size: 11px; color: #a89396; line-height: 1.45; padding: 2px 7px; }
+  @keyframes lmGameAppear { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { #lmDesktopGameTimers .lm-game-warning { animation: none; } }
+}
+</style>
+
+
+<style id="lm-workshop-desktop-full-v1">
+  .lm-workshop-full-body, .lm-workshop-primary-facts { display:none; }
+  @media (min-width:901px) {
+    #lmSecondaryTimer.is-workshop:not(.collapsed) > .lm-secondary-body { display:none; }
+    #lmSecondaryTimer.is-workshop:not(.collapsed) > .lm-workshop-full-body { display:flex; }
+    #lmSecondaryTimer.is-workshop .lm-secondary-head { background:linear-gradient(90deg,#7148a7,#432b68); min-height:42px; font-size:.95rem; }
+    #lmSecondaryTimer.is-workshop .lm-secondary-head-right { font-size:.78rem; }
+    #lmSecondaryTimer.is-workshop:not(.collapsed) #lmSecondaryCollapsedValue { display:none; }
+    #lmSecondaryTimer.is-workshop .timer-status-badge { color:#c7a6f2; border-color:#8d67c4; background:#281c39; }
+    #lmSecondaryTimer.is-workshop .timer-progress-fill { background:#a77be4; }
+    #lmSecondaryTimer .timer-dish-left { min-width:0; }
+    #lmSecondaryTimer .timer-dish-img { flex:0 0 40px; }
+    #lmSecondaryTimer .timer-dish-name { overflow-wrap:anywhere; }
+    #timerWidget.is-workshop:not(.collapsed) .lm-workshop-primary-facts { display:grid; }
+    .lm-workshop-facts { display:grid; gap:7px; padding:9px 10px; border:1px solid #453556; border-radius:8px; background:#17121e; }
+    .lm-workshop-facts > div { display:flex; justify-content:space-between; align-items:baseline; gap:8px; color:#b8a9c4; font-size:.75rem; }
+    .lm-workshop-facts strong { color:#eadff7; font-variant-numeric:tabular-nums; text-align:right; }
+  }
+</style>
+
+<style id="lm-desktop-timers-no-inner-scroll-v1">
+@media (min-width: 901px) {
+  /* Общий контейнер растёт по содержимому вместо собственной полосы прокрутки. */
+  #lmTimerDock {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    contain: none !important;
+  }
+
+  /* Основная карточка кулинарии/мастерской больше не создаёт вторую прокрутку. */
+  #timerWidget,
+  #timerWidget:not(.collapsed) {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    flex: 0 0 auto !important;
+  }
+
+  #timerWidget .timer-body,
+  #lmSecondaryTimer,
+  #lmSecondaryTimer:not(.collapsed),
+  #lmSecondaryTimer .lm-secondary-body,
+  #lmSecondaryTimer .lm-workshop-full-body {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+  }
+
+  /* Крафт нельзя отменить: управляющий блок ускорения/отмены скрыт для мастерской. */
+  #timerWidget.is-workshop #speedupBlock,
+  #timerWidget.is-workshop #timerCollapsedActions {
+    display: none !important;
+  }
+}
 </style>
 
 </body>
