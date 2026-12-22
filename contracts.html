@@ -1320,10 +1320,21 @@ header { background-color:#0b0b0b !important; }
 
     // === СЧЁТЧИКИ И КД КОНТРАКТОВ ===
     const contractCycleStateMap = new Map();
-    let metallurgyGroupCooldown = null;
+    const contractGroupCooldownMap = new Map();
 
     function contractCycleKey(category, name) {
       return `${String(category || '').trim().toLocaleLowerCase('ru-RU')}::${String(name || '').trim().toLocaleLowerCase('ru-RU')}`;
+    }
+
+    function contractGroupKey(category) {
+      const key = String(category || '').trim().toLocaleLowerCase('ru-RU');
+      return ({
+        'металлургия': 'metallurgy',
+        'грибы': 'mushrooms',
+        'дерево': 'wood',
+        'ферма': 'farm',
+        'рыба': 'fishing'
+      })[key] || null;
     }
 
     function formatPublicCycleTime(seconds) {
@@ -1364,17 +1375,16 @@ header { background-color:#0b0b0b !important; }
         item.classList.add('lm-cycle-enabled');
         const count = Number(state.submitted_count || 0);
         const target = Math.max(1, Number(state.required_people || 5));
-        const isMetallurgy = String(category || '').trim().toLocaleLowerCase('ru-RU') === 'металлургия';
-        const sharedEnd = isMetallurgy && metallurgyGroupCooldown
-          ? Date.parse(metallurgyGroupCooldown.cooldown_ends_at)
-          : 0;
+        const groupKey = contractGroupKey(category);
+        const groupCooldown = groupKey ? contractGroupCooldownMap.get(groupKey) : null;
+        const sharedEnd = groupCooldown ? Date.parse(groupCooldown.cooldown_ends_at) : 0;
         const sharedRemaining = sharedEnd > Date.now()
           ? Math.ceil((sharedEnd - Date.now()) / 1000)
           : 0;
 
         if (sharedRemaining > 0) {
           statusNode.className = 'lm-contract-cycle-status is-cooldown';
-          statusNode.innerHTML = `<span>⏳ Общий КД металлургии · ${count}/${target}</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`;
+          statusNode.innerHTML = `<span>⏳ Общий КД категории «${category}» · ${count}/${target}</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`;
         } else if (state.status === 'cooldown' && state.cooldown_ends_at) {
           const end = Date.parse(state.cooldown_ends_at);
           const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -1405,15 +1415,14 @@ header { background-color:#0b0b0b !important; }
             .select('contract_key,category,contract_name,required_people,submitted_count,status,cooldown_ends_at,cycle_number'),
           supabase
             .from('contract_cycle_group_cooldowns')
-            .select('group_key,trigger_contract_id,trigger_contract_name,cooldown_ends_at')
-            .eq('group_key', 'metallurgy')
-            .maybeSingle()
+            .select('group_key,category,trigger_contract_id,trigger_contract_name,cooldown_ends_at')
         ]);
         if (error) throw error;
         if (groupError) throw groupError;
         contractCycleStateMap.clear();
+        contractGroupCooldownMap.clear();
         (data || []).forEach(row => contractCycleStateMap.set(row.contract_key, row));
-        metallurgyGroupCooldown = groupData || null;
+        (groupData || []).forEach(row => contractGroupCooldownMap.set(row.group_key, row));
         renderPublicContractCycleStates();
       } catch (error) {
         console.warn('[La Muerte] Не удалось загрузить счётчики контрактов:', error.message || error);

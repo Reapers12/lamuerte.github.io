@@ -1221,7 +1221,6 @@ body { background:#050505 !important; }
 body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
 header { background-color:#0b0b0b !important; }
 </style>
-<link rel="stylesheet" href="./site-inner-background.css?v=3">
 </head>
 <body>
 <div class="admin-screen-backdrop">
@@ -2696,17 +2695,23 @@ header { background-color:#0b0b0b !important; }
             .order('sort_order', { ascending: true }),
           supabase
             .from('contract_cycle_group_cooldowns')
-            .select('group_key,trigger_contract_id,trigger_contract_name,cooldown_ends_at')
-            .eq('group_key', 'metallurgy')
-            .maybeSingle()
+            .select('group_key,category,trigger_contract_id,trigger_contract_name,cooldown_ends_at')
         ]);
         if (error) throw error;
         if (groupError) throw groupError;
 
-        const activeMetallurgyGroupCooldown = groupData &&
-          Date.parse(groupData.cooldown_ends_at) > Date.now()
-          ? groupData
-          : null;
+        const activeContractGroupCooldowns = new Map(
+          (groupData || [])
+            .filter(group => Date.parse(group.cooldown_ends_at) > Date.now())
+            .map(group => [group.group_key, group])
+        );
+        const getAdminContractGroupKey = category => ({
+          'металлургия': 'metallurgy',
+          'грибы': 'mushrooms',
+          'дерево': 'wood',
+          'ферма': 'farm',
+          'рыба': 'fishing'
+        })[String(category || '').trim().toLocaleLowerCase('ru-RU')] || null;
 
         const rows = data || [];
         if (!rows.length) {
@@ -2726,10 +2731,11 @@ header { background-color:#0b0b0b !important; }
           const cards = items.map(row => {
             const count = Number(row.submitted_count || 0);
             const target = Math.max(1, Number(row.required_people || 5));
-            const isMetallurgy = String(row.category || '').trim().toLocaleLowerCase('ru-RU') === 'металлургия';
-            const isGroupLocked = isMetallurgy && !!activeMetallurgyGroupCooldown;
+            const groupKey = getAdminContractGroupKey(row.category);
+            const activeGroupCooldown = groupKey ? activeContractGroupCooldowns.get(groupKey) : null;
+            const isGroupLocked = !!activeGroupCooldown;
             const isGroupTrigger = isGroupLocked &&
-              String(row.id) === String(activeMetallurgyGroupCooldown.trigger_contract_id);
+              String(row.id) === String(activeGroupCooldown.trigger_contract_id);
             const ownCooldownEnd = row.cooldown_ends_at ? Date.parse(row.cooldown_ends_at) : 0;
             const ownCooldownActive = row.status === 'cooldown' && ownCooldownEnd > Date.now();
             const ownCooldownExpired = row.status === 'cooldown' && ownCooldownEnd > 0 && ownCooldownEnd <= Date.now();
@@ -2737,11 +2743,11 @@ header { background-color:#0b0b0b !important; }
             const percent = Math.max(0, Math.min(100, (displayCount / target) * 100));
             const isCooldown = isGroupLocked || ownCooldownActive;
             const effectiveEnd = isGroupLocked
-              ? activeMetallurgyGroupCooldown.cooldown_ends_at
+              ? activeGroupCooldown.cooldown_ends_at
               : row.cooldown_ends_at;
             const stateClass = isCooldown ? 'is-cooldown' : (row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? 'is-ready' : 'is-collecting');
             const stateText = isGroupLocked
-              ? (isGroupTrigger ? 'Общий КД запущен этим контрактом' : 'Общий КД металлургии')
+              ? (isGroupTrigger ? 'Общий КД запущен этим контрактом' : `Общий КД категории ${category}`)
               : (ownCooldownActive ? 'КД активен' : (row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? 'Можно активировать' : 'Сбор сдач'));
             const timer = isCooldown
               ? `<span class="lm-cycle-countdown" data-ends-at="${escapeApprovalHtml(effectiveEnd)}">${formatContractDuration(Math.max(0, Math.ceil((Date.parse(effectiveEnd)-Date.now())/1000)))}</span>`
@@ -4045,7 +4051,5 @@ header { background-color:#0b0b0b !important; }
   const resizeGate=()=>document.body.classList.toggle('lm-screen-too-small',window.innerWidth<1101);
   resizeGate(); window.addEventListener('resize',resizeGate,{passive:true});
 })();
-</script><script src="activity-cooldowns.js?v=16"></script>
-<script src="./game-timers-global.js?v=5"></script>
-</body>
+</script></body>
 </html>
