@@ -43,6 +43,7 @@
   let initialized = false;
   const testMode = new URLSearchParams(location.search).get('lmCooldownTest') === '1';
   const isProfilePage = /(?:^|\/)profile\.html$/i.test(location.pathname);
+  const isTablesPage = /(?:^|\/)tables\.html$/i.test(location.pathname);
 
   const root = document.createElement('aside');
   root.id = 'lm-activity-cooldowns';
