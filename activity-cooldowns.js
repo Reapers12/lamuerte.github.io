@@ -13,7 +13,7 @@
   const STORAGE_PREFIX = 'lm_activity_cooldowns_v1:';
   const defs = [
     {
-      id: 'courier', icon: '📦', name: 'Контракт курьера', minutes: 90,
+      id: 'courier', icon: '📦', name: 'Контракт: Курьер', minutes: 90,
       category: 'courier_ready', eventKey: 'courier_ready',
       title: '📦 LA MUERTE — контракт курьера снова доступен!',
       body: 'Прошло 1 час 30 минут. Теперь снова можно взять контракт курьера.'
@@ -28,7 +28,7 @@
       id: 'tuning', icon: '🔧', name: 'Контракт: Тюнинг', minutes: 120,
       category: 'tuning_contract_ready', eventKey: 'tuning_contract_ready',
       title: '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
-      body: `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. Контракт «Тюнинг» снова можно активировать.`
+      body: 'Прошло 2 часа. Контракт «Тюнинг» снова можно активировать.'
     }
   ];
 
@@ -56,10 +56,10 @@
 #lm-activity-cooldowns{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px));z-index:12000;display:grid;gap:8px;font:600 13px/1.3 Overpass,system-ui,sans-serif;color:var(--text,#eaeaea);box-sizing:border-box}
 #lm-activity-cooldowns[hidden],#lm-activity-cooldowns [hidden],#lm-activity-prefs[hidden]{display:none!important}
 #lm-activity-cooldowns *{box-sizing:border-box}
-#lm-activity-cooldowns .lm-ac-row{min-width:0;background:linear-gradient(145deg,#171314,#100d0e);border:1px solid #49373a;border-left:3px solid #d5b45f;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 9px;overflow:hidden}
-#lm-activity-cooldowns .lm-ac-title-line{min-width:0;display:flex;align-items:center;gap:5px;grid-column:1/2}
+#lm-activity-cooldowns .lm-ac-row{position:relative;min-width:0;background:linear-gradient(145deg,#171314,#100d0e);border:1px solid #49373a;border-left:3px solid #d5b45f;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 9px;overflow:hidden}
+#lm-activity-cooldowns .lm-ac-title-line{min-width:0;display:flex;align-items:center;gap:5px;grid-column:1/2;padding-right:32px}
 #lm-activity-cooldowns .lm-ac-name{min-width:0;flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5eeee;font-weight:850}
-#lm-activity-cooldowns .lm-ac-config{flex:0 0 25px;width:25px;min-width:25px;min-height:25px;height:25px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:#554332;background:#211a14;color:#d9bd79;font-size:13px;line-height:1;border-radius:6px}
+#lm-activity-cooldowns .lm-ac-config{position:absolute;top:7px;right:7px;z-index:3;flex:0 0 25px;width:25px;min-width:25px;min-height:25px;height:25px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #554332;background:#211a14;color:#d9bd79;font-size:13px;line-height:1;border-radius:6px;box-shadow:0 2px 6px #0006}
 #lm-activity-cooldowns .lm-ac-config:hover{background:#38251c;border-color:#d5b45f;color:#ffe4a0}
 #lm-activity-cooldowns .lm-ac-status{font-variant-numeric:tabular-nums;color:#e0bd68;font-weight:850;font-size:12px;text-align:right;white-space:nowrap}
 #lm-activity-cooldowns .lm-ac-status.ready{color:#80cf8c;font-size:11px}
@@ -115,7 +115,8 @@
   border:1px solid #49373a !important; border-left:3px solid #d5b45f !important; border-radius:9px !important;
   background:linear-gradient(145deg,#211719,#100d0e) !important; box-shadow:none !important;
 }
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line { grid-column:1; min-width:0; }\n#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:normal; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line { grid-column:1; min-width:0; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:normal; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status { font-size:16px; line-height:1.15; text-align:left; white-space:nowrap; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready { font-size:11px; text-align:left; white-space:normal; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end { display:block !important; min-height:12px; font-size:10px; color:#b9a8a4; }
@@ -237,7 +238,7 @@
     <div class="lm-ac-row" data-kind="${d.id}">
       <div class="lm-ac-title-line">
         <span class="lm-ac-name">${d.icon} ${d.name}</span>
-        <button class="lm-ac-config" type="button" data-config-timer="${d.id}" aria-label="Настроить длительность: ${d.name}" title="Настроить длительность">⚙</button>
+        <button class="lm-ac-config" type="button" data-config-timer="${d.id}" aria-label="Изменить оставшееся время: ${d.name}" title="Настроить время таймера">⚙</button>
       </div>
       <span class="lm-ac-status" aria-live="off"></span>
       <span class="lm-ac-end" aria-live="off"></span>
@@ -258,7 +259,7 @@
         <label>Часы<input id="lmAcDurationHours" type="number" min="0" max="168" step="1" inputmode="numeric" value="1"></label>
         <label>Минуты<input id="lmAcDurationMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="30"></label>
       </div>
-      <p class="lm-ac-dialog-note">Новая длительность применится при следующем запуске. Уже работающий таймер не изменится.</p>
+      <p class="lm-ac-dialog-note" id="lmAcDurationNote">Для активного таймера изменится оставшееся время и уведомление о завершении.</p>
       <p class="lm-ac-dialog-error" id="lmAcDurationError" role="alert" hidden></p>
       <div class="lm-ac-dialog-actions">
         <button type="button" class="lm-ac-dialog-cancel">Отмена</button>
@@ -313,6 +314,7 @@
         const end = Number.isFinite(Number(p.end)) && Number(p.end) > 0 ? Number(p.end) : 0;
         return [d.id, {
           visible: p.visible !== false,
+          startAt: Number.isFinite(Number(p.startAt)) && Number(p.startAt) > 0 ? Number(p.startAt) : 0,
           end,
           dedupeKey: typeof p.dedupeKey === 'string' && p.dedupeKey ? p.dedupeKey : null,
           durationMs: Number.isFinite(Number(p.durationMs)) && Number(p.durationMs) > 0 ? Number(p.durationMs) : d.minutes * 60000,
@@ -354,20 +356,30 @@
   function openDurationDialog(def) {
     if (!def || typeof durationDialog.showModal !== 'function') return;
     editingDurationId = def.id;
-    const total = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
-    durationDialog.querySelector('#lmAcDurationTitle').textContent = def.name;
+    const item = state[def.id] || {};
+    const active = Number(item.end) > Date.now();
+    const total = active
+      ? Math.max(1, Math.ceil((Number(item.end) - Date.now()) / 60000))
+      : Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
+    durationDialog.dataset.mode = active ? 'remaining' : 'next';
+    durationDialog.querySelector('#lmAcDurationTitle').textContent = active ? 'Оставшееся время' : 'Длительность следующего запуска';
+    durationDialog.querySelector('#lmAcDurationNote').textContent = active
+      ? 'Изменится текущий отсчёт и время уведомления. Уже прошедшее время сохранится.'
+      : 'Это время будет использоваться при следующем запуске таймера.';
     durationDialog.querySelector('#lmAcDurationHours').value = String(Math.floor(total / 60));
     durationDialog.querySelector('#lmAcDurationMinutes').value = String(total % 60);
     durationDialog.querySelector('#lmAcDurationError').hidden = true;
+    durationDialog.querySelector('.lm-ac-dialog-save').textContent = active ? 'Изменить время' : 'Сохранить';
     durationDialog.showModal();
     durationDialog.querySelector('#lmAcDurationHours').focus();
   }
-  function saveDurationFromDialog(event) {
+  async function saveDurationFromDialog(event) {
     event.preventDefault();
     if (!editingDurationId) return;
     const hoursInput = durationDialog.querySelector('#lmAcDurationHours');
     const minutesInput = durationDialog.querySelector('#lmAcDurationMinutes');
     const error = durationDialog.querySelector('#lmAcDurationError');
+    const saveButton = durationDialog.querySelector('.lm-ac-dialog-save');
     const hours = Number(hoursInput.value);
     const minutes = Number(minutesInput.value);
     if (!Number.isInteger(hours) || hours < 0 || hours > 168 ||
@@ -378,24 +390,54 @@
     }
     const total = hours * 60 + minutes;
     if (total < 1 || total > 10080) {
-      error.textContent = 'Длительность должна быть от 1 минуты до 7 суток.';
-      error.hidden = false;
-      return;
-    }
-    userSettings.durations[editingDurationId] = total;
-    const saved = persistState();
-    if (!saved) {
-      error.textContent = 'Не удалось сохранить настройку в браузере.';
+      error.textContent = 'Время должно быть от 1 минуты до 7 суток.';
       error.hidden = false;
       return;
     }
     const def = defs.find(item => item.id === editingDurationId);
-    queueMessage = '';
-    renderError();
-    durationDialog.close();
-    editingDurationId = null;
-    if (prefs) setPrefsStatus(`Для «${def?.name || 'таймера'}» установлено: ${formatDurationLabel(total)}. Применится при следующем запуске.`);
-    render();
+    const item = state[editingDurationId] || {};
+    const active = durationDialog.dataset.mode === 'remaining' && Number(item.end) > Date.now();
+    saveButton.disabled = true;
+    saveButton.textContent = 'Сохранение…';
+    try {
+      if (!active) {
+        userSettings.durations[editingDurationId] = total;
+        if (!persistState()) throw new Error('Не удалось сохранить настройку в браузере.');
+        if (prefs) setPrefsStatus(`Для «${def?.name || 'таймера'}» установлено: ${formatDurationLabel(total)}. Применится при следующем запуске.`);
+      } else {
+        const now = Date.now();
+        const oldKey = item.dedupeKey;
+        const startAt = Number(item.startAt) > 0 ? Number(item.startAt) : now;
+        const newEnd = now + total * 60000;
+        const newKey = makeDedupeKey(def, newEnd);
+        const elapsed = Math.max(0, now - startAt);
+        const durationMs = elapsed + total * 60000;
+        const nextItem = { ...item, startAt, end: newEnd, dedupeKey: newKey, durationMs };
+
+        // Update the queued push reminder to match the manually adjusted end time.
+        await cancelTimerReminders(def, oldKey);
+        if (def.id === 'tuning') {
+          await scheduleTuningReminders(def, newEnd, newKey, durationMs, item.testMode === true, false);
+        } else {
+          await scheduleReadyReminder(def, newEnd, newKey, durationMs, item.testMode === true);
+        }
+        state[editingDurationId] = nextItem;
+        if (!persistState()) throw new Error('Время изменено, но браузер не смог сохранить его локально.');
+        if (prefs) setPrefsStatus(`Оставшееся время «${def?.name || 'таймера'}» изменено на ${formatDurationLabel(total)}.`);
+      }
+      queueMessage = '';
+      renderError();
+      durationDialog.close();
+      editingDurationId = null;
+      render();
+    } catch (saveError) {
+      console.error('[LM activity cooldowns] duration adjustment failed', saveError);
+      error.textContent = saveError?.message || 'Не удалось сохранить изменение времени.';
+      error.hidden = false;
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = active ? 'Изменить время' : 'Сохранить';
+    }
   }
 
   function setPrefsStatus(message, isError = false) {
@@ -458,7 +500,7 @@
     if (insertError && insertError.code !== '23505') throw insertError;
     return true;
   }
-  async function scheduleTuningReminders(def, end, dedupeKey, durationMs, isTest = false) {
+  async function scheduleTuningReminders(def, end, dedupeKey, durationMs, isTest = false, includeStarted = true) {
     if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт La Muerte.');
     const client = await getClient();
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
@@ -500,12 +542,13 @@
         title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг снова доступен' : '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
         body: isTest
           ? 'Тестовый отсчёт завершён. Контракт снова доступен.'
-          : 'Два часа прошли. Контракт «Тюнинг» снова можно активировать.',
+          : `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. Контракт «Тюнинг» снова можно активировать.`,
         sendAt: end
       }
     ];
 
     for (const reminder of reminders) {
+      if (!includeStarted && reminder.suffix === 'started') continue;
       const reminderKey = `${dedupeKey}-${reminder.suffix}`;
       const { data: existing, error: lookupError } = await client.from('push_reminders')
         .select('id,sent,send_at')

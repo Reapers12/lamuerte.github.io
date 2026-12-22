@@ -2193,20 +2193,24 @@ header { background-color:#0b0b0b !important; }
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⏱ Игровые таймеры</span><span>▼</span></div>
             <div class="settings-body">
               <div id="lm-activity-prefs" hidden>
-                <p class="notify-hint">Включай или выключай отображение каждого игрового таймера. Длительность каждого КД настраивается шестерёнкой ⚙ непосредственно на его карточке.</p>
+                <p class="notify-hint">Включай или выключай отображение каждого игрового таймера. Активный отсчёт можно скорректировать шестерёнкой ⚙ в углу его карточки.</p>
                 <div class="lm-ac-pref-card">
                   <div class="lm-ac-pref-head">
-                    <div><strong>📦 Контракт курьера</strong><small>Показывать или скрывать этот таймер</small></div>
+                    <div><strong>📦 Контракт: Курьер</strong><small>Показывать или скрывать этот таймер</small></div>
                     <label class="lm-ac-switch" aria-label="Показывать таймер курьера"><input type="checkbox" role="switch" data-lm-cooldown-pref="courier" checked><span></span></label>
                   </div>
-
                 </div>
                 <div class="lm-ac-pref-card">
                   <div class="lm-ac-pref-head">
                     <div><strong>🎟️ Жетон казино</strong><small>Показывать или скрывать этот таймер</small></div>
                     <label class="lm-ac-switch" aria-label="Показывать таймер казино"><input type="checkbox" role="switch" data-lm-cooldown-pref="casino" checked><span></span></label>
                   </div>
-
+                </div>
+                <div class="lm-ac-pref-card">
+                  <div class="lm-ac-pref-head">
+                    <div><strong>🔧 Контракт: Тюнинг</strong><small>Показывать или скрывать этот таймер</small></div>
+                    <label class="lm-ac-switch" aria-label="Показывать таймер Контракт: Тюнинг"><input type="checkbox" role="switch" data-lm-cooldown-pref="tuning" checked><span></span></label>
+                  </div>
                 </div>
                 <div class="lm-ac-pref-card lm-ac-hide-active-card">
                   <div class="lm-ac-pref-head">
@@ -2214,13 +2218,6 @@ header { background-color:#0b0b0b !important; }
                     <label class="lm-ac-switch" aria-label="Скрывать активные таймеры до последних 15 минут"><input type="checkbox" role="switch" data-lm-hide-active-timers><span></span></label>
                   </div>
                   <p class="notify-hint">Игровые таймеры автоматически появляются за 15 минут до окончания отсчёта.</p>
-                </div>
-                <div class="lm-ac-pref-card">
-                  <div class="lm-ac-pref-head">
-                    <div><strong>🔧 Контракт: Тюнинг</strong><small>Показывать или скрывать этот таймер</small></div>
-                    <label class="lm-ac-switch" aria-label="Показывать таймер Контракт: Тюнинг"><input type="checkbox" role="switch" data-lm-cooldown-pref="tuning" checked><span></span></label>
-                  </div>
-
                 </div>
                 <div class="lm-ac-pref-card lm-ac-resize-card">
                   <div class="lm-ac-pref-head">
