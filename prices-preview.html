@@ -896,6 +896,14 @@ nav button.active span{
       </div>
     </div>
   </section>
+  <section class="workshop-global-timer" id="workshopGlobalTimer" hidden>
+    <button class="workshop-global-head" type="button" id="workshopGlobalToggle" aria-expanded="true">
+      <span>🛠 МАСТЕРСКАЯ · КРАФТ</span><span id="workshopGlobalChevron">⌄</span>
+    </button>
+    <div class="workshop-global-content" id="workshopGlobalContent">
+      <div id="workshopGlobalItems"></div>
+    </div>
+  </section>
   <button type="button" class="cooking-boost-notice" id="cookingBoostNotice" onclick="handleCookingBoostNotice()" hidden><span id="cookingBoostNoticeText">⏳ Ускорение через 42:29</span></button>
   <div class="timer-footnote">Демо таймеров · отсчёт сохраняется в этом браузере</div>
 </div>
@@ -968,7 +976,7 @@ function renderTablesDirectory(){
 }
 
 function syncPageTimerVisibility(){
- const onCooking=active==='Кулинария';
+ const onCooking=true;
  const cookingTimer=$('cookingTimer');
  const cookingNotice=$('cookingBoostNotice');
  if(cookingTimer){
@@ -1444,9 +1452,7 @@ function formatWorkshopDuration(seconds){
 }
 function handleWorkshopTimer(index){
  const status=workshopTimerStatus(index);
- if(status.status==='running'){
-  delete workshopTimers[index];saveWorkshopTimers();tickWorkshopTimers();return;
- }
+ if(status.status==='running')return;
  startWorkshopTimer(index);
 }
 function startWorkshopTimer(index){
@@ -1456,6 +1462,25 @@ function startWorkshopTimer(index){
  workshopTimers[index]={endAt:Date.now()+duration*1000,duration,title:name.toLocaleUpperCase('ru-RU'),quantity:qty};
  saveWorkshopTimers();tickWorkshopTimers();
 }
+
+let workshopGlobalCollapsed=false;
+function renderWorkshopGlobalTimers(){
+ const box=$('workshopGlobalTimer'),items=$('workshopGlobalItems');
+ if(!box||!items)return;
+ const activeTimers=Object.entries(workshopTimers).map(([key,val])=>{
+  const status=workshopTimerStatus(Number(key));
+  return {key:Number(key),val,status};
+ }).filter(x=>x.status.status==='running'||x.status.status==='done');
+ box.hidden=activeTimers.length===0;
+ box.classList.toggle('collapsed',workshopGlobalCollapsed);
+ $('workshopGlobalChevron').textContent=workshopGlobalCollapsed?'⌃':'⌄';
+ $('workshopGlobalToggle').setAttribute('aria-expanded',String(!workshopGlobalCollapsed));
+ items.innerHTML=activeTimers.length?activeTimers.map(({key,val,status})=>{
+  const pct=status.status==='done'?100:Math.max(0,Math.min(100,100-status.left/Math.max(1,val.duration)*100));
+  return `<div class="workshop-global-item"><div class="workshop-global-item-top"><span>${escapeHtml(val.title||'КРАФТ')}</span><span class="workshop-global-item-time">${status.status==='done'?'ГОТОВО':formatWorkshopDuration(status.left)}</span></div><div class="workshop-global-item-bar"><i style="width:${pct}%"></i></div></div>`;
+ }).join(''):'<div class="workshop-global-empty">Активных таймеров крафта нет.</div>';
+}
+
 function tickWorkshopTimers(){
  workshopCraftData.forEach(([name],index)=>{
   const status=workshopTimerStatus(index);
@@ -1464,7 +1489,7 @@ function tickWorkshopTimers(){
   const seconds=workshopTimes[name],qty=workshopQty(index),instant=workshopInstant.has(name);
   if(status.status==='running'){
    value.textContent='Осталось: '+formatWorkshopDuration(status.left);
-   button.textContent='Сбросить';button.className='workshop-start-btn running';button.disabled=false;
+   button.textContent='В процессе';button.className='workshop-start-btn running';button.disabled=true;
   }else if(status.status==='done'){
    value.textContent='ГОТОВО';button.textContent='Запустить снова';button.className='workshop-start-btn done';button.disabled=false;
   }else{
@@ -1472,6 +1497,7 @@ function tickWorkshopTimers(){
    button.textContent=instant?'Мгновенно':'⏱ Запустить';button.className='workshop-start-btn';button.disabled=instant||seconds===undefined;
   }
  });
+ renderWorkshopGlobalTimers();
 }
 
 function drawWorkshopFavorites(){
@@ -1837,7 +1863,33 @@ function tickTimers(){
  renderAllTimers();tickWorkshopTimers();
 }
 function initTimers(){
- renderAllTimers();tickTimers();setInterval(tickTimers,1000);
+ $('workshopGlobalToggle')?.addEventListener('click',()=>{workshopGlobalCollapsed=!workshopGlobalCollapsed;renderWorkshopGlobalTimers();});
+ $('courierCard')?.setAttribute('data-hint','Контракт курьера: 1 час 30 минут. Наведи, чтобы увидеть подсказку.');
+ $('casinoCard')?.setAttribute('data-hint','Жетон казино: 4 часа. Наведи, чтобы увидеть подсказку.');
+ renderWorkshopGlobalTimers();renderAllTimers();tickTimers();setInterval(tickTimers,1000);
 }
 active='Цены в барах';render();initTimers();
-</script><script>(function(){const b=document.querySelector('.lm-theme-toggle');if(!b)return;b.addEventListener('click',()=>{document.body.classList.toggle('lm-light-preview');const on=document.body.classList.contains('lm-light-preview');b.textContent=on?'☀':'☾';b.setAttribute('aria-pressed',String(on));});})();</script><style>body.lm-light-preview{filter:invert(.88) hue-rotate(180deg)}body.lm-light-preview img,body.lm-light-preview video{filter:invert(1) hue-rotate(180deg)}</style></body></html>
+</script><script>(function(){const b=document.querySelector('.lm-theme-toggle');if(!b)return;b.addEventListener('click',()=>{document.body.classList.toggle('lm-light-preview');const on=document.body.classList.contains('lm-light-preview');b.textContent=on?'☀':'☾';b.setAttribute('aria-pressed',String(on));});})();</script><style>body.lm-light-preview{filter:invert(.88) hue-rotate(180deg)}body.lm-light-preview img,body.lm-light-preview video{filter:invert(1) hue-rotate(180deg)}
+/* v6: tooltips and dedicated purple workshop timer */
+.game-timer-card[data-hint]{position:relative}
+.game-timer-card[data-hint]:hover::after{
+ content:attr(data-hint);position:absolute;right:8px;top:-42px;z-index:20;
+ max-width:260px;padding:8px 10px;border:1px solid #6b5934;border-radius:7px;
+ background:#17130d;color:#e8d5a2;font-size:10px;line-height:1.35;
+ box-shadow:0 6px 18px #0009;white-space:normal;pointer-events:none;
+}
+#courierCard{cursor:help}
+#casinoCard{cursor:help}
+.workshop-global-timer{border:1px solid #533c70;border-left:3px solid #a77be4;border-radius:10px;overflow:hidden;background:#100d16;box-shadow:0 6px 18px #0007}
+.workshop-global-head{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:0;background:linear-gradient(90deg,#57377e,#35234e);color:#f1e7ff;font-size:12px;font-weight:850;cursor:pointer}
+.workshop-global-content{padding:9px;display:grid;gap:7px}
+.workshop-global-timer.collapsed .workshop-global-content{display:none}
+.workshop-global-item{padding:8px 9px;border:1px solid #3f3150;border-radius:8px;background:#17121f}
+.workshop-global-item-top{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#e9def5;font-size:11px;font-weight:750}
+.workshop-global-item-time{color:#c6a4f5;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap}
+.workshop-global-item-bar{height:4px;background:#34283f;border-radius:10px;overflow:hidden;margin-top:7px}
+.workshop-global-item-bar>i{display:block;height:100%;background:linear-gradient(90deg,#8052bd,#c29af1);border-radius:10px}
+.workshop-global-empty{font-size:10px;color:#a99bb8;padding:4px}
+.workshop-start-btn.running{color:#d8c2f5!important;border-color:#805db0!important;background:#241a31!important}
+
+</style></body></html>
