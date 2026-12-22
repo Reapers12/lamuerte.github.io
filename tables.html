@@ -3850,6 +3850,33 @@ header { background-color:#0b0b0b !important; }
       document.getElementById('timerWidget')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
+    function cleanupDuplicateLmGameTimerMarkup() {
+      const docks = Array.from(document.querySelectorAll('#lmTimerDock'));
+      const mainDock = docks[0] || null;
+      docks.slice(1).forEach(node => node.remove());
+      if (!mainDock) return;
+
+      // If an older build left a second copy of either game timer inside the dock,
+      // keep the current canonical card and remove only the extra copy.
+      for (const kind of ['courier', 'casino']) {
+        const cards = Array.from(mainDock.querySelectorAll(`[data-game-timer="${kind}"]`));
+        cards.slice(1).forEach(node => node.remove());
+      }
+
+      // Remove legacy duplicate game-timer panels outside the new dock.
+      // The current canonical cards always live inside #lmTimerDock.
+      document.querySelectorAll('body *').forEach(node => {
+        if (node.closest('#lmTimerDock') || node.children.length > 4) return;
+        const text = (node.innerText || '').replace(/\\s+/g, ' ').trim();
+        if (!text || text.length > 180) return;
+        const isGameTimer = /Контракт курьера|Жетон казино/i.test(text);
+        const hasOldAction = /Запустить снова|Запустить таймер/i.test(text);
+        if (isGameTimer && hasOldAction && node.matches('section, article, .timer-card, .game-timer, .floating-timer')) {
+          node.remove();
+        }
+      });
+    }
+
     function persistLmGameTimers() {
       try { localStorage.setItem(LM_GAME_TIMER_KEY, JSON.stringify(lmGameTimerState)); } catch (_) {}
     }
@@ -3926,6 +3953,7 @@ header { background-color:#0b0b0b !important; }
       renderLmGameTimer('courier');
       renderLmGameTimer('casino');
     }
+    cleanupDuplicateLmGameTimerMarkup();
 
     function timerTypeOf(timer) {
       return timer?.timerType === 'workshop' ? 'workshop' : 'cooking';
@@ -7520,7 +7548,15 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   .lm-game-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
   .lm-game-action { border-color: #6b5934; color: #f0d99c; background: #211a12; }
   .lm-game-timer.done .lm-game-head-right { color: #80cf8c; }
-  .lm-game-timer.collapsed .lm-game-body { display: none; }
+  .lm-game-timer.collapsed .lm-game-body {
+    display: grid;
+    gap: 0;
+    padding: 0 10px 9px;
+    background: transparent;
+  }
+  .lm-game-timer.collapsed .lm-game-detail,
+  .lm-game-timer.collapsed .lm-game-progress { display: none; }
+  .lm-game-timer.collapsed .lm-game-action { display: block; min-height: 32px; }
   .lm-game-timer.collapsed .lm-game-mini-progress { display: block; }
   .lm-game-timer.collapsed .lm-game-mini-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
   .lm-game-timer.collapsed .lm-game-chevron { transform: rotate(180deg); }
