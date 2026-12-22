@@ -523,12 +523,12 @@
     );
     const anyVisible = defs.some(d => state[d.id]?.visible && !rows[d.id]?.hidden);
     if (isProfilePage) {
-      const profileGrid = document.querySelector('.profile-grid');
       const statsCard = document.querySelector('.profile-grid > .stats-card');
-      if (profileGrid && statsCard && root.parentElement !== profileGrid) {
-        statsCard.insertAdjacentElement('afterend', root);
-      } else if (profileGrid && root.parentElement !== profileGrid) {
-        profileGrid.append(root);
+      const pageHeader = document.getElementById('lmProfilePageHeader');
+      if (statsCard && pageHeader && root.parentElement !== statsCard) {
+        pageHeader.insertAdjacentElement('afterend', root);
+      } else if (statsCard && root.parentElement !== statsCard) {
+        statsCard.insertBefore(root, statsCard.firstChild);
       }
       root.classList.remove('lm-ac-inside-widget', 'lm-ac-tables-layout');
       root.classList.add('lm-ac-profile-layout');
