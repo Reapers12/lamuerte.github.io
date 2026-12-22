@@ -7072,5 +7072,62 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
 }
 
 </style>
+
+<style id="lm-v20-layout-alignment-fix">
+/* Fix: remove the leftover v20 sidebar offset from the previous layout. */
+@media (min-width: 901px) {
+  body {
+    grid-template-columns: 238px minmax(0, 1fr) !important;
+    column-gap: 22px !important;
+    overflow-x: clip;
+  }
+  .page-hero {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    min-width: 0;
+    padding: 4px 0 18px !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+  .tabs-container {
+    grid-column: 1 !important;
+    grid-row: 3 / 5 !important;
+    position: sticky !important;
+    left: auto !important;
+    top: 18px !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .tab-pane {
+    grid-column: 2 !important;
+    grid-row: 4 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .tab-pane .search-wrapper {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .tab-pane .block, .tab-pane section.block {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .tab-pane .accordion { width: 100%; max-width: none !important; }
+}
+@media (max-width: 900px) {
+  body { overflow-x: hidden; }
+  .page-hero { grid-column: auto !important; grid-row: auto !important; }
+  .tab-pane { margin: 0 !important; }
+}
+</style>
+
 </body>
 </html>
