@@ -78,7 +78,7 @@
 }
 /* Личный кабинет: компактная встроенная панель на 3 и более таймера. */
 #lm-activity-cooldowns.lm-ac-profile-layout {
-  grid-area:timers !important; grid-column:2 !important; grid-row:2 !important; align-self:start !important;
+  grid-area:timers !important; grid-column:2 !important; grid-row:2 !important; align-self:start !important; justify-self:stretch !important;
   position:relative !important; inset:auto !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
   width:100% !important; min-width:0 !important; max-width:none !important; margin:0 !important; padding:8px !important;
   display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:8px !important;
@@ -523,12 +523,20 @@
     );
     const anyVisible = defs.some(d => state[d.id]?.visible && !rows[d.id]?.hidden);
     if (isProfilePage) {
-      const pageHeader = document.getElementById('lmProfilePageHeader');
-      if (pageHeader && root.previousElementSibling !== pageHeader) pageHeader.insertAdjacentElement('afterend', root);
-      else if (!pageHeader && root.parentElement !== document.body) document.body.append(root);
+      const profileGrid = document.querySelector('.profile-grid');
+      const statsCard = document.querySelector('.profile-grid > .stats-card');
+      if (profileGrid && statsCard && root.parentElement !== profileGrid) {
+        statsCard.insertAdjacentElement('afterend', root);
+      } else if (profileGrid && root.parentElement !== profileGrid) {
+        profileGrid.append(root);
+      }
       root.classList.remove('lm-ac-inside-widget', 'lm-ac-tables-layout');
       root.classList.add('lm-ac-profile-layout');
-      root.style.right = ''; root.style.bottom = ''; root.style.width = '';
+      root.style.position = 'relative';
+      root.style.inset = 'auto';
+      root.style.right = '';
+      root.style.bottom = '';
+      root.style.width = '';
       return;
     }
     if (isTablesPage) {
