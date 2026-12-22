@@ -161,7 +161,7 @@
 #lmTimerDock > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row { min-height:0; }
 
 /* Кулинария: компактная полоса игровых таймеров перед поиском. */
-#lmCookingGameTimers { width:100%; max-width:1300px; margin:0 auto 12px; padding:0 2rem; }
+#lmCookingGameTimers { width:100%; max-width:1300px; margin:0 auto 12px; padding:0 2rem; box-sizing:border-box; }
 #lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout {
   position:relative !important; inset:auto !important; width:100% !important; max-width:none !important;
   margin:0 !important; padding:8px !important; display:grid !important;
@@ -176,10 +176,24 @@
   opacity:1 !important; visibility:visible !important; overflow:hidden !important;
   pointer-events:auto !important; transform:none !important;
 }
-#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-name { white-space:normal; font-size:11px; }
-#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-status { font-size:13px; }
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-title-line {
+  grid-column:1/-1 !important; min-width:0; padding-right:36px !important;
+}
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-name {
+  white-space:normal; font-size:11px; min-width:0;
+}
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-status {
+  grid-column:1/-1 !important; justify-self:start; text-align:left !important;
+  padding-right:36px; font-size:13px;
+}
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-progress {
+  grid-column:1/-1 !important; width:100%; align-self:stretch;
+}
 #lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-end { display:none; }
-#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-action { min-height:29px; font-size:10px; }
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-action {
+  grid-column:1/-1 !important; grid-row:auto !important; justify-self:stretch;
+  width:100%; min-height:29px; font-size:10px;
+}
 @media(max-width:900px) {
   #lmCookingGameTimers { padding:0 1rem; }
   #lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout { grid-template-columns:1fr !important; }
