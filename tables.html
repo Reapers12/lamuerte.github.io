@@ -6920,5 +6920,157 @@ html.dark .tab-pane .search-input { background:#1b1516; border-color:#4e3032; }
 #lmPriceManagerDialog #lm-cooking-modifiers,#lmPriceManagerDialog #lm-price-manager {width:100%;margin:12px 0;max-width:none}
 @media(min-width:1024px){.tabs-container{position:fixed;top:110px}.tab-pane .block{padding-left:0;padding-right:0}.tabs-container .lm-total-prices-tab{justify-content:flex-start}}
 </style>
+
+<style id="lm-v20-integrated-theme">
+/* La Muerte v20 visual layer — applied to the verified live tables structure.
+   Keeps existing IDs, data, event handlers and scripts intact. */
+:root {
+  color-scheme: dark;
+  --bg: #0a0909;
+  --panel: #141111;
+  --border: #382426;
+  --text: #f0e9e8;
+  --muted: #a89396;
+  --accent: #bd382e;
+  --gold: #d5b45f;
+  --green: #56b568;
+  --blue: #67b8ed;
+  --bg-overlay: rgba(8,7,7,.94);
+}
+html, body { min-height:100%; background:#0a0909 !important; color:var(--text); }
+body {
+  display:grid !important;
+  grid-template-columns:238px minmax(0,1fr);
+  grid-template-rows:auto auto auto 1fr auto;
+  gap:0 22px;
+  max-width:none;
+  padding:0 24px 24px;
+  background:radial-gradient(ellipse at 85% 0%,#351417 0,transparent 38%),#0a0909 !important;
+  color:#f0e9e8;
+}
+body::before { display:none !important; }
+header {
+  grid-column:1 / -1; grid-row:1;
+  margin:0 -24px 18px; padding:0 32px;
+  min-height:68px; height:auto;
+  background:#110d0e !important; border-bottom:1px solid #43282a;
+  backdrop-filter:blur(10px);
+}
+header .logo { color:var(--gold); letter-spacing:4px; }
+header .logo span { color:var(--gold); }
+nav a { color:#a89396; }
+nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592125,#241719); }
+.profile-btn { color:var(--gold) !important; border-color:#806638 !important; }
+.theme-btn { color:var(--gold); border-color:#806638; }
+.page-hero {
+  grid-column:1 / -1; grid-row:2;
+  padding:4px 0 18px; text-align:left;
+}
+.page-hero h1 { color:#f0e9e8; font-size:clamp(22px,2.2vw,30px); margin:0 0 2px; }
+.page-hero p { margin:0; max-width:none; color:#a89396; font-size:12px; }
+.tabs-container {
+  grid-column:1; grid-row:3 / 5;
+  align-self:start; position:sticky; top:18px; z-index:5;
+  display:flex; flex-direction:column; align-items:stretch;
+  gap:5px; margin:0; padding:14px 12px;
+  max-width:none; width:100%;
+  background:#141111; border:1px solid #382426; border-radius:13px;
+  box-shadow:0 10px 35px #0005;
+}
+.tabs-container::before {
+  content:'ВЫБОР СТРАНИЦЫ'; display:block; margin:2px 8px 10px;
+  color:#a89396; font-size:10px; font-weight:800; letter-spacing:2px;
+}
+.tab-toggle {
+  flex:0 0 auto; width:100%; justify-content:flex-start;
+  padding:11px 12px; border:1px solid transparent; border-radius:8px;
+  background:transparent; color:#c2b1b1; text-align:left;
+  font-size:13px; font-weight:700; box-shadow:none;
+}
+.tab-toggle:hover { transform:none; background:#29191b; border-color:#743133; }
+.tab-toggle.active {
+  background:linear-gradient(90deg,#592125,#241719); border-color:#743133;
+  color:#efd08a; box-shadow:inset 3px 0 #bd382e;
+}
+.global-search-status { grid-column:2; grid-row:3; width:100%; max-width:none; margin:0 0 12px; background:#141111; border-color:#382426; }
+.tab-pane { grid-column:2; grid-row:4; min-width:0; width:100%; }
+.tab-pane.active { min-width:0; }
+.tab-pane .block, section.block { max-width:none; padding-left:0; padding-right:0; }
+.search-wrapper { max-width:none; padding:0; margin:0 0 14px; gap:10px; }
+.search-input { min-width:0; background:#1b1516; border-color:#4e3032; color:#f0e9e8; box-shadow:none; }
+.search-input:focus { border-color:#a74840; box-shadow:0 0 0 2px #bd382e33; }
+.btn-favorites, .btn-back { border-color:#806638; color:var(--gold); }
+.btn-favorites:hover { background:#5b2226; color:#f1d18c; }
+.accordion { max-width:none; margin-left:0; margin-right:0; }
+.accordion-header {
+  padding:12px 15px; border:1px solid #382426; border-left:3px solid #bd382e;
+  border-radius:8px; background:#141111; color:#f0e9e8;
+}
+.accordion-header:hover { transform:none; background:#29191b; border-color:#743133; }
+.accordion-header.active { background:#241719; border-bottom-left-radius:0; border-bottom-right-radius:0; }
+.accordion-content { background:#141111; border-color:#382426; }
+.table-wrapper, .table-wrapper .table-wrapper, .table-wrapper { border-radius:8px; }
+.cook-table, .upgrade-table { background:#141111; }
+.cook-table thead, .upgrade-table thead { background:#2b191b; }
+.cook-table thead th, .upgrade-table thead th { color:#d6b8ad; border-color:#392526; }
+.cook-table tbody td, .upgrade-table tbody td { border-color:#302124; color:#f0e9e8; }
+.cook-table tbody tr:hover, .upgrade-table tbody tr:hover { background:#29191b; }
+.name-cell { color:#f0e9e8; }
+.cost-cell .price, .level-cell { color:var(--gold); }
+.section-divider { max-width:none; border-color:#53383b; }
+.section-divider span { background:#0a0909; color:#d5b45f; }
+.contract-dishes-legend { max-width:none; }
+.contract-dishes-legend__content { background:#141111; }
+#lmPriceManagerDialog, #lm-cooking-modifiers, #lm-price-manager,
+.lm-price-dialog-inner, .lm-price-manager-dialog, .lm-price-manager-page {
+  background:#141111; color:#f0e9e8; border-color:#382426;
+}
+.lm-price-manager-dialog-topbar, .lm-price-manager-head { background:#1b1516; border-color:#392526; }
+.lm-price-manager-dialog-topbar h2, .lm-price-manager-head h2 { color:#efd08a; }
+.lm-price-manager-launch-btn { background:#401c1e; color:#f2d390; border-color:#8a403b; }
+.lm-price-manager-launch-btn:hover { background:#5b2226; }
+#timerWidget {
+  right:22px !important; bottom:18px !important; left:auto !important; top:auto !important;
+  width:360px; max-width:calc(100vw - 24px);
+  max-height:90vh; overflow-y:auto;
+  background:#111010; border:1px solid #383033; border-radius:12px;
+  box-shadow:0 9px 24px #0009;
+}
+.timer-header { background:linear-gradient(90deg,#b7352d,#8c2928); }
+.timer-body { background:#111010; }
+.timer-dish-box { background:#090909; border-color:#30282a; }
+.timer-dish-name, .timer-time-display { color:#eee5e4; }
+.timer-status-badge { background:#351719; color:#e16e66; border-color:#a33a34; }
+.speedup-block { background:linear-gradient(145deg,#121a14,#111); border-color:#31533a; }
+.btn-speedup { border-color:#bd382e; color:#e16e66; }
+.btn-speedup:hover:not(:disabled) { background:#bd382e; color:#fff; }
+.timer-resize-handle { background:#ffffff12; }
+.confirm-box, .adjust-box { background:#211719; border-color:#80504c; color:#f0e9e8; }
+.adjust-input-group input { background:#100e10; color:#f0e9e8; border-color:#4e3032; }
+.back-block { grid-column:2; grid-row:5; padding:18px 0 8px; }
+/* Keep dialogs and fixed timer above the new page grid. */
+.confirm-overlay, .adjust-overlay { z-index:3000; }
+@media (max-width:900px) {
+  body { display:flex !important; flex-direction:column; gap:0; padding:0 12px 18px; }
+  header { margin:0 -12px 12px; padding:10px 14px; flex-wrap:wrap; }
+  .page-hero { padding:8px 0 12px; }
+  .tabs-container { position:static; width:100%; margin:0 0 12px; padding:9px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .tabs-container::before { grid-column:1/-1; margin:2px 5px 5px; }
+  .tab-toggle { justify-content:center; text-align:center; padding:9px 6px; font-size:12px; }
+  .global-search-status { margin-bottom:10px; }
+  .tab-pane { width:100%; }
+  #timerWidget { right:8px !important; bottom:8px !important; width:min(360px,calc(100vw - 16px)); max-height:75vh; }
+  .back-block { padding-bottom:12px; }
+}
+@media (max-width:520px) {
+  header .nav-container { gap:4px; margin:0; flex-wrap:wrap; }
+  header .nav-row { gap:2px; flex-wrap:wrap; }
+  header nav a { padding:5px 7px; font-size:11px; }
+  .page-hero h1 { font-size:22px; }
+  .tabs-container { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #timerWidget:not(.collapsed) { max-height:68vh; }
+}
+
+</style>
 </body>
 </html>
