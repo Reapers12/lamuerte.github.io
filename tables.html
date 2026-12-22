@@ -880,6 +880,7 @@ nav button.active span{
       <div class="cooking-label">Осталось времени</div>
       <div class="cooking-clock" id="cookingValue">33:36:19</div>
       <div class="cooking-end">Окончание: <strong id="cookingEndAt">—</strong></div>
+      <div class="cooking-live-note" id="cookingLiveNote">Подключение к Supabase…</div>
       <div class="cooking-progress"><div class="cooking-progress-fill" id="cookingProgress"></div></div>
       <div class="cooking-boost" id="cookingBoost">
         <div class="cooking-boost-top"><strong>⚡ Ускорено</strong><span class="cooking-boost-count" id="cookingBoostCount">6 раз</span></div>
@@ -905,7 +906,7 @@ nav button.active span{
     </div>
   </section>
   <button type="button" class="cooking-boost-notice" id="cookingBoostNotice" onclick="handleCookingBoostNotice()" hidden><span id="cookingBoostNoticeText">⏳ Ускорение через 42:29</span></button>
-  <div class="timer-footnote">Демо таймеров · отсчёт сохраняется в этом браузере</div>
+  <div class="timer-footnote">Кулинария синхронизируется с Supabase · обновление каждые 15 секунд</div>
 </div>
 
 
@@ -1675,13 +1676,10 @@ function findSampleCooking(){
  return Math.max(0,index);
 }
 function defaultTimerState(){
- const now=Date.now(),recipeIndex=findSampleCooking(),row=pages['Кулинария'].rows[recipeIndex];
- const total=durationFromText(row[9])||5*24*3600000;
- const remaining=33*3600000+36*60000+19*1000;
  return {
   courier:{status:'done',endAt:null,remaining:0},
-  casino:{status:'running',endAt:now+(1*3600000+5*60000+22*1000),remaining:1*3600000+5*60000+22*1000},
-  cooking:{status:'running',endAt:now+remaining,remaining,totalDuration:total,recipeIndex,portion:3,acceleratedCount:6,savedMs:2*86400000+15*3600000+58*60000,reductionPercent:15,cooldownUntil:now+42*60*1000+29*1000}
+  casino:{status:'running',endAt:Date.now()+(1*3600000+5*60000+22*1000),remaining:1*3600000+5*60000+22*1000},
+  cooking:{status:'idle',endAt:null,remaining:0,totalDuration:0,recipeIndex:0,dishName:'',portion:0,acceleratedCount:0,savedMs:0,reductionPercent:0,cooldownUntil:null,source:'supabase'}
  };
 }
 function loadTimerState(){
@@ -1689,7 +1687,7 @@ function loadTimerState(){
   const saved=JSON.parse(localStorage.getItem(TIMER_STORAGE_KEY)||'null');
   if(!saved)return defaultTimerState();
   const base=defaultTimerState();
-  for(const k of ['courier','casino','cooking'])if(saved[k])base[k]={...base[k],...saved[k]};
+  for(const k of ['courier','casino'])if(saved[k])base[k]={...base[k],...saved[k]};
   return base;
  }catch(e){return defaultTimerState()}
 }
@@ -1737,7 +1735,9 @@ function renderGameTimer(id){
 }
 function cookingRow(){
  const c=timerState.cooking;
- return pages['Кулинария'].rows[Math.max(0,Math.min(pages['Кулинария'].rows.length-1,Number(c.recipeIndex)||0))];
+ const row=pages['Кулинария'].rows[Math.max(0,Math.min(pages['Кулинария'].rows.length-1,Number(c.recipeIndex)||0))].slice();
+ if(c.dishName)row[0]=c.dishName;
+ return row;
 }
 function startCooking(){
  const c=timerState.cooking,row=cookingRow();
@@ -1759,6 +1759,7 @@ function accelerateCooking(){
  saveTimerState();renderCookingTimer();
 }
 function cancelCooking(){
+ if(timerState.cooking.source==='supabase')return;
  if(!confirm('Отменить текущую готовку в демо?'))return;
  const c=timerState.cooking;c.status='idle';c.endAt=null;c.remaining=0;c.cooldownUntil=null;
  saveTimerState();renderCookingTimer();
@@ -1770,6 +1771,8 @@ function renderCookingTimer(){
  const active=running||paused||done;
  $('cookingHeaderTitle').textContent=row[0];
  $('cookingDishName').textContent=row[0];
+ const liveNote=$('cookingLiveNote');
+ if(liveNote)liveNote.textContent=c.source==='supabase'?(c.status==='idle'?'Нет активной готовки в Supabase':'Данные получены из Supabase · синхронизация включена'):'Демо-режим';
  $('cookingActiveBadge').textContent=done?'ГОТОВО':paused?'ПАУЗА':active?'АКТИВЕН':'НЕ ЗАПУЩЕН';
  $('cookingActiveBadge').style.color=done?'#75c77e':active?'#d34d43':'#b8a8a5';
  $('cookingActiveBadge').style.borderColor=done?'#4e8d55':active?'#a33a34':'#5a4949';
@@ -1780,6 +1783,12 @@ function renderCookingTimer(){
  $('cookingEndAt').textContent=running||paused?formatEndDate(running?c.endAt:Date.now()+c.remaining):'—';
  $('cookingProgress').style.width=active?`${Math.max(0,Math.min(100,100-left/Math.max(1,c.totalDuration)*100))}%`:'0%';
  $('cookingBoostCount').textContent=`${c.acceleratedCount||0} раз`;
+ const actions=$('cookingBoost')?.querySelector('.cooking-actions');
+ if(actions){actions.hidden=true;actions.style.display='none';}
+ if($('cookingLiveNote'))$('cookingLiveNote').hidden=false;
+ if($('cookingBoostNotice'))$('cookingBoostNotice').hidden=true;
+ const startDemo=$('cookingInactive')?.querySelector('button');
+ if(startDemo){startDemo.hidden=true;startDemo.style.display='none';}
  $('cookingPercent').textContent=`${c.reductionPercent||0}%`;
  $('cookingSaved').textContent=formatSaved(c.savedMs||0);
  const cooling=Number(c.cooldownUntil||0)-Date.now();
@@ -1862,11 +1871,83 @@ function tickTimers(){
  if(changed)saveTimerState();
  renderAllTimers();tickWorkshopTimers();
 }
+
+let cookingSupabaseClient=null;
+let cookingSyncBusy=false;
+async function syncCookingFromSupabase(){
+ if(cookingSyncBusy)return;
+ cookingSyncBusy=true;
+ try{
+  if(!cookingSupabaseClient){
+   const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm');
+   cookingSupabaseClient=createClient(
+    'https://drumwcypxzwmwmtozrhd.supabase.co',
+    'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY',
+    {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}
+   );
+  }
+  const {data:sessionData,error:sessionError}=await cookingSupabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const userId=sessionData?.session?.user?.id;
+  if(!userId){
+   const c=timerState.cooking;
+   c.status='idle';c.endAt=null;c.remaining=0;c.dishName='';
+   c.source='supabase';c.syncMessage='Войдите в аккаунт для просмотра готовки';
+   renderCookingTimer();
+   if($('cookingLiveNote'))$('cookingLiveNote').textContent=c.syncMessage;
+   return;
+  }
+  const {data,error}=await cookingSupabaseClient
+   .from('site_timer_sync_v2')
+   .select('user_id,timer_type,name,duration,start_time,end_time,speedup_count,speedup_saved_ms,updated_at,revision')
+   .eq('user_id',userId)
+   .eq('timer_type','cooking')
+   .maybeSingle();
+  if(error)throw error;
+  const c=timerState.cooking;
+  if(!data){
+   Object.assign(c,{status:'idle',endAt:null,remaining:0,totalDuration:0,dishName:'',acceleratedCount:0,savedMs:0,reductionPercent:0,cooldownUntil:null,source:'supabase'});
+   renderCookingTimer();
+   if($('cookingLiveNote'))$('cookingLiveNote').textContent='Активная готовка не найдена в Supabase';
+   return;
+  }
+  const endAt=Date.parse(data.end_time);
+  const startAt=Date.parse(data.start_time);
+  const duration=Math.max(0,Number(data.duration)||((Number.isFinite(endAt)&&Number.isFinite(startAt))?endAt-startAt:0));
+  const saved=Math.max(0,Number(data.speedup_saved_ms)||0);
+  const count=Math.max(0,Number(data.speedup_count)||0);
+  Object.assign(c,{
+   status:Number.isFinite(endAt)&&endAt>Date.now()?'running':'done',
+   endAt:Number.isFinite(endAt)?endAt:null,
+   remaining:Number.isFinite(endAt)?Math.max(0,endAt-Date.now()):0,
+   totalDuration:duration,
+   dishName:data.name||'Готовка',
+   acceleratedCount:count,
+   savedMs:saved,
+   reductionPercent:duration?Math.min(99,Math.round(saved/duration*100)):0,
+   cooldownUntil:null,
+   startAt:Number.isFinite(startAt)?startAt:null,
+   revision:Number(data.revision)||0,
+   source:'supabase'
+  });
+  renderCookingTimer();
+  if($('cookingLiveNote'))$('cookingLiveNote').textContent=`Supabase · версия ${c.revision} · обновлено ${new Date(data.updated_at).toLocaleTimeString('ru-RU')}`;
+ }catch(err){
+  console.error('[La Muerte] Ошибка синхронизации таймера готовки:',err);
+  if($('cookingLiveNote'))$('cookingLiveNote').textContent='Не удалось обновить таймер из Supabase. Последние полученные данные сохранены на экране.';
+ }finally{
+  cookingSyncBusy=false;
+ }
+}
+
 function initTimers(){
  $('workshopGlobalToggle')?.addEventListener('click',()=>{workshopGlobalCollapsed=!workshopGlobalCollapsed;renderWorkshopGlobalTimers();});
  $('courierCard')?.setAttribute('data-hint','Контракт курьера: 1 час 30 минут. Наведи, чтобы увидеть подсказку.');
  $('casinoCard')?.setAttribute('data-hint','Жетон казино: 4 часа. Наведи, чтобы увидеть подсказку.');
- renderWorkshopGlobalTimers();renderAllTimers();tickTimers();setInterval(tickTimers,1000);
+ renderWorkshopGlobalTimers();renderAllTimers();tickTimers();
+ syncCookingFromSupabase();
+ setInterval(tickTimers,1000);
+ setInterval(syncCookingFromSupabase,15000);
 }
 active='Цены в барах';render();initTimers();
 </script><script>(function(){const b=document.querySelector('.lm-theme-toggle');if(!b)return;b.addEventListener('click',()=>{document.body.classList.toggle('lm-light-preview');const on=document.body.classList.contains('lm-light-preview');b.textContent=on?'☀':'☾';b.setAttribute('aria-pressed',String(on));});})();</script><style>body.lm-light-preview{filter:invert(.88) hue-rotate(180deg)}body.lm-light-preview img,body.lm-light-preview video{filter:invert(1) hue-rotate(180deg)}
@@ -1891,5 +1972,9 @@ active='Цены в барах';render();initTimers();
 .workshop-global-item-bar>i{display:block;height:100%;background:linear-gradient(90deg,#8052bd,#c29af1);border-radius:10px}
 .workshop-global-empty{font-size:10px;color:#a99bb8;padding:4px}
 .workshop-start-btn.running{color:#d8c2f5!important;border-color:#805db0!important;background:#241a31!important}
+
+
+/* v7 live cooking timer status */
+.cooking-live-note{font-size:9px;color:#a99b99;padding:2px 0}
 
 </style></body></html>
