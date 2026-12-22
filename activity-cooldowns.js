@@ -142,6 +142,70 @@
 @media(max-width:900px){
   #lm-activity-cooldowns:not(.lm-ac-profile-layout):not(.lm-ac-tables-layout){right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 16px))}
 }
+
+/* FINAL PROFILE TIMER LAYOUT OVERRIDE — keep cards readable at every viewport. */
+@media (min-width:1100px) {
+  #lm-activity-cooldowns.lm-ac-profile-layout {
+    grid-area:timers !important;
+    grid-column:2 !important;
+    grid-row:2 !important;
+    width:100% !important;
+    min-width:0 !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:1099px) {
+  #lm-activity-cooldowns.lm-ac-profile-layout {
+    grid-area:auto !important;
+    grid-column:auto !important;
+    grid-row:auto !important;
+    width:100% !important;
+    min-width:0 !important;
+    grid-template-columns:1fr !important;
+    gap:8px !important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row {
+    min-height:0 !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    grid-template-rows:auto auto auto !important;
+    align-items:center !important;
+    padding:11px 13px !important;
+    gap:5px 10px !important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name {
+    grid-column:1;
+    grid-row:1;
+    font-size:13px !important;
+    white-space:normal !important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status {
+    grid-column:2;
+    grid-row:1;
+    font-size:15px !important;
+    text-align:right !important;
+    white-space:nowrap !important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end {
+    grid-column:1/-1;
+    grid-row:2;
+    font-size:10px !important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-progress {
+    grid-column:1/-1;
+    grid-row:3;
+    height:5px !important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-action {
+    grid-column:1/-1;
+    grid-row:4;
+    width:100%;
+  }
+}
+@media (min-width:1100px) and (max-width:1350px) {
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:11px !important; }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status { font-size:13px !important; }
+}
+
 `;
   document.head.append(css);
 
