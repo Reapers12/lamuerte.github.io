@@ -2829,10 +2829,6 @@ header { background-color:#0b0b0b !important; }
           <div class="timer-footer">Окончание: <strong id="lmWorkshopFullEnd">—</strong></div>
           <div class="timer-progress-bar"><div class="timer-progress-fill" id="lmWorkshopFullProgress"></div></div>
         </div>
-        <div class="lm-workshop-facts">
-          <div><span>Начало крафта</span><strong id="lmWorkshopFullStart">—</strong></div>
-          <div><span>Длительность отсчёта</span><strong id="lmWorkshopFullDuration">—</strong></div>
-        </div>
       </div>
     </section>
 
@@ -2871,10 +2867,6 @@ header { background-color:#0b0b0b !important; }
         <div class="timer-progress-bar">
           <div class="timer-progress-fill" id="timerProgress"></div>
         </div>
-      </div>
-      <div class="lm-workshop-facts lm-workshop-primary-facts" id="lmWorkshopPrimaryFacts">
-        <div><span>Начало крафта</span><strong id="lmWorkshopPrimaryStart">—</strong></div>
-        <div><span>Длительность отсчёта</span><strong id="lmWorkshopPrimaryDuration">—</strong></div>
       </div>
       <div class="speedup-block" id="speedupBlock">
         <div class="speedup-header">
@@ -3856,8 +3848,6 @@ header { background-color:#0b0b0b !important; }
         document.getElementById('lmWorkshopFullStatus').textContent = left > 0 ? 'Активен' : 'Готово';
         document.getElementById('lmWorkshopFullTime').textContent = clock;
         document.getElementById('lmWorkshopFullEnd').textContent = timerEndLabel(timer.endTime);
-        document.getElementById('lmWorkshopFullStart').textContent = timerEndLabel(timer.startTime);
-        document.getElementById('lmWorkshopFullDuration').textContent = timerClock(Number(timer.duration) || 0);
         document.getElementById('lmWorkshopFullProgress').style.width = `${percent}%`;
       } else {
         const count = Number(timer.speedupCount || 0);
@@ -4988,8 +4978,6 @@ header { background-color:#0b0b0b !important; }
       document.getElementById('timerProgress').style.width = `${percent}%`;
       document.getElementById('timerMiniProgress').style.width = `${percent}%`;
       if (timerTypeOf(currentTimer) === 'workshop') {
-        document.getElementById('lmWorkshopPrimaryStart').textContent = timerEndLabel(currentTimer.startTime);
-        document.getElementById('lmWorkshopPrimaryDuration').textContent = timerClock(Number(currentTimer.duration) || 0);
       }
       renderSecondaryTimerCard();
     }
@@ -7922,6 +7910,84 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
     border-radius:9px !important;
   }
 }
+</style>
+
+
+<style id="lm-timer-compact-mobile-v1">
+  /* Компактнее на телефонах, одинаково для кулинарии и мастерской. */
+  @media (max-width: 850px) {
+    #timerWidget:not(.collapsed) {
+      width: min(370px, calc(100vw - 24px)) !important;
+      max-width: min(370px, calc(100vw - 24px)) !important;
+      right: 12px !important;
+    }
+    #timerWidget .timer-header {
+      padding-top: .48rem;
+      padding-bottom: .48rem;
+    }
+    #timerWidget .timer-body {
+      padding: .72rem;
+      gap: .58rem;
+    }
+    #timerWidget .timer-dish-box {
+      padding: .62rem;
+    }
+    #timerWidget .timer-dish-img {
+      width: 36px;
+      height: 36px;
+      flex-basis: 36px;
+      font-size: 1.2rem;
+    }
+    #timerWidget .timer-time-display {
+      font-size: clamp(1.65rem, 7vw, 1.95rem) !important;
+      margin: .12rem 0;
+    }
+    #timerWidget .timer-footer {
+      font-size: .74rem;
+      margin-bottom: .3rem;
+    }
+    #timerWidget .timer-progress-bar {
+      height: 5px;
+    }
+    #timerWidget .speedup-block {
+      padding: .66rem;
+      margin-top: .18rem;
+    }
+    #timerWidget .btn-speedup,
+    #timerWidget .btn-cancel {
+      min-height: 36px;
+      padding-top: .55rem;
+      padding-bottom: .55rem;
+    }
+    #lmSecondaryTimer .lm-secondary-body,
+    #lmSecondaryTimer .lm-workshop-full-body {
+      padding: 9px;
+      gap: 7px;
+    }
+  }
+  @media (max-width: 480px) {
+    #timerWidget:not(.collapsed) {
+      width: min(360px, calc(100vw - 24px)) !important;
+      max-width: min(360px, calc(100vw - 24px)) !important;
+      right: 12px !important;
+    }
+    #timerWidget .timer-header-title {
+      font-size: .84rem;
+    }
+    #timerWidget .timer-time-display {
+      font-size: 1.78rem !important;
+    }
+    #timerWidget .timer-body {
+      padding: .68rem;
+      gap: .52rem;
+    }
+    #timerWidget .timer-dish-name {
+      font-size: .88rem;
+    }
+    #timerWidget .speedup-block {
+      padding: .6rem;
+    }
+  }
 </style>
 
 </body>
