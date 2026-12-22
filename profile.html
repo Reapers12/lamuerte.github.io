@@ -1764,7 +1764,7 @@ body { background:#050505 !important; }
 body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
 header { background-color:#0b0b0b !important; }
 </style>
-<link rel="stylesheet" href="./site-inner-background.css?v=1">
+<link rel="stylesheet" href="./site-inner-background.css?v=3">
 </head>
 <body>
   <!-- Модалка 2FA -->
@@ -2189,6 +2189,13 @@ header { background-color:#0b0b0b !important; }
                     <label>Минуты<input type="number" min="0" max="59" step="1" inputmode="numeric" data-lm-duration-minutes="casino" value="0"></label>
                     <span class="lm-ac-default-note">По умолчанию: 4 часа</span>
                   </div>
+                </div>
+                <div class="lm-ac-pref-card lm-ac-hide-active-card">
+                  <div class="lm-ac-pref-head">
+                    <div><strong>👁️ Скрывать таймеры после запуска</strong><small>Не показывать активные таймеры до последних 15 минут</small></div>
+                    <label class="lm-ac-switch" aria-label="Скрывать активные таймеры до последних 15 минут"><input type="checkbox" role="switch" data-lm-hide-active-timers><span></span></label>
+                  </div>
+                  <p class="notify-hint">Игровые таймеры автоматически появляются за 15 минут до окончания отсчёта.</p>
                 </div>
                 <div class="lm-ac-pref-card lm-ac-resize-card">
                   <div class="lm-ac-pref-head">
@@ -4742,7 +4749,7 @@ header { background-color:#0b0b0b !important; }
   </script>
 
 
-  <script src="activity-cooldowns.js?v=5"></script>
+  <script src="activity-cooldowns.js?v=6"></script>
 <script src="notifications.js?v=activity-cooldowns-2"></script>
 <script id="lm-profile-pc-redesign-v2-script">
 /* La Muerte PC profile polish: page title + fluid accordions. */
@@ -4847,6 +4854,6 @@ header { background-color:#0b0b0b !important; }
   });
 })();
 </script>
-<script src="./game-timers-global.js?v=1"></script>
+<script src="./game-timers-global.js?v=4"></script>
 </body>
 </html>

@@ -5,7 +5,8 @@
   if (
     location.pathname.endsWith('/index.html') ||
     location.pathname === '/' ||
-    document.getElementById('lmDesktopGameTimers')
+    document.getElementById('lmDesktopGameTimers') ||
+    document.getElementById('lm-activity-cooldowns')
   ) return;
 
   const STATE_KEY = 'lm_game_timers_v1';
@@ -68,9 +69,15 @@
     panel.id = 'lmDesktopGameTimers';
     panel.setAttribute('aria-label', 'Игровые таймеры La Muerte');
     panel.innerHTML = `
-      <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
-      ${createCard('courier', CONFIG.courier)}
-      ${createCard('casino', CONFIG.casino)}
+      <div class="lm-global-timers-cards" id="lmGlobalTimersCards">
+        ${createCard('courier', CONFIG.courier)}
+        ${createCard('casino', CONFIG.casino)}
+      </div>
+      <div class="lm-global-timers-trigger">
+        <span class="lm-global-timers-trigger-icon">⏱</span>
+        <span>ИГРОВЫЕ ТАЙМЕРЫ</span>
+        <span class="lm-global-timers-trigger-arrow" aria-hidden="true">⌃</span>
+      </div>
     `;
     document.body.appendChild(panel);
 
