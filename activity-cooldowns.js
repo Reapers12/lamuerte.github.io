@@ -23,12 +23,18 @@
       category: 'casino_token_ready', eventKey: 'casino_token_ready',
       title: '🎟️ LA MUERTE — жетон казино снова доступен!',
       body: 'Прошло 4 часа. Теперь можно забрать новый жетон в казино.'
+    },
+    {
+      id: 'tuning', icon: '🔧', name: 'Контракт: Тюнинг', minutes: 120,
+      category: 'tuning_contract_ready', eventKey: 'tuning_contract_ready',
+      title: '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
+      body: 'Два часа прошли. Контракт «Тюнинг» снова можно активировать.'
     }
   ];
 
   let uid = null;
   let state = {};
-  let userSettings = { allowResize: true, hideActiveTimers: false, durations: { courier: 90, casino: 240 } };
+  let userSettings = { allowResize: true, hideActiveTimers: false, durations: { courier: 90, casino: 240, tuning: 120 } };
   let storageKey = null;
   let supabaseClient = null;
   let clientReady = false;
@@ -63,39 +69,79 @@
 #lm-activity-prefs{padding:.25rem 0;color:var(--text,#eaeaea)}
 /* Обычные внутренние страницы: компактный блок раскрывается наведением, как в Tables. */
 @media(min-width:901px) and (hover:hover) and (pointer:fine){
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout){padding:9px;border:1px solid #493638;border-radius:13px;background:rgba(15,12,13,.97);box-shadow:0 12px 34px rgba(0,0,0,.48)}
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout)::before{content:'⏱  ИГРОВЫЕ ТАЙМЕРЫ';display:flex;align-items:center;min-height:30px;padding:0 5px;color:#d5b45f;font-size:10px;font-weight:900;letter-spacing:1.5px}
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout) .lm-ac-row{max-height:0;min-height:0;margin:0;padding:0;border-width:0;opacity:0;visibility:hidden;transform:translateY(7px);pointer-events:none;transition:max-height .42s ease,opacity .25s ease,transform .38s ease,margin .25s ease,padding .25s ease,visibility 0s linear .42s}
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):hover .lm-ac-row,
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):focus-within .lm-ac-row{max-height:120px;margin-bottom:7px;padding:8px 10px;border-width:1px;opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:max-height .42s ease,opacity .25s ease .03s,transform .38s ease,margin .25s ease,padding .25s ease,visibility 0s}
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout) .lm-ac-row:last-of-type{margin-bottom:0}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout){padding:9px;border:1px solid #493638;border-radius:13px;background:rgba(15,12,13,.97);box-shadow:0 12px 34px rgba(0,0,0,.48)}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout)::before{content:'⏱  ИГРОВЫЕ ТАЙМЕРЫ';display:flex;align-items:center;min-height:30px;padding:0 5px;color:#d5b45f;font-size:10px;font-weight:900;letter-spacing:1.5px}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout) .lm-ac-row{max-height:0;min-height:0;margin:0;padding:0;border-width:0;opacity:0;visibility:hidden;transform:translateY(7px);pointer-events:none;transition:max-height .42s ease,opacity .25s ease,transform .38s ease,margin .25s ease,padding .25s ease,visibility 0s linear .42s}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout):hover .lm-ac-row,
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout):focus-within .lm-ac-row{max-height:120px;margin-bottom:7px;padding:8px 10px;border-width:1px;opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:max-height .42s ease,opacity .25s ease .03s,transform .38s ease,margin .25s ease,padding .25s ease,visibility 0s}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout) .lm-ac-row:last-of-type{margin-bottom:0}
 }
-/* Личный кабинет: две постоянно видимые карточки рядом, без раскрытия и без сброса активного КД. */
-#lm-activity-cooldowns.lm-ac-profile-layout{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));left:auto;top:auto;width:min(620px,calc(100vw - 40px));max-width:620px;z-index:12000;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px;padding:10px;border:1px solid #493638;border-radius:14px;background:rgba(15,12,13,.98);box-shadow:0 12px 34px rgba(0,0,0,.5)}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;align-content:start;gap:9px;min-height:148px;padding:12px;border:1px solid #49373a;border-left:3px solid #d5b45f;border-radius:11px;background:linear-gradient(145deg,#211719,#100d0e)}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name{font-size:13px;white-space:normal;line-height:1.35}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status{font-size:23px;line-height:1.15;text-align:left;letter-spacing:.3px}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready{font-size:12px;text-align:left}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end{display:block;min-height:13px;font-size:10px;color:#b9a8a4}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-progress{grid-column:1/-1;height:6px}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-action{grid-column:1/-1;grid-row:auto;justify-self:stretch;width:100%;min-height:34px}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row:has(.lm-ac-action[hidden]){border-left-color:#d5b45f}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row[data-kind="courier"]{border-left-color:#d5b45f}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row[data-kind="casino"]{border-left-color:#b18bd8}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row[data-kind="courier"] .lm-ac-progress i{background:linear-gradient(90deg,#4ba65e,#70c879)}
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row[data-kind="casino"] .lm-ac-progress i{background:linear-gradient(90deg,#8c65c7,#b18bd8)}
+/* Личный кабинет: компактная встроенная панель на 3 и более таймера. */
+#lm-activity-cooldowns.lm-ac-profile-layout {
+  position:relative !important; inset:auto !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
+  width:100% !important; max-width:none !important; margin:12px 0 16px !important; padding:8px !important;
+  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:8px !important;
+  border:1px solid #493638 !important; border-radius:12px !important; background:rgba(15,12,13,.96) !important;
+  box-shadow:0 7px 22px rgba(0,0,0,.24) !important; overflow:visible !important;
+}
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row {
+  min-width:0; min-height:108px; padding:9px !important; display:grid;
+  grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto 5px auto; align-content:start; gap:6px !important;
+  border:1px solid #49373a !important; border-left:3px solid #d5b45f !important; border-radius:9px !important;
+  background:linear-gradient(145deg,#211719,#100d0e) !important; box-shadow:none !important;
+}
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:11px; line-height:1.25; white-space:normal; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status { font-size:18px; line-height:1.1; text-align:left; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready { font-size:10px; text-align:left; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end { display:block !important; min-height:12px; font-size:9px; color:#b9a8a4; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-progress { grid-column:1/-1; grid-row:4; height:5px; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-action { grid-column:1/-1; grid-row:5; justify-self:stretch; width:100%; min-width:0; min-height:29px; padding:5px 7px; font-size:10px; }
+#lm-activity-cooldowns .lm-ac-row[data-kind="courier"] { border-left-color:#d5b45f !important; }
+#lm-activity-cooldowns .lm-ac-row[data-kind="casino"] { border-left-color:#b18bd8 !important; }
+#lm-activity-cooldowns .lm-ac-row[data-kind="tuning"] { border-left-color:#76a9d8 !important; }
+#lm-activity-cooldowns .lm-ac-row[data-kind="casino"] .lm-ac-progress i { background:linear-gradient(90deg,#8c65c7,#b18bd8) !important; }
+#lm-activity-cooldowns .lm-ac-row[data-kind="tuning"] .lm-ac-progress i { background:linear-gradient(90deg,#4f83c2,#86b8f1) !important; }
+
+/* Tables: три карточки раскрываются одновременно при наведении на общую область. */
+#lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout {
+  position:relative !important; inset:auto !important; width:100% !important; max-width:none !important;
+  margin:0 !important; padding:0 !important; display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+  overflow:visible !important;
+}
+#lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row {
+  min-width:0; max-height:0 !important; min-height:0 !important; margin:0 !important; padding:0 !important;
+  border-width:0 !important; opacity:0; visibility:hidden; overflow:hidden !important; pointer-events:none;
+  transform:translateY(-7px);
+  transition:max-height .42s cubic-bezier(.22,.8,.25,1),opacity .25s ease,transform .38s ease,padding .25s ease,visibility 0s linear .42s;
+}
+#lmDesktopGameTimers:hover > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row,
+#lmDesktopGameTimers:focus-within > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row {
+  max-height:155px !important; min-height:92px !important; margin:0 !important; padding:8px !important;
+  border-width:1px 1px 1px 3px !important; opacity:1; visibility:visible; overflow:hidden !important;
+  pointer-events:auto; transform:translateY(0);
+  transition:max-height .44s cubic-bezier(.22,.8,.25,1),opacity .25s ease .03s,transform .38s ease,padding .25s ease,visibility 0s;
+}
+#lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-name { white-space:normal; font-size:11px; }
+#lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-status { font-size:13px; }
+#lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-end { display:none; }
+#lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-action { min-height:29px; font-size:10px; }
+#lmTimerDock > #lm-activity-cooldowns.lm-ac-tables-layout {
+  position:relative !important; inset:auto !important; width:100% !important; max-width:none !important;
+  margin:0 !important; padding:0 !important; display:grid !important; grid-template-columns:1fr !important; gap:6px !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+}
+#lmTimerDock > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row { min-height:0; }
+@media(max-width:900px) {
+  #lm-activity-cooldowns.lm-ac-profile-layout { grid-template-columns:1fr !important; }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row { min-height:0; }
+}
 #lm-activity-cooldowns.lm-ac-inside-widget{position:relative;inset:auto;width:auto;max-width:none;z-index:auto;margin:0;padding:8px 8px 0;box-shadow:none;border-radius:0}
 @media(max-width:900px){
-  #lm-activity-cooldowns{right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 16px))}
-  #lm-activity-cooldowns.lm-ac-profile-layout{width:min(620px,calc(100vw - 16px));right:8px;bottom:8px;gap:7px;padding:7px}
-  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row{min-height:130px;padding:9px;gap:7px}
-  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status{font-size:19px}
-}
-@media(max-width:520px){
-  #lm-activity-cooldowns.lm-ac-profile-layout{grid-template-columns:1fr;width:min(340px,calc(100vw - 16px))}
+  #lm-activity-cooldowns:not(.lm-ac-profile-layout):not(.lm-ac-tables-layout){right:max(8px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 16px))}
 }
 `;
-  document.head.append(css);
   document.head.append(css);
 
   root.innerHTML = defs.map(d => `
@@ -271,29 +317,108 @@
     if (insertError && insertError.code !== '23505') throw insertError;
     return true;
   }
-  async function cancelReadyReminder(def, dedupeKey) {
+  async function scheduleTuningReminders(def, end, dedupeKey, durationMs, isTest = false) {
+    if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт La Muerte.');
+    const client = await getClient();
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!sessionData?.session?.user?.id || sessionData.session.user.id !== uid) {
+      throw new Error('Сессия аккаунта изменилась. Обновите страницу и повторите запуск.');
+    }
+
+    const now = Date.now();
+    const soonLeadMs = isTest
+      ? Math.min(60 * 1000, Math.max(1000, Math.floor(durationMs / 2)))
+      : 15 * 60 * 1000;
+    const soonAt = Math.max(now, end - soonLeadMs);
+    const targetUrl = new URL('./tables.html', window.location.href);
+    targetUrl.searchParams.set('lmActivityCooldown', 'tuning');
+
+    const reminders = [
+      {
+        suffix: 'started',
+        category: 'tuning_contract_started',
+        title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг запущен' : '🔧 LA MUERTE — Контракт: Тюнинг запущен',
+        body: isTest
+          ? 'Тестовый таймер запущен. Проверка уведомления о начале.'
+          : 'Запущен КД на 2 часа. Мы напомним за 15 минут до окончания.',
+        sendAt: now
+      },
+      {
+        suffix: 'soon',
+        category: 'tuning_contract_soon',
+        title: isTest ? '🧪 ТЕСТ — Скоро завершится КД Тюнинга' : '⏳ LA MUERTE — До окончания КД Тюнинга 15 минут',
+        body: isTest
+          ? 'Тестовое предупреждение: таймер скоро завершится.'
+          : 'До завершения перезарядки контракта «Тюнинг» осталось 15 минут.',
+        sendAt: soonAt
+      },
+      {
+        suffix: 'ready',
+        category: 'tuning_contract_ready',
+        title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг снова доступен' : '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
+        body: isTest
+          ? 'Тестовый отсчёт завершён. Контракт снова доступен.'
+          : 'Два часа прошли. Контракт «Тюнинг» снова можно активировать.',
+        sendAt: end
+      }
+    ];
+
+    for (const reminder of reminders) {
+      const reminderKey = `${dedupeKey}-${reminder.suffix}`;
+      const { data: existing, error: lookupError } = await client.from('push_reminders')
+        .select('id,sent,send_at')
+        .eq('user_id', uid)
+        .eq('category', reminder.category)
+        .eq('dedupe_key', reminderKey)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      if (existing) continue;
+
+      const { error: insertError } = await client.from('push_reminders').insert({
+        user_id: uid,
+        category: reminder.category,
+        dedupe_key: reminderKey,
+        title: reminder.title,
+        body: reminder.body,
+        send_at: new Date(reminder.sendAt).toISOString(),
+        sent: false,
+        link: targetUrl.href
+      });
+      if (insertError && insertError.code !== '23505') throw insertError;
+    }
+    return true;
+  }
+  async function cancelTimerReminders(def, dedupeKey) {
     if (!uid || !dedupeKey) return true;
     const client = await getClient();
-    const { error } = await client.from('push_reminders').delete()
-      .eq('user_id', uid)
-      .eq('category', def.category)
-      .eq('dedupe_key', dedupeKey)
-      .eq('sent', false);
+    let query = client.from('push_reminders').delete().eq('user_id', uid).eq('sent', false);
+    if (def.id === 'tuning') {
+      query = query.in('category', ['tuning_contract_started', 'tuning_contract_soon', 'tuning_contract_ready'])
+        .in('dedupe_key', [`${dedupeKey}-started`, `${dedupeKey}-soon`, `${dedupeKey}-ready`]);
+    } else {
+      query = query.eq('category', def.category).eq('dedupe_key', dedupeKey);
+    }
+    const { error } = await query;
     if (error) throw error;
     return true;
   }
   async function startTimer(def) {
     const configuredMinutes = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
-    const durationMs = testMode ? (def.id === 'courier' ? 1 : 2) * 60000 : configuredMinutes * 60000;
-    const end = Date.now() + durationMs;
+    const durationMs = testMode
+      ? (def.id === 'courier' ? 1 : def.id === 'casino' ? 2 : 3) * 60000
+      : configuredMinutes * 60000;
+    const startAt = Date.now();
+    const end = startAt + durationMs;
     const dedupeKey = makeDedupeKey(def, end);
-    state[def.id] = { ...state[def.id], end, dedupeKey, durationMs, testMode };
+    state[def.id] = { ...state[def.id], startAt, end, dedupeKey, durationMs, testMode };
     persistState();
     render();
     queueMessage = 'Сохраняем уведомление…';
     renderError();
     try {
-      await scheduleReadyReminder(def, end, dedupeKey, testMode);
+      if (def.id === 'tuning') await scheduleTuningReminders(def, end, dedupeKey, durationMs, testMode);
+      else await scheduleReadyReminder(def, end, dedupeKey, testMode);
       queueMessage = '';
       console.info('[LM activity cooldowns] scheduled', { id: def.id, end: new Date(end).toISOString(), dedupeKey });
     } catch (error) {
@@ -309,7 +434,7 @@
     persistState();
     render();
     try {
-      await cancelReadyReminder(def, oldKey);
+      await cancelTimerReminders(def, oldKey);
       queueMessage = '';
     } catch (error) {
       queueMessage = `Таймер сброшен, но ожидающее уведомление не удалось отменить: ${error.message || error}`;
@@ -333,13 +458,33 @@
     );
     const anyVisible = defs.some(d => state[d.id]?.visible && !rows[d.id]?.hidden);
     if (isProfilePage) {
-      if (root.parentElement !== document.body) document.body.append(root);
-      root.classList.remove('lm-ac-inside-widget');
+      const pageHeader = document.getElementById('lmProfilePageHeader');
+      if (pageHeader && root.previousElementSibling !== pageHeader) pageHeader.insertAdjacentElement('afterend', root);
+      else if (!pageHeader && root.parentElement !== document.body) document.body.append(root);
+      root.classList.remove('lm-ac-inside-widget', 'lm-ac-tables-layout');
       root.classList.add('lm-ac-profile-layout');
       root.style.right = ''; root.style.bottom = ''; root.style.width = '';
       return;
     }
-    root.classList.remove('lm-ac-profile-layout');
+    if (isTablesPage) {
+      const desktop = window.matchMedia('(min-width: 901px)').matches;
+      const panel = document.getElementById('lmDesktopGameTimers');
+      const dock = document.getElementById('lmTimerDock');
+      const target = desktop ? panel : dock;
+      if (target) {
+        if (root.parentElement !== target) {
+          const secondary = document.getElementById('lmSecondaryTimer');
+          if (!desktop && secondary && secondary.parentElement === target) target.insertBefore(root, secondary);
+          else target.append(root);
+        }
+        root.classList.remove('lm-ac-inside-widget', 'lm-ac-profile-layout');
+        root.classList.add('lm-ac-tables-layout');
+        root.style.right = ''; root.style.bottom = ''; root.style.width = '';
+        if (panel) panel.hidden = !desktop || !uid;
+        return;
+      }
+    }
+    root.classList.remove('lm-ac-profile-layout', 'lm-ac-tables-layout');
     root.hidden = !uid || !anyVisible;
     if (visible) {
       if (root.parentElement !== widget || widget.firstElementChild !== root) widget.insertBefore(root, widget.firstChild);
@@ -422,6 +567,32 @@
       : 'Не удалось сохранить настройку в браузере.', !saved);
   });
 
+  function migrateLegacyTableTimers() {
+    if (!storageKey) return false;
+    let legacy = {};
+    try { legacy = JSON.parse(localStorage.getItem('lm_game_timers_v1') || '{}') || {}; } catch (_) {}
+    let changed = false;
+    for (const id of ['courier', 'casino']) {
+      const old = legacy?.[id];
+      const current = state[id] || {};
+      const end = Number(old?.endAt);
+      if (old?.status !== 'running' || !Number.isFinite(end) || end <= Date.now() || Number(current.end) > Date.now()) continue;
+      const startAt = Number(old.startAt) > 0 ? Number(old.startAt) : Math.max(0, end - (id === 'courier' ? 90 : 240) * 60000);
+      state[id] = {
+        ...current,
+        visible: current.visible !== false,
+        startAt,
+        end,
+        durationMs: Math.max(60000, end - startAt),
+        dedupeKey: null,
+        testMode: false
+      };
+      changed = true;
+    }
+    if (changed) persistState();
+    return changed;
+  }
+
   async function applyUser(userId) {
     const next = typeof userId === 'string' && userId ? userId : null;
     if (next === uid && initialized) return;
@@ -430,11 +601,17 @@
     state = defaultState();
     userSettings = defaultUserSettings();
     queueMessage = '';
-    if (storageKey) readState();
+    if (storageKey) { readState(); migrateLegacyTableTimers(); }
     else dispatchSettingsChanged();
     clientReady = false;
     render();
-    if (!uid) return;
+    if (!uid) {
+      if (isTablesPage) {
+        const panel = document.getElementById('lmDesktopGameTimers');
+        if (panel) panel.hidden = true;
+      }
+      return;
+    }
     try {
       const { data: sessionData, error } = await supabaseClient.auth.getSession();
       if (error) throw error;
@@ -449,7 +626,10 @@
             item.dedupeKey = makeDedupeKey(def, item.end);
             persistState();
           }
-          try { await scheduleReadyReminder(def, item.end, item.dedupeKey, item.testMode === true); }
+          try {
+            if (def.id === 'tuning') await scheduleTuningReminders(def, item.end, item.dedupeKey, Number(item.durationMs) || def.minutes * 60000, item.testMode === true);
+            else await scheduleReadyReminder(def, item.end, item.dedupeKey, item.testMode === true);
+          }
           catch (error) {
             queueMessage = `Не удалось восстановить уведомление для «${def.name}»: ${error.message || error}`;
             console.error('[LM activity cooldowns] migration scheduling failed', error);

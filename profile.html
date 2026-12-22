@@ -2156,6 +2156,9 @@ header { background-color:#0b0b0b !important; }
                   <details class="notify-category"><summary>🔔 Уведомления курьера и казино</summary><div class="notify-category-content">
                     <label class="push-switch-row"><span>📦 Контракт курьера снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="courier_ready" disabled></label>
                     <label class="push-switch-row"><span>🎟️ Жетон казино снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="casino_token_ready" disabled></label>
+                    <label class="push-switch-row"><span>🔧 Контракт: Тюнинг — таймер запущен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="tuning_contract_started" disabled></label>
+                    <label class="push-switch-row"><span>⏳ Контракт: Тюнинг — осталось 15 минут</span><input class="push-switch event-pref" type="checkbox" data-event-pref="tuning_contract_soon" disabled></label>
+                    <label class="push-switch-row"><span>🔧 Контракт: Тюнинг снова доступен</span><input class="push-switch event-pref" type="checkbox" data-event-pref="tuning_contract_ready" disabled></label>
                   </div></details>
                 </section>
                 <button type="button" class="btn-outline" id="prefRetry" hidden style="display:none">Повторить загрузку</button>
@@ -2196,6 +2199,17 @@ header { background-color:#0b0b0b !important; }
                     <label class="lm-ac-switch" aria-label="Скрывать активные таймеры до последних 15 минут"><input type="checkbox" role="switch" data-lm-hide-active-timers><span></span></label>
                   </div>
                   <p class="notify-hint">Игровые таймеры автоматически появляются за 15 минут до окончания отсчёта.</p>
+                </div>
+                <div class="lm-ac-pref-card">
+                  <div class="lm-ac-pref-head">
+                    <div><strong>🔧 Контракт: Тюнинг</strong><small>Отображение таймера и длительность перезарядки</small></div>
+                    <label class="lm-ac-switch" aria-label="Показывать таймер Контракт: Тюнинг"><input type="checkbox" role="switch" data-lm-cooldown-pref="tuning" checked><span></span></label>
+                  </div>
+                  <div class="lm-ac-duration-row">
+                    <label>Часы<input type="number" min="0" max="168" step="1" inputmode="numeric" data-lm-duration-hours="tuning" value="2"></label>
+                    <label>Минуты<input type="number" min="0" max="59" step="1" inputmode="numeric" data-lm-duration-minutes="tuning" value="0"></label>
+                    <span class="lm-ac-default-note">По умолчанию: 2 часа</span>
+                  </div>
                 </div>
                 <div class="lm-ac-pref-card lm-ac-resize-card">
                   <div class="lm-ac-pref-head">
@@ -3329,7 +3343,7 @@ header { background-color:#0b0b0b !important; }
     disableDesktopPushButton.addEventListener('click', disableDesktopPush);
     const prefStatus = document.getElementById('prefStatus');
     const eventPrefInputs = [...document.querySelectorAll('#notificationPrefsForm [data-event-pref]')];
-    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, ['contract_ready', 'timer_adjusted', 'cooking_started', 'courier_ready', 'casino_token_ready'].includes(input.dataset.eventPref)]));
+    const eventPrefDefaults = Object.fromEntries(eventPrefInputs.map(input => [input.dataset.eventPref, ['contract_ready', 'timer_adjusted', 'cooking_started', 'courier_ready', 'casino_token_ready', 'tuning_contract_started', 'tuning_contract_soon', 'tuning_contract_ready'].includes(input.dataset.eventPref)]));
 
     function lockPrefs(locked) {
       [prefAndroid, prefDesktop, ...eventPrefInputs].forEach(input => { input.disabled = locked; });
@@ -4749,7 +4763,7 @@ header { background-color:#0b0b0b !important; }
   </script>
 
 
-  <script src="activity-cooldowns.js?v=6"></script>
+  <script src="activity-cooldowns.js?v=7"></script>
 <script src="notifications.js?v=activity-cooldowns-2"></script>
 <script id="lm-profile-pc-redesign-v2-script">
 /* La Muerte PC profile polish: page title + fluid accordions. */
@@ -4854,6 +4868,6 @@ header { background-color:#0b0b0b !important; }
   });
 })();
 </script>
-<script src="./game-timers-global.js?v=4"></script>
+<script src="./game-timers-global.js?v=5"></script>
 </body>
 </html>

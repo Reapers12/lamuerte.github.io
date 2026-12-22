@@ -1771,7 +1771,6 @@ header { background-color:#0b0b0b !important; }
     <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
     <section id="lmDesktopGameTimers" aria-label="Игровые таймеры" hidden>
       <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
-      <p id="lmGameTimersQuiet" hidden>КД идут. Таймеры появятся за 15 минут до окончания.</p>
     </section>
   </div>
   <div id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite" hidden></div>
@@ -2802,37 +2801,9 @@ header { background-color:#0b0b0b !important; }
   </dialog>
 
   <div id="lmTimerDock" aria-label="Активные таймеры La Muerte">
-    <section class="lm-game-timer" id="lmCourierTimer" data-game-timer="courier">
-      <button type="button" class="lm-game-head" onclick="toggleLmGameTimer('courier')" aria-expanded="true">
-        <span class="lm-game-name">📦 Контракт курьера</span>
-        <span class="lm-game-head-right"><span id="lmCourierMini">НЕ ЗАПУЩЕН</span><span class="lm-game-chevron" id="lmCourierChevron">⌄</span></span>
-      </button>
-      <div class="lm-game-mini-progress"><span id="lmCourierMiniProgress"></span></div>
-      <div class="lm-game-body">
-        
-        
-        
-        <div class="lm-game-detail"><span>Окончание</span><strong id="lmCourierEnd">—</strong></div>
-        <div class="lm-game-progress"><span id="lmCourierProgress"></span></div>
-        <button type="button" class="lm-game-action" id="lmCourierAction" onclick="startLmGameTimer('courier')">Запустить</button>
-      </div>
-    </section>
+    
 
-    <section class="lm-game-timer" id="lmCasinoTimer" data-game-timer="casino">
-      <button type="button" class="lm-game-head" onclick="toggleLmGameTimer('casino')" aria-expanded="true">
-        <span class="lm-game-name">🎟 Жетон казино</span>
-        <span class="lm-game-head-right"><span id="lmCasinoMini">НЕ ЗАПУЩЕН</span><span class="lm-game-chevron" id="lmCasinoChevron">⌄</span></span>
-      </button>
-      <div class="lm-game-mini-progress"><span id="lmCasinoMiniProgress"></span></div>
-      <div class="lm-game-body">
-        
-        
-        
-        <div class="lm-game-detail"><span>Окончание</span><strong id="lmCasinoEnd">—</strong></div>
-        <div class="lm-game-progress"><span id="lmCasinoProgress"></span></div>
-        <button type="button" class="lm-game-action" id="lmCasinoAction" onclick="startLmGameTimer('casino')">Запустить</button>
-      </div>
-    </section>
+    
 
     <section class="lm-secondary-timer" id="lmSecondaryTimer" hidden>
       <button type="button" class="lm-secondary-head" onclick="toggleLmSecondaryTimer()" aria-expanded="true">
@@ -7871,6 +7842,18 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   #lmDesktopGameTimers > .lm-game-timer {
     transition: none !important;
     transform: none !important;
+  }
+}
+</style>
+
+<script src="activity-cooldowns.js?v=7"></script>
+
+<style id="lm-shared-activity-timers-v1">
+@media (min-width:901px) {
+  #lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout { margin-top:0 !important; }
+  #lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row {
+    background:linear-gradient(145deg,#171314,#100d0e) !important;
+    border-radius:9px !important;
   }
 }
 </style>
