@@ -2808,9 +2808,9 @@ header { background-color:#0b0b0b !important; }
       </button>
       <div class="lm-game-mini-progress"><span id="lmCourierMiniProgress"></span></div>
       <div class="lm-game-body">
-        <div class="lm-game-detail"><span>Длительность</span><strong>1 ч 30 мин</strong></div>
-        <div class="lm-game-detail"><span>Статус</span><strong id="lmCourierStatus">Не запущен</strong></div>
-        <div class="lm-game-detail"><span>Осталось времени</span><strong id="lmCourierValue">—</strong></div>
+        
+        
+        
         <div class="lm-game-detail"><span>Окончание</span><strong id="lmCourierEnd">—</strong></div>
         <div class="lm-game-progress"><span id="lmCourierProgress"></span></div>
         <button type="button" class="lm-game-action" id="lmCourierAction" onclick="startLmGameTimer('courier')">Запустить</button>
@@ -2824,9 +2824,9 @@ header { background-color:#0b0b0b !important; }
       </button>
       <div class="lm-game-mini-progress"><span id="lmCasinoMiniProgress"></span></div>
       <div class="lm-game-body">
-        <div class="lm-game-detail"><span>Длительность</span><strong>4 часа</strong></div>
-        <div class="lm-game-detail"><span>Статус</span><strong id="lmCasinoStatus">Не запущен</strong></div>
-        <div class="lm-game-detail"><span>Осталось времени</span><strong id="lmCasinoValue">—</strong></div>
+        
+        
+        
         <div class="lm-game-detail"><span>Окончание</span><strong id="lmCasinoEnd">—</strong></div>
         <div class="lm-game-progress"><span id="lmCasinoProgress"></span></div>
         <button type="button" class="lm-game-action" id="lmCasinoAction" onclick="startLmGameTimer('casino')">Запустить</button>
@@ -3307,6 +3307,35 @@ header { background-color:#0b0b0b !important; }
       }).join(', ');
     }
 
+    // Находим базовый рецепт по ID строки, даже если data-base-craft ещё не успел заполниться.
+    function getBaseCraftForQuantityRow(rowId) {
+      const match = String(rowId || '').match(/^row-(.+)-(\d+)$/);
+      if (!match) return '';
+
+      const categoryKey = match[1];
+      const rowIndex = Number(match[2]);
+
+      const category = categories.find(item =>
+        item.title.replace(/\s/g, '') === categoryKey
+      );
+      if (category && category.rows[rowIndex]) {
+        return category.rows[rowIndex].craft || '';
+      }
+
+      if (categoryKey === 'Избранныеблюда') {
+        let favorites = [];
+        try {
+          favorites = JSON.parse(localStorage.getItem('fav_recipes') || '[]');
+        } catch (_) {}
+        const favoriteRows = categories
+          .flatMap(item => item.rows)
+          .filter(row => favorites.includes(row.name));
+        return favoriteRows[rowIndex]?.craft || '';
+      }
+
+      return '';
+    }
+
     window.updateCraftQuantity = function(rowId, portions) {
       const desktopSelect = document.getElementById('qty-' + rowId);
       const mobileSelect = document.getElementById('mob-qty-' + rowId);
@@ -3314,16 +3343,22 @@ header { background-color:#0b0b0b !important; }
       const mobileCraft = document.getElementById('mob-craft-' + rowId);
 
       const selected = String(Math.max(1, Math.min(3, Number(portions) || 1)));
+
       if (desktopSelect && desktopSelect.value !== selected) desktopSelect.value = selected;
       if (mobileSelect && mobileSelect.value !== selected) mobileSelect.value = selected;
 
+      // Всегда берём исходный рецепт, а не уже пересчитанный текст на экране.
       const baseCraft =
         (desktopCraft && desktopCraft.dataset.baseCraft) ||
-        (mobileCraft && mobileCraft.dataset.baseCraft);
+        (mobileCraft && mobileCraft.dataset.baseCraft) ||
+        getBaseCraftForQuantityRow(rowId);
 
       if (!baseCraft) return;
 
-      const displayCraft = scaleCraftIngredients(baseCraft, selected);
+      if (desktopCraft) desktopCraft.dataset.baseCraft = baseCraft;
+      if (mobileCraft) mobileCraft.dataset.baseCraft = baseCraft;
+
+      const displayCraft = scaleCraftIngredients(baseCraft, Number(selected));
       if (desktopCraft) desktopCraft.textContent = displayCraft;
       if (mobileCraft) mobileCraft.textContent = displayCraft;
     };
@@ -3335,8 +3370,8 @@ header { background-color:#0b0b0b !important; }
           const desktopCraft = document.getElementById('craft-' + rowId);
           const mobileCraft = document.getElementById('mob-craft-' + rowId);
 
-          if (desktopCraft) desktopCraft.dataset.baseCraft = row.craft;
-          if (mobileCraft) mobileCraft.dataset.baseCraft = row.craft;
+          if (desktopCraft) desktopCraft.dataset.baseCraft = String(row.craft || '');
+          if (mobileCraft) mobileCraft.dataset.baseCraft = String(row.craft || '');
 
           const desktopSelect = document.getElementById('qty-' + rowId);
           const mobileSelect = document.getElementById('mob-qty-' + rowId);
@@ -3919,7 +3954,7 @@ header { background-color:#0b0b0b !important; }
       card.classList.toggle('lm-game-quiet', quiet);
       card.classList.toggle('lm-game-warning', warning);
       card.classList.toggle('lm-game-idle', !running && !done);
-      card.hidden = quiet;
+      card.hidden = false; // Активный таймер остаётся видимым в компактном виде до наведения.
       if (desktop) {
         const hint = document.getElementById('lmGameTimersQuiet');
         if (hint) hint.hidden = !['lmCourierTimer', 'lmCasinoTimer'].every(key => document.getElementById(key)?.hidden);
@@ -7688,6 +7723,109 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   #timerWidget.is-workshop #speedupBlock,
   #timerWidget.is-workshop #timerCollapsedActions {
     display: none !important;
+  }
+}
+</style>
+
+
+
+
+
+<style id="lm-game-timers-area-hover-v3">
+/* ПК: наведение на весь блок «Игровые таймеры» показывает сами карточки целиком. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #lmDesktopGameTimers {
+    position: relative;
+    isolation: isolate;
+    padding-bottom: 5px;
+  }
+
+  #lmDesktopGameTimers > h2 {
+    position: relative;
+    z-index: 2;
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    cursor: default;
+    transition: color .22s ease;
+  }
+
+  /* В обычном состоянии карточек не видно — остаётся только зона-заголовок. */
+  #lmDesktopGameTimers > .lm-game-timer {
+    display: grid !important;
+    max-height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    opacity: 0;
+    visibility: hidden;
+    overflow: hidden !important;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition:
+      max-height .42s cubic-bezier(.22,.8,.25,1),
+      opacity .26s ease,
+      transform .42s cubic-bezier(.22,.8,.25,1),
+      margin .3s ease,
+      visibility 0s linear .42s;
+  }
+
+  /* Наведение на заголовок/любую часть блока раскрывает обе карточки целиком. */
+  #lmDesktopGameTimers:hover > .lm-game-timer {
+    max-height: 245px !important;
+    margin: 0 0 8px !important;
+    border-width: 1px 1px 1px 2px !important;
+    opacity: 1;
+    visibility: visible;
+    overflow: hidden !important;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition:
+      max-height .46s cubic-bezier(.22,.8,.25,1),
+      opacity .28s ease .04s,
+      transform .42s cubic-bezier(.22,.8,.25,1),
+      margin .3s ease,
+      visibility 0s;
+  }
+
+  /* Всегда показываем полное содержимое карточки, а не дополнительную информацию
+     только при наведении на каждую отдельную карточку. */
+  #lmDesktopGameTimers > .lm-game-timer > .lm-game-body,
+  #lmDesktopGameTimers:hover > .lm-game-timer > .lm-game-body {
+    display: grid !important;
+    box-sizing: border-box;
+    max-height: 190px !important;
+    min-height: 0 !important;
+    padding: 8px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: hidden !important;
+    pointer-events: auto;
+  }
+
+  #lmDesktopGameTimers:hover > .lm-game-timer .lm-game-body > .lm-game-detail {
+    display: flex !important;
+  }
+
+  #lmDesktopGameTimers:hover > .lm-game-timer .lm-game-body > .lm-game-progress {
+    display: block !important;
+  }
+
+  #lmDesktopGameTimers:hover > .lm-game-timer .lm-game-body > .lm-game-action {
+    display: block !important;
+  }
+
+  #lmDesktopGameTimers:hover > h2 {
+    color: #f0d18a;
+  }
+}
+
+/* На сенсорных устройствах прежнее поведение не меняем. */
+@media (prefers-reduced-motion: reduce) {
+  #lmDesktopGameTimers > .lm-game-timer {
+    transition: none !important;
+    transform: none !important;
   }
 }
 </style>
