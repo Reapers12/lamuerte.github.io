@@ -72,7 +72,7 @@
 #lm-activity-cooldowns .lm-ac-error{padding:7px 9px;background:#151112;border:1px solid rgba(192,57,43,.5);border-radius:7px;font-size:11px;line-height:1.4;color:#e0786c}
 #lm-activity-prefs{padding:.25rem 0;color:var(--text,#eaeaea)}
 
-#lm-ac-duration-dialog{width:min(390px,calc(100vw - 28px));max-width:none;padding:0;border:1px solid #684b3e;border-radius:14px;background:linear-gradient(145deg,#211719,#100d0e);color:#f3eaea;box-shadow:0 24px 70px #000b}
+#lm-ac-duration-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:min(390px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #684b3e;border-radius:14px;background:linear-gradient(145deg,#211719,#100d0e);color:#f3eaea;box-shadow:0 24px 70px #000b}
 #lm-ac-duration-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 #lm-ac-duration-dialog .lm-ac-duration-form{padding:18px;margin:0}
 #lm-ac-duration-dialog .lm-ac-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
