@@ -1764,24 +1764,18 @@ header { background-color:#0b0b0b !important; }
   </section>
 
   <div class="tabs-container">
-    <a class="tab-toggle lm-total-prices-tab" href="prices-preview.html">💲 Цены</a>
+    <button class="tab-toggle lm-total-prices-tab" onclick="switchTableTab('tab-prices', this)">💲 Цены</button>
     <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-workshop', this)">🛠️ Мастерская</button>
     <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
   </div>
   <div id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite" hidden></div>
 
-  <div id="tab-cooking" class="tab-pane active">
-    <div id="lmPriceManagerLauncher">
-      <button type="button" id="lmOpenPriceManager" class="lm-price-manager-launch-btn"
-        aria-haspopup="dialog" aria-controls="lmPriceManagerDialog">
-        💲 Цены в барах
-      </button>
-    </div>
-    <dialog id="lmPriceManagerDialog" class="lm-price-manager-dialog" aria-label="Цены в барах">
+  <div id="tab-prices" class="tab-pane">
+    <section id="lmPriceManagerDialog" class="lm-price-manager-page" aria-label="Цены в барах">
       <div class="lm-price-manager-dialog-topbar">
         <h2>Цены в барах</h2>
-        <button type="button" id="lmClosePriceManager" class="lm-price-manager-close" aria-label="Закрыть окно">×</button>
+        <button type="button" id="lmClosePriceManager" class="lm-price-manager-close" aria-label="Вернуться в кулинарию">×</button>
       </div>
     <section id="lm-cooking-modifiers" aria-label="Модификаторы кулинарии">
       <div class="lm-modifiers-heading">МОДИФИКАТОРЫ</div>
@@ -1835,7 +1829,16 @@ header { background-color:#0b0b0b !important; }
         <button type="button" id="lmEditSelectedPrice" class="lm-price-main-btn">✎ Редактировать цену</button>
       </div>
     </section>
-    </dialog>
+    </section>
+  </div>
+  <div id="tab-cooking" class="tab-pane active">
+    <div id="lmPriceManagerLauncher">
+      <button type="button" id="lmOpenPriceManager" class="lm-price-manager-launch-btn"
+        aria-controls="tab-prices">
+        💲 Цены в барах
+      </button>
+    </div>
+
     <div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
     </div>
@@ -3314,7 +3317,7 @@ header { background-color:#0b0b0b !important; }
                   <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
                   <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
                 </select>
-                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить</button>
+                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить блюдо</button>
               </td>
             </tr>
           `;
@@ -3345,7 +3348,7 @@ header { background-color:#0b0b0b !important; }
                   <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
                   <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
                 </select>
-                <button onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить</button>
+                <button onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить блюдо</button>
               </div>
             </div>
           `;
@@ -6121,60 +6124,9 @@ header { background-color:#0b0b0b !important; }
     ['min1', 'max1', 'min100', 'max100'].forEach(key => setField(key, config?.[key]));
   }
 
-  function fitPriceManagerDialog() {
-    if (!priceManagerDialog || !priceManagerDialog.open) return;
-
-    // На Android <dialog> с height:auto иногда схлопывается почти до нуля.
-    // Оставляем ограничение по экрану, измеряем полный scrollHeight и задаём
-    // фактическую высоту по содержимому. Скролл нужен только при нехватке места.
-    const viewportHeight = Math.max(
-      240,
-      Math.floor(window.visualViewport?.height || window.innerHeight || 0)
-    );
-    const maxHeight = Math.max(216, viewportHeight - 24);
-
-    priceManagerDialog.style.setProperty('height', 'auto', 'important');
-    priceManagerDialog.style.setProperty('min-height', '0', 'important');
-    priceManagerDialog.style.setProperty('max-height', `${maxHeight}px`, 'important');
-    priceManagerDialog.style.setProperty('overflow-y', 'hidden', 'important');
-
-    requestAnimationFrame(() => {
-      if (!priceManagerDialog || !priceManagerDialog.open) return;
-
-      const naturalHeight = Math.ceil(priceManagerDialog.scrollHeight);
-      const targetHeight = Math.min(naturalHeight, maxHeight);
-
-      priceManagerDialog.style.setProperty('height', `${targetHeight}px`, 'important');
-      priceManagerDialog.style.setProperty('min-height', '0', 'important');
-      priceManagerDialog.style.setProperty('max-height', `${maxHeight}px`, 'important');
-      priceManagerDialog.style.setProperty(
-        'overflow-y',
-        naturalHeight > maxHeight ? 'auto' : 'hidden',
-        'important'
-      );
-      priceManagerDialog.style.setProperty('overflow-x', 'hidden', 'important');
-      priceManagerDialog.style.setProperty('box-sizing', 'border-box', 'important');
-    });
-  }
-
-  function openPriceManager() {
-    if (!priceManagerDialog) return;
-    if (typeof priceManagerDialog.showModal === 'function') {
-      if (!priceManagerDialog.open) priceManagerDialog.showModal();
-    } else {
-      priceManagerDialog.setAttribute('open', '');
-    }
-    requestAnimationFrame(fitPriceManagerDialog);
-  }
-
-  function closePriceManager() {
-    if (!priceManagerDialog) return;
-    if (typeof priceManagerDialog.close === 'function' && priceManagerDialog.open) {
-      priceManagerDialog.close();
-    } else {
-      priceManagerDialog.removeAttribute('open');
-    }
-  }
+  function fitPriceManagerDialog() {}
+  function openPriceManager() { window.switchTableTab('tab-prices', document.querySelector('.lm-total-prices-tab')); }
+  function closePriceManager() { window.switchTableTab('tab-cooking', document.querySelector('.tab-toggle[onclick*="tab-cooking"]')); }
 
   function openEditor(name) {
     if (!priceDialog || !name) return;
@@ -6322,7 +6274,7 @@ header { background-color:#0b0b0b !important; }
   window.visualViewport?.addEventListener('resize', fitPriceManagerDialog, { passive: true });
 
   priceManagerDialog?.addEventListener('click', event => {
-    if (event.target === priceManagerDialog) closePriceManager();
+    // Inline price page: clicking empty space does not close it.
   });
   priceManagerDialog?.addEventListener('cancel', event => {
     event.preventDefault();
@@ -6961,6 +6913,12 @@ html.dark .tab-pane table td { border-color:#302124; }
 html.dark .tab-pane table tbody tr:hover { background:#29191b; }
 html.dark .tab-pane .search-input { background:#1b1516; border-color:#4e3032; }
 }
+</style>
+<style id="lm-prices-page-fix">
+#lmPriceManagerDialog {max-width:1300px;margin:0 auto 24px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text)}
+#lmPriceManagerDialog .lm-price-manager-dialog-topbar {position:static;border-radius:8px}
+#lmPriceManagerDialog #lm-cooking-modifiers,#lmPriceManagerDialog #lm-price-manager {width:100%;margin:12px 0;max-width:none}
+@media(min-width:1024px){.tabs-container{position:fixed;top:110px}.tab-pane .block{padding-left:0;padding-right:0}.tabs-container .lm-total-prices-tab{justify-content:flex-start}}
 </style>
 </body>
 </html>
