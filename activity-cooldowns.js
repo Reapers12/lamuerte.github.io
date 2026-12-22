@@ -159,6 +159,32 @@
   border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
 }
 #lmTimerDock > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row { min-height:0; }
+
+/* Кулинария: компактная полоса игровых таймеров перед поиском. */
+#lmCookingGameTimers { width:100%; max-width:1300px; margin:0 auto 12px; padding:0 2rem; }
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout {
+  position:relative !important; inset:auto !important; width:100% !important; max-width:none !important;
+  margin:0 !important; padding:8px !important; display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px !important;
+  border:1px solid #493638 !important; border-radius:12px !important;
+  background:linear-gradient(145deg,#151112,#0d0b0c) !important;
+  box-shadow:0 6px 20px rgba(0,0,0,.22) !important;
+}
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row {
+  min-width:0; min-height:92px !important; max-height:155px !important; margin:0 !important;
+  padding:8px !important; border-width:1px 1px 1px 3px !important;
+  opacity:1 !important; visibility:visible !important; overflow:hidden !important;
+  pointer-events:auto !important; transform:none !important;
+}
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-name { white-space:normal; font-size:11px; }
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-status { font-size:13px; }
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-end { display:none; }
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-action { min-height:29px; font-size:10px; }
+@media(max-width:900px) {
+  #lmCookingGameTimers { padding:0 1rem; }
+  #lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout { grid-template-columns:1fr !important; }
+  #lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row { min-height:0 !important; }
+}
 @media(max-width:900px) {
   #lm-activity-cooldowns.lm-ac-profile-layout { grid-template-columns:1fr !important; }
   #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row { min-height:0; }
@@ -664,20 +690,24 @@
       return;
     }
     if (isTablesPage) {
-      const desktop = window.matchMedia('(min-width: 901px)').matches;
-      const panel = document.getElementById('lmDesktopGameTimers');
-      const dock = document.getElementById('lmTimerDock');
-      const target = desktop ? panel : dock;
+      const target = document.getElementById('lmCookingGameTimers');
       if (target) {
-        if (root.parentElement !== target) {
-          const secondary = document.getElementById('lmSecondaryTimer');
-          if (!desktop && secondary && secondary.parentElement === target) target.insertBefore(root, secondary);
-          else target.append(root);
+        if (root.parentElement !== target || target.firstElementChild !== root) {
+          target.insertBefore(root, target.firstChild);
         }
         root.classList.remove('lm-ac-inside-widget', 'lm-ac-profile-layout');
         root.classList.add('lm-ac-tables-layout');
-        root.style.right = ''; root.style.bottom = ''; root.style.width = '';
-        if (panel) panel.hidden = !desktop || !uid;
+        root.style.position = 'relative';
+        root.style.inset = 'auto';
+        root.style.left = 'auto';
+        root.style.top = 'auto';
+        root.style.right = 'auto';
+        root.style.bottom = 'auto';
+        root.style.width = '100%';
+        root.style.maxWidth = 'none';
+        root.hidden = !uid || !anyVisible;
+        const oldPanel = document.getElementById('lmDesktopGameTimers');
+        if (oldPanel) oldPanel.hidden = true;
         return;
       }
     }
