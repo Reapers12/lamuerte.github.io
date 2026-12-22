@@ -1562,12 +1562,13 @@ function gwDemo(root,admin,db,user,userName){
   .profile-grid {
     display:grid;
     grid-template-columns: 276px minmax(0,1fr);
-    grid-template-rows: auto minmax(0,1fr);
+    grid-template-rows: auto auto minmax(0,1fr);
     grid-template-areas:
       "profile pagehead"
+      "nav timers"
       "nav content";
     align-items:start;
-    gap: 16px 20px;
+    gap: 12px 20px;
   }
   .profile-card {
     grid-area:profile;

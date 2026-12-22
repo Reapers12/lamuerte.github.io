@@ -78,22 +78,23 @@
 }
 /* Личный кабинет: компактная встроенная панель на 3 и более таймера. */
 #lm-activity-cooldowns.lm-ac-profile-layout {
+  grid-area:timers !important; grid-column:2 !important; grid-row:2 !important; align-self:start !important;
   position:relative !important; inset:auto !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
-  width:100% !important; max-width:none !important; margin:12px 0 16px !important; padding:8px !important;
+  width:100% !important; min-width:0 !important; max-width:none !important; margin:0 !important; padding:8px !important;
   display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:8px !important;
   border:1px solid #493638 !important; border-radius:12px !important; background:rgba(15,12,13,.96) !important;
   box-shadow:0 7px 22px rgba(0,0,0,.24) !important; overflow:visible !important;
 }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row {
-  min-width:0; min-height:108px; padding:9px !important; display:grid;
+  min-width:0; min-height:104px; padding:10px !important; display:grid;
   grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto 5px auto; align-content:start; gap:6px !important;
   border:1px solid #49373a !important; border-left:3px solid #d5b45f !important; border-radius:9px !important;
   background:linear-gradient(145deg,#211719,#100d0e) !important; box-shadow:none !important;
 }
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:11px; line-height:1.25; white-space:normal; }
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status { font-size:18px; line-height:1.1; text-align:left; }
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready { font-size:10px; text-align:left; }
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end { display:block !important; min-height:12px; font-size:9px; color:#b9a8a4; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:normal; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status { font-size:16px; line-height:1.15; text-align:left; white-space:nowrap; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready { font-size:11px; text-align:left; white-space:normal; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end { display:block !important; min-height:12px; font-size:10px; color:#b9a8a4; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-progress { grid-column:1/-1; grid-row:4; height:5px; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-action { grid-column:1/-1; grid-row:5; justify-self:stretch; width:100%; min-width:0; min-height:29px; padding:5px 7px; font-size:10px; }
 #lm-activity-cooldowns .lm-ac-row[data-kind="courier"] { border-left-color:#d5b45f !important; }
