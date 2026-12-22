@@ -1,0 +1,262 @@
+/* LA MUERTE — общий фон внутренних страниц, как на странице «Правила». */
+html,
+body {
+  background-color: #050505 !important;
+  background-image: none !important;
+}
+
+body {
+  background: #050505 !important;
+}
+
+body::before {
+  background: #050505 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+}
+
+/* Админ-панель использует собственную полноэкранную подложку. */
+.admin-screen-backdrop {
+  background: #050505 !important;
+  background-image: none !important;
+}
+
+/* Игровые таймеры на внутренних страницах — тот же компонент и оформление, что в Tables. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #lmDesktopGameTimers {
+    position: fixed !important;
+    right: 20px !important;
+    bottom: 20px !important;
+    z-index: 12000 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    width: min(330px, calc(100vw - 40px)) !important;
+    max-width: calc(100vw - 40px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 9px !important;
+    border: 1px solid #493638 !important;
+    border-radius: 13px !important;
+    border-top: 1px solid #493638 !important;
+    background: rgba(15, 12, 13, .97) !important;
+    box-shadow: 0 12px 34px rgba(0,0,0,.48) !important;
+    color: #f4eaea !important;
+    font-family: inherit !important;
+    isolation: isolate;
+  }
+
+  #lmDesktopGameTimers > h2 {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 31px !important;
+    margin: 0 6px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    color: #d5b45f !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.7px !important;
+    cursor: default !important;
+    transition: color .22s ease;
+  }
+
+  #lmDesktopGameTimers > .lm-game-timer {
+    display: block !important;
+    width: 100% !important;
+    max-height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-width: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+    transform: translateY(-8px) !important;
+    transition:
+      max-height .46s cubic-bezier(.22,.8,.25,1),
+      opacity .26s ease,
+      transform .42s cubic-bezier(.22,.8,.25,1),
+      margin .3s ease,
+      visibility 0s linear .46s !important;
+  }
+
+  #lmDesktopGameTimers:hover > .lm-game-timer {
+    max-height: 190px !important;
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+    border-width: 1px 1px 1px 3px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+    transition:
+      max-height .46s cubic-bezier(.22,.8,.25,1),
+      opacity .28s ease .04s,
+      transform .42s cubic-bezier(.22,.8,.25,1),
+      margin .3s ease,
+      visibility 0s !important;
+  }
+
+  #lmDesktopGameTimers > .lm-game-timer {
+    border: 1px solid #49373a;
+    border-left: 3px solid #d5b45f;
+    border-radius: 11px;
+    background: linear-gradient(145deg,#171314,#100d0e);
+    box-shadow: 0 6px 18px #0007;
+  }
+
+  #lmDesktopGameTimers > .lm-game-timer.done {
+    border-color: #376346;
+    border-left-color: #79be87;
+  }
+
+  #lmDesktopGameTimers .lm-game-head {
+    width: 100%;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    padding: 9px 11px;
+    border: 0;
+    color: #f5eeee;
+    background: linear-gradient(90deg,#352528,#21191b);
+    text-align: left;
+    font: inherit;
+    font-size: .78rem;
+    font-weight: 850;
+  }
+
+  #lmDesktopGameTimers .lm-game-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    color: #e0bd68;
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  #lmDesktopGameTimers .lm-game-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #lmDesktopGameTimers .lm-game-mini-progress {
+    display: block !important;
+    height: 4px;
+    background: #302833;
+  }
+
+  #lmDesktopGameTimers .lm-game-mini-progress > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,#4ba65e,#70c879);
+    transition: width .3s linear;
+  }
+
+  #lmDesktopGameTimers .lm-game-body {
+    display: grid !important;
+    gap: 7px;
+    box-sizing: border-box;
+    max-height: 130px !important;
+    padding: 10px !important;
+    background: #151112;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: hidden !important;
+    pointer-events: auto !important;
+  }
+
+  #lmDesktopGameTimers .lm-game-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #a99492;
+    font-size: .69rem;
+  }
+
+  #lmDesktopGameTimers .lm-game-detail strong {
+    color: #e8d8d4;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #lmDesktopGameTimers .lm-game-progress {
+    height: 6px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #302a2a;
+  }
+
+  #lmDesktopGameTimers .lm-game-progress > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg,#4ba65e,#70c879);
+    transition: width .3s linear;
+  }
+
+  #lmDesktopGameTimers .lm-game-action {
+    min-height: 36px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1px solid #6b5934;
+    color: #f0d99c;
+    background: #211a12;
+    font: inherit;
+    font-size: .72rem;
+    font-weight: 800;
+  }
+
+  #lmDesktopGameTimers .lm-game-action:hover { filter: brightness(1.16); }
+
+  #lmDesktopGameTimers .lm-game-warning {
+    border-color: #a77a36;
+    border-left-color: #e0b457;
+    animation: lmGameAppear .38s ease-out both;
+  }
+
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head {
+    background: linear-gradient(100deg,#3a2b1b,#21191a);
+  }
+
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head-right {
+    color: #f2cc77;
+  }
+
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head-right > span:first-child {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right,
+  #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right > span:first-child {
+    color: #80cf8c;
+  }
+
+  #lmDesktopGameTimers:hover > h2 { color: #f0d18a !important; }
+}
+
+@media (max-width: 900px) {
+  #lmDesktopGameTimers { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lmDesktopGameTimers,
+  #lmDesktopGameTimers *,
+  #lmDesktopGameTimers > .lm-game-timer {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

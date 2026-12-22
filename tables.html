@@ -1729,6 +1729,7 @@ body { background:#050505 !important; }
 body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
 header { background-color:#0b0b0b !important; }
 </style>
+<link rel="stylesheet" href="./site-inner-background.css?v=1">
 </head>
 <body>
   <header>
@@ -5867,7 +5868,9 @@ header { background-color:#0b0b0b !important; }
       const MIN_WIDTH = 240;
       const MIN_HEIGHT = 110;
       let drag = null;
-      let resizeAllowed = true;
+      // Пока не прочитаны пользовательские настройки, оставляем стандартный размер.
+      let resizeAllowed = false;
+      let resizePreferenceUserId = null;
 
       function clearInlineSize() {
         widget.style.width = '';
@@ -5988,10 +5991,52 @@ header { background-color:#0b0b0b !important; }
         if (resizeAllowed) restoreSize();
         else clearInlineSize();
       };
+      async function syncResizePreference() {
+        try {
+          let userId = TIMER_ROW_ID || null;
+          if (supabaseClient?.auth?.getSession) {
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) throw error;
+            userId = data?.session?.user?.id || userId;
+          }
+
+          resizePreferenceUserId = userId;
+          if (!userId) {
+            setResizeAllowed(true);
+            return;
+          }
+
+          const saved = JSON.parse(
+            localStorage.getItem(`lm_activity_cooldowns_v1:${userId}`) || '{}'
+          );
+          const allowResize = saved?.__settings?.allowResize;
+          setResizeAllowed(allowResize !== false);
+        } catch (error) {
+          console.warn('[TIMER] Не удалось загрузить настройку изменения размера:', error);
+          setResizeAllowed(true);
+        }
+      }
+
       window.addEventListener('lm-activity-settings-changed', event => {
         setResizeAllowed(event.detail?.allowResize !== false);
       });
-      restoreSize();
+
+      // Если настройка изменилась в другой вкладке, применяем её без перезагрузки.
+      window.addEventListener('storage', event => {
+        const preferenceKey = resizePreferenceUserId
+          ? `lm_activity_cooldowns_v1:${resizePreferenceUserId}`
+          : null;
+        if (
+          !event.key ||
+          event.key === preferenceKey ||
+          event.key === 'sb-drumwcypxzwmwmtozrhd-auth-token'
+        ) {
+          syncResizePreference();
+        }
+      });
+
+      setResizeAllowed(false);
+      syncResizePreference();
     })();
 
     // === ИНТЕРАКТИВНЫЙ УЧЁТ МАТЕРИАЛОВ ДЛЯ ВСЕХ УЛУЧШЕНИЙ ===
