@@ -6939,5 +6939,28 @@ refresh();
 .tabs-container .lm-total-prices-tab:hover { border-color:var(--accent,#c0392b); background:rgba(192,57,43,.12); }
 </style>
 
+<style id="lm-v20-desktop-adaptation">
+@media (min-width: 1024px) {
+html.dark { --bg:#0a0909; --panel:#141111; --border:#382426; --text:#f0e9e8; --muted:#ab9397; --gold:#d5b45f; --accent:#bd382e; }
+html.dark body { background:radial-gradient(ellipse at 85% 0%,#351417 0,transparent 38%),#0a0909 !important; }
+html.dark header { background:#110d0e; border-color:#43282a; }
+html.dark nav a.active { background:#592125; color:#efd08a; }
+.page-hero { text-align:left; padding:24px 28px 16px 286px; }
+.page-hero p { margin:0; max-width:none; }
+.tabs-container { position:absolute; top:110px; left:24px; width:238px; max-width:238px; margin:0; padding:16px; display:flex; flex-direction:column; align-items:stretch; gap:8px; border:1px solid var(--border); border-radius:13px; background:var(--panel); box-shadow:0 10px 35px #0003; }
+.tabs-container::before { content:'ВЫБОР СТРАНИЦЫ'; font-size:10px; letter-spacing:2px; color:var(--muted); padding:4px 10px; }
+.tabs-container .tab-toggle { width:100%; justify-content:flex-start; text-align:left; border-radius:8px; padding:10px 12px; font-size:14px; flex:none; }
+html.dark .tabs-container .tab-toggle.active { background:linear-gradient(90deg,#592125,#241719); border-color:#743133; color:#efd08a; box-shadow:inset 3px 0 #bd382e; }
+.tab-pane { margin-left:286px; margin-right:24px; min-width:0; }
+.tab-pane .accordion { max-width:none; }
+.tab-pane .search-wrapper { max-width:none; padding-left:0; padding-right:0; }
+html.dark .tab-pane .accordion-header { background:#1b1516; border-color:#4e3032; border-left-color:#bd382e; }
+html.dark .tab-pane .accordion-content { background:#141111; border-color:#382426; }
+html.dark .tab-pane table th { background:#2b191b; color:#d6b8ad; }
+html.dark .tab-pane table td { border-color:#302124; }
+html.dark .tab-pane table tbody tr:hover { background:#29191b; }
+html.dark .tab-pane .search-input { background:#1b1516; border-color:#4e3032; }
+}
+</style>
 </body>
 </html>
