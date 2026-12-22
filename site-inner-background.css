@@ -21,51 +21,55 @@ body::before {
   background-image: none !important;
 }
 
-/* Игровые таймеры на внутренних страницах — тот же компонент и оформление, что в Tables. */
+/* Игровые таймеры внутренних страниц: карточки раскрываются ВЫШЕ нижнего заголовка.
+   Важно: весь раскрытый блок остаётся единым контейнером, без наложения карточек на заголовок. */
 @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
   #lmDesktopGameTimers {
     position: fixed !important;
     right: 20px !important;
     bottom: 20px !important;
+    top: auto !important;
+    left: auto !important;
     z-index: 12000 !important;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
     gap: 8px !important;
-    width: min(330px, calc(100vw - 40px)) !important;
-    max-width: calc(100vw - 40px) !important;
+
+    width: min(340px, calc(100vw - 40px)) !important;
     min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    box-sizing: border-box !important;
+
     margin: 0 !important;
     padding: 9px !important;
     border: 1px solid #493638 !important;
     border-radius: 13px !important;
-    border-top: 1px solid #493638 !important;
     background: rgba(15, 12, 13, .97) !important;
     box-shadow: 0 12px 34px rgba(0,0,0,.48) !important;
     color: #f4eaea !important;
     font-family: inherit !important;
     isolation: isolate;
+    overflow: visible !important;
   }
 
-  #lmDesktopGameTimers > h2 {
-    display: flex !important;
-    align-items: center !important;
-    min-height: 31px !important;
-    margin: 0 6px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    color: #d5b45f !important;
-    font-size: 10px !important;
-    font-weight: 900 !important;
-    letter-spacing: 1.7px !important;
-    cursor: default !important;
-    transition: color .22s ease;
-  }
-
+  /* Карточки всегда находятся выше заголовка в одном общем контейнере. */
   #lmDesktopGameTimers > .lm-game-timer {
+    position: relative !important;
+    inset: auto !important;
+    order: 0 !important;
+    flex: 0 0 auto !important;
     display: block !important;
+    box-sizing: border-box !important;
     width: 100% !important;
-    max-height: 0 !important;
+    min-width: 0 !important;
+    height: auto !important;
     min-height: 0 !important;
+    max-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     border-width: 0 !important;
@@ -73,18 +77,20 @@ body::before {
     visibility: hidden !important;
     overflow: hidden !important;
     pointer-events: none !important;
-    transform: translateY(-8px) !important;
+    transform: translateY(9px) !important;
+    box-shadow: 0 6px 18px #0007 !important;
     transition:
       max-height .46s cubic-bezier(.22,.8,.25,1),
-      opacity .26s ease,
+      opacity .25s ease,
       transform .42s cubic-bezier(.22,.8,.25,1),
       margin .3s ease,
       visibility 0s linear .46s !important;
   }
 
-  #lmDesktopGameTimers:hover > .lm-game-timer {
+  #lmDesktopGameTimers:hover > .lm-game-timer,
+  #lmDesktopGameTimers:focus-within > .lm-game-timer {
     max-height: 190px !important;
-    margin: 0 0 8px !important;
+    margin: 0 !important;
     padding: 0 !important;
     border-width: 1px 1px 1px 3px !important;
     opacity: 1 !important;
@@ -94,18 +100,39 @@ body::before {
     transform: translateY(0) !important;
     transition:
       max-height .46s cubic-bezier(.22,.8,.25,1),
-      opacity .28s ease .04s,
+      opacity .27s ease .04s,
       transform .42s cubic-bezier(.22,.8,.25,1),
       margin .3s ease,
       visibility 0s !important;
   }
 
+  #lmDesktopGameTimers > h2 {
+    position: relative !important;
+    inset: auto !important;
+    order: 1 !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 2px 6px !important;
+    border: 0 !important;
+    color: #d5b45f !important;
+    font-size: 10px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.7px !important;
+    line-height: 1.3 !important;
+    cursor: default !important;
+    transition: color .22s ease;
+  }
+
   #lmDesktopGameTimers > .lm-game-timer {
     border: 1px solid #49373a;
     border-left: 3px solid #d5b45f;
-    border-radius: 11px;
+    border-radius: 10px;
     background: linear-gradient(145deg,#171314,#100d0e);
-    box-shadow: 0 6px 18px #0007;
   }
 
   #lmDesktopGameTimers > .lm-game-timer.done {
@@ -114,29 +141,32 @@ body::before {
   }
 
   #lmDesktopGameTimers .lm-game-head {
-    width: 100%;
-    min-height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 9px;
-    padding: 9px 11px;
-    border: 0;
-    color: #f5eeee;
-    background: linear-gradient(90deg,#352528,#21191b);
-    text-align: left;
-    font: inherit;
-    font-size: .78rem;
-    font-weight: 850;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 9px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 9px 11px !important;
+    border: 0 !important;
+    color: #f5eeee !important;
+    background: linear-gradient(90deg,#352528,#21191b) !important;
+    text-align: left !important;
+    font: inherit !important;
+    font-size: 12px !important;
+    font-weight: 850 !important;
   }
 
   #lmDesktopGameTimers .lm-game-head-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 0 auto;
-    color: #e0bd68;
-    font-size: .72rem;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex: 0 0 auto !important;
+    color: #e0bd68 !important;
+    font-size: 11px !important;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -150,25 +180,32 @@ body::before {
 
   #lmDesktopGameTimers .lm-game-mini-progress {
     display: block !important;
-    height: 4px;
-    background: #302833;
+    height: 4px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #302833 !important;
   }
 
   #lmDesktopGameTimers .lm-game-mini-progress > span {
-    display: block;
-    height: 100%;
+    display: block !important;
     width: 0;
+    height: 100%;
     background: linear-gradient(90deg,#4ba65e,#70c879);
     transition: width .3s linear;
   }
 
   #lmDesktopGameTimers .lm-game-body {
+    position: relative !important;
     display: grid !important;
-    gap: 7px;
-    box-sizing: border-box;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 7px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
     max-height: 130px !important;
-    padding: 10px !important;
-    background: #151112;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 9px !important;
+    background: #151112 !important;
     opacity: 1 !important;
     visibility: visible !important;
     overflow: hidden !important;
@@ -176,75 +213,76 @@ body::before {
   }
 
   #lmDesktopGameTimers .lm-game-detail {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    color: #a99492;
-    font-size: .69rem;
+    display: flex !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    color: #a99492 !important;
+    font-size: 11px !important;
   }
 
   #lmDesktopGameTimers .lm-game-detail strong {
-    color: #e8d8d4;
+    color: #e8d8d4 !important;
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
 
   #lmDesktopGameTimers .lm-game-progress {
-    height: 6px;
+    display: block !important;
+    height: 6px !important;
     border-radius: 10px;
     overflow: hidden;
-    background: #302a2a;
+    background: #302a2a !important;
   }
 
   #lmDesktopGameTimers .lm-game-progress > span {
     display: block;
-    height: 100%;
     width: 0;
+    height: 100%;
     background: linear-gradient(90deg,#4ba65e,#70c879);
     transition: width .3s linear;
   }
 
   #lmDesktopGameTimers .lm-game-action {
-    min-height: 36px;
-    width: 100%;
-    padding: 8px 10px;
-    border-radius: 7px;
+    display: block !important;
+    width: 100% !important;
+    min-height: 34px !important;
+    margin: 0 !important;
+    padding: 7px 10px !important;
+    border: 1px solid #6b5934 !important;
+    border-radius: 7px !important;
+    color: #f0d99c !important;
+    background: #211a12 !important;
+    font: inherit !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
     cursor: pointer;
-    border: 1px solid #6b5934;
-    color: #f0d99c;
-    background: #211a12;
-    font: inherit;
-    font-size: .72rem;
-    font-weight: 800;
   }
 
   #lmDesktopGameTimers .lm-game-action:hover { filter: brightness(1.16); }
 
   #lmDesktopGameTimers .lm-game-warning {
-    border-color: #a77a36;
-    border-left-color: #e0b457;
+    border-color: #a77a36 !important;
+    border-left-color: #e0b457 !important;
     animation: lmGameAppear .38s ease-out both;
   }
 
   #lmDesktopGameTimers .lm-game-warning .lm-game-head {
-    background: linear-gradient(100deg,#3a2b1b,#21191a);
+    background: linear-gradient(100deg,#3a2b1b,#21191a) !important;
   }
 
   #lmDesktopGameTimers .lm-game-warning .lm-game-head-right {
-    color: #f2cc77;
-  }
-
-  #lmDesktopGameTimers .lm-game-warning .lm-game-head-right > span:first-child {
-    font-size: 15px;
-    font-variant-numeric: tabular-nums;
+    color: #f2cc77 !important;
   }
 
   #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right,
   #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right > span:first-child {
-    color: #80cf8c;
+    color: #80cf8c !important;
   }
 
-  #lmDesktopGameTimers:hover > h2 { color: #f0d18a !important; }
+  #lmDesktopGameTimers:hover > h2,
+  #lmDesktopGameTimers:focus-within > h2 {
+    color: #f0d18a !important;
+  }
 }
 
 @media (max-width: 900px) {
