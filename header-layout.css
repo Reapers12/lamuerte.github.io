@@ -1,22 +1,251 @@
-/* Единая шапка: убираем большой зазор между личным кабинетом и колокольчиком */
-header > .nav-container {
-  margin-right: 0 !important;
-  margin-left: auto !important;
-  gap: .35rem !important;
+/* ==========================================================
+   LA MUERTE — единая desktop-шапка v4
+   Обновляет только ПК. Мобильную разметку и поведение не трогаем.
+   Поддерживает текущую статическую разметку страниц и house.html.
+   ========================================================== */
+
+/* Сохранение прежней компактной корректировки для мобильных экранов. */
+@media (max-width: 900px) {
+  header > .nav-container {
+    margin-right: 0 !important;
+    margin-left: auto !important;
+    gap: .35rem !important;
+  }
+  header > .nav-container > .nav-row:last-child { margin-right: 0 !important; }
+  header > #notificationWrap,
+  header > .notification-wrap {
+    margin: 0 0 0 .25rem !important;
+    flex: 0 0 auto !important;
+  }
+  header > #themeToggle,
+  header > .theme-btn {
+    margin-left: .25rem !important;
+    flex: 0 0 auto !important;
+  }
 }
-header > .nav-container > .nav-row:last-child {
-  margin-right: 0 !important;
-}
-header > #notificationWrap,
-header > .notification-wrap {
-  margin: 0 0 0 .25rem !important;
-  flex: 0 0 auto !important;
-}
-header > #themeToggle,
-header > .theme-btn {
-  margin-left: .25rem !important;
-  flex: 0 0 auto !important;
-}
-@media (min-width: 701px) {
-  header > .nav-container { gap: .25rem !important; }
+
+@media (min-width: 901px) {
+  /* Общая полоса */
+  body > header:has(.nav-container),
+  body > header:has(.header-right) {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-height: 76px !important;
+    padding: 0 clamp(24px, 3.2vw, 58px) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: clamp(18px, 2.2vw, 38px) !important;
+    background: linear-gradient(180deg, rgba(14,13,14,.98), rgba(8,8,9,.98)) !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(212,175,55,.24) !important;
+    box-shadow: 0 8px 28px rgba(0,0,0,.32), inset 0 -1px 0 rgba(150,45,43,.22) !important;
+    backdrop-filter: blur(18px) saturate(125%) !important;
+  }
+
+  body > header:has(.nav-container)::after,
+  body > header:has(.header-right)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 3%, rgba(166,48,43,.55) 22%, rgba(212,175,55,.28) 50%, rgba(166,48,43,.55) 78%, transparent 97%);
+  }
+
+  /* Бренд слева */
+  body > header > .logo {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex: 0 0 clamp(190px, 19vw, 270px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    gap: 11px !important;
+    color: #e9e5e1 !important;
+    text-decoration: none !important;
+    font-size: 1.16rem !important;
+    font-weight: 900 !important;
+    letter-spacing: 3.2px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+  body > header > .logo img {
+    display: block !important;
+    width: 34px !important;
+    height: 38px !important;
+    object-fit: contain !important;
+    border-radius: 3px !important;
+    filter: drop-shadow(0 0 7px rgba(180,48,43,.22));
+  }
+  body > header > .logo > span,
+  body > header > .logo > span > span {
+    color: #bd443b !important;
+  }
+
+  /* Навигация: одна линия и визуальный центр */
+  body > header > .nav-container {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body > header > .nav-container > .nav-row { display: contents !important; }
+  body > header > .nav-container .nav-row > nav { display: contents !important; }
+  body > header > .nav-container nav a {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 42px !important;
+    margin: 0 3px !important;
+    padding: 0 15px !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: #aaa4a2 !important;
+    font-size: .88rem !important;
+    font-weight: 600 !important;
+    letter-spacing: .12px !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease !important;
+  }
+  body > header > .nav-container nav a:hover {
+    color: #f0e8e3 !important;
+    background: rgba(153,45,42,.13) !important;
+    border-color: rgba(170,62,55,.22) !important;
+    transform: translateY(-1px);
+  }
+  body > header > .nav-container nav a.active {
+    color: #f0d7a0 !important;
+    background: linear-gradient(135deg, rgba(125,39,37,.28), rgba(75,29,30,.20)) !important;
+    border-color: rgba(190,83,67,.28) !important;
+    box-shadow: inset 0 0 18px rgba(139,42,38,.10), 0 3px 12px rgba(0,0,0,.16) !important;
+  }
+  body > header > .nav-container nav a .lightning,
+  body > header > .nav-container nav a .spark { display: none !important; }
+
+  /* Личный кабинет — отдельный золотой акцент */
+  body > header > .nav-container nav a.profile-btn,
+  body > header > .nav-container nav a.logout-btn-profile {
+    min-height: 42px !important;
+    margin-left: clamp(10px, 1.3vw, 22px) !important;
+    padding: 0 19px !important;
+    border: 1px solid rgba(212,175,55,.72) !important;
+    border-radius: 24px !important;
+    background: linear-gradient(135deg, rgba(212,175,55,.09), rgba(212,175,55,.025)) !important;
+    color: #e2c36e !important;
+    font-weight: 750 !important;
+    box-shadow: inset 0 0 12px rgba(212,175,55,.035) !important;
+  }
+  body > header > .nav-container nav a.profile-btn:hover,
+  body > header > .nav-container nav a.logout-btn-profile:hover {
+    color: #17120a !important;
+    background: linear-gradient(135deg, #e0c36d, #b9953d) !important;
+    border-color: #e0c36d !important;
+  }
+
+  /* Иконки справа */
+  body > header > .notification-wrap,
+  body > header > #notificationWrap {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 0 0 4px !important;
+  }
+  body > header .notification-btn {
+    width: 42px !important;
+    height: 42px !important;
+    border: 1px solid rgba(190,180,170,.20) !important;
+    border-radius: 50% !important;
+    background: rgba(255,255,255,.025) !important;
+    color: #d7d0c9 !important;
+    transition: .2s ease !important;
+  }
+  body > header .notification-btn:hover {
+    color: #e2c36e !important;
+    border-color: rgba(212,175,55,.65) !important;
+    background: rgba(212,175,55,.07) !important;
+  }
+  body > header .notification-btn svg { width: 19px !important; height: 19px !important; }
+
+  body > header > .theme-btn,
+  body > header .theme-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 0 0 5px !important;
+    border: 1px solid rgba(212,175,55,.48) !important;
+    border-radius: 50% !important;
+    background: rgba(212,175,55,.035) !important;
+    color: #d9bd68 !important;
+  }
+  body > header .theme-btn:hover {
+    border-color: #e2c36e !important;
+    background: rgba(212,175,55,.12) !important;
+    transform: rotate(12deg) !important;
+  }
+
+  /* Специальная структура house.html: кнопки находятся внутри .header-right. */
+  body > header > .header-right {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  body > header > .header-right > nav {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-width: 0 !important;
+  }
+  body > header > .header-right > nav a {
+    min-height: 42px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 3px !important;
+    padding: 0 15px !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    color: #aaa4a2 !important;
+    font-size: .88rem !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+  }
+  body > header > .header-right > nav a.active {
+    color: #f0d7a0 !important;
+    background: linear-gradient(135deg, rgba(125,39,37,.28), rgba(75,29,30,.20)) !important;
+    border-color: rgba(190,83,67,.28) !important;
+  }
+  body > header > .header-right > nav a.profile-btn {
+    margin-left: 14px !important;
+    padding: 0 19px !important;
+    border: 1px solid rgba(212,175,55,.72) !important;
+    border-radius: 24px !important;
+    color: #e2c36e !important;
+  }
+  body > header > .header-right .theme-btn { flex: 0 0 42px !important; }
 }
