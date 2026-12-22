@@ -523,20 +523,25 @@
     );
     const anyVisible = defs.some(d => state[d.id]?.visible && !rows[d.id]?.hidden);
     if (isProfilePage) {
-      const statsCard = document.querySelector('.profile-grid > .stats-card');
-      const pageHeader = document.getElementById('lmProfilePageHeader');
-      if (statsCard && pageHeader && root.parentElement !== statsCard) {
-        pageHeader.insertAdjacentElement('afterend', root);
-      } else if (statsCard && root.parentElement !== statsCard) {
-        statsCard.insertBefore(root, statsCard.firstChild);
+      // Keep the timer strip inside the currently visible tab panel.
+      // The profile's legacy grid overrides place all direct children in the
+      // same grid row, so an external grid item is pushed below the content.
+      const activeTab = document.querySelector('.profile-grid > .stats-card > .tab-content.active');
+      const fallbackTab = document.querySelector('.profile-grid > .stats-card > .tab-content');
+      const target = activeTab || fallbackTab;
+      if (target && (root.parentElement !== target || target.firstElementChild !== root)) {
+        target.insertBefore(root, target.firstChild);
       }
       root.classList.remove('lm-ac-inside-widget', 'lm-ac-tables-layout');
       root.classList.add('lm-ac-profile-layout');
       root.style.position = 'relative';
       root.style.inset = 'auto';
-      root.style.right = '';
-      root.style.bottom = '';
-      root.style.width = '';
+      root.style.left = 'auto';
+      root.style.top = 'auto';
+      root.style.right = 'auto';
+      root.style.bottom = 'auto';
+      root.style.width = '100%';
+      root.style.maxWidth = 'none';
       return;
     }
     if (isTablesPage) {

@@ -1767,24 +1767,30 @@ header { background-color:#0b0b0b !important; }
 </style>
 <link rel="stylesheet" href="./site-inner-background.css?v=3">
 
-<style id="lm-profile-timers-actual-top-v1">
+
+<style id="lm-profile-timers-in-tab-v1">
 @media (min-width:1100px) {
-  /* stats-card is display:contents, so this timer root is a grid item. */
-  #lm-activity-cooldowns.lm-ac-profile-layout {
-    grid-area:auto !important;
-    grid-column:2 !important;
-    grid-row:1 !important;
-    align-self:start !important;
-    justify-self:stretch !important;
+  .profile-grid > .stats-card > .tab-content.active > #lm-activity-cooldowns.lm-ac-profile-layout {
+    display:grid !important;
+    grid-column:1 / -1 !important;
+    grid-row:auto !important;
     width:100% !important;
-    margin-top:108px !important;
-    margin-bottom:0 !important;
+    max-width:none !important;
+    margin:0 0 16px !important;
     position:relative !important;
-    z-index:2 !important;
+    inset:auto !important;
+    z-index:3 !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   }
-  /* Leave enough room for the timer strip before the selected tab content. */
-  .profile-grid > .stats-card > .tab-content {
-    margin-top:238px !important;
+}
+@media (max-width:1099px) {
+  .profile-grid > .stats-card > .tab-content.active > #lm-activity-cooldowns.lm-ac-profile-layout {
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    width:100% !important;
+    margin:0 0 12px !important;
+    position:relative !important;
+    inset:auto !important;
   }
 }
 </style>
@@ -4787,7 +4793,7 @@ header { background-color:#0b0b0b !important; }
   </script>
 
 
-  <script src="activity-cooldowns.js?v=10"></script>
+  <script src="activity-cooldowns.js?v=11"></script>
 <script src="notifications.js?v=activity-cooldowns-2"></script>
 <script id="lm-profile-pc-redesign-v2-script">
 /* La Muerte PC profile polish: page title + fluid accordions. */
