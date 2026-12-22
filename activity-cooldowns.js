@@ -28,7 +28,7 @@
       id: 'tuning', icon: '🔧', name: 'Контракт: Тюнинг', minutes: 120,
       category: 'tuning_contract_ready', eventKey: 'tuning_contract_ready',
       title: '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
-      body: 'Два часа прошли. Контракт «Тюнинг» снова можно активировать.'
+      body: `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. Контракт «Тюнинг» снова можно активировать.`
     }
   ];
 
@@ -57,7 +57,10 @@
 #lm-activity-cooldowns[hidden],#lm-activity-cooldowns [hidden],#lm-activity-prefs[hidden]{display:none!important}
 #lm-activity-cooldowns *{box-sizing:border-box}
 #lm-activity-cooldowns .lm-ac-row{min-width:0;background:linear-gradient(145deg,#171314,#100d0e);border:1px solid #49373a;border-left:3px solid #d5b45f;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 9px;overflow:hidden}
-#lm-activity-cooldowns .lm-ac-name{min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5eeee;font-weight:850}
+#lm-activity-cooldowns .lm-ac-title-line{min-width:0;display:flex;align-items:center;gap:5px;grid-column:1/2}
+#lm-activity-cooldowns .lm-ac-name{min-width:0;flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5eeee;font-weight:850}
+#lm-activity-cooldowns .lm-ac-config{flex:0 0 25px;width:25px;min-width:25px;min-height:25px;height:25px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-color:#554332;background:#211a14;color:#d9bd79;font-size:13px;line-height:1;border-radius:6px}
+#lm-activity-cooldowns .lm-ac-config:hover{background:#38251c;border-color:#d5b45f;color:#ffe4a0}
 #lm-activity-cooldowns .lm-ac-status{font-variant-numeric:tabular-nums;color:#e0bd68;font-weight:850;font-size:12px;text-align:right;white-space:nowrap}
 #lm-activity-cooldowns .lm-ac-status.ready{color:#80cf8c;font-size:11px}
 #lm-activity-cooldowns button{border:1px solid #6b5934;background:#211a12;color:#f0d99c;border-radius:7px;padding:6px 9px;font:inherit;font-size:11px;cursor:pointer;min-height:31px;transition:border-color .15s,background .15s}
@@ -68,6 +71,26 @@
 #lm-activity-cooldowns .lm-ac-end{display:none;grid-column:1/-1;color:#b9a8a4;font-size:10px}
 #lm-activity-cooldowns .lm-ac-error{padding:7px 9px;background:#151112;border:1px solid rgba(192,57,43,.5);border-radius:7px;font-size:11px;line-height:1.4;color:#e0786c}
 #lm-activity-prefs{padding:.25rem 0;color:var(--text,#eaeaea)}
+
+#lm-ac-duration-dialog{width:min(390px,calc(100vw - 28px));max-width:none;padding:0;border:1px solid #684b3e;border-radius:14px;background:linear-gradient(145deg,#211719,#100d0e);color:#f3eaea;box-shadow:0 24px 70px #000b}
+#lm-ac-duration-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+#lm-ac-duration-dialog .lm-ac-duration-form{padding:18px;margin:0}
+#lm-ac-duration-dialog .lm-ac-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
+#lm-ac-duration-dialog .lm-ac-dialog-head small{color:#d5b45f;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#lm-ac-duration-dialog .lm-ac-dialog-head h3{margin:5px 0 0;font-size:18px;color:#f8e9df}
+#lm-ac-duration-dialog .lm-ac-dialog-close{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid #493638;background:#171213;color:#d6c6c2;font-size:20px;line-height:1}
+#lm-ac-duration-dialog .lm-ac-dialog-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#lm-ac-duration-dialog .lm-ac-dialog-fields label{display:grid;gap:6px;color:#b9a8a4;font-size:12px;font-weight:750}
+#lm-ac-duration-dialog .lm-ac-dialog-fields input{width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #594044;border-radius:8px;background:#0b0909;color:#fff;font:inherit;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#lm-ac-duration-dialog .lm-ac-dialog-fields input:focus{outline:2px solid #d5b45f55;border-color:#d5b45f}
+#lm-ac-duration-dialog .lm-ac-dialog-note{margin:13px 0;color:#a99b9b;font-size:11px;line-height:1.45}
+#lm-ac-duration-dialog .lm-ac-dialog-error{margin:8px 0;color:#e0786c;font-size:11px}
+#lm-ac-duration-dialog .lm-ac-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#lm-ac-duration-dialog .lm-ac-dialog-actions button{min-height:37px;padding:8px 15px;border-radius:8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#lm-ac-duration-dialog .lm-ac-dialog-cancel{border:1px solid #514044;background:#171213;color:#d8caca}
+#lm-ac-duration-dialog .lm-ac-dialog-save{border:1px solid #8a6e3c;background:#302316;color:#f3d991}
+#lm-ac-duration-dialog .lm-ac-dialog-save:hover{background:#49351e;border-color:#d5b45f}
+@media(max-width:480px){#lm-ac-duration-dialog .lm-ac-duration-form{padding:15px}#lm-ac-duration-dialog .lm-ac-dialog-fields{gap:9px}}
 /* Обычные внутренние страницы: компактный блок раскрывается наведением, как в Tables. */
 @media(min-width:901px) and (hover:hover) and (pointer:fine){
   #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout){padding:9px;border:1px solid #493638;border-radius:13px;background:rgba(15,12,13,.97);box-shadow:0 12px 34px rgba(0,0,0,.48)}
@@ -92,7 +115,7 @@
   border:1px solid #49373a !important; border-left:3px solid #d5b45f !important; border-radius:9px !important;
   background:linear-gradient(145deg,#211719,#100d0e) !important; box-shadow:none !important;
 }
-#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:normal; }
+#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line { grid-column:1; min-width:0; }\n#lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:normal; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status { font-size:16px; line-height:1.15; text-align:left; white-space:nowrap; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready { font-size:11px; text-align:left; white-space:normal; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end { display:block !important; min-height:12px; font-size:10px; color:#b9a8a4; }
@@ -212,7 +235,10 @@
 
   root.innerHTML = defs.map(d => `
     <div class="lm-ac-row" data-kind="${d.id}">
-      <span class="lm-ac-name">${d.icon} ${d.name}</span>
+      <div class="lm-ac-title-line">
+        <span class="lm-ac-name">${d.icon} ${d.name}</span>
+        <button class="lm-ac-config" type="button" data-config-timer="${d.id}" aria-label="Настроить длительность: ${d.name}" title="Настроить длительность">⚙</button>
+      </div>
       <span class="lm-ac-status" aria-live="off"></span>
       <span class="lm-ac-end" aria-live="off"></span>
       <div class="lm-ac-progress" aria-hidden="true"><i></i></div>
@@ -220,8 +246,30 @@
     </div>`).join('') + '<div class="lm-ac-error" role="status" aria-live="polite" hidden></div>';
   document.body.append(root);
 
+  const durationDialog = document.createElement('dialog');
+  durationDialog.id = 'lm-ac-duration-dialog';
+  durationDialog.innerHTML = `
+    <form method="dialog" class="lm-ac-duration-form">
+      <div class="lm-ac-dialog-head">
+        <div><small>НАСТРОЙКА ИГРОВОГО ТАЙМЕРА</small><h3 id="lmAcDurationTitle">Длительность КД</h3></div>
+        <button type="button" class="lm-ac-dialog-close" aria-label="Закрыть">×</button>
+      </div>
+      <div class="lm-ac-dialog-fields">
+        <label>Часы<input id="lmAcDurationHours" type="number" min="0" max="168" step="1" inputmode="numeric" value="1"></label>
+        <label>Минуты<input id="lmAcDurationMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" value="30"></label>
+      </div>
+      <p class="lm-ac-dialog-note">Новая длительность применится при следующем запуске. Уже работающий таймер не изменится.</p>
+      <p class="lm-ac-dialog-error" id="lmAcDurationError" role="alert" hidden></p>
+      <div class="lm-ac-dialog-actions">
+        <button type="button" class="lm-ac-dialog-cancel">Отмена</button>
+        <button type="submit" class="lm-ac-dialog-save">Сохранить</button>
+      </div>
+    </form>`;
+  document.body.append(durationDialog);
+
   const rows = Object.fromEntries(defs.map(d => [d.id, root.querySelector(`[data-kind="${d.id}"]`)]));
   const prefs = document.getElementById('lm-activity-prefs');
+  let editingDurationId = null;
 
   function defaultState() {
     return Object.fromEntries(defs.map(d => [d.id, { visible: true, end: 0, dedupeKey: null }]));
@@ -240,11 +288,6 @@
       const item = state[def.id] || {};
       const visibility = prefs.querySelector(`[data-lm-cooldown-pref="${def.id}"]`);
       if (visibility) visibility.checked = item.visible !== false;
-      const total = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
-      const hours = prefs.querySelector(`[data-lm-duration-hours="${def.id}"]`);
-      const minutes = prefs.querySelector(`[data-lm-duration-minutes="${def.id}"]`);
-      if (hours && document.activeElement !== hours && hours.dataset.dirty !== 'true') hours.value = String(Math.floor(total / 60));
-      if (minutes && document.activeElement !== minutes && minutes.dataset.dirty !== 'true') minutes.value = String(total % 60);
     }
     const resize = prefs.querySelector('[data-lm-resize-pref]');
     if (resize) resize.checked = userSettings.allowResize !== false;
@@ -298,31 +341,63 @@
       return false;
     }
   }
-  function saveDurationSettings() {
-    if (!prefs) return;
-    const next = {};
-    for (const def of defs) {
-      const hoursInput = prefs.querySelector(`[data-lm-duration-hours="${def.id}"]`);
-      const minutesInput = prefs.querySelector(`[data-lm-duration-minutes="${def.id}"]`);
-      const hours = Number(hoursInput?.value);
-      const minutes = Number(minutesInput?.value);
-      if (!Number.isInteger(hours) || hours < 0 || hours > 168 || !Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
-        setPrefsStatus('Проверь часы и минуты: часы от 0 до 168, минуты от 0 до 59.', true);
-        return;
-      }
-      const total = hours * 60 + minutes;
-      if (total < 1 || total > 10080) {
-        setPrefsStatus('Длительность должна быть от 1 минуты до 7 суток.', true);
-        return;
-      }
-      next[def.id] = total;
-    }
-    userSettings.durations = next;
-    const saved = persistState();
-    if (saved) prefs.querySelectorAll('[data-lm-duration-hours],[data-lm-duration-minutes]').forEach(input => { delete input.dataset.dirty; });
-    syncPrefsUI();
-    setPrefsStatus(saved ? 'Длительность сохранена. Новые значения применятся при следующем запуске.' : 'Не удалось сохранить настройки в браузере.', !saved);
+  function formatDurationLabel(totalMinutes) {
+    const total = Math.max(1, Math.round(Number(totalMinutes) || 1));
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    const pluralHours = hours % 10 === 1 && hours % 100 !== 11 ? 'час'
+      : hours % 10 >= 2 && hours % 10 <= 4 && !(hours % 100 >= 12 && hours % 100 <= 14) ? 'часа' : 'часов';
+    if (hours && minutes) return `${hours} ч ${minutes} мин`;
+    if (hours) return `${hours} ${pluralHours}`;
+    return `${minutes} мин`;
   }
+  function openDurationDialog(def) {
+    if (!def || typeof durationDialog.showModal !== 'function') return;
+    editingDurationId = def.id;
+    const total = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
+    durationDialog.querySelector('#lmAcDurationTitle').textContent = def.name;
+    durationDialog.querySelector('#lmAcDurationHours').value = String(Math.floor(total / 60));
+    durationDialog.querySelector('#lmAcDurationMinutes').value = String(total % 60);
+    durationDialog.querySelector('#lmAcDurationError').hidden = true;
+    durationDialog.showModal();
+    durationDialog.querySelector('#lmAcDurationHours').focus();
+  }
+  function saveDurationFromDialog(event) {
+    event.preventDefault();
+    if (!editingDurationId) return;
+    const hoursInput = durationDialog.querySelector('#lmAcDurationHours');
+    const minutesInput = durationDialog.querySelector('#lmAcDurationMinutes');
+    const error = durationDialog.querySelector('#lmAcDurationError');
+    const hours = Number(hoursInput.value);
+    const minutes = Number(minutesInput.value);
+    if (!Number.isInteger(hours) || hours < 0 || hours > 168 ||
+        !Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
+      error.textContent = 'Укажи часы от 0 до 168 и минуты от 0 до 59.';
+      error.hidden = false;
+      return;
+    }
+    const total = hours * 60 + minutes;
+    if (total < 1 || total > 10080) {
+      error.textContent = 'Длительность должна быть от 1 минуты до 7 суток.';
+      error.hidden = false;
+      return;
+    }
+    userSettings.durations[editingDurationId] = total;
+    const saved = persistState();
+    if (!saved) {
+      error.textContent = 'Не удалось сохранить настройку в браузере.';
+      error.hidden = false;
+      return;
+    }
+    const def = defs.find(item => item.id === editingDurationId);
+    queueMessage = '';
+    renderError();
+    durationDialog.close();
+    editingDurationId = null;
+    if (prefs) setPrefsStatus(`Для «${def?.name || 'таймера'}» установлено: ${formatDurationLabel(total)}. Применится при следующем запуске.`);
+    render();
+  }
+
   function setPrefsStatus(message, isError = false) {
     const status = prefs?.querySelector('#lmActivityPrefsStatus');
     if (!status) return;
@@ -351,7 +426,7 @@
     });
     return supabaseClient;
   }
-  async function scheduleReadyReminder(def, end, dedupeKey, isTest = false) {
+  async function scheduleReadyReminder(def, end, dedupeKey, durationMs, isTest = false) {
     if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт La Muerte.');
     const client = await getClient();
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
@@ -375,7 +450,7 @@
       category: def.category,
       dedupe_key: dedupeKey,
       title: isTest ? `🧪 ТЕСТ — ${def.name}: КД завершён` : def.title,
-      body: isTest ? 'Тестовый отсчёт завершён. Проверка доставки уведомлений La Muerte.' : def.body,
+      body: isTest ? 'Тестовый отсчёт завершён. Проверка доставки уведомлений La Muerte.' : `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. ${def.id === 'courier' ? 'Теперь снова можно взять контракт курьера.' : 'Теперь можно забрать новый жетон в казино.'}`,
       send_at: new Date(end).toISOString(),
       sent: false,
       link: targetUrl.href
@@ -407,7 +482,7 @@
         title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг запущен' : '🔧 LA MUERTE — Контракт: Тюнинг запущен',
         body: isTest
           ? 'Тестовый таймер запущен. Проверка уведомления о начале.'
-          : 'Запущен КД на 2 часа. Мы напомним за 15 минут до окончания.',
+          : `Запущен КД на ${formatDurationLabel(Math.round(durationMs / 60000))}. Мы напомним за 15 минут до окончания.`,
         sendAt: now
       },
       {
@@ -484,7 +559,7 @@
     renderError();
     try {
       if (def.id === 'tuning') await scheduleTuningReminders(def, end, dedupeKey, durationMs, testMode);
-      else await scheduleReadyReminder(def, end, dedupeKey, testMode);
+      else await scheduleReadyReminder(def, end, dedupeKey, durationMs, testMode);
       queueMessage = '';
       console.info('[LM activity cooldowns] scheduled', { id: def.id, end: new Date(end).toISOString(), dedupeKey });
     } catch (error) {
@@ -593,7 +668,7 @@
       const durationMs = Number(item.durationMs) > 0 ? Number(item.durationMs) : def.minutes * 60000;
       const progress = item.end ? Math.min(100, Math.max(0, 100 * (1 - remaining / durationMs))) : 0;
       row.querySelector('.lm-ac-progress i').style.width = `${progress}%`;
-      const button = row.querySelector('button');
+      const button = row.querySelector('.lm-ac-action');
       button.textContent = running ? (isProfilePage ? 'АКТИВЕН' : 'Сбросить') : item.end ? 'Запустить снова' : 'Запустить';
       button.hidden = isProfilePage && running;
       button.disabled = !clientReady;
@@ -607,7 +682,12 @@
   }
 
   for (const def of defs) {
-    rows[def.id].querySelector('button').addEventListener('click', async () => {
+    rows[def.id].querySelector('[data-config-timer]')?.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openDurationDialog(def);
+    });
+    rows[def.id].querySelector('.lm-ac-action').addEventListener('click', async () => {
       if (!uid || !clientReady) return;
       const running = (state[def.id]?.end || 0) > Date.now();
       if (running) {
@@ -622,10 +702,11 @@
       render();
     });
   }
-  prefs?.querySelectorAll('[data-lm-duration-hours],[data-lm-duration-minutes]').forEach(input => {
-    input.addEventListener('input', () => { input.dataset.dirty = 'true'; });
-  });
-  prefs?.querySelector('#lmSaveActivityPrefs')?.addEventListener('click', saveDurationSettings);
+  durationDialog.querySelector('.lm-ac-dialog-close').addEventListener('click', () => durationDialog.close());
+  durationDialog.querySelector('.lm-ac-dialog-cancel').addEventListener('click', () => durationDialog.close());
+  durationDialog.querySelector('.lm-ac-duration-form').addEventListener('submit', saveDurationFromDialog);
+  durationDialog.addEventListener('close', () => { editingDurationId = null; });
+
   prefs?.querySelector('[data-lm-hide-active-timers]')?.addEventListener('change', event => {
     userSettings.hideActiveTimers = event.target.checked;
     const saved = persistState();
@@ -707,7 +788,7 @@
           }
           try {
             if (def.id === 'tuning') await scheduleTuningReminders(def, item.end, item.dedupeKey, Number(item.durationMs) || def.minutes * 60000, item.testMode === true);
-            else await scheduleReadyReminder(def, item.end, item.dedupeKey, item.testMode === true);
+            else await scheduleReadyReminder(def, item.end, item.dedupeKey, Number(item.durationMs) || def.minutes * 60000, item.testMode === true);
           }
           catch (error) {
             queueMessage = `Не удалось восстановить уведомление для «${def.name}»: ${error.message || error}`;

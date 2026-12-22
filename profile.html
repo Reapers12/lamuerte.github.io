@@ -401,14 +401,8 @@
     #lm-activity-prefs .lm-ac-switch input:checked + span { background:var(--green,#2e9d50); }
     #lm-activity-prefs .lm-ac-switch input:checked + span::before { transform:translateX(20px); }
     #lm-activity-prefs .lm-ac-switch input:focus-visible + span { outline:2px solid var(--gold); outline-offset:3px; }
-    #lm-activity-prefs .lm-ac-duration-row { display:flex; align-items:end; flex-wrap:wrap; gap:.65rem; margin-top:.8rem; }
-    #lm-activity-prefs .lm-ac-duration-row label { display:grid; gap:.25rem; color:var(--muted); font-size:.75rem; font-weight:700; }
-    #lm-activity-prefs .lm-ac-duration-row input { width:82px; min-height:38px; padding:.45rem .55rem; border:1px solid var(--border); border-radius:7px; background:var(--bg); color:var(--text); font:inherit; font-size:.9rem; }
-    #lm-activity-prefs .lm-ac-duration-row input:focus { outline:2px solid color-mix(in srgb,var(--gold) 45%,transparent); border-color:var(--gold); }
-    #lm-activity-prefs .lm-ac-default-note { flex:1 1 100%; }
     #lm-activity-prefs .lm-ac-resize-card .notify-hint { margin:.65rem 0 0; }
-    #lm-activity-prefs .lm-ac-save { width:100%; }
-    @media(max-width:520px){ #lm-activity-prefs .lm-ac-pref-card{padding:.7rem} #lm-activity-prefs .lm-ac-duration-row input{width:74px} }
+    @media(max-width:520px){ #lm-activity-prefs .lm-ac-pref-card{padding:.7rem} }
     .status-msg { font-size: 0.85rem; margin-top: 0.5rem; }
     .status-msg.error { color: var(--accent); }
     .status-msg.success { color: var(--green); }
@@ -1701,7 +1695,6 @@ function gwDemo(root,admin,db,user,userName){
   #tab-settings #lm-activity-prefs { gap:11px; }
   #tab-settings #lm-activity-prefs .lm-ac-pref-card { border-color:#493033; border-radius:10px; background:#171313; padding:13px; }
   #tab-settings #lm-activity-prefs .lm-ac-pref-head strong { color:#f0e7e7; }
-  #tab-settings #lm-activity-prefs .lm-ac-save { width:auto; min-width:190px; }
 
   /* Give long sections enough room without changing their existing data/logic. */
   #tab-inventory .inventory-form, #tab-inventory .inv-toolbar, #tab-inventory .inventory-table-wrapper { min-width:0; }
@@ -2200,28 +2193,20 @@ header { background-color:#0b0b0b !important; }
             <div class="settings-header" onclick="toggleSettingsAccordion(this)"><span>⏱ Игровые таймеры</span><span>▼</span></div>
             <div class="settings-body">
               <div id="lm-activity-prefs" hidden>
-                <p class="notify-hint">Настройки сохраняются в этом браузере. Изменение длительности применяется к следующим запускам и не сбрасывает уже работающий отсчёт.</p>
+                <p class="notify-hint">Включай или выключай отображение каждого игрового таймера. Длительность каждого КД настраивается шестерёнкой ⚙ непосредственно на его карточке.</p>
                 <div class="lm-ac-pref-card">
                   <div class="lm-ac-pref-head">
-                    <div><strong>📦 Контракт курьера</strong><small>Отображение таймера и длительность перезарядки</small></div>
+                    <div><strong>📦 Контракт курьера</strong><small>Показывать или скрывать этот таймер</small></div>
                     <label class="lm-ac-switch" aria-label="Показывать таймер курьера"><input type="checkbox" role="switch" data-lm-cooldown-pref="courier" checked><span></span></label>
                   </div>
-                  <div class="lm-ac-duration-row">
-                    <label>Часы<input type="number" min="0" max="168" step="1" inputmode="numeric" data-lm-duration-hours="courier" value="1"></label>
-                    <label>Минуты<input type="number" min="0" max="59" step="1" inputmode="numeric" data-lm-duration-minutes="courier" value="30"></label>
-                    <span class="lm-ac-default-note">По умолчанию: 1 ч 30 мин</span>
-                  </div>
+
                 </div>
                 <div class="lm-ac-pref-card">
                   <div class="lm-ac-pref-head">
-                    <div><strong>🎟️ Жетон казино</strong><small>Отображение таймера и длительность перезарядки</small></div>
+                    <div><strong>🎟️ Жетон казино</strong><small>Показывать или скрывать этот таймер</small></div>
                     <label class="lm-ac-switch" aria-label="Показывать таймер казино"><input type="checkbox" role="switch" data-lm-cooldown-pref="casino" checked><span></span></label>
                   </div>
-                  <div class="lm-ac-duration-row">
-                    <label>Часы<input type="number" min="0" max="168" step="1" inputmode="numeric" data-lm-duration-hours="casino" value="4"></label>
-                    <label>Минуты<input type="number" min="0" max="59" step="1" inputmode="numeric" data-lm-duration-minutes="casino" value="0"></label>
-                    <span class="lm-ac-default-note">По умолчанию: 4 часа</span>
-                  </div>
+
                 </div>
                 <div class="lm-ac-pref-card lm-ac-hide-active-card">
                   <div class="lm-ac-pref-head">
@@ -2232,14 +2217,10 @@ header { background-color:#0b0b0b !important; }
                 </div>
                 <div class="lm-ac-pref-card">
                   <div class="lm-ac-pref-head">
-                    <div><strong>🔧 Контракт: Тюнинг</strong><small>Отображение таймера и длительность перезарядки</small></div>
+                    <div><strong>🔧 Контракт: Тюнинг</strong><small>Показывать или скрывать этот таймер</small></div>
                     <label class="lm-ac-switch" aria-label="Показывать таймер Контракт: Тюнинг"><input type="checkbox" role="switch" data-lm-cooldown-pref="tuning" checked><span></span></label>
                   </div>
-                  <div class="lm-ac-duration-row">
-                    <label>Часы<input type="number" min="0" max="168" step="1" inputmode="numeric" data-lm-duration-hours="tuning" value="2"></label>
-                    <label>Минуты<input type="number" min="0" max="59" step="1" inputmode="numeric" data-lm-duration-minutes="tuning" value="0"></label>
-                    <span class="lm-ac-default-note">По умолчанию: 2 часа</span>
-                  </div>
+
                 </div>
                 <div class="lm-ac-pref-card lm-ac-resize-card">
                   <div class="lm-ac-pref-head">
@@ -2248,7 +2229,6 @@ header { background-color:#0b0b0b !important; }
                   </div>
                   <p class="notify-hint">Если выключено, карточка возвращается к стандартному размеру и показывает всю информацию. На телефоне при включённой настройке можно тянуть за угол карточки.</p>
                 </div>
-                <button type="button" class="btn-save lm-ac-save" id="lmSaveActivityPrefs">Сохранить длительность</button>
                 <p class="status-msg" id="lmActivityPrefsStatus" role="status" aria-live="polite"></p>
               </div>
             </div>
