@@ -8800,6 +8800,74 @@ html body .tab-pane.active * {
 }
 </style>
 
+
+<style id="lm-page-scroll-fix-v14">
+/* Restore normal document scrolling on desktop and mobile. */
+html {
+  height:auto !important;
+  min-height:100% !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  scroll-behavior:auto;
+}
+body {
+  height:auto !important;
+  min-height:100vh !important;
+  min-height:100dvh !important;
+  max-height:none !important;
+  overflow-x:hidden !important;
+  overflow-y:visible !important;
+  position:relative !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+  overscroll-behavior-y:auto !important;
+}
+/* Do not trap the page inside the old left navigation column. */
+@media(min-width:1024px) {
+  .tabs-container {
+    position:relative !important;
+    inset:auto !important;
+    width:calc(100% - 48px) !important;
+    max-width:1540px !important;
+    max-height:none !important;
+    height:auto !important;
+    overflow:visible !important;
+    margin:14px auto !important;
+    padding:0 !important;
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    flex-direction:row !important;
+    align-items:stretch !important;
+    box-sizing:border-box !important;
+  }
+  .tabs-container::before { display:none !important; }
+  .tabs-container .tab-toggle { width:auto !important; }
+  .tab-pane {
+    position:relative !important;
+    inset:auto !important;
+    width:calc(100% - 48px) !important;
+    max-width:1540px !important;
+    min-width:0 !important;
+    max-height:none !important;
+    height:auto !important;
+    overflow:visible !important;
+    margin:0 auto 20px !important;
+    box-sizing:border-box !important;
+  }
+}
+/* The page, not a nested panel, owns vertical scrolling. */
+.tab-pane.active {
+  height:auto !important;
+  max-height:none !important;
+  overflow:visible !important;
+}
+#lmDesktopGameTimers {
+  max-height:none !important;
+  overflow:visible !important;
+}
+</style>
+
 </body>
 </html>
 
