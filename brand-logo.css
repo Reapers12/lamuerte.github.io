@@ -36,3 +36,68 @@ body > header > .logo > span { display: none !important; }
   border-radius: 0 !important;
   filter: drop-shadow(0 0 8px rgba(180, 35, 35, .3)) !important;
 }
+
+/* v28: visible LA MUERTE wordmark beside the emblem on every page */
+header .logo,
+body > header > .logo {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: auto !important;
+  min-width: 180px !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  color: #b94a48 !important;
+  text-decoration: none !important;
+  font-family: inherit !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase !important;
+}
+header .logo img.lm-new-brand-logo,
+body > header > .logo img.lm-new-brand-logo {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  object-fit: contain !important;
+}
+header .logo .lm-wordmark,
+body > header > .logo .lm-wordmark {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #b94a48 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+}
+
+/* v28.1: admin brand wordmark */
+.lm-admin-sitebrand {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-width: 180px !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+}
+.lm-admin-sitebrand .lm-wordmark {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #b94a48 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+}
