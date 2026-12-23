@@ -8317,3 +8317,65 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   .tab-pane { width:calc(100% - 24px) !important; max-width:none !important; margin:0 auto 20px !important; }
 }
 </style>
+
+
+<style id="lm-unified-final-correction-v4">
+@media (min-width:901px) {
+  /* No legacy right-hand grid column: return link belongs after content. */
+  .back-block {
+    grid-column:1 / -1 !important;
+    grid-row:auto !important;
+    width:calc(100% - 56px) !important;
+    max-width:1640px !important;
+    margin:20px auto 0 !important;
+    padding:12px 0 24px !important;
+    justify-content:flex-start !important;
+    position:static !important;
+  }
+  .tabs-container.lm-unified-tabs #lmDesktopGameTimers {
+    justify-self:stretch !important;
+    align-self:stretch !important;
+    width:100% !important;
+    max-width:none !important;
+    min-width:0 !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+    box-sizing:border-box !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer {
+    justify-self:stretch !important;
+    align-self:stretch !important;
+  }
+}
+</style>
+
+
+<style id="lm-back-home-centered-v5">
+@media (min-width:901px) {
+  .back-block {
+    display:flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+    text-align:center !important;
+    width:calc(100% - 56px) !important;
+    max-width:1640px !important;
+    margin:20px auto 0 !important;
+    padding:12px 0 24px !important;
+    position:static !important;
+    grid-column:1 / -1 !important;
+  }
+  .back-block .btn-back { margin-inline:auto !important; }
+}
+@media (max-width:900px) {
+  .back-block {
+    display:flex !important;
+    justify-content:center !important;
+    align-items:center !important;
+    text-align:center !important;
+    width:calc(100% - 24px) !important;
+    margin:18px auto 0 !important;
+  }
+  .back-block .btn-back { margin-inline:auto !important; }
+}
+</style>
