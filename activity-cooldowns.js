@@ -502,10 +502,13 @@
   }
   async function getClient() {
     if (supabaseClient) return supabaseClient;
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.102.0/+esm');
-    supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-    });
+    if (window.__LM_SUPABASE_CLIENT__) {
+      supabaseClient = window.__LM_SUPABASE_CLIENT__;
+      return supabaseClient;
+    }
+    const shared = await import('./supabase-client.js');
+    supabaseClient = shared.supabase;
+    window.__LM_SUPABASE_CLIENT__ = supabaseClient;
     return supabaseClient;
   }
   async function scheduleReadyReminder(def, end, dedupeKey, durationMs, isTest = false) {

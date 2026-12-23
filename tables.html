@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://drumwcypxzwmwmtozrhd.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
 
   <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
        чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
@@ -29,9 +34,9 @@
     })();
   </script>
   <meta name="theme-color" content="#0a0a0a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">\n  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp">
   <style>
     html { background-color: #0a0a0a; }
@@ -1736,7 +1741,7 @@ header { background-color:#0b0b0b !important; }
 <body>
   <header>
     <a href="index.html" class="logo">
-      <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
+      <img src="images/lamuerte-logo.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
     
@@ -3757,6 +3762,7 @@ header { background-color:#0b0b0b !important; }
     } else {
       try {
         supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        window.__LM_SUPABASE_CLIENT__ = supabaseClient;
         syncDiag('Библиотека Supabase загружена. Клиент создан. Нажми «Проверить связь».');
       } catch (e) {
         syncDiag('ОШИБКА создания клиента: ' + (e.message || String(e)));
@@ -6307,9 +6313,12 @@ header { background-color:#0b0b0b !important; }
       return;
     }
     try {
-      const { data: authData, error: authError } = await supabaseClient.auth.getUser();
-      if (authError) throw authError;
-      currentPriceUser = authData?.user || null;
+      // Reading the local session is sufficient for UI permissions here.
+      // getUser() contacts Auth and returns AuthSessionMissingError for guests
+      // with no stored session, even though public shared prices may be readable.
+      const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
+      if (sessionError) throw sessionError;
+      currentPriceUser = sessionData?.session?.user || null;
 
       if (currentPriceUser) {
         const { data: profile, error: roleError } = await supabaseClient

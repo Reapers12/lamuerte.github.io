@@ -65,18 +65,29 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil((async () => {
     let target;
+    const appScope = self.registration.scope;
 
     try {
-      target = new URL(
-        event.notification.data?.url || '/',
-        self.location.origin
-      );
+      const rawUrl = event.notification.data?.url || './';
+
+      // GitHub Pages serves this project from a subdirectory. A leading
+      // slash in a push payload must stay inside the app scope, not jump
+      // to the domain root.
+      if (/^https?:\/\//i.test(rawUrl)) {
+        target = new URL(rawUrl);
+      } else if (String(rawUrl).startsWith('/')) {
+        target = new URL(String(rawUrl).replace(/^\/+/, ''), appScope);
+      } else {
+        target = new URL(rawUrl, appScope);
+      }
     } catch {
-      target = new URL('/', self.location.origin);
+      target = new URL('./', appScope);
     }
 
-    if (target.origin !== self.location.origin) {
-      target = new URL('/', self.location.origin);
+    // Never let a notification navigate outside this app's own scope.
+    if (target.origin !== self.location.origin ||
+        !target.pathname.startsWith(new URL(appScope).pathname)) {
+      target = new URL('./', appScope);
     }
 
     const windows = await self.clients.matchAll({

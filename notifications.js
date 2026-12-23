@@ -342,10 +342,14 @@
   let panelOpen = false;
 
   function getSupabase() {
+    // Reuse the page's primary client so auth state and realtime channels share
+    // one GoTrueClient. This avoids duplicate clients warning in Chrome.
+    if (window.__LM_SUPABASE_CLIENT__) return Promise.resolve(window.__LM_SUPABASE_CLIENT__);
     if (!supabasePromise) {
-      supabasePromise = import(
-        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
-      ).then(({ createClient }) => createClient(SUPABASE_URL, SUPABASE_KEY));
+      supabasePromise = import('./supabase-client.js').then(({ supabase }) => {
+        window.__LM_SUPABASE_CLIENT__ = supabase;
+        return supabase;
+      });
     }
     return supabasePromise;
   }

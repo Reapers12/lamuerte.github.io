@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://drumwcypxzwmwmtozrhd.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
 
   <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
        чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
@@ -431,7 +436,7 @@ header { background-color:#0b0b0b !important; }
 <body>
   <header>
     <a href="index.html" class="logo">
-      <img src="https://drumwcypxzwmwmtozrhd.supabase.co/storage/v1/object/public/avatars/a_0c7adb8d6d924a1c553c4dc6f6b243a1.webp" alt="Icon">
+      <img src="images/lamuerte-logo.webp" alt="Icon">
       <span>LA <span style="color: var(--accent);">MUERTE</span></span>
     </a>
     
@@ -579,6 +584,7 @@ header { background-color:#0b0b0b !important; }
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.__LM_SUPABASE_CLIENT__ = supabase;
 
     (function () {
       const toggleBtn = document.getElementById('themeToggle');

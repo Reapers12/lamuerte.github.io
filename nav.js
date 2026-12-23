@@ -340,14 +340,13 @@
   let panelOpen = false;
 
   async function getSupabase() {
+    if (window.__LM_SUPABASE_CLIENT__) return window.__LM_SUPABASE_CLIENT__;
     if (!supabaseClientPromise) {
-      supabaseClientPromise =
-        import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
-          .then(({ createClient }) =>
-            createClient(SUPABASE_URL, SUPABASE_KEY)
-          );
+      supabaseClientPromise = import('./supabase-client.js').then(({ supabase }) => {
+        window.__LM_SUPABASE_CLIENT__ = supabase;
+        return supabase;
+      });
     }
-
     return supabaseClientPromise;
   }
 

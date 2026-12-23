@@ -2,8 +2,8 @@
   "name": "La Muerte — Семейный портал",
   "short_name": "La Muerte",
   "lang": "ru",
-  "start_url": "/index.html",
-  "scope": "/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#050505",
   "theme_color": "#0a0a0a"

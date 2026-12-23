@@ -2,6 +2,11 @@
 
 <html class="dark" lang="ru">
 <head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://drumwcypxzwmwmtozrhd.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
 <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
        чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
 <meta content="#0a0a0a" name="theme-color"/>
@@ -1571,6 +1576,7 @@ header { background-color:#0b0b0b !important; }
     const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.__LM_SUPABASE_CLIENT__ = supabase;
 
     const ROLE_ORDER = ['Гость', 'Друг семьи', 'Новичок', 'Стажер', 'Кровь семьи', 'Доверенный', 'Заместитель главы', 'Глава семьи', 'Администратор'];
     const rolePriority = Object.fromEntries([...ROLE_ORDER].reverse().map((role, index) => [role, index]));
