@@ -8250,3 +8250,70 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   #lmDesktopGameTimers > .lm-game-timer:focus-within { transform:none !important; margin:0 !important; }
 }
 </style>
+
+
+<style id="lm-unified-layout-overrides-v3">
+@media (min-width:901px) {
+  /* Cancel the old v20 two-column sidebar grid entirely. */
+  body {
+    grid-template-columns:minmax(0,1fr) !important;
+    column-gap:0 !important;
+    row-gap:0 !important;
+  }
+  header { grid-column:1 / -1 !important; grid-row:auto !important; }
+  .page-hero {
+    grid-column:1 / -1 !important; grid-row:auto !important;
+    width:calc(100% - 56px) !important; max-width:1640px !important;
+    margin:0 auto !important; padding:24px 0 12px !important;
+    text-align:left !important;
+  }
+  .tabs-container.lm-unified-tabs {
+    grid-column:1 / -1 !important; grid-row:auto !important;
+    position:relative !important; top:auto !important; left:auto !important;
+    width:calc(100% - 56px) !important; max-width:1640px !important;
+    margin:8px auto 14px !important; padding:0 !important;
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important; justify-content:stretch !important;
+    flex-direction:initial !important; gap:12px !important;
+    overflow:visible !important;
+  }
+  .tabs-container.lm-unified-tabs > .lm-unified-tab {
+    grid-column:auto !important; grid-row:auto !important;
+    width:100% !important; min-width:0 !important; max-width:none !important;
+    min-height:104px !important; height:auto !important;
+    flex:initial !important; margin:0 !important;
+    writing-mode:horizontal-tb !important; white-space:normal !important;
+  }
+  .tabs-container.lm-unified-tabs #lmDesktopGameTimers {
+    grid-column:1 / -1 !important; grid-row:auto !important;
+    position:relative !important; inset:auto !important;
+    width:100% !important; max-width:none !important; min-width:0 !important;
+    margin:4px 0 0 !important; padding:12px 0 0 !important;
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important; gap:10px !important;
+  }
+  #lmDesktopGameTimers > h2 { grid-column:1 / -1 !important; }
+  #lmDesktopGameTimers > .lm-game-timer {
+    grid-column:auto !important; width:100% !important; min-width:0 !important;
+    max-width:none !important; margin:0 !important;
+    transform:none !important; transition:none !important;
+  }
+  .tab-pane {
+    grid-column:1 / -1 !important; grid-row:auto !important;
+    width:calc(100% - 56px) !important; max-width:1640px !important;
+    min-width:0 !important; margin:0 auto 24px !important;
+  }
+}
+@media (max-width:900px) {
+  body { grid-template-columns:minmax(0,1fr) !important; column-gap:0 !important; }
+  .page-hero, .tabs-container.lm-unified-tabs, .tab-pane {
+    grid-column:1 / -1 !important; grid-row:auto !important;
+  }
+  .tabs-container.lm-unified-tabs {
+    position:relative !important; top:auto !important; left:auto !important;
+    width:calc(100% - 24px) !important; max-width:none !important;
+    margin:10px auto !important; padding:0 !important;
+  }
+  .tab-pane { width:calc(100% - 24px) !important; max-width:none !important; margin:0 auto 20px !important; }
+}
+</style>
