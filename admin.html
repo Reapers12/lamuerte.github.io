@@ -1263,6 +1263,7 @@ header { background-color:#0b0b0b !important; }
 <button class="lm-nav-item" data-lm-tab="payouts" type="button"><span>◈</span><b>Выплаты</b><i id="lmPayoutsNavBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="announcements" type="button"><span>⚑</span><b>Объявления</b></button>
 <button class="lm-nav-item" data-lm-tab="security" type="button"><span>♢</span><b>Безопасность</b></button>
+<a class="lm-nav-item" id="lmAdminPricesNav" href="tables.html?adminPrices=1" style="display:none;text-decoration:none"><span>＄</span><b>Цены</b></a>
 </nav>
 <div class="lm-sidebar-bottom">
 <div class="lm-sidebar-user"><div class="lm-user-avatar">LM</div><div class="lm-user-meta"><strong id="lmAdminName">Администратор</strong><small id="lmAdminRole">Проверка доступа…</small></div><span class="lm-online-dot"></span></div>
@@ -2380,6 +2381,8 @@ header { background-color:#0b0b0b !important; }
         const adminRoleNode = document.getElementById('lmAdminRole');
         if (adminNameNode) adminNameNode.textContent = currentAdminNick;
         if (adminRoleNode) adminRoleNode.textContent = currentRole;
+        const pricesNav = document.getElementById('lmAdminPricesNav');
+        if (pricesNav) pricesNav.style.display = isSuperAdmin ? 'flex' : 'none';
       }
 
       if (!profile || !['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
