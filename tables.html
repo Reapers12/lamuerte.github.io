@@ -9248,6 +9248,30 @@ html body #tab-workshop > .mobile-cards {
 }
 </style>
 
+
+<script id="lm-tables-profile-navigation-v27">
+  // Навигация в личный кабинет из таблиц: проверяем текущую Supabase-сессию.
+  window.goToProfile = async function (event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const client = window.__LM_SUPABASE_CLIENT__;
+    if (!client || !client.auth) {
+      window.location.href = './login.html';
+      return;
+    }
+    try {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      window.location.href = data && data.session ? './profile.html' : './login.html';
+    } catch (error) {
+      console.error('[La Muerte] Не удалось проверить сессию:', error);
+      window.location.href = './login.html';
+    }
+  };
+</script>
+
 </body>
 </html>
 
