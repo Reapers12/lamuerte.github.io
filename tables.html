@@ -8869,43 +8869,374 @@ body {
 </style>
 
 
-<style id="lm-workshop-single-render-v15">
-/* Keep the legacy table as a hidden data source; render only the recipe cards. */
-html body #tab-workshop > .table-wrapper,
-html body #tab-workshop > .table-wrapper > table,
-html body #tab-workshop > .table-wrapper > table * {
+
+
+
+
+
+
+<style id="lm-exclusive-tab-panels-v17">
+/* Explicitly isolate the four page panels. A hidden panel must not occupy layout space. */
+html body #tab-prices:not(.active),
+html body #tab-cooking:not(.active),
+html body #tab-workshop:not(.active),
+html body #tab-upgrades:not(.active) {
   display:none !important;
   visibility:hidden !important;
-}
-html body #tab-workshop > .table-wrapper {
   position:absolute !important;
   width:0 !important;
   height:0 !important;
-  min-width:0 !important;
-  max-width:0 !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
+  min-height:0 !important;
+  max-height:0 !important;
   overflow:hidden !important;
-  clip-path:inset(50%) !important;
   pointer-events:none !important;
 }
-html body #tab-workshop > .mobile-cards {
-  display:grid !important;
+html body #tab-prices.active,
+html body #tab-cooking.active,
+html body #tab-workshop.active,
+html body #tab-upgrades.active {
+  display:block !important;
+  visibility:visible !important;
+  position:relative !important;
+  width:calc(100% - 48px) !important;
+  max-width:1540px !important;
+  height:auto !important;
+  min-height:0 !important;
+  max-height:none !important;
+  overflow:visible !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  pointer-events:auto !important;
+  z-index:1 !important;
+}
+</style>
+
+
+<script id="lm-exclusive-tab-panels-v17-js">
+(() => {
+  const panelIds = ['tab-prices', 'tab-cooking', 'tab-workshop', 'tab-upgrades'];
+  const originalSwitch = window.switchTableTab;
+
+  function applyExclusivePanel(tabId) {
+    panelIds.forEach(id => {
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      const active = id === tabId;
+      panel.classList.toggle('active', active);
+      panel.style.setProperty('display', active ? 'block' : 'none', 'important');
+      panel.style.setProperty('visibility', active ? 'visible' : 'hidden', 'important');
+      panel.style.setProperty('pointer-events', active ? 'auto' : 'none', 'important');
+      if (!active) {
+        panel.style.setProperty('position', 'absolute', 'important');
+        panel.style.setProperty('width', '0', 'important');
+        panel.style.setProperty('height', '0', 'important');
+        panel.style.setProperty('overflow', 'hidden', 'important');
+      } else {
+        panel.style.removeProperty('position');
+        panel.style.removeProperty('width');
+        panel.style.removeProperty('height');
+        panel.style.removeProperty('overflow');
+      }
+    });
+    document.querySelectorAll('.tab-toggle').forEach(btn => {
+      const target = panelIds.find(id => (btn.getAttribute('onclick') || '').includes(id));
+      btn.classList.toggle('active', target === tabId);
+    });
+  }
+
+  window.switchTableTab = function(tabId, btn) {
+    if (typeof originalSwitch === 'function') originalSwitch(tabId, btn);
+    const resolved = document.getElementById(tabId) ? tabId : 'tab-cooking';
+    applyExclusivePanel(resolved);
+  };
+
+  const activeButton = document.querySelector('.tab-toggle.active');
+  const fromButton = activeButton && panelIds.find(id => (activeButton.getAttribute('onclick') || '').includes(id));
+  const saved = localStorage.getItem('activeTableTab');
+  const initial = (saved && panelIds.includes(saved) && document.getElementById(saved))
+    ? saved
+    : (fromButton || panelIds.find(id => document.getElementById(id)?.classList.contains('active')) || 'tab-cooking');
+  applyExclusivePanel(initial);
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+<style id="lm-workshop-cooking-layout-v21">
+/* WORKSHOP — same responsive principle as Cooking:
+   full-width search, full-width table on desktop, recipe cards on phones. */
+html body #tab-workshop {
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop > .search-wrapper {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:0 0 12px !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop > .search-wrapper input,
+html body #tab-workshop > .search-wrapper .search-input {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+
+/* Desktop table */
+html body #tab-workshop > .table-wrapper {
+  display:block !important;
   position:relative !important;
   width:100% !important;
   max-width:none !important;
+  min-width:0 !important;
   height:auto !important;
-  min-height:0 !important;
-  overflow:visible !important;
+  max-height:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow-x:auto !important;
+  overflow-y:visible !important;
+  visibility:visible !important;
+  clip-path:none !important;
+  border:1px solid var(--border, rgba(255,255,255,.12)) !important;
+  border-radius:10px !important;
+  background:var(--panel, #171313) !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table {
+  display:table !important;
+  width:100% !important;
+  min-width:900px !important;
+  max-width:none !important;
+  margin:0 !important;
+  border-collapse:separate !important;
+  border-spacing:0 !important;
+  table-layout:fixed !important;
+  visibility:visible !important;
+  clip-path:none !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table thead {
+  display:table-header-group !important;
   visibility:visible !important;
 }
-html body #tab-workshop > .mobile-cards > .recipe-card {
-  display:flex !important;
+html body #tab-workshop > .table-wrapper > table.cook-table tbody {
+  display:table-row-group !important;
   visibility:visible !important;
-  height:auto !important;
-  min-height:0 !important;
-  overflow:visible !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table tr {
+  display:table-row !important;
+  visibility:visible !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table th,
+html body #tab-workshop > .table-wrapper > table.cook-table td {
+  display:table-cell !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  vertical-align:middle !important;
+  padding:12px 14px !important;
+  border-bottom:1px solid rgba(255,255,255,.09) !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table th {
+  background:rgba(192,57,43,.13) !important;
+  color:var(--muted, #c8bcbc) !important;
+  font-size:.72rem !important;
+  font-weight:800 !important;
+  letter-spacing:.045em !important;
+  text-transform:uppercase !important;
+  text-align:center !important;
+  white-space:normal !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table tbody tr {
+  background:transparent !important;
+  transition:background .16s ease !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table tbody tr:hover {
+  background:rgba(255,255,255,.025) !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table td.name-cell {
+  width:19% !important;
+  color:var(--text, #f1e9e9) !important;
+  font-weight:800 !important;
+  text-align:left !important;
+  overflow-wrap:anywhere !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table td.craft-cell {
+  width:43% !important;
+  color:var(--text, #f1e9e9) !important;
+  text-align:left !important;
+  overflow-wrap:anywhere !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table th:nth-child(3),
+html body #tab-workshop > .table-wrapper > table.cook-table td:nth-child(3) {
+  width:16% !important;
+  text-align:center !important;
+}
+html body #tab-workshop > .table-wrapper > table.cook-table th:nth-child(4),
+html body #tab-workshop > .table-wrapper > table.cook-table td.work-time-cell {
+  width:22% !important;
+  text-align:center !important;
+}
+
+/* Keep the recipe preview visible, hide only its raw source text. */
+html body #tab-workshop .work-craft-source,
+html body #tab-workshop .work-craft-source-row {
+  display:none !important;
+}
+html body #tab-workshop .work-craft-preview {
+  display:none;
+  flex-direction:row;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  align-items:center;
+  gap:6px 14px;
+  padding:8px 0;
+  color:var(--text, #f1e9e9);
+  font-size:.82rem;
+  line-height:1.5;
+  text-align:left;
+}
+html body #tab-workshop .work-folded .work-craft-preview {
+  display:flex !important;
+}
+html body #tab-workshop .work-fold-button {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  width:100% !important;
+  gap:8px !important;
+  padding:0 !important;
+  color:inherit !important;
+  text-align:left !important;
+  background:transparent !important;
+  border:0 !important;
+  font:inherit !important;
+}
+html body #tab-workshop .work-fold-arrow {
+  margin-left:auto !important;
+  flex:0 0 auto !important;
+}
+html body #tab-workshop .work-materials {
+  width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop .work-time-cell {
+  display:table-cell !important;
+  white-space:normal !important;
+  min-width:0 !important;
+  text-align:center !important;
+}
+html body #tab-workshop .work-time-info {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:7px !important;
+  margin-bottom:7px !important;
+}
+html body #tab-workshop .work-time-value {
+  display:block !important;
+  color:var(--text, #f1e9e9) !important;
+  font-weight:800 !important;
+}
+html body #tab-workshop .work-start-btn {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:112px !important;
+  padding:8px 13px !important;
+  border:1px solid rgba(192,57,43,.75) !important;
+  border-radius:6px !important;
+  background:var(--accent, #b9342d) !important;
+  color:#fff !important;
+  font-weight:700 !important;
+  cursor:pointer !important;
+}
+html body #tab-workshop .work-qty-select {
+  width:auto !important;
+  min-width:78px !important;
+  max-width:130px !important;
+  margin:0 auto !important;
+  padding:6px 8px !important;
+  border:1px solid var(--border, rgba(255,255,255,.16)) !important;
+  border-radius:6px !important;
+  background:var(--bg, #100e0e) !important;
+  color:var(--text, #f1e9e9) !important;
+}
+html body #tab-workshop .work-time-note {
+  display:block !important;
+  color:var(--muted, #b9adad) !important;
+  font-size:.72rem !important;
+}
+
+/* Desktop uses the same table/cards switch as Cooking: cards are phone-only. */
+html body #tab-workshop > .mobile-cards {
+  display:none !important;
+}
+
+/* Mobile: switch to individual recipe cards, just like Cooking. */
+@media(max-width:768px) {
+  html body #tab-workshop > .table-wrapper {
+    display:none !important;
+  }
+  html body #tab-workshop > .mobile-cards {
+    display:grid !important;
+    grid-template-columns:1fr !important;
+    gap:10px !important;
+    width:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    background:transparent !important;
+    box-sizing:border-box !important;
+  }
+  html body #tab-workshop > .mobile-cards > .recipe-card {
+    display:flex !important;
+    flex-direction:column !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:13px !important;
+    border:1px solid var(--border, rgba(255,255,255,.13)) !important;
+    border-left:3px solid var(--accent, #b9342d) !important;
+    border-radius:9px !important;
+    background:var(--panel, #171313) !important;
+    box-sizing:border-box !important;
+  }
+  html body #tab-workshop .work-mobile-timer {
+    display:flex !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    flex-wrap:wrap !important;
+    gap:9px !important;
+    width:100% !important;
+    padding-top:10px !important;
+    margin-top:8px !important;
+    border-top:1px solid rgba(255,255,255,.09) !important;
+  }
+  html body #tab-workshop .work-mobile-timer .work-time-info {
+    align-items:flex-start !important;
+    margin:0 !important;
+  }
+  html body #tab-workshop .work-mobile-timer .work-start-btn {
+    width:auto !important;
+    min-width:120px !important;
+  }
 }
 </style>
 
