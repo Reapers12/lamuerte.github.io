@@ -8147,104 +8147,7 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
 
 
 
-<style id="lm-game-timers-area-hover-v3">
-/* ПК: наведение на весь блок «Игровые таймеры» показывает сами карточки целиком. */
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-  #lmDesktopGameTimers {
-    position: relative;
-    isolation: isolate;
-    padding-bottom: 5px;
-  }
-
-  #lmDesktopGameTimers > h2 {
-    position: relative;
-    z-index: 2;
-    min-height: 28px;
-    display: flex;
-    align-items: center;
-    cursor: default;
-    transition: color .22s ease;
-  }
-
-  /* В обычном состоянии карточек не видно — остаётся только зона-заголовок. */
-  #lmDesktopGameTimers > .lm-game-timer {
-    display: grid !important;
-    max-height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border-width: 0 !important;
-    opacity: 0;
-    visibility: hidden;
-    overflow: hidden !important;
-    pointer-events: none;
-    transform: translateY(-8px);
-    transition:
-      max-height .42s cubic-bezier(.22,.8,.25,1),
-      opacity .26s ease,
-      transform .42s cubic-bezier(.22,.8,.25,1),
-      margin .3s ease,
-      visibility 0s linear .42s;
-  }
-
-  /* Наведение на заголовок/любую часть блока раскрывает обе карточки целиком. */
-  #lmDesktopGameTimers:hover > .lm-game-timer {
-    max-height: 245px !important;
-    margin: 0 0 8px !important;
-    border-width: 1px 1px 1px 2px !important;
-    opacity: 1;
-    visibility: visible;
-    overflow: hidden !important;
-    pointer-events: auto;
-    transform: translateY(0);
-    transition:
-      max-height .46s cubic-bezier(.22,.8,.25,1),
-      opacity .28s ease .04s,
-      transform .42s cubic-bezier(.22,.8,.25,1),
-      margin .3s ease,
-      visibility 0s;
-  }
-
-  /* Всегда показываем полное содержимое карточки, а не дополнительную информацию
-     только при наведении на каждую отдельную карточку. */
-  #lmDesktopGameTimers > .lm-game-timer > .lm-game-body,
-  #lmDesktopGameTimers:hover > .lm-game-timer > .lm-game-body {
-    display: grid !important;
-    box-sizing: border-box;
-    max-height: 190px !important;
-    min-height: 0 !important;
-    padding: 8px !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    overflow: hidden !important;
-    pointer-events: auto;
-  }
-
-  #lmDesktopGameTimers:hover > .lm-game-timer .lm-game-body > .lm-game-detail {
-    display: flex !important;
-  }
-
-  #lmDesktopGameTimers:hover > .lm-game-timer .lm-game-body > .lm-game-progress {
-    display: block !important;
-  }
-
-  #lmDesktopGameTimers:hover > .lm-game-timer .lm-game-body > .lm-game-action {
-    display: block !important;
-  }
-
-  #lmDesktopGameTimers:hover > h2 {
-    color: #f0d18a;
-  }
-}
-
-/* На сенсорных устройствах прежнее поведение не меняем. */
-@media (prefers-reduced-motion: reduce) {
-  #lmDesktopGameTimers > .lm-game-timer {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-</style>
+<style id="lm-game-timers-area-hover-v3">/* Disabled: game timer cards are permanently visible and static. */</style>
 
 <script src="activity-cooldowns.js?v=19"></script>
 
@@ -8774,6 +8677,109 @@ html body #tab-workshop .recipe-card-title { text-align:left !important; }
 }
 </style>
 
+
+<style id="lm-release-stability-v12">
+/* Timers: one desktop row in the page flow; never clone or hover-reveal them. */
+@media (min-width:901px) {
+  #lmDesktopGameTimers {
+    display:grid !important;
+    position:relative !important;
+    inset:auto !important;
+    transform:none !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    width:calc(100% - 48px) !important;
+    max-width:1540px !important;
+    margin:14px auto 16px !important;
+    padding:12px 0 0 !important;
+    gap:9px !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    overflow:visible !important;
+  }
+  #lmDesktopGameTimers > h2 { grid-column:1/-1 !important; }
+  #lmDesktopGameTimers > .lm-game-timer {
+    display:grid !important;
+    position:relative !important;
+    inset:auto !important;
+    width:100% !important;
+    max-height:none !important;
+    min-height:84px !important;
+    margin:0 !important;
+    padding:0 !important;
+    border-width:1px 1px 1px 2px !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    transform:none !important;
+    overflow:hidden !important;
+    pointer-events:auto !important;
+    transition:none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer > .lm-game-body {
+    display:grid !important;
+    max-height:none !important;
+    min-height:0 !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    padding:8px !important;
+  }
+  #lmTimerDock > .lm-game-timer { display:none !important; }
+  #lmTimerDock {
+    width:min(390px,calc(100vw - 24px)) !important;
+  }
+}
+@media (max-width:900px) {
+  #lmDesktopGameTimers { display:none !important; }
+  #lmTimerDock > .lm-game-timer {
+    display:flex !important;
+    max-height:none !important;
+    opacity:1 !important;
+    visibility:visible !important;
+    transform:none !important;
+    transition:none !important;
+  }
+}
+
+/* Workshop: use the already-rendered complete set of 40 recipe cards. */
+#tab-workshop > .search-wrapper {
+  display:flex !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop > .search-wrapper > #workshopSearchInput {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  flex:1 1 100% !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop > .table-wrapper { display:none !important; }
+#tab-workshop > .mobile-cards {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:12px 0 0 !important;
+  padding:0 !important;
+  gap:12px !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop > .mobile-cards > .recipe-card {
+  display:flex !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  margin:0 !important;
+  box-sizing:border-box !important;
+}
+@media(max-width:850px) {
+  #tab-workshop > .mobile-cards { grid-template-columns:1fr !important; }
+}
+</style>
+
 </body>
 </html>
 
@@ -9079,9 +9085,7 @@ body{display:block!important;grid-template-columns:none!important;overflow-x:hid
   @media (prefers-reduced-motion: reduce) { #lmDesktopGameTimers .lm-game-warning { animation: none; } }
 }
 </style>
-<style id="lm-game-timers-area-hover-v3">
-/* Отключено: игровые таймеры не должны раскрываться при наведении. Подробности открываются только кнопкой-шестерёнкой. */
-</style>
+<style id="lm-game-timers-area-hover-v3">/* Disabled: game timer cards are permanently visible and static. */</style>
 <style id="lm-shared-activity-timers-v1">
 @media (min-width:901px) {
   #lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout { margin-top:0 !important; }
