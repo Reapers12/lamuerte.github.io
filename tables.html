@@ -1737,6 +1737,126 @@ header { background-color:#0b0b0b !important; }
 <link rel="stylesheet" href="./site-inner-background.css?v=3">
 
 <link rel="stylesheet" href="header-desktop.css?v=6">
+
+<style id="lm-demo-layout-repair-v4">
+/* Repair page geometry without changing the game timer component. */
+html, body {
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:0 !important;
+  overflow-x:hidden !important;
+}
+body {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:stretch !important;
+}
+body > header {
+  display:flex !important;
+  position:sticky !important;
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  margin:0 !important;
+  flex:0 0 auto !important;
+}
+body > header .nav-container {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:1 1 auto !important;
+  width:auto !important;
+  max-width:none !important;
+  min-width:0 !important;
+  gap:clamp(8px,1.3vw,22px) !important;
+}
+body > header .nav-row {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:auto !important;
+  gap:clamp(6px,1vw,16px) !important;
+  margin:0 !important;
+}
+body > header .nav-row nav { display:flex !important; }
+body > header .logo { flex:0 0 auto !important; white-space:nowrap !important; }
+body > header .theme-btn { flex:0 0 auto !important; }
+.lm-demo-breadcrumb,
+.lm-demo-hero,
+.tabs-container.lm-demo-tabs,
+#lmDesktopGameTimers {
+  position:relative !important;
+  left:auto !important;
+  right:auto !important;
+  top:auto !important;
+  transform:none !important;
+  float:none !important;
+  box-sizing:border-box !important;
+  width:calc(100% - 48px) !important;
+  max-width:1540px !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+.lm-demo-breadcrumb {
+  margin-top:18px !important;
+  margin-bottom:12px !important;
+}
+.lm-demo-hero {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  text-align:left !important;
+  padding:0 !important;
+  margin-top:0 !important;
+  margin-bottom:14px !important;
+}
+.lm-demo-hero > div:first-child {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  text-align:left !important;
+}
+.lm-demo-hero h1,
+.lm-demo-hero p { text-align:left !important; margin-left:0 !important; }
+.tabs-container.lm-demo-tabs {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  justify-content:stretch !important;
+  padding:0 !important;
+  margin-top:0 !important;
+  margin-bottom:14px !important;
+}
+#lmDesktopGameTimers {
+  display:grid !important;
+  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  align-items:stretch !important;
+  justify-items:stretch !important;
+}
+#lmDesktopGameTimers > h2 { grid-column:1/-1 !important; }
+@media (max-width:900px) {
+  body > header { flex-wrap:wrap !important; }
+  body > header .nav-container { flex-wrap:wrap !important; }
+  .lm-demo-breadcrumb,
+  .lm-demo-hero,
+  .tabs-container.lm-demo-tabs,
+  #lmDesktopGameTimers {
+    width:calc(100% - 24px) !important;
+  }
+}
+@media (max-width:640px) {
+  .tabs-container.lm-demo-tabs { grid-template-columns:1fr !important; }
+  #lmDesktopGameTimers { grid-template-columns:1fr !important; }
+}
+</style>
+
 </head>
 <body>
   <header>
@@ -1747,7 +1867,7 @@ header { background-color:#0b0b0b !important; }
     
     <div class="nav-container">
       <div class="nav-row">
-        <nav><a href="index.html">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
+        <nav><a href="index.html" class="active">Главная <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
         <nav><a href="family.html">Правила <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
         <nav><a href="transport.html">О транспорте <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
       </div>
@@ -1756,38 +1876,92 @@ header { background-color:#0b0b0b !important; }
         <nav><a href="tables.html" class="active">Таблицы <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span></a></nav>
       </div>
       <div class="nav-row">
-        <nav><a href="profile.html" class="profile-btn">👤 Личный кабинет</a></nav>
+        <nav><a href="#" onclick="goToProfile(event)" class="profile-btn">👤 Личный кабинет</a></nav>
+
+        
       </div>
     </div>
 
-    <button class="theme-btn" id="themeToggle" title="Сменить тему">
-      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <button class="theme-btn" id="themeToggle" title="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
     </button>
   </header>
 
-  <section class="page-hero">
-    <h1>Игровые Таблицы</h1>
-    <p>Выберите нужный раздел для просмотра рецептов, улучшений и крафта.</p>
+  <div class="lm-demo-breadcrumb">LA MUERTE　/　ТАБЛИЦЫ　/　<b>КУЛИНАРИЯ</b></div>
+  <section class="page-hero lm-demo-hero">
+    <div><h1>Игровые Таблицы</h1><p>Выберите нужный раздел для просмотра рецептов, улучшений и крафта.</p></div>
+    <div class="lm-demo-guide">🟢　СПРАВОЧНИК LA MUERTE</div>
   </section>
 
-  <div class="tabs-container lm-unified-tabs" aria-label="Разделы таблиц">
-    <button class="tab-toggle lm-unified-tab active" onclick="switchTableTab('tab-cooking', this)" type="button">
-      <span class="lm-unified-tab-icon">🍲</span>
-      <span class="lm-unified-tab-copy"><small>12 КАТЕГОРИЙ</small><strong>Кулинария</strong><em>Рецепты блюд, ингредиенты и время приготовления</em></span>
+  <section class="tabs-container lm-demo-tabs" aria-label="Разделы таблиц">
+    <button class="tab-toggle lm-demo-tab active" onclick="switchTableTab('tab-cooking', this)" type="button">
+      <span class="lm-demo-ico">🍲</span><span class="lm-demo-tab-copy"><small>12 КАТЕГОРИЙ</small><strong>Кулинария</strong><em>Рецепты блюд, ингредиенты и время приготовления</em></span>
     </button>
-    <button class="tab-toggle lm-unified-tab" onclick="switchTableTab('tab-workshop', this)" type="button">
-      <span class="lm-unified-tab-icon">⚒️</span>
-      <span class="lm-unified-tab-copy"><small>РЕЦЕПТЫ И КРАФТ</small><strong>Мастерская</strong><em>Материалы, количество, время и запуск производства</em></span>
+    <button class="tab-toggle lm-demo-tab" onclick="switchTableTab('tab-workshop', this)" type="button">
+      <span class="lm-demo-ico">⚒️</span><span class="lm-demo-tab-copy"><small>РЕЦЕПТЫ И КРАФТ</small><strong>Мастерская</strong><em>Материалы, количество, время и запуск производства</em></span>
     </button>
-    <button class="tab-toggle lm-unified-tab" onclick="switchTableTab('tab-upgrades', this)" type="button">
-      <span class="lm-unified-tab-icon">🏠</span>
-      <span class="lm-unified-tab-copy"><small>5 НАПРАВЛЕНИЙ</small><strong>Улучшения</strong><em>Дом, гараж и мастерская: этапы, ресурсы и стоимость</em></span>
+    <button class="tab-toggle lm-demo-tab" onclick="switchTableTab('tab-upgrades', this)" type="button">
+      <span class="lm-demo-ico">🏠</span><span class="lm-demo-tab-copy"><small>5 НАПРАВЛЕНИЙ</small><strong>Улучшения</strong><em>Дом, гараж и мастерская: этапы, ресурсы и стоимость</em></span>
     </button>
-    <section id="lmDesktopGameTimers" aria-label="Игровые таймеры">
-      <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
+  </section>
+  <section id="lmDesktopGameTimers" aria-label="Игровые таймеры">
+    <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
+    <section class="lm-game-timer collapsed lm-game-idle" id="lmCourierTimer" data-game-timer="courier">
+      <div class="lm-game-head" aria-expanded="false">
+        <span class="lm-game-name">📦 Контракт: Курьер</span>
+        <button type="button" class="lm-game-settings" aria-label="Подробности таймера: Контракт Курьер" title="Подробности таймера" onclick="event.stopPropagation(); toggleLmGameTimer('courier')">⚙</button>
+        <span class="lm-game-head-right"><span id="lmCourierMini">Готов к запуску</span></span>
+      </div>
+      <div class="lm-game-mini-progress"><span id="lmCourierMiniProgress"></span></div>
+      <div class="lm-game-body">
+        <div class="lm-game-detail"><span>Статус</span><strong id="lmCourierStatus">Не запущен</strong></div>
+        <div class="lm-game-detail"><span>Окончание</span><strong id="lmCourierEnd">—</strong></div>
+        <div class="lm-game-progress"><span id="lmCourierProgress"></span></div>
+        <button type="button" class="lm-game-action" id="lmCourierAction">Запустить</button>
+      </div>
     </section>
-  </div>
+    <section class="lm-game-timer collapsed lm-game-idle" id="lmCasinoTimer" data-game-timer="casino">
+      <div class="lm-game-head" aria-expanded="false">
+        <span class="lm-game-name">🎟 Жетон казино</span>
+        <button type="button" class="lm-game-settings" aria-label="Подробности таймера: Жетон казино" title="Подробности таймера" onclick="event.stopPropagation(); toggleLmGameTimer('casino')">⚙</button>
+        <span class="lm-game-head-right"><span id="lmCasinoMini">Готов к запуску</span></span>
+      </div>
+      <div class="lm-game-mini-progress"><span id="lmCasinoMiniProgress"></span></div>
+      <div class="lm-game-body">
+        <div class="lm-game-detail"><span>Статус</span><strong id="lmCasinoStatus">Не запущен</strong></div>
+        <div class="lm-game-detail"><span>Окончание</span><strong id="lmCasinoEnd">—</strong></div>
+        <div class="lm-game-progress"><span id="lmCasinoProgress"></span></div>
+        <button type="button" class="lm-game-action" id="lmCasinoAction">Запустить</button>
+      </div>
+    </section>
+    <section class="lm-game-timer collapsed lm-game-idle" id="lmTuningTimer" data-game-timer="tuning">
+      <div class="lm-game-head" aria-expanded="false">
+        <span class="lm-game-name">⚒ Контракт: Тюнинг</span>
+        <button type="button" class="lm-game-settings" aria-label="Подробности таймера: Контракт Тюнинг" title="Подробности таймера" onclick="event.stopPropagation(); toggleLmGameTimer('tuning')">⚙</button>
+        <span class="lm-game-head-right"><span id="lmTuningMini">Готов к запуску</span></span>
+      </div>
+      <div class="lm-game-mini-progress"><span id="lmTuningMiniProgress"></span></div>
+      <div class="lm-game-body">
+        <div class="lm-game-detail"><span>Статус</span><strong id="lmTuningStatus">Не запущен</strong></div>
+        <div class="lm-game-detail"><span>Окончание</span><strong id="lmTuningEnd">—</strong></div>
+        <div class="lm-game-progress"><span id="lmTuningProgress"></span></div>
+        <button type="button" class="lm-game-action" id="lmTuningAction">Запустить</button>
+      </div>
+    </section>
+  </section>
   <div id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite" hidden></div>
 
   <div id="tab-prices" class="tab-pane">
@@ -3031,11 +3205,9 @@ header { background-color:#0b0b0b !important; }
 
     // === ВОССТАНОВЛЕНИЕ ВКЛАДКИ ===
     const savedTab = localStorage.getItem('activeTableTab');
-    if (savedTab && document.getElementById(savedTab) && (savedTab !== 'tab-prices' || lmAdminPricesMode)) {
+    if (savedTab && document.getElementById(savedTab)) {
       const btn = document.querySelector(`.tab-toggle[onclick*="${savedTab}"]`);
       switchTableTab(savedTab, btn);
-    } else if (savedTab === 'tab-prices' && !lmAdminPricesMode) {
-      localStorage.setItem('activeTableTab', 'tab-cooking');
     }
 
     // === ДАННЫЕ КУЛИНАРИИ ===
@@ -3801,11 +3973,12 @@ header { background-color:#0b0b0b !important; }
     const LM_GAME_TIMER_KEY = 'lm_game_timers_v1';
     const LM_GAME_TIMER_COLLAPSE_KEY = 'lm_game_timer_collapse_v1';
     const LM_GAME_TIMER_CONFIG = {
-      courier: { duration: 90 * 60 * 1000, title: 'Контракт курьера' },
-      casino: { duration: 4 * 60 * 60 * 1000, title: 'Жетон казино' }
+      courier: { duration: 90 * 60 * 1000, title: 'Контракт курьера', icon: '📦' },
+      casino: { duration: 4 * 60 * 60 * 1000, title: 'Жетон казино', icon: '🎟' },
+      tuning: { duration: 2 * 60 * 60 * 1000, title: 'Контракт: Тюнинг', icon: '⚒' }
     };
-    let lmGameTimerState = { courier: null, casino: null };
-    let lmGameTimerCollapsed = { courier: true, casino: true };
+    let lmGameTimerState = { courier: null, tuning: null, casino: null };
+    let lmGameTimerCollapsed = { courier: true, tuning: true, casino: true };
     try {
       const saved = JSON.parse(localStorage.getItem(LM_GAME_TIMER_KEY) || '{}');
       if (saved && typeof saved === 'object') lmGameTimerState = { ...lmGameTimerState, ...saved };
@@ -3903,7 +4076,7 @@ header { background-color:#0b0b0b !important; }
       const secondary = document.getElementById('lmSecondaryTimer');
       if (!panel || !dock || !secondary) return;
       const desktop = lmGameDesktopMedia.matches;
-      for (const id of ['lmCourierTimer', 'lmCasinoTimer']) {
+      for (const id of ['lmCourierTimer', 'lmTuningTimer', 'lmCasinoTimer']) {
         const card = document.getElementById(id);
         if (!card) continue;
         if (desktop) panel.appendChild(card);
@@ -3915,8 +4088,8 @@ header { background-color:#0b0b0b !important; }
     function renderLmGameTimer(id) {
       const config = LM_GAME_TIMER_CONFIG[id];
       if (!config) return;
-      const prefix = id === 'courier' ? 'lmCourier' : 'lmCasino';
-      const card = document.getElementById(id === 'courier' ? 'lmCourierTimer' : 'lmCasinoTimer');
+      const prefix = id === 'courier' ? 'lmCourier' : id === 'tuning' ? 'lmTuning' : 'lmCasino';
+      const card = document.getElementById(id === 'courier' ? 'lmCourierTimer' : id === 'tuning' ? 'lmTuningTimer' : 'lmCasinoTimer');
       if (!card) return;
       let state = lmGameTimerState[id];
       const now = Date.now();
@@ -3944,7 +4117,7 @@ header { background-color:#0b0b0b !important; }
       card.hidden = false; // Активный таймер остаётся видимым в компактном виде до наведения.
       if (desktop) {
         const hint = document.getElementById('lmGameTimersQuiet');
-        if (hint) hint.hidden = !['lmCourierTimer', 'lmCasinoTimer'].every(key => document.getElementById(key)?.hidden);
+        if (hint) hint.hidden = !['lmCourierTimer', 'lmTuningTimer', 'lmCasinoTimer'].every(key => document.getElementById(key)?.hidden);
       }
       const mini = document.getElementById(prefix + 'Mini');
       const status = document.getElementById(prefix + 'Status');
@@ -3991,6 +4164,7 @@ header { background-color:#0b0b0b !important; }
     };
     function tickLmGameTimers() {
       renderLmGameTimer('courier');
+      renderLmGameTimer('tuning');
       renderLmGameTimer('casino');
     }
 
@@ -6491,11 +6665,6 @@ header { background-color:#0b0b0b !important; }
       }
 
       setPriceAccessUI();
-      if (lmAdminPricesMode && canManagePrices) {
-        window.switchTableTab('tab-prices', null);
-      } else if (lmAdminPricesMode && !canManagePrices) {
-        window.switchTableTab('tab-cooking', document.querySelector('.tab-toggle[onclick*="tab-cooking"]'));
-      }
 
       const { data, error } = await supabaseClient
         .from('cooking_bar_prices')
@@ -8167,215 +8336,1239 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
   }
 </style>
 
-</body>
-</html>
 
-<style id="lm-unified-tables-design-v1">
-
-/* LA MUERTE unified tables layout — clean override of legacy v20 sidebar rules */
-@media (min-width: 901px) {
-  .page-hero { text-align:left !important; padding:24px 28px 14px !important; max-width:1640px; margin:0 auto !important; }
-  .page-hero p { margin:0 !important; max-width:none !important; }
-  .tabs-container.lm-unified-tabs {
-    position:relative !important; inset:auto !important; top:auto !important; left:auto !important;
-    width:calc(100% - 56px) !important; max-width:1640px !important;
-    margin:10px auto 12px !important; padding:0 !important;
-    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    align-items:stretch !important; gap:11px !important; overflow:visible !important;
-    max-height:none !important; border:0 !important; border-radius:0 !important;
-    background:transparent !important; box-shadow:none !important; z-index:2;
-  }
-  .tabs-container.lm-unified-tabs::before { content:none !important; display:none !important; }
-  .tabs-container.lm-unified-tabs > .lm-unified-tab {
-    position:relative !important; width:100% !important; min-width:0 !important; min-height:94px !important;
-    display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important;
-    gap:11px !important; padding:12px 14px !important; margin:0 !important; flex:none !important;
-    text-align:left !important; border:1px solid #493237 !important; border-radius:11px !important;
-    background:linear-gradient(135deg,#181314,#141112) !important; color:#eee9e6 !important;
-    box-shadow:none !important; transform:none !important; transition:none !important;
-  }
-  .tabs-container.lm-unified-tabs > .lm-unified-tab:hover,
-  .tabs-container.lm-unified-tabs > .lm-unified-tab:focus,
-  .tabs-container.lm-unified-tabs > .lm-unified-tab:focus-visible {
-    transform:none !important; translate:none !important; scale:none !important;
-    box-shadow:none !important; filter:none !important; background:linear-gradient(135deg,#181314,#141112) !important;
-    border-color:#795047 !important;
-  }
-  .tabs-container.lm-unified-tabs > .lm-unified-tab.active {
-    border-color:#a34a42 !important; box-shadow:inset 0 0 0 1px #512629 !important;
-    background:linear-gradient(120deg,#211516,#171213) !important;
-  }
-  .lm-unified-tab-icon { width:38px; height:38px; display:grid; place-items:center; flex:0 0 38px; border:1px solid #392327; border-radius:9px; background:#29191b; font-size:19px; }
-  .lm-unified-tab-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
-  .lm-unified-tab-copy small { color:#c9a85b; font-size:8px; font-weight:900; letter-spacing:1px; }
-  .lm-unified-tab-copy strong { color:#eee9e6; font-size:13px; font-weight:800; }
-  .lm-unified-tab-copy em { color:#a99d99; font-size:10px; font-style:normal; line-height:1.3; }
-  .tabs-container.lm-unified-tabs #lmDesktopGameTimers {
-    grid-column:1 / -1 !important; position:relative !important; inset:auto !important;
-    width:100% !important; max-width:none !important; min-width:0 !important;
-    display:grid !important; grid-template-columns:1fr !important; gap:8px !important;
-    margin:2px 0 0 !important; padding:12px 0 0 !important;
-    border:0 !important; border-top:1px solid #43282a !important;
-    border-radius:0 !important; background:transparent !important; box-shadow:none !important;
-    overflow:visible !important; max-height:none !important;
-  }
-  #lmDesktopGameTimers h2 { margin:0 0 2px !important; color:#c9a85b !important; font-size:10px !important; font-weight:900 !important; letter-spacing:1.6px !important; }
-  #lmDesktopGameTimers .lm-global-timers-cards,
-  #lmDesktopGameTimers .lm-game-timers-grid,
-  #lmDesktopGameTimers .lm-timers-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; width:100% !important; }
-  .tab-pane { margin-left:0 !important; margin-right:0 !important; width:calc(100% - 56px) !important; max-width:1640px !important; margin-inline:auto !important; min-width:0 !important; }
-}
-@media (max-width:900px) {
-  .tabs-container.lm-unified-tabs { position:relative !important; inset:auto !important; width:100% !important; max-width:none !important; margin:10px auto !important; padding:0 12px !important; display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important; border:0 !important; background:transparent !important; box-shadow:none !important; }
-  .tabs-container.lm-unified-tabs::before { display:none !important; }
-  .tabs-container.lm-unified-tabs > .lm-unified-tab { min-width:0 !important; min-height:76px !important; padding:8px 6px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; text-align:center !important; gap:5px !important; transform:none !important; transition:none !important; }
-  .lm-unified-tab-icon { width:29px; height:29px; flex-basis:29px; font-size:15px; }
-  .lm-unified-tab-copy small { font-size:7px; }
-  .lm-unified-tab-copy strong { font-size:11px; }
-  .lm-unified-tab-copy em { display:none; }
-  .tabs-container.lm-unified-tabs #lmDesktopGameTimers { grid-column:1/-1 !important; position:relative !important; inset:auto !important; width:100% !important; max-width:none !important; margin:5px 0 0 !important; padding:10px 0 0 !important; border:0 !important; border-top:1px solid #43282a !important; display:block !important; }
-  .tab-pane { margin:0 !important; width:100% !important; }
-}
-.tabs-container.lm-unified-tabs .tab-toggle::before,
-.tabs-container.lm-unified-tabs .tab-toggle::after { content:none !important; }
-
-</style>
-
-<style id="lm-unified-timer-grid-v2">
+<style id="lm-full-width-center-fix-v5">
+/* Last-in-document override: neutralize legacy v20 two-column page grid. */
 @media (min-width:901px) {
-  #lmDesktopGameTimers { grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; }
-  #lmDesktopGameTimers > h2 { grid-column:1/-1 !important; }
-  #lmDesktopGameTimers > .lm-game-timer { width:100% !important; min-width:0 !important; max-width:none !important; margin:0 !important; transform:none !important; transition:none !important; }
-  #lmDesktopGameTimers > .lm-game-timer:hover,
-  #lmDesktopGameTimers > .lm-game-timer:focus-within { transform:none !important; margin:0 !important; }
-}
-</style>
-
-
-<style id="lm-unified-layout-overrides-v3">
-@media (min-width:901px) {
-  /* Cancel the old v20 two-column sidebar grid entirely. */
+  html, body { width:100% !important; max-width:100% !important; }
   body {
+    display:grid !important;
     grid-template-columns:minmax(0,1fr) !important;
-    column-gap:0 !important;
-    row-gap:0 !important;
+    grid-template-rows:auto !important;
+    grid-auto-flow:row !important;
+    column-gap:0 !important; row-gap:0 !important;
+    justify-items:stretch !important;
+    align-content:start !important;
+    padding:0 !important; margin:0 !important;
+    overflow-x:hidden !important;
   }
-  header { grid-column:1 / -1 !important; grid-row:auto !important; }
-  .page-hero {
+  body > header {
     grid-column:1 / -1 !important; grid-row:auto !important;
-    width:calc(100% - 56px) !important; max-width:1640px !important;
-    margin:0 auto !important; padding:24px 0 12px !important;
-    text-align:left !important;
+    display:flex !important; width:100% !important; max-width:none !important;
+    min-width:0 !important; margin:0 !important; box-sizing:border-box !important;
   }
-  .tabs-container.lm-unified-tabs {
-    grid-column:1 / -1 !important; grid-row:auto !important;
-    position:relative !important; top:auto !important; left:auto !important;
-    width:calc(100% - 56px) !important; max-width:1640px !important;
-    margin:8px auto 14px !important; padding:0 !important;
-    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    align-items:stretch !important; justify-content:stretch !important;
-    flex-direction:initial !important; gap:12px !important;
-    overflow:visible !important;
+  body > header .nav-container {
+    display:flex !important; flex:1 1 auto !important; width:auto !important;
+    max-width:none !important; min-width:0 !important;
+    flex-direction:row !important; justify-content:center !important;
   }
-  .tabs-container.lm-unified-tabs > .lm-unified-tab {
-    grid-column:auto !important; grid-row:auto !important;
-    width:100% !important; min-width:0 !important; max-width:none !important;
-    min-height:104px !important; height:auto !important;
-    flex:initial !important; margin:0 !important;
-    writing-mode:horizontal-tb !important; white-space:normal !important;
+  body > header .nav-row {
+    display:flex !important; flex-direction:row !important;
+    width:auto !important; margin:0 !important; justify-content:center !important;
   }
-  .tabs-container.lm-unified-tabs #lmDesktopGameTimers {
-    grid-column:1 / -1 !important; grid-row:auto !important;
-    position:relative !important; inset:auto !important;
-    width:100% !important; max-width:none !important; min-width:0 !important;
-    margin:4px 0 0 !important; padding:12px 0 0 !important;
-    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    align-items:stretch !important; gap:10px !important;
-  }
-  #lmDesktopGameTimers > h2 { grid-column:1 / -1 !important; }
-  #lmDesktopGameTimers > .lm-game-timer {
-    grid-column:auto !important; width:100% !important; min-width:0 !important;
-    max-width:none !important; margin:0 !important;
-    transform:none !important; transition:none !important;
-  }
-  .tab-pane {
-    grid-column:1 / -1 !important; grid-row:auto !important;
-    width:calc(100% - 56px) !important; max-width:1640px !important;
-    min-width:0 !important; margin:0 auto 24px !important;
-  }
-}
-@media (max-width:900px) {
-  body { grid-template-columns:minmax(0,1fr) !important; column-gap:0 !important; }
-  .page-hero, .tabs-container.lm-unified-tabs, .tab-pane {
-    grid-column:1 / -1 !important; grid-row:auto !important;
-  }
-  .tabs-container.lm-unified-tabs {
-    position:relative !important; top:auto !important; left:auto !important;
-    width:calc(100% - 24px) !important; max-width:none !important;
-    margin:10px auto !important; padding:0 !important;
-  }
-  .tab-pane { width:calc(100% - 24px) !important; max-width:none !important; margin:0 auto 20px !important; }
-}
-</style>
-
-
-<style id="lm-unified-final-correction-v4">
-@media (min-width:901px) {
-  /* No legacy right-hand grid column: return link belongs after content. */
+  .lm-demo-breadcrumb,
+  .page-hero.lm-demo-hero,
+  .tabs-container.lm-demo-tabs,
+  #lmDesktopGameTimers,
+  #globalSearchStatus,
+  .tab-pane,
   .back-block {
     grid-column:1 / -1 !important;
     grid-row:auto !important;
-    width:calc(100% - 56px) !important;
-    max-width:1640px !important;
-    margin:20px auto 0 !important;
-    padding:12px 0 24px !important;
-    justify-content:flex-start !important;
-    position:static !important;
-  }
-  .tabs-container.lm-unified-tabs #lmDesktopGameTimers {
     justify-self:stretch !important;
-    align-self:stretch !important;
-    width:100% !important;
-    max-width:none !important;
+    position:relative !important;
+    left:auto !important; right:auto !important; top:auto !important;
+    float:none !important; transform:none !important;
+    width:calc(100% - 48px) !important;
+    max-width:1540px !important;
     min-width:0 !important;
-    margin-left:0 !important;
-    margin-right:0 !important;
+    margin-left:auto !important; margin-right:auto !important;
     box-sizing:border-box !important;
-    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
   }
-  #lmDesktopGameTimers > .lm-game-timer {
-    justify-self:stretch !important;
-    align-self:stretch !important;
+  .lm-demo-breadcrumb { margin-top:16px !important; margin-bottom:8px !important; }
+  .page-hero.lm-demo-hero {
+    display:flex !important; flex-direction:row !important;
+    align-items:center !important; justify-content:space-between !important;
+    padding:0 !important; margin-top:0 !important; margin-bottom:14px !important;
+    text-align:left !important;
+  }
+  .page-hero.lm-demo-hero > div:first-child { flex:1 1 auto !important; min-width:0 !important; }
+  .page-hero.lm-demo-hero h1, .page-hero.lm-demo-hero p { text-align:left !important; margin-left:0 !important; }
+  .tabs-container.lm-demo-tabs {
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:11px !important; padding:0 !important; margin-top:0 !important; margin-bottom:12px !important;
+    max-height:none !important; overflow:visible !important;
+  }
+  #lmDesktopGameTimers {
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:9px !important; margin-top:0 !important; margin-bottom:12px !important;
+    padding:12px 0 0 !important; align-items:stretch !important;
+  }
+  #lmDesktopGameTimers > h2 { grid-column:1 / -1 !important; }
+  #globalSearchStatus { margin-top:0 !important; }
+  .tab-pane { margin-top:0 !important; }
+}
+@media (max-width:900px) {
+  body { grid-template-columns:minmax(0,1fr) !important; }
+  .page-hero.lm-demo-hero, .tabs-container.lm-demo-tabs,
+  #lmDesktopGameTimers, #globalSearchStatus, .tab-pane {
+    grid-column:1/-1 !important; grid-row:auto !important;
+    left:auto !important; right:auto !important; transform:none !important;
+    width:calc(100% - 24px) !important; max-width:none !important;
+    margin-left:auto !important; margin-right:auto !important;
   }
 }
 </style>
 
 
-<style id="lm-back-home-centered-v5">
-@media (min-width:901px) {
-  .back-block {
-    display:flex !important;
-    justify-content:center !important;
-    align-items:center !important;
-    text-align:center !important;
-    width:calc(100% - 56px) !important;
-    max-width:1640px !important;
-    margin:20px auto 0 !important;
-    padding:12px 0 24px !important;
-    position:static !important;
-    grid-column:1 / -1 !important;
+<style id="lm-workshop-full-width-columns-v6">
+/* Workshop: make the actual table occupy the full content stripe. */
+#tab-workshop {
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+}
+#tab-workshop > .table-wrapper {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  overflow-x:auto !important;
+}
+#tab-workshop > .table-wrapper > table.cook-table {
+  display:table !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  table-layout:fixed !important;
+  border-collapse:collapse !important;
+}
+#tab-workshop > .table-wrapper > table.cook-table th:nth-child(1),
+#tab-workshop > .table-wrapper > table.cook-table td:nth-child(1) {
+  width:23% !important;
+}
+#tab-workshop > .table-wrapper > table.cook-table th:nth-child(2),
+#tab-workshop > .table-wrapper > table.cook-table td:nth-child(2) {
+  width:59% !important;
+}
+#tab-workshop > .table-wrapper > table.cook-table th:nth-child(3),
+#tab-workshop > .table-wrapper > table.cook-table td:nth-child(3) {
+  width:18% !important;
+}
+#tab-workshop > .table-wrapper > table.cook-table td.craft-cell {
+  min-width:0 !important;
+  max-width:none !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+  word-break:normal !important;
+  text-align:left !important;
+}
+#tab-workshop > .table-wrapper > table.cook-table td.name-cell {
+  min-width:0 !important;
+  width:23% !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+@media(max-width:760px) {
+  #tab-workshop > .table-wrapper > table.cook-table {
+    min-width:760px !important;
+    table-layout:auto !important;
   }
-  .back-block .btn-back { margin-inline:auto !important; }
+  #tab-workshop > .table-wrapper > table.cook-table td.craft-cell {
+    min-width:300px !important;
+  }
+}
+</style>
+
+
+<style id="lm-workshop-cooking-style-v7">
+/* Workshop uses the same individual recipe-card presentation as Cooking. */
+#tab-workshop .search-wrapper {
+  width:100% !important;
+  margin:0 0 12px !important;
+}
+#tab-workshop .table-wrapper { display:none !important; }
+#tab-workshop > .mobile-cards,
+#tab-workshop .mobile-cards {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:10px !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop .recipe-card {
+  display:flex !important;
+  flex-direction:column !important;
+  min-width:0 !important;
+  width:100% !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:var(--panel,#171314) !important;
+  border:1px solid var(--border,#49363a) !important;
+  border-left:3px solid var(--accent,#b83b3b) !important;
+  border-radius:9px !important;
+  box-sizing:border-box !important;
+  transition:none !important;
+}
+#tab-workshop .recipe-card:hover {
+  transform:none !important;
+  box-shadow:none !important;
+}
+#tab-workshop .recipe-card-header {
+  display:flex !important;
+  align-items:center !important;
+  gap:10px !important;
+  min-height:46px !important;
+  margin:0 !important;
+  padding:10px 13px !important;
+  border:0 !important;
+  border-bottom:1px solid var(--border,#49363a) !important;
+  background:rgba(255,255,255,.015) !important;
+}
+#tab-workshop .recipe-card-title {
+  text-align:left !important;
+  font-size:.95rem !important;
+  font-weight:800 !important;
+}
+#tab-workshop .recipe-card-fav { flex:0 0 auto !important; }
+#tab-workshop .recipe-card-row {
+  display:flex !important;
+  align-items:flex-start !important;
+  gap:12px !important;
+  padding:7px 13px !important;
+  margin:0 !important;
+  border-bottom:1px solid rgba(255,255,255,.045) !important;
+}
+#tab-workshop .recipe-card-label {
+  flex:0 0 118px !important;
+  text-align:left !important;
+}
+#tab-workshop .recipe-card-value {
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  text-align:left !important;
+  overflow-wrap:anywhere !important;
+}
+#tab-workshop .work-craft-preview {
+  justify-content:flex-start !important;
+  text-align:left !important;
+  padding:10px 13px !important;
+  gap:6px 12px !important;
+}
+#tab-workshop .work-fold-button {
+  justify-content:flex-start !important;
+  text-align:left !important;
+  padding:0 !important;
+}
+#tab-workshop .work-fold-arrow { margin-left:auto !important; }
+#tab-workshop .work-fold-shell {
+  width:100% !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop .work-materials {
+  min-width:0 !important;
+  width:100% !important;
+  padding:10px 13px !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop .work-materials .upgrade-material-row {
+  grid-template-columns:minmax(0,1fr) 100px 100px 110px 64px !important;
+}
+#tab-workshop .work-time-cell,
+#tab-workshop .work-qty-select { max-width:100% !important; }
+@media(max-width:900px) {
+  #tab-workshop > .mobile-cards,
+  #tab-workshop .mobile-cards {
+    grid-template-columns:1fr !important;
+  }
+}
+@media(min-width:901px) {
+  #tab-workshop > .mobile-cards,
+  #tab-workshop .mobile-cards {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+</style>
+
+
+<style id="lm-workshop-table-match-search-v8">
+/* Match workshop table width exactly to its search field. */
+#tab-workshop {
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop > .search-wrapper,
+#tab-workshop .search-wrapper {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  margin-left:0 !important;
+  margin-right:0 !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop > .table-wrapper,
+#tab-workshop .table-wrapper {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:12px 0 0 !important;
+  padding:0 !important;
+  box-sizing:border-box !important;
+  overflow-x:auto !important;
+}
+#tab-workshop .table-wrapper > table.cook-table,
+#tab-workshop table.cook-table {
+  display:table !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:100% !important;
+  margin:0 !important;
+  table-layout:fixed !important;
+  box-sizing:border-box !important;
+}
+#tab-workshop .table-wrapper > table.cook-table th,
+#tab-workshop .table-wrapper > table.cook-table td {
+  box-sizing:border-box !important;
+  overflow-wrap:anywhere !important;
+}
+#tab-workshop .table-wrapper > table.cook-table th:nth-child(1),
+#tab-workshop .table-wrapper > table.cook-table td:nth-child(1) { width:20% !important; }
+#tab-workshop .table-wrapper > table.cook-table th:nth-child(2),
+#tab-workshop .table-wrapper > table.cook-table td:nth-child(2) { width:40% !important; }
+#tab-workshop .table-wrapper > table.cook-table th:nth-child(3),
+#tab-workshop .table-wrapper > table.cook-table td:nth-child(3) { width:20% !important; }
+#tab-workshop .table-wrapper > table.cook-table th:nth-child(4),
+#tab-workshop .table-wrapper > table.cook-table td:nth-child(4) { width:20% !important; }
+</style>
+
+
+<style id="lm-workshop-width-hard-fix-v9">
+/* The workshop data table must align edge-to-edge with the search field. */
+html body #tab-workshop.tab-pane {
+  display:block !important;
+  width:calc(100% - 48px) !important;
+  max-width:1540px !important;
+  min-width:0 !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop.tab-pane > .search-wrapper {
+  display:block !important;
+  width:100% !important;
+  max-width:none !important;
+  margin:0 0 12px 0 !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop.tab-pane > .table-wrapper {
+  display:block !important;
+  position:static !important;
+  float:none !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  left:auto !important;
+  right:auto !important;
+  transform:none !important;
+  box-sizing:border-box !important;
+  overflow-x:auto !important;
+}
+html body #tab-workshop.tab-pane > .table-wrapper > table.cook-table {
+  display:table !important;
+  position:static !important;
+  float:none !important;
+  width:100% !important;
+  min-width:100% !important;
+  max-width:none !important;
+  margin:0 !important;
+  padding:0 !important;
+  left:auto !important;
+  right:auto !important;
+  transform:none !important;
+  box-sizing:border-box !important;
+  table-layout:fixed !important;
+}
+html body #tab-workshop.tab-pane > .table-wrapper > table.cook-table th,
+html body #tab-workshop.tab-pane > .table-wrapper > table.cook-table td {
+  box-sizing:border-box !important;
+}
+</style>
+
+
+<style id="lm-workshop-search-full-width-v10">
+/* The workshop search control itself fills the same full content width as the section cards. */
+@media (min-width: 851px) {
+  html body #tab-workshop.tab-pane {
+    display:block !important;
+    grid-column:1 / -1 !important;
+    justify-self:stretch !important;
+    align-self:stretch !important;
+    width:calc(100% - 48px) !important;
+    max-width:1540px !important;
+    min-width:0 !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    box-sizing:border-box !important;
+  }
+}
+html body #tab-workshop.tab-pane > .search-wrapper {
+  display:flex !important;
+  flex:1 1 100% !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  padding:0 !important;
+  margin:0 0 12px 0 !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop.tab-pane > .search-wrapper > #workshopSearchInput {
+  display:block !important;
+  flex:1 1 100% !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+</style>
+
+
+<style id="lm-workshop-show-all-40-cards-v11">
+/* Desktop and mobile: render the complete prebuilt set of 40 workshop recipe cards. */
+html body #tab-workshop > .table-wrapper { display:none !important; }
+html body #tab-workshop > .mobile-cards {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:12px !important;
+  width:100% !important;
+  max-width:none !important;
+  min-width:0 !important;
+  margin:12px 0 0 !important;
+  padding:0 !important;
+  background:transparent !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop > .mobile-cards > .recipe-card {
+  display:flex !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  box-sizing:border-box !important;
+}
+html body #tab-workshop > .mobile-cards > .recipe-card[style*="display: none"] { display:none !important; }
+html body #tab-workshop .recipe-card-header { align-items:center !important; }
+html body #tab-workshop .recipe-card-title { text-align:left !important; }
+@media(max-width:850px) {
+  html body #tab-workshop > .mobile-cards { grid-template-columns:1fr !important; }
+}
+</style>
+
+</body>
+</html>
+
+
+<style id="lm-exact-demo-design-v1">
+:root{--bg:#0b090a;--panel:#171315;--panel2:#211719;--line:#4b2d32;--red:#b64037;--gold:#c9a85b;--text:#eee9e6;--muted:#a99d99;--green:#69bd82}
+@media(min-width:851px){
+body{display:block!important;grid-template-columns:none!important;grid-template-rows:none!important;column-gap:0!important;row-gap:0!important;width:100%!important;min-width:0!important;overflow-x:hidden!important;background:radial-gradient(ellipse at 82% 10%,#351619 0,#180d0f 36%,#0b090a 75%)!important;color:var(--text)!important}
+header{width:100%!important;grid-column:auto!important;grid-row:auto!important}
+.lm-demo-breadcrumb{width:calc(100% - 38px);max-width:1640px;margin:18px auto 8px;font-size:9px;font-weight:850;letter-spacing:1.6px;color:#a89c98;text-transform:uppercase}.lm-demo-breadcrumb b{color:var(--gold)}
+.page-hero.lm-demo-hero{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:20px!important;width:calc(100% - 38px)!important;max-width:1640px!important;margin:0 auto 13px!important;padding:0!important;text-align:left!important}
+.lm-demo-hero h1{font-size:25px!important;line-height:1.1!important;margin:0 0 5px!important}.lm-demo-hero p{margin:0!important;max-width:none!important;color:var(--muted)!important;font-size:11px!important}
+.lm-demo-guide{white-space:nowrap;border:1px solid #6c532c;background:#24191a;color:var(--gold);border-radius:7px;padding:8px 12px;font-size:9px;font-weight:850;letter-spacing:.8px}
+.tabs-container.lm-demo-tabs{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:calc(100% - 38px)!important;max-width:1640px!important;margin:12px auto!important;padding:0!important;gap:11px!important;overflow:visible!important;max-height:none!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;align-items:stretch!important;justify-content:stretch!important}
+.tabs-container.lm-demo-tabs:before{display:none!important;content:none!important}
+.tabs-container.lm-demo-tabs>.lm-demo-tab{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:91px!important;height:auto!important;margin:0!important;padding:11px 13px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important;white-space:normal!important;writing-mode:horizontal-tb!important;color:var(--text)!important;background:linear-gradient(135deg,#181314,#141112)!important;border:1px solid #3b2b2e!important;border-radius:11px!important;box-shadow:none!important;transform:none!important;transition:none!important;flex:none!important}
+.tabs-container.lm-demo-tabs>.lm-demo-tab:hover{border-color:#795047!important;transform:none!important;background:linear-gradient(135deg,#181314,#141112)!important}
+.tabs-container.lm-demo-tabs>.lm-demo-tab.active{border-color:#a34a42!important;box-shadow:inset 0 0 0 1px #512629!important;background:linear-gradient(120deg,#211516,#171213)!important}
+.lm-demo-ico{width:34px!important;height:34px!important;display:grid!important;place-items:center!important;background:#29191b!important;border:1px solid #392327!important;border-radius:8px!important;font-size:18px!important;flex:0 0 34px!important}
+.lm-demo-tab-copy{display:flex;flex-direction:column;min-width:0}.lm-demo-tab-copy small{font-size:8px;color:var(--gold);font-weight:900;letter-spacing:.9px;text-transform:uppercase;margin-bottom:3px}.lm-demo-tab-copy strong{font-size:12px;color:var(--text)}.lm-demo-tab-copy em{font-size:10px;color:var(--muted);font-style:normal;margin-top:8px}
+.lm-demo-timers{width:calc(100% - 38px)!important;max-width:1640px!important;margin:0 auto 9px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;overflow:visible!important}
+.lm-demo-timers[hidden]{display:none!important}.lm-demo-timers h2{grid-column:1/-1;font-size:10px!important;font-weight:800!important;letter-spacing:1.7px!important;color:#d5b45f!important;margin:0 0 3px!important}
+.lm-demo-timers>.lm-game-timer{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important;border-radius:8px!important;border:1px solid #6b5430!important;border-left:2px solid #c9a85b!important;background:#171315!important;box-shadow:none!important;transform:none!important;transition:none!important}
+.lm-demo-timers>.lm-game-timer:nth-of-type(3){border-color:#79549c!important}.lm-demo-timers>.lm-game-timer:nth-of-type(4){border-color:#526b70!important}
+.lm-demo-timers>.lm-game-timer:hover,.lm-demo-timers>.lm-game-timer:focus-within{transform:none!important;margin:0!important}
+.tab-pane{position:relative!important;inset:auto!important;grid-column:auto!important;grid-row:auto!important;width:calc(100% - 38px)!important;max-width:1640px!important;min-width:0!important;margin:0 auto 22px!important}
+.tab-pane .search-wrapper{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+.back-block{display:flex!important;justify-content:center!important;text-align:center!important;width:100%!important;margin:18px auto 0!important}
+}
+@media(max-width:850px){
+body{display:block!important;grid-template-columns:none!important;overflow-x:hidden!important}
+.lm-demo-breadcrumb{width:calc(100% - 20px);margin:12px auto 7px;font-size:8px}
+.page-hero.lm-demo-hero{width:calc(100% - 20px)!important;margin:0 auto 10px!important;padding:0!important;text-align:left!important}
+.lm-demo-hero h1{font-size:21px!important}.lm-demo-hero p{font-size:10px!important}.lm-demo-guide{display:none}
+.tabs-container.lm-demo-tabs{position:relative!important;inset:auto!important;width:calc(100% - 20px)!important;max-width:none!important;margin:10px auto!important;padding:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.tabs-container.lm-demo-tabs:before{display:none!important}
+.tabs-container.lm-demo-tabs>.lm-demo-tab{min-width:0!important;min-height:86px!important;padding:9px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;transform:none!important}
+.lm-demo-ico{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:16px!important}.lm-demo-tab-copy small{font-size:7px}.lm-demo-tab-copy strong{font-size:11px}.lm-demo-tab-copy em{display:none}
+.lm-demo-timers{width:calc(100% - 20px)!important;max-width:none!important;margin:10px auto!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}.lm-demo-timers h2{grid-column:1/-1}
+.tab-pane{width:calc(100% - 20px)!important;max-width:none!important;margin:0 auto 18px!important}
+}
+@media(max-width:580px){.tabs-container.lm-demo-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lm-demo-timers{grid-template-columns:1fr!important}}
+</style>
+
+
+
+<style id="lm-demo-three-timers-v2">
+@media(min-width:851px){
+ #lmDesktopGameTimers .lm-game-timer{min-height:84px!important;padding:7px 9px!important;border-radius:8px!important;transition:none!important;transform:none!important}
+ #lmDesktopGameTimers .lm-game-timer[data-game-timer="courier"]{border-color:#6b5430!important;border-left:2px solid #c9a85b!important}
+ #lmDesktopGameTimers .lm-game-timer[data-game-timer="tuning"]{border-color:#79549c!important;border-left:2px solid #b68be5!important}
+ #lmDesktopGameTimers .lm-game-timer[data-game-timer="casino"]{border-color:#526b70!important;border-left:2px solid #7c9ea5!important}
+ #lmDesktopGameTimers .lm-game-head{min-height:22px!important;padding:0!important;background:transparent!important}
+ #lmDesktopGameTimers .lm-game-name{font-size:10px!important}
+ #lmDesktopGameTimers .lm-game-body{padding:5px 0 0!important;gap:4px!important}
+ #lmDesktopGameTimers .lm-game-detail{font-size:9px!important}
+ #lmDesktopGameTimers .lm-game-progress{height:3px!important}
+ #lmDesktopGameTimers .lm-game-action{min-height:25px!important;font-size:9px!important}
+ #lmDesktopGameTimers .lm-game-timer:hover{transform:none!important;margin:0!important}
+}
+</style>
+
+
+<!-- Timer presentation copied from the supplied no-dancing example. -->
+<style id="lm-unified-tables-demo-design-v1">
+  .lm-tables-breadcrumb{max-width:1640px;width:calc(100% - 38px);margin:12px auto 0;color:#a89c98;font-size:9px;font-weight:850;letter-spacing:1.6px;text-transform:uppercase}
+  .lm-tables-breadcrumb span{color:#b64037;padding:0 5px}.lm-tables-breadcrumb b{color:#c9a85b}
+  .page-hero.lm-tables-hero{max-width:1640px;width:calc(100% - 38px);margin:0 auto;padding:10px 0 13px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:18px}
+  .lm-tables-hero h1{font-size:25px;line-height:1.1;margin:0 0 5px}.lm-tables-hero p{margin:0;max-width:none;font-size:11px;color:#a99d99}
+  .lm-tables-guide{white-space:nowrap;border:1px solid #6c532c;background:#24191a;color:#c9a85b;border-radius:7px;padding:8px 12px;font-size:9px;font-weight:850;letter-spacing:.8px}
+  .tabs-container.lm-unified-tabs{width:calc(100% - 38px);max-width:1640px;padding:0;margin:0 auto 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;overflow:visible;max-height:none}
+  .lm-unified-tabs .tab-toggle{min-width:0;min-height:91px;text-align:left;justify-content:flex-start;align-items:center;gap:10px;flex:none;padding:11px 13px;border:1px solid #3b2b2e;border-radius:11px;background:linear-gradient(135deg,#181314,#141112);color:#eee9e6;box-shadow:none;white-space:normal}
+  .lm-unified-tabs .tab-toggle:hover{border-color:#795047;transform:translateY(-1px);background:linear-gradient(135deg,#211719,#171213)}
+  .lm-unified-tabs .tab-toggle.active{border-color:#a34a42;background:linear-gradient(120deg,#211516,#171213);box-shadow:inset 0 0 0 1px #512629;color:#eee9e6}
+  .lm-tab-icon{width:34px;height:34px;display:grid;place-items:center;flex:none;background:#29191b;border:1px solid #392327;border-radius:8px;font-size:18px}
+  .lm-tab-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}.lm-tab-copy small{font-size:8px;color:#c9a85b;font-weight:900;letter-spacing:.9px}.lm-tab-copy strong{font-size:12px;color:#eee9e6}.lm-tab-copy em{font-size:10px;line-height:1.35;color:#a99d99;font-style:normal;font-weight:400}
+  #lmDesktopGameTimers{display:grid;width:calc(100% - 38px);max-width:1640px;margin:0 auto 12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;border:0}
+  #lmDesktopGameTimers h2{grid-column:1/-1;margin:0 0 1px;padding:0 2px;color:#c9a85b;font-size:8px;letter-spacing:1.2px}
+  #lmDesktopGameTimers .lm-game-timer{border:1px solid #6b5430;border-radius:8px;background:#171315;min-width:0}
+  #lmDesktopGameTimers .lm-game-timer:nth-of-type(3n){border-color:#79549c}
+  #lmDesktopGameTimers .lm-game-timer:nth-of-type(3n+1){border-color:#526b70}
+  @media(max-width:850px){.tabs-container.lm-unified-tabs{width:calc(100% - 20px);gap:7px}.lm-unified-tabs .tab-toggle{padding:9px;min-height:86px}.lm-tab-copy em{font-size:9px}}
+  @media(max-width:700px){#lmDesktopGameTimers{width:calc(100% - 20px);grid-template-columns:1fr}.page-hero.lm-tables-hero{width:calc(100% - 20px);align-items:flex-start;flex-direction:column}.lm-tables-breadcrumb{width:calc(100% - 20px)}}
+  @media(max-width:580px){.tabs-container.lm-unified-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.lm-unified-tabs .tab-toggle{min-height:82px}.lm-tab-copy em{display:none}.lm-tab-copy strong{font-size:12px}}
+</style>
+<style id="lm-unified-layout-repair-v2">
+/* Unified tables layout: keep the three section cards above the content on desktop too. */
+@media (min-width: 901px) {
+  body { display:grid !important; grid-template-columns:minmax(0,1fr) !important; grid-template-rows:auto auto auto auto auto auto 1fr auto !important; column-gap:0 !important; row-gap:0 !important; overflow-x:clip; }
+  header { grid-column:1/-1 !important; grid-row:1 !important; }
+  .lm-tables-breadcrumb { grid-column:1/-1 !important; grid-row:2 !important; width:calc(100% - 38px) !important; max-width:1640px !important; margin:12px auto 0 !important; }
+  .page-hero.lm-tables-hero { grid-column:1/-1 !important; grid-row:3 !important; width:calc(100% - 38px) !important; max-width:1640px !important; margin:0 auto !important; padding:10px 0 13px !important; }
+  .tabs-container.lm-unified-tabs { grid-column:1/-1 !important; grid-row:4 !important; position:static !important; inset:auto !important; display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; width:calc(100% - 38px) !important; max-width:1640px !important; margin:0 auto 12px !important; padding:0 !important; border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important; }
+  .tabs-container.lm-unified-tabs::before { display:none !important; content:none !important; }
+  #lmDesktopGameTimers { grid-column:1/-1 !important; grid-row:5 !important; width:calc(100% - 38px) !important; max-width:1640px !important; margin:0 auto 12px !important; }
+  #globalSearchStatus { grid-column:1/-1 !important; grid-row:6 !important; width:calc(100% - 38px) !important; max-width:1640px !important; margin:0 auto 12px !important; }
+  .tab-pane { grid-column:1/-1 !important; grid-row:7 !important; width:calc(100% - 38px) !important; max-width:1640px !important; min-width:0 !important; margin:0 auto !important; }
+  .back-block { grid-column:1/-1 !important; grid-row:8 !important; }
+  .tab-pane .search-wrapper { width:100% !important; max-width:none !important; }
+  .tab-pane .block, .tab-pane section.block, .tab-pane .accordion { width:100%; max-width:none !important; }
 }
 @media (max-width:900px) {
-  .back-block {
-    display:flex !important;
-    justify-content:center !important;
-    align-items:center !important;
-    text-align:center !important;
-    width:calc(100% - 24px) !important;
-    margin:18px auto 0 !important;
+  body { display:flex !important; flex-direction:column !important; gap:0 !important; }
+  .lm-tables-breadcrumb { width:calc(100% - 20px) !important; max-width:1640px; margin:10px auto 0 !important; }
+  .page-hero.lm-tables-hero { width:calc(100% - 20px) !important; max-width:1640px; margin:0 auto !important; }
+  .tabs-container.lm-unified-tabs { position:static !important; display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; width:calc(100% - 20px) !important; max-width:1640px; margin:0 auto 12px !important; padding:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; }
+  .tabs-container.lm-unified-tabs::before { display:none !important; content:none !important; }
+  #lmDesktopGameTimers, #globalSearchStatus, .tab-pane { width:calc(100% - 20px) !important; max-width:1640px; margin-left:auto !important; margin-right:auto !important; }
+}
+@media (max-width:700px) {
+  .tabs-container.lm-unified-tabs { grid-template-columns:1fr !important; }
+  .lm-unified-tabs .tab-toggle { min-height:68px !important; }
+  .lm-tab-copy em { display:block; }
+  .page-hero.lm-tables-hero { align-items:flex-start !important; flex-direction:column !important; }
+  #lmDesktopGameTimers { grid-template-columns:1fr !important; }
+}
+@media (max-width:520px) {
+  .tabs-container.lm-unified-tabs { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .lm-unified-tabs .tab-toggle { min-height:78px !important; padding:9px !important; }
+  .lm-tab-copy em { display:none; }
+}
+</style>
+<style id="lm-all-timers-dock-v1">
+  #lmTimerDock {
+    position: fixed !important;
+    right: max(18px, env(safe-area-inset-right)) !important;
+    bottom: max(18px, env(safe-area-inset-bottom)) !important;
+    left: auto !important;
+    top: auto !important;
+    z-index: 1100 !important;
+    width: min(390px, calc(100vw - 24px));
+    max-height: min(86vh, 820px);
+    max-height: min(86dvh, 820px);
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #6a3b3e transparent;
+    filter: drop-shadow(0 10px 24px #0008);
   }
-  .back-block .btn-back { margin-inline:auto !important; }
+  #lmTimerDock::-webkit-scrollbar { width: 5px; }
+  #lmTimerDock::-webkit-scrollbar-thumb { background: #684044; border-radius: 8px; }
+  #timerWidget {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: 0;
+    max-height: none !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    margin: 0;
+    flex: 0 0 auto;
+    order: 1;
+  }
+  #timerWidget.collapsed {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: hidden !important;
+  }
+  #timerWidget.is-workshop .timer-header {
+    background: linear-gradient(90deg, #7148a7, #432b68) !important;
+  }
+  #timerWidget.is-workshop .timer-status-badge {
+    color: #c7a6f2; border-color: #8d67c4; background: #281c39;
+  }
+  #timerWidget.is-workshop .timer-progress-fill,
+  #timerWidget.is-workshop .timer-mini-progress-fill { background: #a77be4; }
+  #timerWidget.is-workshop .btn-cancel-horizontal { border-color: #805db0; color: #c7a6f2; background: #21182e; }
+  #timerWidget.is-workshop .btn-cancel-horizontal:hover { background: #68459a; color: #fff; }
+  .timer-collapsed-value {
+    display: none;
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: #fff2c8;
+    font-size: .78rem;
+    font-weight: 850;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  #timerWidget.collapsed .timer-collapsed-value { display: inline-flex; }
+  #timerWidget.collapsed .timer-header-title { gap: 8px; }
+
+  .lm-secondary-timer, .lm-game-timer {
+    width: 100%;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 11px;
+    box-shadow: 0 6px 18px #0007;
+    background: #111010;
+  }
+  .lm-secondary-timer[hidden] { display: none !important; }
+  .lm-secondary-timer { order: 2; border: 1px solid #573e76; border-left: 3px solid #a77be4; }
+  .lm-secondary-timer.is-cooking { border-color: #733b38; border-left-color: #c94339; }
+  .lm-secondary-head, .lm-game-head {
+    width: 100%; min-height: 42px; display: flex; align-items: center; justify-content: space-between;
+    gap: 9px; padding: 9px 11px; border: 0; color: #f5eeee; cursor: pointer; text-align: left;
+    font: inherit; font-size: .78rem; font-weight: 850;
+  }
+  .lm-secondary-head { background: linear-gradient(90deg,#57377e,#35234e); }
+  .lm-secondary-timer.is-cooking .lm-secondary-head { background: linear-gradient(90deg,#b7352d,#8c2928); }
+  .lm-secondary-name { display: flex; align-items: center; min-width: 0; gap: 7px; }
+  .lm-secondary-name #lmSecondaryTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lm-secondary-head-right { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; color: #f6e5bf; font-variant-numeric: tabular-nums; }
+  .lm-secondary-mini-progress, .lm-game-mini-progress { display: none; height: 4px; background: #302833; }
+  .lm-secondary-mini-progress > span, .lm-game-mini-progress > span { display: block; height: 100%; width: 0; background: #a77be4; transition: width .3s linear; }
+  .lm-secondary-timer.is-cooking .lm-secondary-mini-progress > span { background: #d34b42; }
+  .lm-secondary-body { display: grid; gap: 8px; padding: 11px; background: linear-gradient(145deg,#17121f,#100d16); }
+  .lm-secondary-timer.is-cooking .lm-secondary-body { background: linear-gradient(145deg,#1d1112,#100d0e); }
+  .lm-secondary-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: #ad9dbb; font-size: .72rem; }
+  .lm-secondary-timer.is-cooking .lm-secondary-item { color: #c5a6a4; }
+  .lm-secondary-item strong { color: #e9def5; text-align: right; font-variant-numeric: tabular-nums; }
+  .lm-secondary-timer.is-cooking .lm-secondary-item strong { color: #f3d9d7; }
+  .lm-secondary-progress, .lm-game-progress { height: 6px; border-radius: 10px; overflow: hidden; background: #34283f; }
+  .lm-secondary-progress > span, .lm-game-progress > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#8052bd,#c29af1); transition: width .3s linear; }
+  .lm-secondary-timer.is-cooking .lm-secondary-progress > span { background: linear-gradient(90deg,#8d2928,#e05b50); }
+  .lm-secondary-extra { color: #c6a4f5; font-size: .7rem; line-height: 1.45; }
+  .lm-secondary-timer.is-cooking .lm-secondary-extra { color: #e6aaa5; }
+  .lm-secondary-action, .lm-game-action {
+    min-height: 36px; width: 100%; padding: 8px 10px; border-radius: 7px; cursor: pointer;
+    border: 1px solid #805db0; color: #eadcfb; background: #291d3a; font: inherit; font-size: .72rem; font-weight: 800;
+  }
+  .lm-secondary-timer.is-cooking .lm-secondary-action { border-color: #a7433d; color: #ffe2df; background: #35191a; }
+  .lm-secondary-action:hover, .lm-game-action:hover { filter: brightness(1.16); }
+  .lm-secondary-timer.collapsed .lm-secondary-body { display: none; }
+  .lm-secondary-timer.collapsed .lm-secondary-mini-progress { display: block; }
+  .lm-secondary-timer.collapsed .lm-secondary-head { min-height: 39px; }
+  .lm-secondary-timer.collapsed #lmSecondaryChevron { transform: rotate(180deg); }
+
+  .lm-game-timer { order: 3; border: 1px solid #49373a; border-left: 3px solid #d5b45f; background: linear-gradient(145deg,#171314,#100d0e); }
+  .lm-game-timer[data-game-timer="casino"] { order: 4; }
+  .lm-game-head { background: linear-gradient(90deg,#352528,#21191b); }
+  .lm-game-head-right { display: flex; align-items: center; gap: 8px; color: #e0bd68; font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lm-game-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lm-game-body { display: grid; gap: 7px; padding: 10px; background: #151112; }
+  .lm-game-detail { display: flex; justify-content: space-between; gap: 10px; color: #a99492; font-size: .69rem; }
+  .lm-game-detail strong { color: #e8d8d4; text-align: right; font-variant-numeric: tabular-nums; }
+  .lm-game-progress { background: #302a2a; }
+  .lm-game-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
+  .lm-game-action { border-color: #6b5934; color: #f0d99c; background: #211a12; }
+  .lm-game-timer.done .lm-game-head-right { color: #80cf8c; }
+  .lm-game-timer.collapsed .lm-game-body { display: none; }
+  .lm-game-timer.collapsed .lm-game-mini-progress { display: block; }
+  .lm-game-timer.collapsed .lm-game-mini-progress > span { background: linear-gradient(90deg,#4ba65e,#70c879); }
+  .lm-game-timer.collapsed .lm-game-chevron { transform: rotate(180deg); }
+
+  @media (max-width: 900px) {
+    #lmTimerDock {
+      right: max(8px, env(safe-area-inset-right)) !important;
+      bottom: max(8px, env(safe-area-inset-bottom)) !important;
+      width: min(390px, calc(100vw - 16px));
+      max-height: min(78vh, 720px);
+      max-height: min(78dvh, 720px);
+      gap: 6px;
+    }
+    #timerWidget { width: 100% !important; max-width: 100% !important; }
+    #timerWidget .timer-header { padding-right: 8px; }
+    #timerWidget .timer-body { padding: .8rem; gap: .65rem; }
+    #timerWidget .timer-time-display { font-size: clamp(1.55rem,7vw,2rem); }
+    .lm-secondary-body, .lm-game-body { padding: 9px; }
+    .lm-secondary-head, .lm-game-head { min-height: 40px; padding: 8px 9px; }
+  }
+  @media (max-width: 480px) {
+    #lmTimerDock { width: calc(100vw - 16px); max-height: min(72vh, 620px); max-height: min(72dvh, 620px); }
+    #timerWidget .timer-header-title { font-size: .82rem; }
+    .lm-secondary-item, .lm-game-detail { font-size: .66rem; }
+  }
+</style>
+<style id="lm-desktop-game-timers-v1">
+#lmDesktopGameTimers[hidden], #lmDesktopGameTimers [hidden] { display: none !important; }
+@media (min-width: 901px) {
+  .tabs-container { max-height: calc(100dvh - 36px); overflow-y: auto; scrollbar-width: thin; }
+  #lmDesktopGameTimers { display: grid; gap: 8px; margin-top: 13px; padding-top: 15px; border-top: 1px solid #43282a; min-width: 0; }
+  #lmDesktopGameTimers h2 { font-size: 10px; font-weight: 800; letter-spacing: 1.7px; color: #d5b45f; margin: 0 7px 3px; }
+  #lmDesktopGameTimers .lm-game-timer { box-shadow: none; min-width: 0; border-radius: 8px; border: 1px solid #463333; border-left: 2px solid #927344; background: #191415; }
+  #lmDesktopGameTimers .lm-game-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 6px; padding: 8px 9px; min-height: 0; background: #21191a; }
+  #lmDesktopGameTimers .lm-game-name { grid-column: 1; font-size: 12px; white-space: normal; line-height: 1.35; }
+  #lmDesktopGameTimers .lm-game-head-right { display: contents; }
+  #lmDesktopGameTimers .lm-game-head-right > span:first-child { grid-column: 1; grid-row: 2; font-size: 11px; color: #c4a467; font-weight: 700; }
+  #lmDesktopGameTimers .lm-game-chevron { grid-column: 2; grid-row: 1 / 3; align-self: center; font-size: 13px; color: #b99b68; transform: none; }
+  #lmDesktopGameTimers .lm-game-body { padding: 8px; gap: 6px; background: #151112; }
+  #lmDesktopGameTimers .lm-game-detail { gap: 4px; font-size: 10px; flex-wrap: wrap; }
+  #lmDesktopGameTimers .lm-game-action { min-height: 30px; padding: 5px 6px; font-size: 11px; }
+  #lmDesktopGameTimers .lm-game-timer.collapsed:is(.lm-game-idle,.done) .lm-game-body { display: grid; }
+  #lmDesktopGameTimers .lm-game-timer.collapsed:is(.lm-game-idle,.done) .lm-game-body > :not(.lm-game-action) { display: none; }
+  #lmDesktopGameTimers .lm-game-timer:is(.lm-game-idle,.done) .lm-game-mini-progress { display: none; }
+  #lmDesktopGameTimers .lm-game-warning { border-color: #a77a36; border-left-color: #e0b457; animation: lmGameAppear .38s ease-out both; }
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head { background: linear-gradient(100deg,#3a2b1b,#21191a); }
+  #lmDesktopGameTimers .lm-game-warning .lm-game-head-right > span:first-child { color: #f2cc77; font-size: 15px; font-variant-numeric: tabular-nums; }
+  #lmDesktopGameTimers .lm-game-timer.done { border-color: #376346; border-left-color: #79be87; }
+  #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right > span:first-child { color: #86d198; }
+  #lmGameTimersQuiet { font-size: 11px; color: #a89396; line-height: 1.45; padding: 2px 7px; }
+  @keyframes lmGameAppear { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { #lmDesktopGameTimers .lm-game-warning { animation: none; } }
+}
+</style>
+<style id="lm-game-timers-area-hover-v3">
+/* Отключено: игровые таймеры не должны раскрываться при наведении. Подробности открываются только кнопкой-шестерёнкой. */
+</style>
+<style id="lm-shared-activity-timers-v1">
+@media (min-width:901px) {
+  #lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout { margin-top:0 !important; }
+  #lmDesktopGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row {
+    background:linear-gradient(145deg,#171314,#100d0e) !important;
+    border-radius:9px !important;
+  }
+}
+</style>
+<style id="lm-game-timers-visible-fix">
+  #lmDesktopGameTimers { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; width:calc(100% - 38px) !important; max-width:1640px !important; margin:0 auto 13px !important; padding:10px 0 0 !important; gap:9px !important; position:relative !important; inset:auto !important; }
+  #lmDesktopGameTimers[hidden] { display:none !important; }
+  @media(min-width:901px) { #lmDesktopGameTimers { display:grid !important; } #lmDesktopGameTimers[hidden] { display:grid !important; } }
+  #lmDesktopGameTimers > h2 { grid-column:1/-1 !important; margin:0 0 2px !important; }
+  #lmDesktopGameTimers > .lm-game-timer { min-width:0 !important; width:100% !important; position:relative !important; inset:auto !important; transform:none !important; opacity:1 !important; visibility:visible !important; }
+  #lmDesktopGameTimers > .lm-game-timer .lm-game-body { display:grid; }
+  #lmDesktopGameTimers > .lm-game-timer.collapsed .lm-game-body { display:none; }
+  #lmDesktopGameTimers > .lm-game-timer .lm-game-head { cursor:pointer; }
+  #lmDesktopGameTimers > .lm-game-timer .lm-game-action { cursor:pointer; }
+  #lmDesktopGameTimers > .lm-game-timer[data-game-timer="tuning"] { border-left-color:#a77be4; }
+  #lmDesktopGameTimers > .lm-game-timer[data-game-timer="tuning"] .lm-game-head { background:linear-gradient(90deg,#39284d,#21191b); }
+  #lmTimerDock > .lm-game-timer[data-game-timer="tuning"] { order:5; border-left-color:#a77be4; }
+  @media(max-width:900px) {
+    #lmDesktopGameTimers { display:none !important; }
+    #lmTimerDock > .lm-game-timer { display:block !important; }
+  }
+  @media(max-width:600px) { #lmDesktopGameTimers { grid-template-columns:1fr !important; } }
+</style>
+<style id="lm-game-timers-always-visible-fix-v1">
+/* Игровые таймеры на ПК всегда видимы: наведение меняет только оформление. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers:hover > .lm-game-timer {
+    display: grid !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 0 8px !important;
+    padding: 0 !important;
+    border-width: 1px 1px 1px 2px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    transition: border-color .2s ease, background .2s ease !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer > .lm-game-body,
+  #lmDesktopGameTimers:hover > .lm-game-timer > .lm-game-body {
+    display: grid !important;
+    max-height: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    pointer-events: auto !important;
+  }
+}
+</style>
+<style id="lm-game-timers-compact-reference-design-v1">
+  #lmDesktopGameTimers {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch;
+    gap:10px !important;
+  }
+  #lmDesktopGameTimers > h2 { grid-column:1/-1; }
+  #lmDesktopGameTimers > .lm-game-timer {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;
+    min-width:0 !important;
+    padding:8px 9px 9px !important;
+    border:1px solid #554638 !important;
+    border-left:3px solid #c8a75e !important;
+    border-radius:12px !important;
+    background:linear-gradient(145deg,#171416,#100e10) !important;
+    box-shadow:0 3px 12px rgba(0,0,0,.22) !important;
+    opacity:1 !important; visibility:visible !important; transform:none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer[data-game-timer="courier"] { border-left-color:#c8a75e !important; }
+  #lmDesktopGameTimers > .lm-game-timer[data-game-timer="casino"] { border-left-color:#a879d2 !important; }
+  #lmDesktopGameTimers > .lm-game-timer[data-game-timer="tuning"] { border-left-color:#78a9c5 !important; }
+  #lmDesktopGameTimers .lm-game-head {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) 30px;
+    grid-template-rows:auto auto;
+    align-items:center;
+    gap:3px 8px;
+    padding:0 !important;
+    min-height:0 !important;
+    background:transparent !important;
+    cursor:default !important;
+  }
+  #lmDesktopGameTimers .lm-game-name {
+    grid-column:1; grid-row:1;
+    color:#e7d9c4;
+    font-size:12px !important;
+    line-height:1.35;
+    font-weight:800;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  #lmDesktopGameTimers .lm-game-settings {
+    grid-column:2; grid-row:1 / 3;
+    display:grid; place-items:center;
+    width:27px; height:27px;
+    padding:0;
+    border:1px solid #665331;
+    border-radius:7px;
+    background:#211c15;
+    color:#d7b86c;
+    font-size:14px;
+    cursor:pointer;
+  }
+  #lmDesktopGameTimers .lm-game-settings:hover { background:#33291b; border-color:#b9954e; }
+  #lmDesktopGameTimers .lm-game-head-right { display:block !important; grid-column:1; grid-row:2; }
+  #lmDesktopGameTimers .lm-game-head-right > span:first-child {
+    display:block;
+    color:#83c990 !important;
+    font-size:12px !important;
+    font-weight:900;
+    line-height:1.35;
+    letter-spacing:.15px;
+    font-variant-numeric:tabular-nums;
+  }
+  #lmDesktopGameTimers .lm-game-chevron { display:none !important; }
+  #lmDesktopGameTimers .lm-game-mini-progress { display:none !important; }
+  #lmDesktopGameTimers .lm-game-body {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr);
+    gap:6px !important;
+    padding:0 !important;
+    margin-top:9px;
+    background:transparent !important;
+  }
+  #lmDesktopGameTimers .lm-game-detail,
+  #lmDesktopGameTimers .lm-game-progress { display:none !important; }
+  #lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-detail { display:flex !important; }
+  #lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-progress { display:block !important; }
+  #lmDesktopGameTimers .lm-game-action {
+    display:block !important;
+    width:100%; min-height:29px !important;
+    padding:5px 9px !important;
+    border:1px solid #665331 !important;
+    border-radius:7px !important;
+    background:linear-gradient(180deg,#211c15,#171411) !important;
+    color:#e5c77e !important;
+    font-size:10px !important;
+    font-weight:800;
+    cursor:pointer;
+  }
+  #lmDesktopGameTimers .lm-game-action:hover { border-color:#b9954e !important; background:#2b2318 !important; }
+  #lmDesktopGameTimers .lm-game-timer.done .lm-game-head-right > span:first-child { color:#83c990 !important; }
+  #lmDesktopGameTimers .lm-game-timer.lm-game-warning .lm-game-head-right > span:first-child { color:#f0c66f !important; }
+  #lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-body { padding-top:2px !important; }
+  @media(max-width:900px) {
+    #lmDesktopGameTimers { grid-template-columns:1fr !important; }
+  }
+</style>
+<style id="lm-game-timers-stable-layout-v1">
+/* Timer cards use a fixed three-column grid. Pointer states affect decoration only, never layout. */
+@media (min-width: 901px) {
+  #lmDesktopGameTimers {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    width: min(1640px, calc(100vw - 76px)) !important;
+    max-width: 1640px !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within {
+    display: grid !important;
+    grid-column: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    flex: none !important;
+    position: relative !important;
+    inset: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease !important;
+  }
+}
+@media (max-width: 900px) {
+  #lmDesktopGameTimers { width: calc(100% - 20px) !important; }
+}
+</style>
+<style id="lm-game-timers-no-pointer-resize-v2">
+/* Desktop timer cards: stable geometry in idle, hover and focus states. */
+@media (min-width: 901px) {
+  #lmDesktopGameTimers {
+    width: min(1640px, calc(100vw - 64px)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within,
+  #lmDesktopGameTimers > .lm-game-timer:active {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 112px !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 11px 12px 12px !important;
+    transform: none !important;
+    scale: none !important;
+    translate: none !important;
+    box-sizing: border-box !important;
+    transition: none !important;
+    animation: none !important;
+    overflow: visible !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer:hover .lm-game-head,
+  #lmDesktopGameTimers > .lm-game-timer:focus .lm-game-head,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within .lm-game-head {
+    padding: 0 !important;
+    transform: none !important;
+  }
+  #lmDesktopGameTimers .lm-game-name { font-size: 13px !important; }
+  #lmDesktopGameTimers .lm-game-head-right > span:first-child { font-size: 13px !important; }
+  #lmDesktopGameTimers .lm-game-settings { width: 30px !important; height: 30px !important; }
+  #lmDesktopGameTimers .lm-game-action { min-height: 34px !important; font-size: 11px !important; }
+  #lmDesktopGameTimers .lm-game-timer:hover .lm-game-body,
+  #lmDesktopGameTimers .lm-game-timer:focus .lm-game-body,
+  #lmDesktopGameTimers .lm-game-timer:focus-within .lm-game-body {
+    margin-top: 9px !important;
+    padding: 0 !important;
+  }
+}
+@media (max-width: 900px) {
+  #lmDesktopGameTimers { width: calc(100% - 20px) !important; }
+}
+</style>
+<style id="lm-game-timers-static-cards-final-v2">
+/* Cards are visually static on pointer hover. Only an explicit gear click opens settings. */
+@media (min-width:901px) {
+  #lmDesktopGameTimers { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:12px !important; }
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within,
+  #lmDesktopGameTimers > .lm-game-timer:active {
+    width:100% !important; min-width:0 !important; max-width:none !important;
+    min-height:112px !important; height:auto !important; max-height:none !important;
+    margin:0 !important; transform:none !important; scale:none !important; translate:none !important;
+    box-sizing:border-box !important; transition:none !important; animation:none !important;
+  }
+  #lmDesktopGameTimers .lm-game-settings { display:grid !important; visibility:visible !important; pointer-events:auto !important; }
+  #lmDesktopGameTimers .lm-game-head,
+  #lmDesktopGameTimers .lm-game-timer:hover .lm-game-head,
+  #lmDesktopGameTimers .lm-game-timer:focus-within .lm-game-head { transform:none !important; transition:none !important; }
+  #lmDesktopGameTimers .lm-game-body { display:block !important; margin-top:8px !important; }
+  #lmDesktopGameTimers .lm-game-detail,
+  #lmDesktopGameTimers .lm-game-progress { display:none !important; }
+  #lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-detail { display:flex !important; }
+  #lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-progress { display:block !important; }
+  #lmDesktopGameTimers .lm-game-timer.is-settings-open { height:auto !important; max-height:none !important; }
+  #lmDesktopGameTimers .lm-game-settings:hover,
+  #lmDesktopGameTimers .lm-game-settings:focus,
+  #lmDesktopGameTimers .lm-game-settings:active { transform:none !important; box-shadow:none !important; }
+}
+@media(max-width:900px) { #lmDesktopGameTimers { grid-template-columns:1fr !important; } #lmDesktopGameTimers .lm-game-settings { display:grid !important; } }
+.lm-game-adjust { display:none; gap:7px; align-items:center; flex-wrap:wrap; margin-top:8px; padding:9px; border:1px solid #554638; border-radius:8px; background:#171416; }
+.lm-game-timer.is-settings-open .lm-game-adjust { display:flex; }
+.lm-game-adjust label { color:#c8b99f; font-size:11px; font-weight:700; }
+.lm-game-adjust input { width:64px; padding:6px; border:1px solid #665331; border-radius:6px; background:#0f0d0e; color:#f0dfbd; }
+.lm-game-adjust button { padding:6px 10px; border:1px solid #665331; border-radius:6px; background:#211c15; color:#e5c77e; cursor:pointer; }
+.lm-game-adjust button:hover { filter:brightness(1.08); }
+</style>
+<style id="lm-game-timers-fixed-height-no-hover-v1">
+/* Keep the collapsed timer cards at one stable size. Hover never reveals details. */
+@media (min-width: 901px) {
+  #lmDesktopGameTimers {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within,
+  #lmDesktopGameTimers > .lm-game-timer:active {
+    height: 132px !important;
+    min-height: 132px !important;
+    max-height: 132px !important;
+    box-sizing: border-box !important;
+    padding: 12px 13px !important;
+    overflow: hidden !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-adjust {
+    display: none !important;
+    visibility: hidden !important;
+    max-height: 0 !important;
+    opacity: 0 !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-body {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    margin-top: 8px !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer.is-settings-open {
+    height: auto !important;
+    min-height: 132px !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #lmDesktopGameTimers .lm-game-timer:hover .lm-game-head,
+  #lmDesktopGameTimers .lm-game-timer:hover .lm-game-body,
+  #lmDesktopGameTimers .lm-game-settings:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 900px) {
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-adjust { display: none !important; }
+}
+</style>
+<style id="lm-game-timers-final-static-geometry-v3">
+/* Final override: timer cards never expand on hover/focus; settings open only via gear click. */
+@media (min-width: 901px) {
+  #lmDesktopGameTimers {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+    justify-items:stretch !important;
+    gap:12px !important;
+    width:min(1640px,calc(100vw - 68px)) !important;
+    margin-left:auto !important; margin-right:auto !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within,
+  #lmDesktopGameTimers > .lm-game-timer:active {
+    width:100% !important; min-width:0 !important; max-width:none !important;
+    height:140px !important; min-height:140px !important; max-height:140px !important;
+    box-sizing:border-box !important; padding:12px 13px !important; margin:0 !important;
+    overflow:hidden !important; transform:none !important; scale:none !important; translate:none !important;
+    transition:none !important; animation:none !important;
+    flex:none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):hover,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):focus-within {
+    height:140px !important; min-height:140px !important; max-height:140px !important;
+  }
+  /* Never reveal detail/progress/adjustment controls from pointer hover or focus. */
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-adjust,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):hover .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):hover .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):hover .lm-game-adjust,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):focus-within .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):focus-within .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):focus-within .lm-game-adjust {
+    display:none !important; visibility:hidden !important; max-height:0 !important; opacity:0 !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-body,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):hover .lm-game-body,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open):focus-within .lm-game-body {
+    display:block !important; height:auto !important; max-height:none !important;
+    margin-top:9px !important; padding:0 !important; transform:none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer.is-settings-open {
+    height:auto !important; min-height:140px !important; max-height:none !important;
+    overflow:visible !important;
+  }
+  #lmDesktopGameTimers .lm-game-head,
+  #lmDesktopGameTimers .lm-game-timer:hover .lm-game-head,
+  #lmDesktopGameTimers .lm-game-timer:focus-within .lm-game-head,
+  #lmDesktopGameTimers .lm-game-body,
+  #lmDesktopGameTimers .lm-game-timer:hover .lm-game-body,
+  #lmDesktopGameTimers .lm-game-settings:hover {
+    transform:none !important; transition:none !important; animation:none !important;
+  }
+  #lmDesktopGameTimers .lm-game-settings { display:grid !important; visibility:visible !important; pointer-events:auto !important; }
+}
+@media (max-width:900px) {
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-adjust { display:none !important; }
+}
+</style>
+<style id="lm-game-timers-parent-hover-neutralized-v1">
+/* FIX: the old #lmDesktopGameTimers:hover selector changed every card's box model
+   whenever the pointer entered the timer area. Neutralize that exact state. */
+@media (min-width:901px) {
+  #lmDesktopGameTimers,
+  #lmDesktopGameTimers:hover {
+    display:grid !important;
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important;
+    justify-items:stretch !important;
+    column-gap:12px !important;
+    row-gap:0 !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer,
+  #lmDesktopGameTimers:hover > .lm-game-timer,
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers:hover > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within {
+    display:grid !important;
+    width:100% !important;
+    min-width:0 !important;
+    max-width:none !important;
+    height:140px !important;
+    min-height:140px !important;
+    max-height:140px !important;
+    flex:0 0 auto !important;
+    margin:0 !important;
+    padding:12px 13px !important;
+    border-width:1px 1px 1px 3px !important;
+    box-sizing:border-box !important;
+    position:relative !important;
+    inset:auto !important;
+    transform:none !important;
+    scale:none !important;
+    translate:none !important;
+    transition:none !important;
+    animation:none !important;
+    overflow:hidden !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer > .lm-game-body,
+  #lmDesktopGameTimers:hover > .lm-game-timer > .lm-game-body,
+  #lmDesktopGameTimers > .lm-game-timer:hover > .lm-game-body,
+  #lmDesktopGameTimers:hover > .lm-game-timer:hover > .lm-game-body {
+    display:block !important;
+    height:auto !important;
+    max-height:none !important;
+    margin:9px 0 0 !important;
+    padding:0 !important;
+    transform:none !important;
+    transition:none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-detail,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-progress,
+  #lmDesktopGameTimers > .lm-game-timer:not(.is-settings-open) .lm-game-adjust,
+  #lmDesktopGameTimers:hover > .lm-game-timer:not(.is-settings-open) .lm-game-detail,
+  #lmDesktopGameTimers:hover > .lm-game-timer:not(.is-settings-open) .lm-game-progress,
+  #lmDesktopGameTimers:hover > .lm-game-timer:not(.is-settings-open) .lm-game-adjust {
+    display:none !important;
+    visibility:hidden !important;
+    max-height:0 !important;
+    opacity:0 !important;
+  }
+  #lmDesktopGameTimers .lm-game-head,
+  #lmDesktopGameTimers:hover .lm-game-head,
+  #lmDesktopGameTimers .lm-game-action,
+  #lmDesktopGameTimers:hover .lm-game-action {
+    transform:none !important;
+    transition:none !important;
+    animation:none !important;
+  }
+  #lmDesktopGameTimers > .lm-game-timer.is-settings-open,
+  #lmDesktopGameTimers:hover > .lm-game-timer.is-settings-open {
+    height:auto !important;
+    min-height:140px !important;
+    max-height:none !important;
+    overflow:visible !important;
+  }
 }
 </style>
