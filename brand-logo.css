@@ -101,3 +101,25 @@ body > header > .logo .lm-wordmark {
   line-height: 1 !important;
   text-transform: uppercase !important;
 }
+
+
+/* v31: keep the LA MUERTE wordmark visible beside the emblem */
+body > header > .logo > span.lm-wordmark {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #b94a48 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+body > header > .logo {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 180px !important;
+  max-width: none !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
