@@ -528,7 +528,7 @@
     if (lookupError) throw lookupError;
     if (existing) return true;
 
-    const targetUrl = new URL('./tables.html', window.location.href);
+    const targetUrl = new URL('../../tables.html', window.location.href);
     targetUrl.searchParams.set('lmActivityCooldown', def.id);
     const { error: insertError } = await client.from('push_reminders').insert({
       user_id: uid,
@@ -557,7 +557,7 @@
       ? Math.min(60 * 1000, Math.max(1000, Math.floor(durationMs / 2)))
       : 15 * 60 * 1000;
     const soonAt = Math.max(now, end - soonLeadMs);
-    const targetUrl = new URL('./tables.html', window.location.href);
+    const targetUrl = new URL('../../tables.html', window.location.href);
     targetUrl.searchParams.set('lmActivityCooldown', 'tuning');
 
     const reminders = [

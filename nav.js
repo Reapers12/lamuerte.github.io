@@ -10,10 +10,10 @@
   const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
 
   const currentPath =
-    window.location.pathname.split('/').pop() || 'index.html';
+    window.location.pathname.split('/').pop() || '../../index.html';
 
   const links = [
-    { href: 'index.html', label: 'Главная' },
+    { href: '../../index.html', label: 'Главная' },
     { href: 'family.html', label: 'Правила' },
     { href: 'transport.html', label: 'О транспорте' },
     { href: 'contracts.html', label: 'Контракты' },
@@ -29,7 +29,7 @@
   if (!header) return;
 
   header.innerHTML = `
-    <a href="index.html" class="logo">LA <span>MUERTE</span></a>
+    <a href="../../index.html" class="logo">LA <span>MUERTE</span></a>
 
     <div class="header-right">
       <nav>
