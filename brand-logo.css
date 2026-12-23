@@ -1,0 +1,38 @@
+/* LA MUERTE — unified user-supplied emblem across site headers */
+body > header > .logo {
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  height: 56px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+body > header > .logo img,
+body > header > .logo .lm-new-brand-logo {
+  display: block !important;
+  width: 54px !important;
+  height: 54px !important;
+  max-width: 54px !important;
+  max-height: 54px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  filter: drop-shadow(0 0 7px rgba(180, 35, 35, .28)) !important;
+}
+body > header > .logo > span { display: none !important; }
+.lm-admin-brand-image {
+  display: block !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  filter: drop-shadow(0 0 8px rgba(180, 35, 35, .3)) !important;
+}
