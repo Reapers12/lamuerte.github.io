@@ -1771,12 +1771,20 @@ header { background-color:#0b0b0b !important; }
     <p>Выберите нужный раздел для просмотра рецептов, улучшений и крафта.</p>
   </section>
 
-  <div class="tabs-container">
-    <button class="tab-toggle lm-total-prices-tab" onclick="switchTableTab('tab-prices', this)" style="display:none" hidden>💲 Цены</button>
-    <button class="tab-toggle active" onclick="switchTableTab('tab-cooking', this)">🍳 Кулинария</button>
-    <button class="tab-toggle" onclick="switchTableTab('tab-workshop', this)">🛠️ Мастерская</button>
-    <button class="tab-toggle" onclick="switchTableTab('tab-upgrades', this)">🏠 Улучшения</button>
-    <section id="lmDesktopGameTimers" aria-label="Игровые таймеры" hidden>
+  <div class="tabs-container lm-unified-tabs" aria-label="Разделы таблиц">
+    <button class="tab-toggle lm-unified-tab active" onclick="switchTableTab('tab-cooking', this)" type="button">
+      <span class="lm-unified-tab-icon">🍲</span>
+      <span class="lm-unified-tab-copy"><small>12 КАТЕГОРИЙ</small><strong>Кулинария</strong><em>Рецепты блюд, ингредиенты и время приготовления</em></span>
+    </button>
+    <button class="tab-toggle lm-unified-tab" onclick="switchTableTab('tab-workshop', this)" type="button">
+      <span class="lm-unified-tab-icon">⚒️</span>
+      <span class="lm-unified-tab-copy"><small>РЕЦЕПТЫ И КРАФТ</small><strong>Мастерская</strong><em>Материалы, количество, время и запуск производства</em></span>
+    </button>
+    <button class="tab-toggle lm-unified-tab" onclick="switchTableTab('tab-upgrades', this)" type="button">
+      <span class="lm-unified-tab-icon">🏠</span>
+      <span class="lm-unified-tab-copy"><small>5 НАПРАВЛЕНИЙ</small><strong>Улучшения</strong><em>Дом, гараж и мастерская: этапы, ресурсы и стоимость</em></span>
+    </button>
+    <section id="lmDesktopGameTimers" aria-label="Игровые таймеры">
       <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
     </section>
   </div>
@@ -6446,19 +6454,10 @@ header { background-color:#0b0b0b !important; }
   function setPriceAccessUI() {
     const priceTab = document.querySelector('.lm-total-prices-tab');
     const showPriceTools = canManagePrices && lmAdminPricesMode;
-    if (priceTab) {
-      priceTab.hidden = !showPriceTools;
-      priceTab.style.display = showPriceTools ? '' : 'none';
-    }
-    document.querySelectorAll('.lm-price-edit').forEach(button => {
-      button.hidden = !showPriceTools;
-      button.style.display = showPriceTools ? '' : 'none';
-    });
+    if (priceTab) { priceTab.hidden = !showPriceTools; priceTab.style.display = showPriceTools ? '' : 'none'; }
+    document.querySelectorAll('.lm-price-edit').forEach(button => { button.hidden = !showPriceTools; button.style.display = showPriceTools ? '' : 'none'; });
     const editButton = document.getElementById('lmEditSelectedPrice');
-    if (editButton) {
-      editButton.hidden = !showPriceTools;
-      editButton.style.display = showPriceTools ? '' : 'none';
-    }
+    if (editButton) { editButton.hidden = !showPriceTools; editButton.style.display = showPriceTools ? '' : 'none'; }
     const editor = document.getElementById('lmPriceEditor');
     if (!canManagePrices && editor?.open) {
       if (typeof editor.close === 'function') editor.close();
@@ -6493,7 +6492,7 @@ header { background-color:#0b0b0b !important; }
 
       setPriceAccessUI();
       if (lmAdminPricesMode && canManagePrices) {
-        window.switchTableTab('tab-prices', document.querySelector('.lm-total-prices-tab'));
+        window.switchTableTab('tab-prices', null);
       } else if (lmAdminPricesMode && !canManagePrices) {
         window.switchTableTab('tab-cooking', document.querySelector('.tab-toggle[onclick*="tab-cooking"]'));
       }
@@ -8170,3 +8169,84 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
 
 </body>
 </html>
+
+<style id="lm-unified-tables-design-v1">
+
+/* LA MUERTE unified tables layout — clean override of legacy v20 sidebar rules */
+@media (min-width: 901px) {
+  .page-hero { text-align:left !important; padding:24px 28px 14px !important; max-width:1640px; margin:0 auto !important; }
+  .page-hero p { margin:0 !important; max-width:none !important; }
+  .tabs-container.lm-unified-tabs {
+    position:relative !important; inset:auto !important; top:auto !important; left:auto !important;
+    width:calc(100% - 56px) !important; max-width:1640px !important;
+    margin:10px auto 12px !important; padding:0 !important;
+    display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    align-items:stretch !important; gap:11px !important; overflow:visible !important;
+    max-height:none !important; border:0 !important; border-radius:0 !important;
+    background:transparent !important; box-shadow:none !important; z-index:2;
+  }
+  .tabs-container.lm-unified-tabs::before { content:none !important; display:none !important; }
+  .tabs-container.lm-unified-tabs > .lm-unified-tab {
+    position:relative !important; width:100% !important; min-width:0 !important; min-height:94px !important;
+    display:flex !important; flex-direction:row !important; align-items:center !important; justify-content:flex-start !important;
+    gap:11px !important; padding:12px 14px !important; margin:0 !important; flex:none !important;
+    text-align:left !important; border:1px solid #493237 !important; border-radius:11px !important;
+    background:linear-gradient(135deg,#181314,#141112) !important; color:#eee9e6 !important;
+    box-shadow:none !important; transform:none !important; transition:none !important;
+  }
+  .tabs-container.lm-unified-tabs > .lm-unified-tab:hover,
+  .tabs-container.lm-unified-tabs > .lm-unified-tab:focus,
+  .tabs-container.lm-unified-tabs > .lm-unified-tab:focus-visible {
+    transform:none !important; translate:none !important; scale:none !important;
+    box-shadow:none !important; filter:none !important; background:linear-gradient(135deg,#181314,#141112) !important;
+    border-color:#795047 !important;
+  }
+  .tabs-container.lm-unified-tabs > .lm-unified-tab.active {
+    border-color:#a34a42 !important; box-shadow:inset 0 0 0 1px #512629 !important;
+    background:linear-gradient(120deg,#211516,#171213) !important;
+  }
+  .lm-unified-tab-icon { width:38px; height:38px; display:grid; place-items:center; flex:0 0 38px; border:1px solid #392327; border-radius:9px; background:#29191b; font-size:19px; }
+  .lm-unified-tab-copy { display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .lm-unified-tab-copy small { color:#c9a85b; font-size:8px; font-weight:900; letter-spacing:1px; }
+  .lm-unified-tab-copy strong { color:#eee9e6; font-size:13px; font-weight:800; }
+  .lm-unified-tab-copy em { color:#a99d99; font-size:10px; font-style:normal; line-height:1.3; }
+  .tabs-container.lm-unified-tabs #lmDesktopGameTimers {
+    grid-column:1 / -1 !important; position:relative !important; inset:auto !important;
+    width:100% !important; max-width:none !important; min-width:0 !important;
+    display:grid !important; grid-template-columns:1fr !important; gap:8px !important;
+    margin:2px 0 0 !important; padding:12px 0 0 !important;
+    border:0 !important; border-top:1px solid #43282a !important;
+    border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+    overflow:visible !important; max-height:none !important;
+  }
+  #lmDesktopGameTimers h2 { margin:0 0 2px !important; color:#c9a85b !important; font-size:10px !important; font-weight:900 !important; letter-spacing:1.6px !important; }
+  #lmDesktopGameTimers .lm-global-timers-cards,
+  #lmDesktopGameTimers .lm-game-timers-grid,
+  #lmDesktopGameTimers .lm-timers-grid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:10px !important; width:100% !important; }
+  .tab-pane { margin-left:0 !important; margin-right:0 !important; width:calc(100% - 56px) !important; max-width:1640px !important; margin-inline:auto !important; min-width:0 !important; }
+}
+@media (max-width:900px) {
+  .tabs-container.lm-unified-tabs { position:relative !important; inset:auto !important; width:100% !important; max-width:none !important; margin:10px auto !important; padding:0 12px !important; display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important; border:0 !important; background:transparent !important; box-shadow:none !important; }
+  .tabs-container.lm-unified-tabs::before { display:none !important; }
+  .tabs-container.lm-unified-tabs > .lm-unified-tab { min-width:0 !important; min-height:76px !important; padding:8px 6px !important; display:flex !important; flex-direction:column !important; justify-content:center !important; align-items:center !important; text-align:center !important; gap:5px !important; transform:none !important; transition:none !important; }
+  .lm-unified-tab-icon { width:29px; height:29px; flex-basis:29px; font-size:15px; }
+  .lm-unified-tab-copy small { font-size:7px; }
+  .lm-unified-tab-copy strong { font-size:11px; }
+  .lm-unified-tab-copy em { display:none; }
+  .tabs-container.lm-unified-tabs #lmDesktopGameTimers { grid-column:1/-1 !important; position:relative !important; inset:auto !important; width:100% !important; max-width:none !important; margin:5px 0 0 !important; padding:10px 0 0 !important; border:0 !important; border-top:1px solid #43282a !important; display:block !important; }
+  .tab-pane { margin:0 !important; width:100% !important; }
+}
+.tabs-container.lm-unified-tabs .tab-toggle::before,
+.tabs-container.lm-unified-tabs .tab-toggle::after { content:none !important; }
+
+</style>
+
+<style id="lm-unified-timer-grid-v2">
+@media (min-width:901px) {
+  #lmDesktopGameTimers { grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; }
+  #lmDesktopGameTimers > h2 { grid-column:1/-1 !important; }
+  #lmDesktopGameTimers > .lm-game-timer { width:100% !important; min-width:0 !important; max-width:none !important; margin:0 !important; transform:none !important; transition:none !important; }
+  #lmDesktopGameTimers > .lm-game-timer:hover,
+  #lmDesktopGameTimers > .lm-game-timer:focus-within { transform:none !important; margin:0 !important; }
+}
+</style>

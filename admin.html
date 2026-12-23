@@ -2382,7 +2382,7 @@ header { background-color:#0b0b0b !important; }
         if (adminNameNode) adminNameNode.textContent = currentAdminNick;
         if (adminRoleNode) adminRoleNode.textContent = currentRole;
         const pricesNav = document.getElementById('lmAdminPricesNav');
-        if (pricesNav) pricesNav.style.display = isSuperAdmin ? 'flex' : 'none';
+        if (pricesNav) pricesNav.style.display = currentRole === 'Администратор' ? 'flex' : 'none';
       }
 
       if (!profile || !['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
