@@ -8780,6 +8780,26 @@ html body #tab-workshop .recipe-card-title { text-align:left !important; }
 }
 </style>
 
+
+<style id="lm-tab-visibility-hard-fix-v13">
+/* Critical: inactive tabs must never render underneath the active tab. */
+html body .tab-pane:not(.active) {
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
+html body .tab-pane.active {
+  display:block !important;
+  visibility:visible !important;
+  pointer-events:auto !important;
+  position:relative !important;
+  z-index:1 !important;
+}
+html body .tab-pane.active * {
+  pointer-events:auto;
+}
+</style>
+
 </body>
 </html>
 
