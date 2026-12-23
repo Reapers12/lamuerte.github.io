@@ -4022,6 +4022,34 @@ header { background-color:#0b0b0b !important; }
     let COOLDOWN_STORAGE_KEY = 'lm_speedup_cooldown_until_guest';
     let speedupCooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
     let timerInitPromise = null;
+    let lastTimerAuthUserId = null;
+    const TIMER_DEVICE_STORAGE_KEY = 'lm_timer_device_id_v1';
+
+    function getTimerDeviceId() {
+      try {
+        let id = localStorage.getItem(TIMER_DEVICE_STORAGE_KEY);
+        if (!id) {
+          id = window.crypto?.randomUUID
+            ? window.crypto.randomUUID()
+            : `lm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+          localStorage.setItem(TIMER_DEVICE_STORAGE_KEY, id);
+        }
+        return id;
+      } catch (_) {
+        return `session-${Date.now().toString(36)}`;
+      }
+    }
+
+    function getTimerDeviceLabel() {
+      const agent = navigator.userAgent || '';
+      const platform = /Android/i.test(agent)
+        ? 'Android'
+        : /iPhone|iPad|iPod/i.test(agent)
+          ? 'iPhone/iPad'
+          : 'ПК';
+      return `${platform} (${getTimerDeviceId().slice(0, 8)})`;
+    }
+
     // A speedup is one server transaction; ignore reads started before it.
     let speedupSaving = false;
     let speedupSyncEpoch = 0;
@@ -4038,9 +4066,13 @@ header { background-color:#0b0b0b !important; }
         if (error) throw error;
         const userId = session?.user?.id;
         if (!userId) {
+          lastTimerAuthUserId = null;
+          TIMER_ROW_ID = null;
+          COOLDOWN_ROW_ID = null;
           syncDiag('Пользователь не авторизован: таймер сохранится только в этом браузере. Войдите в аккаунт для синхронизации устройств.');
           return false;
         }
+        lastTimerAuthUserId = userId;
         TIMER_ROW_ID = userId;
         COOLDOWN_ROW_ID = userId;
 
@@ -4077,6 +4109,52 @@ header { background-color:#0b0b0b !important; }
         return true;
       })();
       return timerInitPromise;
+    }
+
+    // Сбрасываем контекст таймера при смене аккаунта в той же вкладке.
+    // INITIAL_SESSION пропускаем: первичную сессию обрабатывает initializePersonalTimerSync().
+    if (supabaseClient?.auth?.onAuthStateChange) {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        if (event === 'INITIAL_SESSION') return;
+        const nextUserId = session?.user?.id || null;
+        if (nextUserId === TIMER_ROW_ID) return;
+
+        timerInitPromise = null;
+        const previousTimerStorageKeys = { ...timerStorageKeys };
+        const previousCooldownStorageKey = COOLDOWN_STORAGE_KEY;
+        TIMER_ROW_ID = null;
+        COOLDOWN_ROW_ID = null;
+        lastTimerAuthUserId = nextUserId;
+        ACTIVE_TIMER_STORAGE_KEY = 'lm_active_timer_guest';
+        timerStorageKeys = {
+          cooking: 'lm_active_timer_guest_cooking',
+          workshop: 'lm_active_timer_guest_workshop'
+        };
+        COOLDOWN_STORAGE_KEY = 'lm_speedup_cooldown_until_guest';
+        speedupCooldownUntil = Number(localStorage.getItem(COOLDOWN_STORAGE_KEY) || 0);
+        timersByType = { cooking: null, workshop: null };
+        currentTimer = null;
+        for (const type of TIMER_TYPES) {
+          if (timerIntervals[type]) clearInterval(timerIntervals[type]);
+          timerIntervals[type] = null;
+          localStorage.removeItem(previousTimerStorageKeys[type]);
+        }
+        localStorage.removeItem(previousCooldownStorageKey);
+        document.getElementById('timerWidget')?.classList.remove('active');
+        syncDiag('Аккаунт изменился. Обновляю привязку таймеров…');
+
+        // Не выполняем async-код непосредственно внутри callback Supabase Auth.
+        setTimeout(async () => {
+          try {
+            const ready = await initializePersonalTimerSync();
+            if (ready) await pollCloudState();
+            else syncDiag('Сессия завершена. Облачные таймеры отключены.');
+          } catch (authError) {
+            console.error('[TIMER AUTH] Не удалось обновить аккаунт:', authError);
+            syncDiag('Не удалось обновить аккаунт таймеров: ' + (authError.message || authError));
+          }
+        }, 0);
+      });
     }
 
     async function pushSpeedupCooldownToCloud() {
@@ -4287,20 +4365,40 @@ header { background-color:#0b0b0b !important; }
     }
 
     async function ensureTimerCloudRevision(timer, snapshot) {
-      const currentRevision = Number(timer.cloudRevision);
-      if (Number.isSafeInteger(currentRevision) && currentRevision > 0) {
-        return currentRevision;
+      const timerType = timerTypeOf(timer);
+      if (!supabaseClient || !TIMER_ROW_ID) {
+        throw new Error('Не удалось подтвердить аккаунт. Обнови страницу и войди снова.');
       }
 
-      const cloud = await pullTimerFromCloud(timerTypeOf(timer));
+      // Всегда читаем серверную версию непосредственно перед записью.
+      // Кэшированная revision из старой вкладки не считается достаточной защитой.
+      const { data, error } = await supabaseClient.from('site_timer_sync_v2')
+        .select('name, duration, end_time, start_time, speedup_count, speedup_saved_ms, revision')
+        .eq('user_id', TIMER_ROW_ID)
+        .eq('timer_type', timerType)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      const cloud = data ? {
+        name: data.name,
+        timerType,
+        duration: Number(data.duration),
+        endTime: Date.parse(data.end_time),
+        startTime: Date.parse(data.start_time),
+        speedupCount: Number(data.speedup_count || 0),
+        speedupSavedMs: Number(data.speedup_saved_ms || 0),
+        cloudRevision: Number(data.revision || 0)
+      } : null;
+
       if (!cloud || !timerSnapshotMatchesCloud(snapshot, cloud)) {
-        await applyLatestCloudTimer(timerTypeOf(timer), cloud);
-        throw new Error('Таймер уже изменён на другом устройстве. Загружено актуальное состояние. Проверь время и повтори действие, если корректировка всё ещё нужна.');
+        await applyLatestCloudTimer(timerType, cloud);
+        throw new Error('Таймер уже изменён на другом устройстве или во вкладке. Загружено актуальное состояние. Проверь время и повтори действие.');
       }
 
       const revision = Number(cloud.cloudRevision);
       if (!Number.isSafeInteger(revision) || revision < 1) {
-        throw new Error('В Supabase отсутствует версия таймера. Сначала выполни SQL-миграцию защиты синхронизации.');
+        throw new Error('В Supabase отсутствует версия таймера. Проверь SQL-функцию save_site_timer_sync_v2.');
       }
 
       timer.cloudRevision = revision;
@@ -4311,6 +4409,9 @@ header { background-color:#0b0b0b !important; }
       const timerType = timerTypeOf(timer);
       const force = options?.force === true;
       const snapshot = { ...timer };
+      const expectedSnapshot = options?.expectedSnapshot
+        ? { ...options.expectedSnapshot }
+        : snapshot;
 
       return enqueueTimerCloudOperation(timerType, async () => {
         if (!supabaseClient || !TIMER_ROW_ID) {
@@ -4322,7 +4423,7 @@ header { background-color:#0b0b0b !important; }
         try {
           const expectedRevision = force
             ? null
-            : await ensureTimerCloudRevision(timer, snapshot);
+            : await ensureTimerCloudRevision(timer, expectedSnapshot);
 
           const { data, error } = await supabaseClient.rpc('save_site_timer_sync_v2', {
             p_timer_type: timerType,
@@ -4364,7 +4465,7 @@ header { background-color:#0b0b0b !important; }
 
           syncDiag('Таймер «' + snapshot.name + '» успешно записан в облако (версия ' + newRevision + ').');
           await scheduleCookingReminder({ ...snapshot, cloudRevision: newRevision });
-          if (force && timerType === 'cooking' && options?.startPortions != null) {
+          if (timerType === 'cooking' && options?.startPortions != null) {
             try {
               await enqueueCookingStartedNotification(snapshot, options.startPortions);
             } catch (notificationError) {
@@ -4428,8 +4529,7 @@ header { background-color:#0b0b0b !important; }
       const end = Number(timer.endTime);
       if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return false;
       const quantity = Math.max(1, Math.min(3, Math.round(Number(portions) || 1)));
-      const agent = navigator.userAgent || '';
-      const device = /Android/i.test(agent) ? 'Android' : /iPhone|iPad|iPod/i.test(agent) ? 'iPhone/iPad' : 'ПК';
+      const device = getTimerDeviceLabel();
       const format = value => new Date(value).toLocaleString('ru-RU', {
         day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
       });
@@ -4454,6 +4554,7 @@ header { background-color:#0b0b0b !important; }
           `⏳ Время приготовления: ${duration}`,
           `🏁 Готовность: ${format(end)}`,
           `📱 Устройство: ${device}`,
+          `🆔 ID устройства: ${getTimerDeviceId()}`,
           '✅ Таймер синхронизирован.'
         ].join('\n'),
         dedupe_key: dedupeKey,
@@ -4477,12 +4578,7 @@ header { background-color:#0b0b0b !important; }
 
       const timerType = timerTypeOf(timer);
       const isWorkshop = timerType === 'workshop';
-      const deviceAgent = navigator.userAgent || '';
-      const deviceLabel = /Android/i.test(deviceAgent)
-        ? 'Android'
-        : /iPhone|iPad|iPod/i.test(deviceAgent)
-          ? 'iPhone/iPad'
-          : 'ПК';
+      const deviceLabel = getTimerDeviceLabel();
 
       const formatLocalDateTime = value => new Date(value).toLocaleString('ru-RU', {
         day: '2-digit',
@@ -4519,6 +4615,7 @@ header { background-color:#0b0b0b !important; }
         `🕒 Стало: ${formatLocalDateTime(newTime)}`,
         `⏱️ Время ${changeText}.`,
         `💻 Устройство: ${deviceLabel}`,
+        `🆔 ID устройства: ${getTimerDeviceId()}`,
         '✅ Изменение синхронизировано.'
       ].join('\n');
 
@@ -4537,6 +4634,7 @@ header { background-color:#0b0b0b !important; }
       console.info('[PUSH] Timer adjustment notification queued', {
         timer_type: timerType,
         device: deviceLabel,
+        device_id: getTimerDeviceId(),
         old_end_time: new Date(oldTime).toISOString(),
         new_end_time: new Date(newTime).toISOString()
       });
@@ -4800,14 +4898,32 @@ header { background-color:#0b0b0b !important; }
 
       const normalizedType = timerType === 'workshop' ? 'workshop' : 'cooking';
       if (normalizedType === 'cooking' && (speedupSaving || cookingStartPending)) return;
+
+      // Перед намеренным запуском нового таймера сверяемся с сервером.
+      // Если в облаке уже идёт другой таймер, его нельзя молча затереть старой вкладкой.
+      let existingCloudTimer = null;
+      if (supabaseClient && TIMER_ROW_ID) {
+        existingCloudTimer = await applyLatestCloudTimer(normalizedType);
+        if (existingCloudTimer && Number(existingCloudTimer.endTime) > Date.now()) {
+          const oldEnd = new Date(existingCloudTimer.endTime).toLocaleString('ru-RU');
+          const accepted = window.confirm(
+            `Сейчас уже готовится «${existingCloudTimer.name}» (окончание: ${oldEnd}).\n\n` +
+            `Запустить «${name}» вместо него? Старый таймер будет заменён.\n` +
+            `Устройство: ${getTimerDeviceLabel()}`
+          );
+          if (!accepted) return;
+        }
+      }
+
       if (normalizedType === 'cooking') speedupSyncEpoch++;
       setActiveTimerType(normalizedType, false);
+      const startNow = Date.now();
       currentTimer = {
         name: name,
         timerType: normalizedType,
         duration: durationMs,
-        endTime: Date.now() + durationMs,
-        startTime: Date.now(),
+        endTime: startNow + durationMs,
+        startTime: startNow,
         speedupCount: 0,
         speedupSavedMs: 0
       };
@@ -4819,7 +4935,17 @@ header { background-color:#0b0b0b !important; }
         updateSpeedupCooldownUI();
       }
       persistActiveTimer();
-      const cloudTasks = [pushTimerToCloud(currentTimer, { force: true, startPortions: normalizedType === 'cooking' ? qty : null })];
+      const startSaveOptions = {
+        startPortions: normalizedType === 'cooking' ? qty : null
+      };
+      if (existingCloudTimer) {
+        // Замена существующего таймера проходит через optimistic lock (revision).
+        startSaveOptions.expectedSnapshot = existingCloudTimer;
+      } else {
+        // Если строки ещё нет, force нужен только для безопасного первичного INSERT.
+        startSaveOptions.force = true;
+      }
+      const cloudTasks = [pushTimerToCloud(currentTimer, startSaveOptions)];
       if (normalizedType === 'cooking') {
         cloudTasks.push(pushSpeedupCooldownToCloud(), cancelSpeedupPushReminder());
       }
@@ -5158,6 +5284,31 @@ header { background-color:#0b0b0b !important; }
         return;
       }
 
+      if (newDuration > 0) {
+        const previousEndTime = Number(currentTimer.endTime);
+        const proposedEndTime = Date.now() + newDuration;
+        const deltaMs = proposedEndTime - previousEndTime;
+        const significantChangeMs = 60 * 60 * 1000;
+        if (Math.abs(deltaMs) >= significantChangeMs) {
+          const format = value => new Date(value).toLocaleString('ru-RU', {
+            day: '2-digit', month: 'long', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+          });
+          const changeHours = Math.floor(Math.abs(deltaMs) / 3600000);
+          const changeMinutes = Math.floor((Math.abs(deltaMs) % 3600000) / 60000);
+          const direction = deltaMs > 0 ? 'позже' : 'раньше';
+          const accepted = window.confirm(
+            `Изменение времени больше чем на час.\n\n` +
+            `Было окончание: ${format(previousEndTime)}\n` +
+            `Станет: ${format(proposedEndTime)}\n` +
+            `Изменение: ${changeHours} ч ${changeMinutes} мин ${direction}.\n` +
+            `Устройство: ${getTimerDeviceLabel()}\n\n` +
+            `Подтвердить изменение?`
+          );
+          if (!accepted) return;
+        }
+      }
+
       if (saveButton) {
         saveButton.disabled = true;
         saveButton.textContent = 'Сохранение…';
@@ -5188,18 +5339,24 @@ header { background-color:#0b0b0b !important; }
         }
 
         if (newDuration > 0) {
-          if (supabaseClient && TIMER_ROW_ID) {
-            await timerCloudQueues[timerTypeOf(currentTimer)].catch(() => {});
-            await ensureTimerCloudRevision(currentTimer, { ...currentTimer });
-          }
-          const previousEndTime = Number(currentTimer.endTime);
-          currentTimer.endTime = Date.now() + newDuration;
-          currentTimer.duration = newDuration;
+          const baseTimer = { ...currentTimer };
+          const previousEndTime = Number(baseTimer.endTime);
+          const adjustedTimer = {
+            ...baseTimer,
+            endTime: Date.now() + newDuration,
+            duration: newDuration
+          };
+
+          // Сначала сервер проверяет, что исходный таймер всё ещё актуален.
+          // Локальное состояние меняем только после успешной записи в Supabase.
+          await pushTimerToCloud(adjustedTimer, { expectedSnapshot: baseTimer });
+          currentTimer = adjustedTimer;
+          timersByType[timerTypeOf(adjustedTimer)] = adjustedTimer;
           persistActiveTimer();
           updateTimerDisplay();
-          await pushTimerToCloud(currentTimer);
+
           try {
-            await enqueueTimerAdjustmentNotification(currentTimer, previousEndTime, currentTimer.endTime);
+            await enqueueTimerAdjustmentNotification(adjustedTimer, previousEndTime, adjustedTimer.endTime);
           } catch (notificationError) {
             console.error('[PUSH] Не удалось создать уведомление о корректировке времени:', notificationError);
             syncDiag('Время сохранено, но уведомление о корректировке не создано: ' + (notificationError.message || notificationError));
