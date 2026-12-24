@@ -9276,6 +9276,15 @@ html body #tab-workshop > .mobile-cards {
   };
 </script>
 
+
+<style id="lm-tables-hide-duplicate-game-timers-v1">
+/* Tables already has the primary three game timers in #lmDesktopGameTimers.
+   Keep the activity-cooldown engine running for sync and notifications, but hide
+   its second visual copy that activity-cooldowns.js mounts in #lmCookingGameTimers. */
+#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout {
+  display: none !important;
+}
+</style>
 </body>
 </html>
 
