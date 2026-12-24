@@ -656,7 +656,7 @@ header { background-color:#0b0b0b !important; }
 </style>
 <link rel="stylesheet" href="./assets/css/site-inner-background.css?v=3">
 
-<link rel="stylesheet" href="./assets/css/header-desktop.css?v=33">
+<link rel="stylesheet" href="./assets/css/header-desktop.css?v=34">
   <link rel="stylesheet" href="./assets/css/brand-logo.css?v=32">
 
 <style id="lm-logo-inline-v26">
@@ -672,6 +672,61 @@ header .logo img.lm-new-brand-logo, body > header > .logo img.lm-new-brand-logo 
 header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-block!important;visibility:visible!important;opacity:1!important;color:#b94a48!important;font-size:19px!important;font-weight:800!important;letter-spacing:3px!important;line-height:1!important}
 </style>
 
+<style id="lm-header-hard-fix-v34">
+@media (min-width: 901px) {
+  body > header {
+    position: sticky !important; top: 0 !important; z-index: 9999 !important;
+    box-sizing: border-box !important; width: 100% !important;
+    height: 50px !important; min-height: 50px !important; max-height: 50px !important;
+    padding: 0 20px !important; margin: 0 !important;
+    display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;
+    align-items: center !important; justify-content: flex-start !important; gap: 0 !important;
+    overflow: visible !important;
+  }
+  body > header > a.logo {
+    display: inline-flex !important; position: relative !important; z-index: 2 !important;
+    flex: 0 0 180px !important; width: 180px !important; min-width: 180px !important; max-width: 180px !important;
+    height: 48px !important; min-height: 48px !important; margin: 0 !important; padding: 0 !important;
+    gap: 8px !important; align-items: center !important; justify-content: flex-start !important;
+    overflow: visible !important; white-space: nowrap !important; text-decoration: none !important;
+  }
+  body > header > a.logo > img { display:block !important; flex:0 0 34px !important; width:34px !important; height:38px !important; max-width:34px !important; max-height:38px !important; object-fit:contain !important; }
+  body > header > a.logo > span.lm-wordmark { display:inline-block !important; visibility:visible !important; opacity:1 !important; color:#b94a48 !important; font-size:14px !important; font-weight:850 !important; letter-spacing:2.4px !important; line-height:1 !important; white-space:nowrap !important; }
+  body > header > div.nav-container {
+    display:flex !important; position:absolute !important; left:50% !important; top:50% !important;
+    transform:translate(-50%,-50%) !important; width:max-content !important; max-width:calc(100% - 440px) !important;
+    min-width:0 !important; margin:0 !important; padding:0 !important; flex:0 0 auto !important;
+    flex-direction:row !important; align-items:center !important; justify-content:center !important; gap:0 !important;
+    white-space:nowrap !important; overflow:visible !important;
+  }
+  body > header > div.nav-container > .nav-row { display:contents !important; }
+  body > header > div.nav-container .nav-row > nav { display:contents !important; }
+  body > header > div.nav-container nav a {
+    display:inline-flex !important; align-items:center !important; justify-content:center !important;
+    height:34px !important; min-height:34px !important; margin:0 2px !important; padding:0 12px !important;
+    border-radius:7px !important; font-size:12px !important; line-height:1 !important; white-space:nowrap !important;
+  }
+  body > header > div.nav-container nav a.profile-btn,
+  body > header > div.nav-container nav a.logout-btn-profile {
+    height:34px !important; min-height:34px !important; margin-left:10px !important; padding:0 17px !important;
+    border-radius:20px !important; font-size:12px !important;
+  }
+  body > header > .notification-wrap, body > header > #notificationWrap {
+    display:inline-flex !important; position:relative !important; z-index:3 !important;
+    align-items:center !important; justify-content:center !important; flex:0 0 36px !important;
+    width:36px !important; height:36px !important; margin:0 8px 0 auto !important;
+  }
+  body > header .notification-btn { width:34px !important; height:34px !important; }
+  body > header > button.theme-btn, body > header > #themeToggle {
+    display:inline-flex !important; position:relative !important; z-index:3 !important;
+    align-items:center !important; justify-content:center !important; flex:0 0 36px !important;
+    width:36px !important; height:36px !important; min-width:36px !important; min-height:36px !important;
+    margin:0 0 0 auto !important;
+  }
+  body > header > .notification-wrap ~ #themeToggle,
+  body > header > #notificationWrap ~ #themeToggle { margin-left:8px !important; }
+}
+</style>
 </head>
 <body>
   <header>
