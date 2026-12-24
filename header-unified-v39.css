@@ -213,3 +213,70 @@ body > header.lm-unified-header.lm-admin-sitebar { width:100% !important; max-wi
 @media (max-width: 900px) {
   body > header.lm-unified-header { height:auto !important;min-height:56px !important;max-height:none !important; }
 }
+
+
+/* v40 FIX: the real header markup uses .nav-row > a, not nav > a.
+   Apply the same TABLES button rules to the actual DOM on every page. */
+body > header.lm-unified-header > .nav-container {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:0 !important;
+}
+body > header.lm-unified-header > .nav-container > .nav-row {
+  display:contents !important;
+}
+body > header.lm-unified-header > .nav-container .nav-row > a {
+  display:inline-flex !important;
+  position:relative !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex:0 0 auto !important;
+  box-sizing:border-box !important;
+  height:40px !important;
+  min-height:40px !important;
+  margin:0 3px !important;
+  padding:0 14px !important;
+  border:1px solid transparent !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  color:#aaa4a2 !important;
+  font-family:Overpass,sans-serif !important;
+  font-size:14px !important;
+  font-weight:650 !important;
+  line-height:1 !important;
+  letter-spacing:.12px !important;
+  text-decoration:none !important;
+  white-space:nowrap !important;
+}
+body > header.lm-unified-header > .nav-container .nav-row > a:hover {
+  color:#f0d7a0 !important;
+  background:rgba(125,39,37,.22) !important;
+  border-color:rgba(190,83,67,.28) !important;
+}
+body > header.lm-unified-header > .nav-container .nav-row > a.active {
+  color:#f0d7a0 !important;
+  background:linear-gradient(135deg,rgba(125,39,37,.38),rgba(75,29,30,.28)) !important;
+  border-color:rgba(190,83,67,.48) !important;
+  box-shadow:inset 0 0 16px rgba(139,42,38,.12) !important;
+}
+body > header.lm-unified-header > .nav-container .nav-row > a.profile-btn,
+body > header.lm-unified-header > .nav-container .nav-row > a.logout-btn-profile {
+  height:40px !important;
+  min-height:40px !important;
+  margin-left:12px !important;
+  padding:0 20px !important;
+  border:1px solid rgba(212,175,55,.78) !important;
+  border-radius:22px !important;
+  background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(212,175,55,.035)) !important;
+  color:#e2c36e !important;
+  font-weight:800 !important;
+}
+@media (min-width:901px) and (max-width:1250px) {
+  body > header.lm-unified-header > .nav-container .nav-row > a {
+    font-size:12px !important;
+    padding:0 8px !important;
+    margin:0 1px !important;
+  }
+}
