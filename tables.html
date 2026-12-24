@@ -1874,6 +1874,166 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 </style>
 
 <link rel="stylesheet" href="./assets/css/header-unified-v39.css?v=40">
+
+<style id="lm-v40-tables-layout-repair">
+/* v40 layout repair: stack all page sections in one centered content column.
+   This neutralizes the legacy two-column sidebar layout without changing table logic. */
+@media (min-width: 901px) {
+  html, body {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  body {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: none !important;
+    padding: 0 0 24px !important;
+    margin: 0 !important;
+    overflow-x: hidden !important;
+  }
+  body > header {
+    order: 0 !important;
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin: 0 0 16px !important;
+    box-sizing: border-box !important;
+  }
+  body > .lm-demo-breadcrumb {
+    order: 1 !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    margin: 12px auto 8px !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  body > .lm-demo-hero {
+    order: 2 !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    margin: 0 auto 14px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  body > .tabs-container.lm-demo-tabs {
+    order: 3 !important;
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
+    transform: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    gap: 10px !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    min-width: 0 !important;
+    margin: 0 auto 14px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+  body > .tabs-container.lm-demo-tabs .tab-toggle {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+  body > #lmDesktopGameTimers {
+    order: 4 !important;
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
+    transform: none !important;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    align-items: stretch !important;
+    justify-items: stretch !important;
+    gap: 9px !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    min-width: 0 !important;
+    margin: 0 auto 14px !important;
+    padding: 10px 0 0 !important;
+    box-sizing: border-box !important;
+  }
+  body > #lmDesktopGameTimers > h2 { grid-column: 1 / -1 !important; }
+  body > #globalSearchStatus {
+    order: 5 !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    margin: 0 auto 12px !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  body > .tab-pane {
+    order: 6 !important;
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
+    transform: none !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+  body > .tab-pane .block,
+  body > .tab-pane section.block,
+  body > .tab-pane .search-wrapper,
+  body > .tab-pane .accordion {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body > .back-block {
+    order: 7 !important;
+    width: min(1540px, calc(100% - 48px)) !important;
+    max-width: 1540px !important;
+    margin: 16px auto 0 !important;
+    box-sizing: border-box !important;
+    align-self: center !important;
+  }
+}
+@media (max-width: 900px) {
+  body { display: flex !important; flex-direction: column !important; align-items: stretch !important; overflow-x: hidden !important; }
+  body > .lm-demo-breadcrumb,
+  body > .lm-demo-hero,
+  body > .tabs-container.lm-demo-tabs,
+  body > #lmDesktopGameTimers,
+  body > #globalSearchStatus,
+  body > .tab-pane,
+  body > .back-block {
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
+    transform: none !important;
+    width: calc(100% - 24px) !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box !important;
+  }
+  body > .tabs-container.lm-demo-tabs { display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+  body > #lmDesktopGameTimers { display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+}
+@media (max-width: 640px) {
+  body > .tabs-container.lm-demo-tabs,
+  body > #lmDesktopGameTimers { grid-template-columns: minmax(0,1fr) !important; }
+}
+</style>
+
 </head>
 <body>
   <header class="lm-unified-header">
