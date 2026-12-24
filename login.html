@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://drumwcypxzwmwmtozrhd.supabase.co">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+
+  <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
+       чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
+  <meta name="theme-color" content="#0a0a0a">
+  <style id="lm-refresh-background-fix">
+    html {
+      background-color: #0a0a0a !important;
+      overscroll-behavior: none;
+    }
+    body {
+      overscroll-behavior-y: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — La Muerte</title>
+  <script>
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
+      --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
+      --bg-image: none; --bg-overlay: rgba(255, 255, 255, 0.9);
+    }
+    html.dark {
+      --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
+      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80');
+      --bg-overlay: rgba(0, 0, 0, 0.85);
+    }
+    html, body { transition: background 0.4s ease, color 0.4s ease; }
+    body {
+      font-family: 'Overpass', sans-serif;
+      background: var(--bg-image) center/cover no-repeat fixed;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      position: relative;
+    }
+    body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; }
+
+    .auth-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      border-top: 3px solid var(--accent);
+    }
+    .auth-logo {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      margin-bottom: 0.5rem;
+    }
+    .auth-logo span { color: var(--accent); }
+    .auth-subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.2);
+    }
+    .form-group input.invalid {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 0.9rem;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-primary:hover:not(:disabled) { background: #a93226; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.25rem;
+      font-size: 0.85rem;
+    }
+    .link-row a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .link-row a:hover { text-decoration: underline; }
+
+    .error-msg {
+      padding: 0.8rem 1rem;
+      background: rgba(192, 57, 43, 0.1);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .success-msg {
+      padding: 0.8rem 1rem;
+      background: rgba(46, 125, 50, 0.1);
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      color: var(--green);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .success-msg.show { display: block; }
+
+    .theme-toggle {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+    }
+    .theme-toggle:hover { color: var(--gold); border-color: var(--gold); }
+    .theme-toggle .icon-moon { display: none; }
+    html.dark .theme-toggle .icon-sun { display: none; }
+    html.dark .theme-toggle .icon-moon { display: block; }
+    .theme-toggle svg { width: 16px; height: 16px; }
+
+    @media (max-width: 500px) {
+      .auth-card { padding: 1.75rem 1.25rem; }
+    }
+  
+    /* La Muerte: custom email prompt for password recovery */
+    .lm-email-modal {
+      position: fixed; inset: 0; z-index: 9999;
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; background: rgba(0,0,0,.78);
+      backdrop-filter: blur(5px);
+    }
+    .lm-email-modal.active { display: flex; }
+    .lm-email-dialog {
+      width: min(100%, 430px); padding: 26px 25px 22px;
+      background: #111; color: #eee; border: 1px solid #303030;
+      border-radius: 16px; box-shadow: 0 18px 55px rgba(0,0,0,.65);
+      position: relative; animation: lmModalIn .18s ease-out;
+    }
+    .lm-email-dialog::before {
+      content: ""; position: absolute; left: 0; top: 16px; bottom: 16px;
+      width: 3px; border-radius: 0 3px 3px 0; background: #bd382e;
+    }
+    @keyframes lmModalIn {
+      from { opacity: 0; transform: translateY(8px) scale(.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lm-email-title {
+      margin: 0 0 12px; text-align: center; color: #f2f2f2;
+      font-size: 19px; line-height: 1.35; font-weight: 800;
+    }
+    .lm-email-description {
+      margin: 0 0 17px; text-align: center; color: #999;
+      font-size: 13px; line-height: 1.45;
+    }
+    .lm-email-input {
+      display: block; width: 100%; height: 45px; padding: 0 13px;
+      border-radius: 9px; border: 1px solid #363636; outline: none;
+      background: #090909; color: #f5f5f5; font: inherit; font-size: 14px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .lm-email-input:focus {
+      border-color: #bd382e; box-shadow: 0 0 0 2px rgba(189,56,46,.18);
+    }
+    .lm-email-input.invalid { border-color: #e05249; }
+    .lm-email-error {
+      min-height: 18px; margin: 7px 2px 0; color: #ff9a92;
+      font-size: 12px; line-height: 1.35;
+    }
+    .lm-email-actions {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;
+    }
+    .lm-email-actions button {
+      min-width: 126px; min-height: 43px; padding: 10px 16px;
+      border-radius: 9px; border: 1px solid #383838;
+      color: #eee; background: #171717; font: 700 13px 'Overpass', sans-serif;
+      cursor: pointer; transition: background .15s, border-color .15s, transform .15s;
+    }
+    .lm-email-actions button:hover { background: #242424; border-color: #555; }
+    .lm-email-actions .lm-email-confirm {
+      background: #bd382e; border-color: #bd382e; color: #fff;
+    }
+    .lm-email-actions .lm-email-confirm:hover { background: #d04438; border-color: #d04438; }
+    .lm-email-actions button:focus-visible {
+      outline: 2px solid #e6b24a; outline-offset: 3px;
+    }
+    .lm-email-actions button:disabled { opacity: .55; cursor: wait; }
+    @media (max-width: 480px) {
+      .lm-email-dialog { padding: 23px 19px 19px; }
+      .lm-email-actions button { min-width: 0; flex: 1; }
+    }
+
+  </style>
+
+<style>
+
+/* La Muerte — плавное появление и переход между страницами */
+@keyframes lmPageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lmPageExit {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+html.lm-page-enter body {
+  animation: lmPageEnter 360ms ease-out both;
+}
+html.lm-page-leaving body {
+  animation: lmPageExit 220ms ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.lm-page-enter body,
+  html.lm-page-leaving body {
+    animation: none !important;
+  }
+}
+
+</style>
+
+<style id="lm-total-build-dark-backdrop">
+/* La Muerte Total Build v1: unified near-black page backdrop. */
+html, body { background-color:#050505 !important; background-image:none !important; }
+body { background:#050505 !important; }
+body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
+header { background-color:#0b0b0b !important; }
+</style>
+<link rel="stylesheet" href="./assets/css/site-inner-background.css?v=3">
+</head>
+<body>
+  <button class="theme-toggle" id="themeToggle" title="Сменить тему">
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+
+  <div class="auth-card">
+    <div class="auth-logo">LA <span>MUERTE</span></div>
+    <p class="auth-subtitle">Вход в личный кабинет</p>
+
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="success-msg" id="successMsg"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Пароль</label>
+        <input type="password" id="password" placeholder="Минимум 6 символов" autocomplete="current-password" required minlength="6">
+      </div>
+      <button type="submit" class="btn-primary" id="loginBtn">Войти</button>
+    </form>
+
+    <div class="link-row">
+      <a href="#" onclick="showResetPassword(event)">Забыли пароль?</a>
+      <a href="register.html">Нет аккаунта? Регистрация</a>
+    </div>
+  </div>
+
+
+  <div class="lm-email-modal" id="resetEmailModal" aria-hidden="true">
+    <section class="lm-email-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="resetEmailTitle" aria-describedby="resetEmailDescription">
+      <h2 class="lm-email-title" id="resetEmailTitle">Восстановление пароля</h2>
+      <p class="lm-email-description" id="resetEmailDescription">
+        Введите E-Mail, на который зарегистрирован аккаунт.
+      </p>
+      <form id="resetEmailForm" novalidate>
+        <input class="lm-email-input" id="resetEmailInput" type="email"
+          inputmode="email" autocomplete="email" placeholder="Введите E-Mail" required>
+        <div class="lm-email-error" id="resetEmailError" aria-live="polite"></div>
+        <div class="lm-email-actions">
+          <button type="button" id="resetEmailCancel">Отменить</button>
+          <button type="submit" class="lm-email-confirm" id="resetEmailConfirm">Подтвердить</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    // === ОБРАБОТКА ОШИБОК CDN ===
+    let supabase;
+    try {
+      const SUPABASE_URL = 'https://drumwcypxzwmwmtozrhd.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
+      supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    window.__LM_SUPABASE_CLIENT__ = supabase;
+    } catch (err) {
+      showError('⚠️ Нет связи с сервером. Проверьте интернет и обновите страницу.');
+      throw err;
+    }
+
+    function showError(text) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = text;
+      el.classList.add('show');
+      document.getElementById('successMsg').classList.remove('show');
+    }
+    function showSuccess(text) {
+      const el = document.getElementById('successMsg');
+      el.textContent = text;
+      el.classList.add('show');
+      document.getElementById('errorMsg').classList.remove('show');
+    }
+    function clearMessages() {
+      document.getElementById('errorMsg').classList.remove('show');
+      document.getElementById('successMsg').classList.remove('show');
+    }
+
+    // === Валидация ===
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    // === Логин ===
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMessages();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('loginBtn');
+
+      if (!validateEmail(email)) {
+        showError('Введите корректный email.');
+        document.getElementById('email').classList.add('invalid');
+        return;
+      }
+      if (password.length < 6) {
+        showError('Пароль должен быть не короче 6 символов.');
+        document.getElementById('password').classList.add('invalid');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Вход...';
+
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+
+        // Фиксируем именно успешную авторизацию, а не простое открытие страницы.
+        if (data.user?.id) {
+          const { error: stampError } = await supabase
+            .from('profiles')
+            .update({ last_login_at: new Date().toISOString() })
+            .eq('id', data.user.id);
+          if (stampError) console.warn('Не удалось записать время входа:', stampError.message);
+        }
+
+        // Успешный вход — редирект в ЛК
+        window.location.href = 'profile.html';
+      } catch (err) {
+        console.error(err);
+        // Понятные сообщения для пользователя
+        let msg = 'Ошибка входа. Попробуйте ещё раз.';
+        if (err.message) {
+          if (err.message.includes('Invalid login credentials')) {
+            msg = 'Неверный email или пароль.';
+          } else if (err.message.includes('Email not confirmed')) {
+            msg = 'Email не подтверждён. Проверьте почту.';
+          } else if (err.message.includes('network')) {
+            msg = 'Нет связи с сервером. Проверьте интернет.';
+          } else {
+            msg = err.message;
+          }
+        }
+        showError(msg);
+        btn.disabled = false;
+        btn.textContent = 'Войти';
+      }
+    });
+
+    // === Восстановление пароля ===
+    const resetEmailModal = document.getElementById('resetEmailModal');
+    const resetEmailForm = document.getElementById('resetEmailForm');
+    const resetEmailInput = document.getElementById('resetEmailInput');
+    const resetEmailError = document.getElementById('resetEmailError');
+    const resetEmailConfirm = document.getElementById('resetEmailConfirm');
+    const resetEmailCancel = document.getElementById('resetEmailCancel');
+
+    function closeResetEmailModal() {
+      resetEmailModal.classList.remove('active');
+      resetEmailModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      resetEmailError.textContent = '';
+      resetEmailInput.classList.remove('invalid');
+    }
+
+    function askForResetEmail() {
+      return new Promise(resolve => {
+        resetEmailInput.value = document.getElementById('email').value.trim();
+        resetEmailError.textContent = '';
+        resetEmailInput.classList.remove('invalid');
+        resetEmailModal.classList.add('active');
+        resetEmailModal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => resetEmailInput.focus(), 30);
+
+        let settled = false;
+        const finish = value => {
+          if (settled) return;
+          settled = true;
+          resetEmailForm.removeEventListener('submit', onSubmit);
+          resetEmailCancel.removeEventListener('click', onCancel);
+          resetEmailModal.removeEventListener('click', onBackdrop);
+          document.removeEventListener('keydown', onKeydown);
+          closeResetEmailModal();
+          resolve(value);
+        };
+        const onCancel = () => finish(null);
+        const onBackdrop = event => {
+          if (event.target === resetEmailModal) finish(null);
+        };
+        const onKeydown = event => {
+          if (event.key === 'Escape') finish(null);
+        };
+        const onSubmit = event => {
+          event.preventDefault();
+          const email = resetEmailInput.value.trim();
+          if (!validateEmail(email)) {
+            resetEmailInput.classList.add('invalid');
+            resetEmailError.textContent = 'Введите корректный E-Mail.';
+            resetEmailInput.focus();
+            return;
+          }
+          finish(email);
+        };
+
+        resetEmailForm.addEventListener('submit', onSubmit);
+        resetEmailCancel.addEventListener('click', onCancel);
+        resetEmailModal.addEventListener('click', onBackdrop);
+        document.addEventListener('keydown', onKeydown);
+      });
+    }
+
+    window.showResetPassword = async function(e) {
+      if (e) e.preventDefault();
+      const email = await askForResetEmail();
+      if (!email) return;
+
+      clearMessages();
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: 'https://reapers12.github.io/lamuerte.github.io/reset-password.html'
+        });
+        if (error) throw error;
+        showSuccess('✅ Письмо с инструкцией отправлено на ' + email + '. Проверьте почту.');
+      } catch (err) {
+        console.error(err);
+        showError('Не удалось отправить письмо: ' + (err.message || 'неизвестная ошибка'));
+      }
+    };
+
+    // === Переключение темы ===
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // === Снятие красной обводки при вводе ===
+    document.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', () => inp.classList.remove('invalid'));
+    });
+
+    // === Если уже авторизован — сразу в ЛК ===
+    (async function() {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) window.location.href = 'profile.html';
+      } catch (e) { /* игнорируем */ }
+    })();
+  </script>
+
+<script src="./assets/js/page-transitions.js"></script>
+
+<script src="./assets/js/guest-access.js?v=guest-mode-20261218"></script>
+<script src="./assets/js/game-timers-global.js?v=4"></script>
+</body>
+</html>
