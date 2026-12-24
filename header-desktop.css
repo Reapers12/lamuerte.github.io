@@ -61,3 +61,123 @@
   body > header > .header-right > nav a.profile-btn { margin-left:14px !important; padding:0 19px !important; border:1px solid rgba(212,175,55,.78) !important; border-radius:24px !important; color:#e2c36e !important; background:rgba(212,175,55,.06) !important; }
   body > header > .header-right .theme-btn { flex:0 0 42px !important; }
 }
+
+
+/* v33 — compact centered header matching the approved reference screenshot */
+@media (min-width: 901px) {
+  body > header:has(.nav-container) {
+    position: sticky !important;
+    top: 0 !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    max-height: 50px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    padding: 0 20px !important;
+    gap: 0 !important;
+    overflow: visible !important;
+  }
+
+  body > header > .logo {
+    position: relative !important;
+    z-index: 2 !important;
+    flex: 0 0 180px !important;
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    gap: 8px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body > header > .logo img,
+  body > header > .logo img.lm-new-brand-logo {
+    width: 34px !important;
+    height: 38px !important;
+    max-width: 34px !important;
+    max-height: 38px !important;
+    flex: 0 0 34px !important;
+  }
+  body > header > .logo > span.lm-wordmark {
+    display: inline-block !important;
+    color: #b94a48 !important;
+    font-size: 14px !important;
+    font-weight: 850 !important;
+    letter-spacing: 2.4px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Absolute centering makes the menu independent of the logo width. */
+  body > header > .nav-container {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: max-content !important;
+    max-width: calc(100% - 440px) !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+    white-space: nowrap !important;
+  }
+  body > header > .nav-container > .nav-row {
+    display: contents !important;
+  }
+  body > header > .nav-container .nav-row > nav {
+    display: contents !important;
+  }
+  body > header > .nav-container nav a {
+    min-height: 34px !important;
+    height: 34px !important;
+    margin: 0 2px !important;
+    padding: 0 12px !important;
+    border-radius: 7px !important;
+    font-size: 12px !important;
+    line-height: 1 !important;
+  }
+  body > header > .nav-container nav a.profile-btn,
+  body > header > .nav-container nav a.logout-btn-profile {
+    min-height: 34px !important;
+    height: 34px !important;
+    margin-left: 10px !important;
+    padding: 0 17px !important;
+    border-radius: 20px !important;
+    font-size: 12px !important;
+  }
+
+  body > header > .notification-wrap,
+  body > header > #notificationWrap {
+    position: relative !important;
+    z-index: 3 !important;
+    margin-left: auto !important;
+    margin-right: 8px !important;
+    width: 36px !important;
+    height: 36px !important;
+    flex: 0 0 36px !important;
+  }
+  body > header .notification-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  body > header > .theme-btn,
+  body > header #themeToggle {
+    position: relative !important;
+    z-index: 3 !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    flex: 0 0 36px !important;
+    margin: 0 0 0 8px !important;
+  }
+}
