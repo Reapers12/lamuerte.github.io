@@ -2103,6 +2103,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         <div class="lm-game-detail"><span>Окончание</span><strong id="lmCourierEnd">—</strong></div>
         <div class="lm-game-progress"><span id="lmCourierProgress"></span></div>
         <button type="button" class="lm-game-action" id="lmCourierAction">Запустить</button>
+        <div class="lm-game-adjust" id="lmCourierAdjust" hidden><label for="lmCourierHours">Часы</label><input id="lmCourierHours" type="number" min="0" max="999" step="1" value="0"><label for="lmCourierMinutes">Минуты</label><input id="lmCourierMinutes" type="number" min="0" max="59" step="1" value="0"><button type="button" onclick="saveLmGameTimerAdjustment('courier')">Сохранить</button><button type="button" onclick="toggleLmGameTimer('courier')">Закрыть</button></div>
       </div>
     </section>
     <section class="lm-game-timer collapsed lm-game-idle" id="lmCasinoTimer" data-game-timer="casino">
@@ -2117,6 +2118,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         <div class="lm-game-detail"><span>Окончание</span><strong id="lmCasinoEnd">—</strong></div>
         <div class="lm-game-progress"><span id="lmCasinoProgress"></span></div>
         <button type="button" class="lm-game-action" id="lmCasinoAction">Запустить</button>
+        <div class="lm-game-adjust" id="lmCasinoAdjust" hidden><label for="lmCasinoHours">Часы</label><input id="lmCasinoHours" type="number" min="0" max="999" step="1" value="0"><label for="lmCasinoMinutes">Минуты</label><input id="lmCasinoMinutes" type="number" min="0" max="59" step="1" value="0"><button type="button" onclick="saveLmGameTimerAdjustment('casino')">Сохранить</button><button type="button" onclick="toggleLmGameTimer('casino')">Закрыть</button></div>
       </div>
     </section>
     <section class="lm-game-timer collapsed lm-game-idle" id="lmTuningTimer" data-game-timer="tuning">
@@ -2131,6 +2133,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         <div class="lm-game-detail"><span>Окончание</span><strong id="lmTuningEnd">—</strong></div>
         <div class="lm-game-progress"><span id="lmTuningProgress"></span></div>
         <button type="button" class="lm-game-action" id="lmTuningAction">Запустить</button>
+        <div class="lm-game-adjust" id="lmTuningAdjust" hidden><label for="lmTuningHours">Часы</label><input id="lmTuningHours" type="number" min="0" max="999" step="1" value="0"><label for="lmTuningMinutes">Минуты</label><input id="lmTuningMinutes" type="number" min="0" max="59" step="1" value="0"><button type="button" onclick="saveLmGameTimerAdjustment('tuning')">Сохранить</button><button type="button" onclick="toggleLmGameTimer('tuning')">Закрыть</button></div>
       </div>
     </section>
   </section>
@@ -4328,11 +4331,57 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       persistLmGameTimers();
       renderLmGameTimer(id);
     };
+    const lmGameTimerSettingsOpen = { courier: false, tuning: false, casino: false };
+
     window.toggleLmGameTimer = function(id) {
       if (!LM_GAME_TIMER_CONFIG[id]) return;
-      lmGameTimerCollapsed[id] = !lmGameTimerCollapsed[id];
-      persistLmGameTimerCollapse();
+      lmGameTimerSettingsOpen[id] = !lmGameTimerSettingsOpen[id];
+      const cardId = id === 'courier' ? 'lmCourierTimer' : id === 'tuning' ? 'lmTuningTimer' : 'lmCasinoTimer';
+      const card = document.getElementById(cardId);
+      if (!card) return;
+      card.classList.toggle('is-settings-open', lmGameTimerSettingsOpen[id]);
+      const head = card.querySelector('.lm-game-head');
+      if (head) head.setAttribute('aria-expanded', String(lmGameTimerSettingsOpen[id]));
+      const prefix = id === 'courier' ? 'lmCourier' : id === 'tuning' ? 'lmTuning' : 'lmCasino';
+      const adjust = document.getElementById(prefix + 'Adjust');
+      if (adjust) {
+        adjust.hidden = !lmGameTimerSettingsOpen[id];
+        const state = lmGameTimerState[id];
+        const remaining = state?.status === 'running' && Number(state.endAt) > Date.now()
+          ? Number(state.endAt) - Date.now() : 0;
+        const totalMinutes = Math.ceil(remaining / 60000);
+        const hoursInput = document.getElementById(prefix + 'Hours');
+        const minutesInput = document.getElementById(prefix + 'Minutes');
+        if (hoursInput) hoursInput.value = String(Math.floor(totalMinutes / 60));
+        if (minutesInput) minutesInput.value = String(totalMinutes % 60);
+      }
+    };
+
+    window.saveLmGameTimerAdjustment = function(id) {
+      if (!LM_GAME_TIMER_CONFIG[id]) return;
+      const prefix = id === 'courier' ? 'lmCourier' : id === 'tuning' ? 'lmTuning' : 'lmCasino';
+      const hours = Number(document.getElementById(prefix + 'Hours')?.value);
+      const minutes = Number(document.getElementById(prefix + 'Minutes')?.value);
+      if (!Number.isInteger(hours) || hours < 0 || hours > 999 ||
+          !Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
+        alert('Укажите корректное время: часы от 0 до 999, минуты от 0 до 59.');
+        return;
+      }
+      const duration = (hours * 60 + minutes) * 60000;
+      if (duration <= 0) {
+        alert('Оставшееся время должно быть больше нуля.');
+        return;
+      }
+      const now = Date.now();
+      lmGameTimerState[id] = { status: 'running', startAt: now, endAt: now + duration, manuallyAdjusted: true };
+      persistLmGameTimers();
       renderLmGameTimer(id);
+      lmGameTimerSettingsOpen[id] = false;
+      const cardId = id === 'courier' ? 'lmCourierTimer' : id === 'tuning' ? 'lmTuningTimer' : 'lmCasinoTimer';
+      const card = document.getElementById(cardId);
+      if (card) card.classList.remove('is-settings-open');
+      const adjust = document.getElementById(prefix + 'Adjust');
+      if (adjust) adjust.hidden = true;
     };
     function tickLmGameTimers() {
       renderLmGameTimer('courier');
@@ -9445,6 +9494,17 @@ html body #tab-workshop > .mobile-cards {
   display: none !important;
 }
 </style>
+
+<style id="lm-game-timer-gear-fix-final">
+#lmDesktopGameTimers .lm-game-adjust[hidden] { display:none !important; }
+#lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-adjust:not([hidden]) {
+  display:flex !important; visibility:visible !important; opacity:1 !important;
+  max-height:none !important; height:auto !important; overflow:visible !important;
+}
+#lmDesktopGameTimers .lm-game-timer.is-settings-open { overflow:visible !important; }
+#lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-body { overflow:visible !important; }
+</style>
+
 </body>
 </html>
 
@@ -10036,6 +10096,13 @@ body{display:block!important;grid-template-columns:none!important;overflow-x:hid
 .lm-game-adjust input { width:64px; padding:6px; border:1px solid #665331; border-radius:6px; background:#0f0d0e; color:#f0dfbd; }
 .lm-game-adjust button { padding:6px 10px; border:1px solid #665331; border-radius:6px; background:#211c15; color:#e5c77e; cursor:pointer; }
 .lm-game-adjust button:hover { filter:brightness(1.08); }
+.lm-game-adjust[hidden] { display:none !important; }
+.lm-game-timer.is-settings-open .lm-game-adjust:not([hidden]) { display:flex !important; }
+.lm-game-timer.is-settings-open .lm-game-detail,
+.lm-game-timer.is-settings-open .lm-game-progress { display:flex !important; }
+.lm-game-adjust input { box-sizing:border-box; }
+.lm-game-adjust button { min-height:30px; }
+
 </style>
 <style id="lm-game-timers-fixed-height-no-hover-v1">
 /* Keep the collapsed timer cards at one stable size. Hover never reveals details. */
