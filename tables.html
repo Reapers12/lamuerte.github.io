@@ -2089,54 +2089,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       <span class="lm-demo-ico">🏠</span><span class="lm-demo-tab-copy"><small>5 НАПРАВЛЕНИЙ</small><strong>Улучшения</strong><em>Дом, гараж и мастерская: этапы, ресурсы и стоимость</em></span>
     </button>
   </section>
-  <section id="lmDesktopGameTimers" aria-label="Игровые таймеры">
-    <h2>ИГРОВЫЕ ТАЙМЕРЫ</h2>
-    <section class="lm-game-timer collapsed lm-game-idle" id="lmCourierTimer" data-game-timer="courier">
-      <div class="lm-game-head" aria-expanded="false">
-        <span class="lm-game-name">📦 Контракт: Курьер</span>
-        <button type="button" class="lm-game-settings" aria-label="Подробности таймера: Контракт Курьер" title="Подробности таймера" onclick="event.stopPropagation(); toggleLmGameTimer('courier')">⚙</button>
-        <span class="lm-game-head-right"><span id="lmCourierMini">Готов к запуску</span></span>
-      </div>
-      <div class="lm-game-mini-progress"><span id="lmCourierMiniProgress"></span></div>
-      <div class="lm-game-body">
-        <div class="lm-game-detail"><span>Статус</span><strong id="lmCourierStatus">Не запущен</strong></div>
-        <div class="lm-game-detail"><span>Окончание</span><strong id="lmCourierEnd">—</strong></div>
-        <div class="lm-game-progress"><span id="lmCourierProgress"></span></div>
-        <button type="button" class="lm-game-action" id="lmCourierAction">Запустить</button>
-        <div class="lm-game-adjust" id="lmCourierAdjust" hidden><label for="lmCourierHours">Часы</label><input id="lmCourierHours" type="number" min="0" max="999" step="1" value="0"><label for="lmCourierMinutes">Минуты</label><input id="lmCourierMinutes" type="number" min="0" max="59" step="1" value="0"><button type="button" onclick="saveLmGameTimerAdjustment('courier')">Сохранить</button><button type="button" onclick="toggleLmGameTimer('courier')">Закрыть</button></div>
-      </div>
-    </section>
-    <section class="lm-game-timer collapsed lm-game-idle" id="lmCasinoTimer" data-game-timer="casino">
-      <div class="lm-game-head" aria-expanded="false">
-        <span class="lm-game-name">🎟 Жетон казино</span>
-        <button type="button" class="lm-game-settings" aria-label="Подробности таймера: Жетон казино" title="Подробности таймера" onclick="event.stopPropagation(); toggleLmGameTimer('casino')">⚙</button>
-        <span class="lm-game-head-right"><span id="lmCasinoMini">Готов к запуску</span></span>
-      </div>
-      <div class="lm-game-mini-progress"><span id="lmCasinoMiniProgress"></span></div>
-      <div class="lm-game-body">
-        <div class="lm-game-detail"><span>Статус</span><strong id="lmCasinoStatus">Не запущен</strong></div>
-        <div class="lm-game-detail"><span>Окончание</span><strong id="lmCasinoEnd">—</strong></div>
-        <div class="lm-game-progress"><span id="lmCasinoProgress"></span></div>
-        <button type="button" class="lm-game-action" id="lmCasinoAction">Запустить</button>
-        <div class="lm-game-adjust" id="lmCasinoAdjust" hidden><label for="lmCasinoHours">Часы</label><input id="lmCasinoHours" type="number" min="0" max="999" step="1" value="0"><label for="lmCasinoMinutes">Минуты</label><input id="lmCasinoMinutes" type="number" min="0" max="59" step="1" value="0"><button type="button" onclick="saveLmGameTimerAdjustment('casino')">Сохранить</button><button type="button" onclick="toggleLmGameTimer('casino')">Закрыть</button></div>
-      </div>
-    </section>
-    <section class="lm-game-timer collapsed lm-game-idle" id="lmTuningTimer" data-game-timer="tuning">
-      <div class="lm-game-head" aria-expanded="false">
-        <span class="lm-game-name">⚒ Контракт: Тюнинг</span>
-        <button type="button" class="lm-game-settings" aria-label="Подробности таймера: Контракт Тюнинг" title="Подробности таймера" onclick="event.stopPropagation(); toggleLmGameTimer('tuning')">⚙</button>
-        <span class="lm-game-head-right"><span id="lmTuningMini">Готов к запуску</span></span>
-      </div>
-      <div class="lm-game-mini-progress"><span id="lmTuningMiniProgress"></span></div>
-      <div class="lm-game-body">
-        <div class="lm-game-detail"><span>Статус</span><strong id="lmTuningStatus">Не запущен</strong></div>
-        <div class="lm-game-detail"><span>Окончание</span><strong id="lmTuningEnd">—</strong></div>
-        <div class="lm-game-progress"><span id="lmTuningProgress"></span></div>
-        <button type="button" class="lm-game-action" id="lmTuningAction">Запустить</button>
-        <div class="lm-game-adjust" id="lmTuningAdjust" hidden><label for="lmTuningHours">Часы</label><input id="lmTuningHours" type="number" min="0" max="999" step="1" value="0"><label for="lmTuningMinutes">Минуты</label><input id="lmTuningMinutes" type="number" min="0" max="59" step="1" value="0"><button type="button" onclick="saveLmGameTimerAdjustment('tuning')">Сохранить</button><button type="button" onclick="toggleLmGameTimer('tuning')">Закрыть</button></div>
-      </div>
-    </section>
-  </section>
+  <section id="lmUnifiedGameTimers" aria-label="Игровые таймеры"><div id="lmCookingGameTimers"></div></section>
   <div id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite" hidden></div>
 
   <div id="tab-prices" class="tab-pane">
@@ -2200,7 +2153,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
     </section>
   </div>
   <div id="tab-cooking" class="tab-pane active">
-<div id="lmCookingGameTimers" aria-label="Игровые таймеры в кулинарии"></div>
+
 <div class="search-wrapper">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 Поиск по названию блюда..." oninput="filterRecipes(this.value)">
     </div>
@@ -6355,9 +6308,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
     // Сначала определяем аккаунт и персональные ключи, только потом читаем таймер.
     // Гостевой режим остаётся локальным; облачная синхронизация доступна после входа.
-    placeLmGameTimers();
-    lmGameDesktopMedia.addEventListener('change', placeLmGameTimers);
-    setInterval(tickLmGameTimers, 1000);
+    // Game timers are owned by activity-cooldowns.js.
     (async function bootPersonalTimer() {
       try {
         await initializePersonalTimerSync();
@@ -8370,7 +8321,7 @@ nav a:hover, nav a.active { color:#f1d18c; background:linear-gradient(90deg,#592
 
 <style id="lm-game-timers-area-hover-v3">/* Disabled: game timer cards are permanently visible and static. */</style>
 
-<script src="./assets/js/activity-cooldowns.js?v=19"></script>
+<script src="./assets/js/activity-cooldowns.js?v=20261225-2"></script>
 
 <style id="lm-shared-activity-timers-v1">
 @media (min-width:901px) {
@@ -9486,24 +9437,9 @@ html body #tab-workshop > .mobile-cards {
 </script>
 
 
-<style id="lm-tables-hide-duplicate-game-timers-v1">
-/* Tables already has the primary three game timers in #lmDesktopGameTimers.
-   Keep the activity-cooldown engine running for sync and notifications, but hide
-   its second visual copy that activity-cooldowns.js mounts in #lmCookingGameTimers. */
-#lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout {
-  display: none !important;
-}
-</style>
 
-<style id="lm-game-timer-gear-fix-final">
-#lmDesktopGameTimers .lm-game-adjust[hidden] { display:none !important; }
-#lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-adjust:not([hidden]) {
-  display:flex !important; visibility:visible !important; opacity:1 !important;
-  max-height:none !important; height:auto !important; overflow:visible !important;
-}
-#lmDesktopGameTimers .lm-game-timer.is-settings-open { overflow:visible !important; }
-#lmDesktopGameTimers .lm-game-timer.is-settings-open .lm-game-body { overflow:visible !important; }
-</style>
+
+
 
 </body>
 </html>
@@ -10556,3 +10492,14 @@ body{display:block!important;grid-template-columns:none!important;overflow-x:hid
 }
 </style>
 
+
+<style id="lm-unified-game-timers-v2">
+#lmUnifiedGameTimers {width:100%;max-width:1600px;margin:12px auto;box-sizing:border-box;padding:0 12px;}
+#lmUnifiedGameTimers #lmCookingGameTimers {max-width:none;padding:0;margin:0;}
+#lmUnifiedGameTimers #lm-activity-cooldowns:not([hidden]) {padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;}
+#lmUnifiedGameTimers #lm-activity-cooldowns:not([hidden])::before {content:'ИГРОВЫЕ ТАЙМЕРЫ';grid-column:1/-1;color:#d5b45f;font-size:10px;letter-spacing:1.5px;font-weight:800;}
+#lmUnifiedGameTimers #lm-activity-cooldowns .lm-ac-row:not([hidden]) {min-height:120px!important;max-height:none!important;transition:none!important;transform:none!important;box-shadow:none!important;}
+#lmUnifiedGameTimers #lm-activity-cooldowns .lm-ac-error {grid-column:1/-1;}
+#lmUnifiedGameTimers #lm-activity-cooldowns[hidden],#lmUnifiedGameTimers #lm-activity-cooldowns [hidden] {display:none!important;}
+@media(max-width:900px){#lmUnifiedGameTimers #lm-activity-cooldowns:not([hidden]){grid-template-columns:1fr!important;}}
+</style>
