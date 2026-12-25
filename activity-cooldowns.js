@@ -922,6 +922,21 @@
 
   window.LMActivityCooldowns = Object.freeze({
     refresh: render,
+    assistantReady: () => Boolean(uid && clientReady),
+    assistantStatus: () => defs.map(d => ({name:d.name, remaining:Math.max(0,(state[d.id]?.end||0)-Date.now())})),
+    assistantStart: async id => {
+      const def = defs.find(d => d.id === id);
+      if (!def || !uid || !clientReady) throw new Error('Войдите в аккаунт и дождитесь подключения таймеров.');
+      if (pendingStarts.has(id) || state[id]?.end > Date.now()) throw new Error('Таймер уже активен или запускается.');
+      await startTimer(def);
+      if (!(state[id]?.end > Date.now())) throw new Error(queueMessage || 'Не удалось запустить таймер.');
+      return {name:def.name, remaining:state[id].end-Date.now()};
+    },
+    assistantAdjust: id => {
+      const def = defs.find(d => d.id === id);
+      if (!def || !uid || !clientReady) throw new Error('Таймер недоступен.');
+      openDurationDialog(def);
+    },
     getSettings: () => ({ allowResize: userSettings.allowResize !== false, hideActiveTimers: userSettings.hideActiveTimers === true, durations: { ...userSettings.durations } })
   });
   window.addEventListener('storage', event => {
