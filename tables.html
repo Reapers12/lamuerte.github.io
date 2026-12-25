@@ -3669,6 +3669,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       });
     }
 
+    const aiRecipes = new Map();
     function buildTables(onlyFavorites = false) {
       const container = document.getElementById('tablesContainer');
       let html = '';
@@ -3682,6 +3683,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
+          aiRecipes.set(rowId, row);
           const colorClass = row.color ? `row-color-${row.color}` : '';
           const isFav = favorites.includes(row.name) ? 'active' : '';
 
@@ -3707,7 +3709,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
                   <option value="2">2 порции (${row.time2}) • ${row.exp2}</option>
                   <option value="3">3 порции (${row.time3}) • ${row.exp3}</option>
                 </select>
-                <button class="btn-timer-start" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить блюдо</button>
+                <button class="btn-timer-start" data-ai-recipe="${rowId}" onclick="startTimerFromTable('${row.name.replace(/'/g, "\\'")}', '${row.time1}', '${row.time2}', '${row.time3}', '${rowId}')">⏱ Запустить блюдо</button>
               </td>
             </tr>
           `;
@@ -5244,8 +5246,9 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       return ms;
     }
 
-    window.startTimerFromTable = async function(name, t1, t2, t3, rowId, timerType = 'cooking', durationOverride = null) {
+    window.startTimerFromTable = async function(name, t1, t2, t3, rowId, timerType = 'cooking', durationOverride = null, assistant = false) {
       try { await initializePersonalTimerSync(); } catch (e) { console.error('[SYNC] Не удалось определить аккаунт:', e); }
+      if (assistant && !TIMER_ROW_ID) throw new Error('Войдите в аккаунт.');
       console.log('startTimerFromTable', { name, t1, t2, t3, rowId });
       const sel = document.getElementById('qty-' + rowId) || document.getElementById('mob-qty-' + rowId);
       const qty = sel ? sel.value : '1';
@@ -5329,8 +5332,20 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
       restoreTimerUI(currentTimer);
       startTimerTick(timerType);
+      if (assistant) {
+        const results = await Promise.allSettled(cloudTasks);
+        if (results[0].status !== 'fulfilled' || results[0].value !== true) throw new Error('Не удалось подтвердить облачное сохранение таймера. Проверьте карточку.');
+        return true;
+      }
     };
 
+    window.LMAICooking = async (id, qty) => {
+      const r = aiRecipes.get(id);
+      const sel = document.getElementById('qty-'+id);
+      if (!r || !sel || ![1,2,3].includes(qty)) throw new Error('Допустимо от 1 до 3 порций.');
+      sel.value = String(qty); sel.dispatchEvent(new Event('change',{bubbles:true}));
+      return await window.startTimerFromTable(r.name,r.time1,r.time2,r.time3,id,'cooking',null,true);
+    };
     function loadSavedTimer(type = activeTimerType) {
       const key = timerStorageKeys[type];
       const saved = localStorage.getItem(key);
@@ -7608,6 +7623,13 @@ refresh();
    }
    const btn=document.createElement('button'); btn.type='button'; btn.className='work-start-btn'; btn.textContent='⏱ Запустить';
    if(seconds>0){
+     node.lmAIStart = async qty => {
+       if (!Number.isInteger(qty) || qty<1 || qty>maxQty) throw new Error('Допустимое количество: 1–'+maxQty);
+       if(qtySelect){qtySelect.value=String(qty);qtySelect.dispatchEvent(new Event('change',{bubbles:true}));}
+       const total=seconds*qty;
+       const durationText=total<60?`${total} секунд`:`${Math.floor(total/60)} минут${total%60?' '+total%60+' секунд':''}`;
+       return await window.startTimerFromTable(title,durationText,durationText,durationText,'workshop-'+key,'workshop',durationText,true);
+     };
      btn.addEventListener('click',()=>{
        const qty=qtySelect?Number(qtySelect.value):1;
        const total=seconds*qty;
@@ -9441,6 +9463,7 @@ html body #tab-workshop > .mobile-cards {
 
 
 
+<script src="./assets/js/muerte-ai.js?v=1" defer></script>
 </body>
 </html>
 
