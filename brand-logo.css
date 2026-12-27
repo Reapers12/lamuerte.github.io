@@ -1,0 +1,125 @@
+/* LA MUERTE — unified user-supplied emblem across site headers */
+body > header > .logo {
+  flex: 0 0 64px !important;
+  width: 64px !important;
+  min-width: 64px !important;
+  max-width: 64px !important;
+  height: 56px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+body > header > .logo img,
+body > header > .logo .lm-new-brand-logo {
+  display: block !important;
+  width: 54px !important;
+  height: 54px !important;
+  max-width: 54px !important;
+  max-height: 54px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  filter: drop-shadow(0 0 7px rgba(180, 35, 35, .28)) !important;
+}
+body > header > .logo > span { display: none !important; }
+.lm-admin-brand-image {
+  display: block !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  filter: drop-shadow(0 0 8px rgba(180, 35, 35, .3)) !important;
+}
+
+/* v28: visible LA MUERTE wordmark beside the emblem on every page */
+header .logo,
+body > header > .logo {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: auto !important;
+  min-width: 180px !important;
+  max-width: none !important;
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  color: #b94a48 !important;
+  text-decoration: none !important;
+  font-family: inherit !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  text-transform: uppercase !important;
+}
+header .logo img.lm-new-brand-logo,
+body > header > .logo img.lm-new-brand-logo {
+  flex: 0 0 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  object-fit: contain !important;
+}
+header .logo .lm-wordmark,
+body > header > .logo .lm-wordmark {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #b94a48 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+}
+
+/* v28.1: admin brand wordmark */
+.lm-admin-sitebrand {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  min-width: 180px !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+}
+.lm-admin-sitebrand .lm-wordmark {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #b94a48 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+  text-transform: uppercase !important;
+}
+
+
+/* v31: keep the LA MUERTE wordmark visible beside the emblem */
+body > header > .logo > span.lm-wordmark {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #b94a48 !important;
+  font-size: 19px !important;
+  font-weight: 800 !important;
+  letter-spacing: 3px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+body > header > .logo {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 180px !important;
+  max-width: none !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+}
