@@ -1250,6 +1250,20 @@ header .logo img.lm-new-brand-logo { display:block !important; width:54px !impor
 </style>
 
 <link rel="stylesheet" href="./assets/css/header-unified-v39.css?v=40">
+<style id="lm-owner-access-styles">
+[hidden]{display:none!important}
+.lm-owner-access-panel{padding:18px!important}
+.lm-owner-access-list{display:grid;gap:10px;margin-top:14px}
+.lm-owner-access-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,190px) auto;gap:12px;align-items:center;padding:13px;border:1px solid rgba(185,65,57,.25);border-radius:10px;background:#100e0f}
+.lm-owner-access-user{min-width:0;display:grid;gap:4px}.lm-owner-access-user strong{color:#f2eaea}.lm-owner-access-user small{color:#9e9292;overflow-wrap:anywhere}
+.lm-owner-access-row select{min-width:0;width:100%;padding:9px;border:1px solid #554044;border-radius:7px;background:#171314;color:#eee}
+.lm-owner-access-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.lm-owner-access-actions button{border:1px solid #69513a;border-radius:7px;background:#211a14;color:#e5cc8b;padding:8px 10px;cursor:pointer;font:inherit;font-size:12px}
+.lm-owner-access-actions button.danger{border-color:#713b3b;background:#241416;color:#e58b83}
+.lm-owner-access-actions button:disabled{opacity:.55;cursor:wait}
+.lm-owner-access-note{margin-top:14px;color:#a89a8e;font-size:12px}
+@media(max-width:760px){.lm-owner-access-row{grid-template-columns:1fr}.lm-owner-access-actions{justify-content:flex-start}}
+</style>
 </head>
 <body>
 <header class="lm-unified-header lm-admin-sitebar">
@@ -1295,6 +1309,7 @@ header .logo img.lm-new-brand-logo { display:block !important; width:54px !impor
 <nav aria-label="Навигация панели" class="lm-admin-nav">
 <button class="lm-nav-item is-active" data-lm-tab="overview" type="button"><span>▦</span><b>Обзор</b></button>
 <button class="lm-nav-item" data-lm-tab="members" type="button"><span>♟</span><b>Участники</b></button>
+<button class="lm-nav-item" data-lm-tab="access" id="lmOwnerAccessNav" type="button" hidden><span>🛡</span><b>Доступы</b><i id="lmOwnerAccessBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="applications" type="button"><span>✉</span><b>Заявки</b><i id="lmApplicationsNavBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="contracts" type="button"><span>⚒</span><b>Контракты</b><i id="lmContractsNavBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="payouts" type="button"><span>◈</span><b>Выплаты</b><i id="lmPayoutsNavBadge">0</i></button>
@@ -1359,7 +1374,15 @@ header .logo img.lm-new-brand-logo { display:block !important; width:54px !impor
 <span>Найдите человека через поиск или выберите его в списке слева.</span>
 </div>
 </section>
-</section><div aria-hidden="true" id="usersList" style="display:none!important"></div></section><section aria-label="Заявки" class="lm-admin-view" data-lm-panel="applications"><div class="lm-view-heading"><h2>Заявки</h2><p>Заявки на вступление в семью и добавление транспорта.</p></div><section class="admin-approval-panel family-applications-panel" id="familyApplicationsPanel">
+</section><div aria-hidden="true" id="usersList" style="display:none!important"></div></section><section aria-label="Управление доступом" class="lm-admin-view" data-lm-panel="access" id="lmOwnerAccessPanel">
+<div class="lm-view-heading"><h2>Заявки на регистрацию</h2><p>Доступ к семейному порталу открывает только владелец сайта — Kai Veritas.</p></div>
+<section class="admin-approval-panel lm-owner-access-panel">
+  <div class="admin-approval-heading"><div><div class="admin-approval-title">🛡️ Управление доступом</div><p>Одобрение, отклонение и блокировка аккаунтов. При блокировке запрещается вход и закрывается доступ к данным.</p></div><button class="btn-clear" id="lmOwnerAccessRefresh" type="button">↻ Обновить</button></div>
+  <div class="admin-approval-stats"><div><span>⏳ Ожидают</span><strong id="lmOwnerPendingCount">—</strong></div><div><span>✅ Одобрены</span><strong id="lmOwnerApprovedCount">—</strong></div><div><span>⛔ Заблокированы</span><strong id="lmOwnerBlockedCount">—</strong></div></div>
+  <div id="lmOwnerAccessList" class="lm-owner-access-list"><div class="admin-empty-state">Загрузка заявок…</div></div>
+  <div class="lm-owner-access-note">Scrooge Muerte сохраняет доступ администратора, но не может одобрять регистрации или менять статусы доступа.</div>
+</section></section>
+<section aria-label="Заявки" class="lm-admin-view" data-lm-panel="applications"><div class="lm-view-heading"><h2>Заявки</h2><p>Заявки на вступление в семью и добавление транспорта.</p></div><section class="admin-approval-panel family-applications-panel" id="familyApplicationsPanel">
 <div class="admin-approval-heading">
 <div>
 <div class="admin-approval-title">👥 Заявки на вступление в семью <span class="admin-approval-badge" id="familyApplicationsBadge" style="display:none;">0</span></div>
@@ -2398,6 +2421,58 @@ header .logo img.lm-new-brand-logo { display:block !important; width:54px !impor
     });
 
 
+    let lmIsSiteOwner = false;
+
+    async function loadOwnerAccessQueue() {
+      const list = document.getElementById('lmOwnerAccessList');
+      if (!list || !lmIsSiteOwner) return;
+      list.innerHTML = '<div class="admin-empty-state">Загрузка…</div>';
+      const { data, error } = await supabase.rpc('owner_list_account_requests');
+      if (error) { list.textContent = 'Не удалось загрузить заявки: ' + error.message; return; }
+      const rows = (Array.isArray(data) ? data : []).filter(x => x.user_id !== currentAdmin?.id);
+      const pending = rows.filter(x => x.approval_status === 'pending').length;
+      const approved = rows.filter(x => x.approval_status === 'approved').length;
+      const blocked = rows.filter(x => ['blocked','rejected'].includes(x.approval_status)).length;
+      document.getElementById('lmOwnerPendingCount').textContent = pending;
+      document.getElementById('lmOwnerApprovedCount').textContent = approved;
+      document.getElementById('lmOwnerBlockedCount').textContent = blocked;
+      document.getElementById('lmOwnerAccessBadge').textContent = pending;
+      list.replaceChildren();
+      if (!rows.length) { list.textContent = 'Аккаунтов пока нет.'; return; }
+      const roleOptions = ['Гость','Друг семьи','Новичок','Стажер','Кровь семьи','Доверенный','Заместитель главы','Глава семьи','Администратор'];
+      for (const row of rows) {
+        const card = document.createElement('article');
+        card.className = 'lm-owner-access-row';
+        const user = document.createElement('div'); user.className = 'lm-owner-access-user';
+        const name = document.createElement('strong'); name.textContent = row.nickname || 'Без никнейма';
+        const meta = document.createElement('small'); meta.textContent = row.approval_status + ' · ' + (row.role || 'без роли');
+        user.append(name, meta);
+        const select = document.createElement('select'); select.setAttribute('aria-label','Роль для '+(row.nickname||'пользователя'));
+        for (const role of roleOptions) { const opt=document.createElement('option'); opt.value=role; opt.textContent=role; select.append(opt); }
+        select.value = roleOptions.includes(row.role) ? row.role : 'Новичок';
+        const actions = document.createElement('div'); actions.className='lm-owner-access-actions';
+        const addAction=(label,status,klass='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(klass)b.className=klass;b.addEventListener('click',()=>changeOwnerAccountAccess(row.user_id,status,select.value,b));actions.append(b);};
+        if (row.approval_status === 'pending' || row.approval_status === 'rejected' || row.approval_status === 'blocked') addAction('Одобрить','approved');
+        if (row.approval_status !== 'rejected') addAction('Отклонить','rejected','danger');
+        if (row.approval_status !== 'blocked') addAction('Заблокировать','blocked','danger');
+        if (row.approval_status !== 'pending') addAction('Вернуть на рассмотрение','pending');
+        card.append(user,select,actions); list.append(card);
+      }
+    }
+
+    async function changeOwnerAccountAccess(userId, status, role, button) {
+      if (!lmIsSiteOwner) return;
+      const labels={approved:'одобрить',rejected:'отклонить',blocked:'заблокировать',pending:'вернуть на рассмотрение'};
+      if (!confirm('Вы действительно хотите '+labels[status]+' этот аккаунт?')) return;
+      button.disabled=true;
+      const { data, error } = await supabase.functions.invoke('owner-account-session-control', { body:{user_id:userId,status,role} });
+      button.disabled=false;
+      if (error || data?.error) { window.toast?.('Не удалось изменить доступ: '+(data?.error||error.message),'error'); return; }
+      window.toast?.(status==='approved'?'Аккаунт одобрен.':status==='pending'?'Аккаунт возвращён на рассмотрение.':'Аккаунт заблокирован, доступ к данным закрыт.','success');
+      await loadOwnerAccessQueue();
+    }
+
+
     async function init() {
       if (window.innerWidth < 1101) {
         document.body.classList.add('lm-screen-too-small');
@@ -2422,6 +2497,15 @@ header .logo img.lm-new-brand-logo { display:block !important; width:54px !impor
       if (!profile || !['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole)) {
         document.body.innerHTML = '<h1 style="text-align:center; margin-top:20vh; color:#c0392b;">Доступ запрещён!</h1><p style="text-align:center;">Вы не имеете прав на это действие.</p><a href="profile.html" style="display:block; text-align:center; margin-top:1rem; color:#c0392b;">Вернуться</a>';
         return;
+      }
+
+      const { data: ownerFlag, error: ownerCheckError } = await supabase.rpc('is_site_owner');
+      lmIsSiteOwner = !ownerCheckError && ownerFlag === true;
+      const ownerNav = document.getElementById('lmOwnerAccessNav');
+      if (ownerNav) ownerNav.hidden = !lmIsSiteOwner;
+      if (lmIsSiteOwner) {
+        document.getElementById('lmOwnerAccessRefresh')?.addEventListener('click', loadOwnerAccessQueue);
+        await loadOwnerAccessQueue();
       }
 
       // Общий журнал действий доступен руководству семьи; центр безопасности — только Администратору.
