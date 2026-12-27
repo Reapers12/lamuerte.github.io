@@ -455,12 +455,12 @@
         const nextItem = { ...item, startAt, end: newEnd, dedupeKey: newKey, durationMs };
 
         // Update the queued push reminder to match the manually adjusted end time.
+        await cancelTimerReminders(def, oldKey);
         if (def.id === 'tuning') {
           await scheduleTuningReminders(def, newEnd, newKey, durationMs, item.testMode === true, false);
         } else {
           await scheduleReadyReminder(def, newEnd, newKey, durationMs, item.testMode === true);
         }
-        await cancelTimerReminders(def, oldKey);
         state[editingDurationId] = nextItem;
         if (!persistState()) throw new Error('Время изменено, но браузер не смог сохранить его локально.');
         if (prefs) setPrefsStatus(`Оставшееся время «${def?.name || 'таймера'}» изменено на ${formatDurationLabel(total)}.`);
@@ -528,7 +528,7 @@
     if (lookupError) throw lookupError;
     if (existing) return true;
 
-    const targetUrl = new URL('./tables.html', window.location.href);
+    const targetUrl = new URL('../../tables.html', window.location.href);
     targetUrl.searchParams.set('lmActivityCooldown', def.id);
     const { error: insertError } = await client.from('push_reminders').insert({
       user_id: uid,
@@ -557,7 +557,7 @@
       ? Math.min(60 * 1000, Math.max(1000, Math.floor(durationMs / 2)))
       : 15 * 60 * 1000;
     const soonAt = Math.max(now, end - soonLeadMs);
-    const targetUrl = new URL('./tables.html', window.location.href);
+    const targetUrl = new URL('../../tables.html', window.location.href);
     targetUrl.searchParams.set('lmActivityCooldown', 'tuning');
 
     const reminders = [
@@ -630,10 +630,7 @@
     if (error) throw error;
     return true;
   }
-  const pendingStarts = new Set();
   async function startTimer(def) {
-    if (pendingStarts.has(def.id)) return;
-    pendingStarts.add(def.id);
     const configuredMinutes = Math.max(1, Number(userSettings.durations[def.id]) || def.minutes);
     const durationMs = testMode
       ? (def.id === 'courier' ? 1 : def.id === 'casino' ? 2 : 3) * 60000
@@ -641,21 +638,20 @@
     const startAt = Date.now();
     const end = startAt + durationMs;
     const dedupeKey = makeDedupeKey(def, end);
+    state[def.id] = { ...state[def.id], startAt, end, dedupeKey, durationMs, testMode };
+    persistState();
     render();
     queueMessage = 'Сохраняем уведомление…';
     renderError();
     try {
       if (def.id === 'tuning') await scheduleTuningReminders(def, end, dedupeKey, durationMs, testMode);
       else await scheduleReadyReminder(def, end, dedupeKey, durationMs, testMode);
-      state[def.id] = { ...state[def.id], startAt, end, dedupeKey, durationMs, testMode };
-      persistState();
       queueMessage = '';
       console.info('[LM activity cooldowns] scheduled', { id: def.id, end: new Date(end).toISOString(), dedupeKey });
     } catch (error) {
-      queueMessage = `Таймер не запущен: не удалось поставить уведомление в очередь: ${error.message || error}`;
+      queueMessage = `Отсчёт запущен, но уведомление не поставлено в очередь: ${error.message || error}`;
       console.error('[LM activity cooldowns] reminder scheduling failed', error);
     }
-    pendingStarts.delete(def.id);
     renderError();
     render();
   }
@@ -763,9 +759,9 @@
       const progress = item.end ? Math.min(100, Math.max(0, 100 * (1 - remaining / durationMs))) : 0;
       row.querySelector('.lm-ac-progress i').style.width = `${progress}%`;
       const button = row.querySelector('.lm-ac-action');
-      button.textContent = running ? 'АКТИВЕН' : item.end ? 'Запустить снова' : 'Запустить';
-      button.hidden = running;
-      button.disabled = !clientReady || pendingStarts.has(def.id);
+      button.textContent = running ? (isProfilePage ? 'АКТИВЕН' : 'Сбросить') : item.end ? 'Запустить снова' : 'Запустить';
+      button.hidden = isProfilePage && running;
+      button.disabled = !clientReady;
     }
     if (prefs) prefs.hidden = !!(new URLSearchParams(location.search).get('view_id') && new URLSearchParams(location.search).get('view_id') !== uid);
     const anyRendered = defs.some(def => !rows[def.id].hidden);
@@ -855,7 +851,7 @@
     state = defaultState();
     userSettings = defaultUserSettings();
     queueMessage = '';
-    if (storageKey) { readState(); }
+    if (storageKey) { readState(); migrateLegacyTableTimers(); }
     else dispatchSettingsChanged();
     clientReady = false;
     render();
@@ -922,21 +918,6 @@
 
   window.LMActivityCooldowns = Object.freeze({
     refresh: render,
-    assistantReady: () => Boolean(uid && clientReady),
-    assistantStatus: () => defs.map(d => ({name:d.name, remaining:Math.max(0,(state[d.id]?.end||0)-Date.now())})),
-    assistantStart: async id => {
-      const def = defs.find(d => d.id === id);
-      if (!def || !uid || !clientReady) throw new Error('Войдите в аккаунт и дождитесь подключения таймеров.');
-      if (pendingStarts.has(id) || state[id]?.end > Date.now()) throw new Error('Таймер уже активен или запускается.');
-      await startTimer(def);
-      if (!(state[id]?.end > Date.now())) throw new Error(queueMessage || 'Не удалось запустить таймер.');
-      return {name:def.name, remaining:state[id].end-Date.now()};
-    },
-    assistantAdjust: id => {
-      const def = defs.find(d => d.id === id);
-      if (!def || !uid || !clientReady) throw new Error('Таймер недоступен.');
-      openDurationDialog(def);
-    },
     getSettings: () => ({ allowResize: userSettings.allowResize !== false, hideActiveTimers: userSettings.hideActiveTimers === true, durations: { ...userSettings.durations } })
   });
   window.addEventListener('storage', event => {

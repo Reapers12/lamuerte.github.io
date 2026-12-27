@@ -3669,7 +3669,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       });
     }
 
-    const aiRecipes = new Map();
     function buildTables(onlyFavorites = false) {
       const container = document.getElementById('tablesContainer');
       let html = '';
@@ -3683,7 +3682,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
         cat.rows.forEach((row, index) => {
           const rowId = `row-${cat.title.replace(/\s/g, '')}-${index}`;
-          aiRecipes.set(rowId, row);
+
           const colorClass = row.color ? `row-color-${row.color}` : '';
           const isFav = favorites.includes(row.name) ? 'active' : '';
 
@@ -5339,13 +5338,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       }
     };
 
-    window.LMAICooking = async (id, qty) => {
-      const r = aiRecipes.get(id);
-      const sel = document.getElementById('qty-'+id);
-      if (!r || !sel || ![1,2,3].includes(qty)) throw new Error('Допустимо от 1 до 3 порций.');
-      sel.value = String(qty); sel.dispatchEvent(new Event('change',{bubbles:true}));
-      return await window.startTimerFromTable(r.name,r.time1,r.time2,r.time3,id,'cooking',null,true);
-    };
     function loadSavedTimer(type = activeTimerType) {
       const key = timerStorageKeys[type];
       const saved = localStorage.getItem(key);
@@ -7623,13 +7615,7 @@ refresh();
    }
    const btn=document.createElement('button'); btn.type='button'; btn.className='work-start-btn'; btn.textContent='⏱ Запустить';
    if(seconds>0){
-     node.lmAIStart = async qty => {
-       if (!Number.isInteger(qty) || qty<1 || qty>maxQty) throw new Error('Допустимое количество: 1–'+maxQty);
-       if(qtySelect){qtySelect.value=String(qty);qtySelect.dispatchEvent(new Event('change',{bubbles:true}));}
-       const total=seconds*qty;
-       const durationText=total<60?`${total} секунд`:`${Math.floor(total/60)} минут${total%60?' '+total%60+' секунд':''}`;
-       return await window.startTimerFromTable(title,durationText,durationText,durationText,'workshop-'+key,'workshop',durationText,true);
-     };
+
      btn.addEventListener('click',()=>{
        const qty=qtySelect?Number(qtySelect.value):1;
        const total=seconds*qty;
@@ -9463,36 +9449,46 @@ html body #tab-workshop > .mobile-cards {
 
 
 
-<script id="lm-ai-inline-v12">
-(()=>{'use strict';
-function mount(){
-if(document.getElementById('lm-ai'))return;
-const root=document.createElement('aside');root.id='lm-ai';root.innerHTML=`<button class="ai-launch" aria-label="Открыть MUERTE AI">🎙</button><section hidden><header><strong>☠ MUERTE AI</strong><button class="ai-close" aria-label="Закрыть">×</button></header><div class="ai-chat" aria-live="polite"></div><div class="ai-examples"><button data-command="Запусти курьера">Курьер</button><button data-command="Запусти тюнинг">Тюнинг</button><button data-command="Запусти казино">Казино</button><button data-command="Сколько осталось">Таймеры</button></div><form><button type="button" class="ai-mic" aria-label="Говорить">🎙</button><input placeholder="Введите команду…" aria-label="Команда" required maxlength="250"><button>➤</button></form><label><input type="checkbox" class="ai-voice" checked> Голосовые ответы</label><div class="ai-settings"><label>Голос <select class="ai-preset"><option value="muerte">Muerte</option><option value="ghost">Ghost</option><option value="reaper">Reaper</option><option value="standard">Standard</option></select></label><label>Тембр <input class="ai-pitch" type="range" min="0.3" max="1.5" step="0.05"></label><label>Скорость <input class="ai-rate" type="range" min="0.5" max="1.5" step="0.05"></label><label>Громкость <input class="ai-volume" type="range" min="0" max="1" step="0.05"></label><button type="button" class="ai-test">Прослушать голос</button></div></section>`;
-const css=document.createElement('style');css.textContent=`#lm-ai{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:11999;color:#f4eeee;font:14px system-ui}#lm-ai *{box-sizing:border-box}#lm-ai [hidden]{display:none!important}#lm-ai button{cursor:pointer;background:#382027;color:#e8c486;border:1px solid #79504c;border-radius:8px;padding:8px;font:inherit}#lm-ai .ai-launch{border-radius:50%;width:52px;height:52px;background:#762b38;font-size:23px;box-shadow:0 4px 20px #0008}#lm-ai section{position:absolute;bottom:62px;right:0;width:min(370px,calc(100vw - 32px));background:#151014;border:1px solid #79504c;border-radius:15px;box-shadow:0 12px 40px #0009;overflow:hidden}#lm-ai header{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#391b23;color:#e0ba78}#lm-ai .ai-chat{height:min(280px,35dvh);overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}#lm-ai .ai-msg{background:#282025;padding:10px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere}#lm-ai .ai-user{background:#572530;align-self:flex-end}#lm-ai .ai-examples{display:flex;flex-wrap:wrap;gap:4px;padding:8px}#lm-ai form{display:flex;gap:5px;padding:8px}#lm-ai form input{flex:1;min-width:0;background:#21191e;color:white;border:1px solid #79504c;border-radius:8px;padding:8px;font:inherit}#lm-ai .ai-settings{padding:8px 12px;border-top:1px solid #79504c}#lm-ai .ai-settings label{display:flex;align-items:center;justify-content:space-between;gap:8px}#lm-ai .ai-settings select{background:#21191e;color:#e0ba78;padding:5px;border:1px solid #79504c}#lm-ai .ai-settings input{width:120px;accent-color:#a34a55}#lm-ai section{max-height:calc(100dvh - 100px);overflow:auto}#lm-ai label{display:block;padding:0 10px 10px;color:#c5b4b4;font-size:12px}`;document.head.append(css);document.body.append(root);root.style.setProperty('display','block','important');root.style.setProperty('position','fixed','important');root.style.setProperty('z-index','2147483000','important');root.querySelector('.ai-launch').style.setProperty('display','inline-flex','important');root.querySelector('.ai-launch').style.setProperty('align-items','center');root.querySelector('.ai-launch').style.setProperty('justify-content','center');
-const q=s=>root.querySelector(s),chat=q('.ai-chat'),panel=q('section'),input=q('form input');let busy=false,recognition=null;
-const presets={muerte:[0.65,0.85],ghost:[0.85,0.95],reaper:[0.45,0.75],standard:[1,1]};
-let prefs={preset:'muerte',pitch:0.65,rate:0.85,volume:1,enabled:true};try{Object.assign(prefs,JSON.parse(localStorage.getItem('lm-ai-voice-v12')||'{}'))}catch{}
-function syncVoice(){q('.ai-preset').value=prefs.preset;q('.ai-pitch').value=prefs.pitch;q('.ai-rate').value=prefs.rate;q('.ai-volume').value=prefs.volume;q('.ai-voice').checked=prefs.enabled}
-function saveVoice(){try{localStorage.setItem('lm-ai-voice-v12',JSON.stringify(prefs))}catch{}}
-syncVoice();q('.ai-preset').onchange=()=>{prefs.preset=q('.ai-preset').value;[prefs.pitch,prefs.rate]=presets[prefs.preset];syncVoice();saveVoice()};for(const k of ['pitch','rate','volume'])q('.ai-'+k).oninput=()=>{prefs[k]=Number(q('.ai-'+k).value);saveVoice()};q('.ai-voice').onchange=()=>{prefs.enabled=q('.ai-voice').checked;saveVoice();if(!prefs.enabled)window.speechSynthesis?.cancel()};
-function speak(t){if(!window.speechSynthesis)return false;try{const u=new SpeechSynthesisUtterance(t);u.lang='ru-RU';const voices=speechSynthesis.getVoices();u.voice=voices.find(v=>v.lang.toLowerCase().startsWith('ru')&&/male|pavel|dmitry|yuri|павел|дмитрий|юрий/i.test(v.name))||voices.find(v=>v.lang.toLowerCase().startsWith('ru'))||null;u.pitch=prefs.pitch;u.rate=prefs.rate;u.volume=prefs.volume;speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch{return false}}
-q('.ai-test').onclick=()=>{if(!speak('Босс. Муэрте на связи. Готов выполнить команду.'))say('Синтез речи недоступен в этом браузере.',true)};
-function say(t,user=false){const el=document.createElement('div');el.className='ai-msg'+(user?' ai-user':'');el.textContent=t;chat.append(el);chat.scrollTop=chat.scrollHeight;if(!user&&prefs.enabled)speak(t)}
-const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();const clock=ms=>{let s=Math.ceil(ms/1000);return `${Math.floor(s/3600)} ч ${Math.floor(s%3600/60)} мин ${s%60} сек`};
-function open(){panel.hidden=false}q('.ai-launch').onclick=()=>panel.hidden?open():panel.hidden=true;q('.ai-close').onclick=()=>{panel.hidden=true;recognition?.abort()};
-async function run(raw){if(busy||!raw.trim())return;busy=true;say(raw,true);try{const s=norm(raw),api=window.LMActivityCooldowns;if(!api?.assistantReady())throw Error('Войдите в аккаунт и дождитесь подключения.');const id=/курьер/.test(s)?'courier':/тюнинг/.test(s)?'tuning':/казино/.test(s)?'casino':null;
-if(/сколько осталось|мои таймеры|статус таймер/.test(s)){say(api.assistantStatus().map(x=>x.name+': '+(x.remaining?clock(x.remaining):'готов к запуску')).join('\n'));return}
-if(id&&/измени|настрой|коррект/.test(s)){panel.hidden=true;api.assistantAdjust(id);return}
-if(id&&/запусти|поставь|начни/.test(s)){const r=await api.assistantStart(id);say('Принято, босс. Запущен '+r.name+'. Осталось '+clock(r.remaining));return}
-if(/открой/.test(s)){const tab=/мастерск/.test(s)?'tab-workshop':/кулинари/.test(s)?'tab-cooking':null;if(tab){if(window.switchTableTab){window.switchTableTab(tab,document.querySelector(`.tab-toggle[onclick*="${tab}"]`));say('Раздел открыт.')}else location.href='tables.html';return}}
-if(/приготовь|сделай|крафт|блюдо|рецепт/.test(s)){if(!window.LMAICooking){say('Откройте Таблицы для запуска блюд и крафта.');const a=document.createElement('a');a.href='tables.html';a.textContent='Открыть таблицы';a.style.color='#e0ba78';chat.append(a);return}const work=/сделай|крафт/.test(s);let name=s.replace(/^(поставь таймер на|запусти|приготовь|сделай|найди)\s*/,'').replace(/\b(\d+)\b/g,'').replace(/(^| )(один|одну|одно|два|две|три|четыре|пять|блюдо|блюда|крафт|рецепт|порции|порцию|штук|шт)(?= |$)/g,' ').trim().replace(/\s+/g,' ');const n=s.match(/\b(\d+)\b/);const qty=n?Number(n[1]):/ три /.test(' '+s+' ')?3:/ (два|две) /.test(' '+s+' ')?2:1;const rows=[...document.querySelectorAll(work?'#tab-workshop tr[data-work-name]':'#tab-cooking tr[data-name]')];const names=r=>norm(work?r.querySelector('.name-cell')?.textContent:r.dataset.name);const matches=rows.filter(r=>names(r)===name);const unique=[...new Map(matches.map(r=>[names(r),r])).values()];if(unique.length!==1){const suggestions=[...new Set(rows.map(names).filter(x=>name&&x.includes(name)))].slice(0,5);say('Укажите точное название из таблицы.'+(suggestions.length?' Варианты: '+suggestions.join(', '):''));return}const r=unique[0];if(!confirm(`Запустить ${names(r)}, количество: ${qty}?`)){say('Команда отменена.');return}const result=work?await r.lmAIStart?.(qty):await window.LMAICooking(r.id,qty);say(result===true?'Таймер сохранён в облаке.':'Запуск не подтверждён. Проверьте карточку таймера.');return}
-say('Поддерживаются команды запуска курьера, тюнинга, казино, приготовления и крафта по точному названию. Произвольные таймеры пока не подключены.');}catch(e){say(e.message||'Не удалось выполнить команду.')}finally{busy=false}}
-q('form').onsubmit=e=>{e.preventDefault();const t=input.value;input.value='';void run(t)};root.querySelectorAll('[data-command]').forEach(b=>b.onclick=()=>run(b.dataset.command));q('.ai-mic').onclick=()=>{if(recognition){recognition.abort();return}const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){say('Распознавание речи недоступно. Введите команду текстом.');return}try{recognition=new R();recognition.lang='ru-RU';recognition.onresult=e=>{input.value=e.results[0][0].transcript;};recognition.onerror=()=>say('Не удалось распознать речь. Проверьте разрешение микрофона.');recognition.onend=()=>{recognition=null;q('.ai-mic').textContent='🎙'};speechSynthesis?.cancel();recognition.start();q('.ai-mic').textContent='■'}catch{recognition=null;say('Микрофон недоступен.')}};say('Готов к работе. Назовите игровой таймер, блюдо или предмет. Голосовую команду подтвердите кнопкой отправки.',true);
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-})();
 
-</script>
+
+<style id="lm-mobile-adaptation-v1">
+#lm-mobile-menu-toggle {display:none!important}
+@media(max-width:900px){
+body > header.lm-unified-header {display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;padding:6px 10px!important;height:auto!important;min-height:56px!important;max-height:none!important;overflow:visible!important;}
+body > header.lm-unified-header > .logo {order:0!important;flex:1 1 0!important;min-width:0!important;width:auto!important;height:42px!important;min-height:42px!important;gap:5px!important;}
+body > header.lm-unified-header > .logo img.lm-new-brand-logo {width:32px!important;min-width:32px!important;max-width:32px!important;height:36px!important;min-height:36px!important;flex-basis:32px!important;}
+body > header.lm-unified-header > .logo .lm-wordmark {font-size:14px!important;letter-spacing:1px!important;}
+body > header.lm-unified-header > .theme-btn,body > header.lm-unified-header > .notification-wrap,body > header.lm-unified-header > #notificationWrap {order:1!important;position:relative!important;inset:auto!important;transform:none!important;margin:0!important;flex:0 0 36px!important;}
+#lm-mobile-menu-toggle {display:grid!important;place-items:center;order:2;flex:0 0 40px;width:40px;height:40px;border:1px solid #79504c;border-radius:8px;background:#251719;color:#e2c36e;font-size:23px;cursor:pointer;}
+body > header.lm-unified-header > .nav-container {display:none!important;order:3!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height: min(60vh,420px)!important;overflow:auto!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:6px 0!important;}
+body > header.lm-unified-header.lm-mobile-open > .nav-container {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;}
+body > header.lm-unified-header > .nav-container nav a,body > header.lm-unified-header > .nav-container .nav-row > a {width:100%!important;min-width:0!important;margin:0!important;padding:8px 4px!important;min-height:44px!important;height:auto!important;font-size:13px!important;white-space:normal!important;text-align:center!important;}
+body > header.lm-unified-header .notification-panel {position:fixed!important;top:58px!important;right:8px!important;left:8px!important;width:auto!important;max-width:none!important;max-height:75vh!important;overflow:auto!important;}
+body > .hero,body > .page-hero {padding:24px 12px 16px!important;min-width:0!important;max-width:100%!important;}
+.search-form,.search-wrapper {min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;}
+.search-input {min-width:0!important;max-width:100%!important;}
+.profile-grid {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important;max-width:100%!important;}
+.profile-grid > .profile-card,.profile-grid > .stats-card {grid-area:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;}
+.profile-grid #tabsHeader {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:0 0 12px!important;position:static!important;width:100%!important;}
+.profile-grid #tabsHeader .tab-btn {min-width:0!important;white-space:normal!important;min-height:44px!important;padding:8px 5px!important;}
+.profile-grid .tab-content.active {min-width:0!important;max-width:100%!important;margin:0!important;padding:12px!important;}
+.profile-dashboard-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+.profile-dashboard-grid .stat-item {min-width:0!important;overflow-wrap:anywhere;}
+.lm-profile-pagehead-row {flex-wrap:wrap!important;}
+body > .tabs-container.lm-demo-tabs {display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;padding:0 12px!important;gap:8px!important;}
+body > .tabs-container.lm-demo-tabs > .lm-demo-tab {width:100%!important;min-width:0!important;}
+#lm-activity-cooldowns.lm-ac-profile-layout,#lm-activity-cooldowns.lm-ac-tables-layout {grid-template-columns:minmax(0,1fr)!important;max-width:100%!important;}
+#lm-activity-cooldowns .lm-ac-config {min-width:32px!important;min-height:32px!important;}
+.table-wrapper,.inventory-table-wrapper {max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
+.garage-layout,.cars-grid,.contracts-grid,.fuel-breakdown-grid {grid-template-columns:minmax(0,1fr)!important;min-width:0!important;}
+.transport-shell,.garage-sidebar {min-width:0!important;max-width:100%!important;}
+.modal-content,.custom-modal,.adjust-box,.confirm-box,.gw-dialog-panel,.mfa-modal {max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;overscroll-behavior:contain;}
+
+
+
+}
+</style>
+<script id="lm-mobile-menu-v1">(()=>{const h=document.querySelector('body > header.lm-unified-header'),n=h?.querySelector(':scope > .nav-container');if(!n)return;const b=document.createElement('button');b.type='button';b.id='lm-mobile-menu-toggle';b.textContent='☰';b.setAttribute('aria-label','Меню навигации');b.setAttribute('aria-expanded','false');n.id=n.id||'lm-mobile-navigation';b.setAttribute('aria-controls',n.id);h.append(b);function set(v){h.classList.toggle('lm-mobile-open',v);b.setAttribute('aria-expanded',String(v));b.textContent=v?'×':'☰';}b.addEventListener('click',()=>set(!h.classList.contains('lm-mobile-open')));document.addEventListener('keydown',e=>{if(e.key==='Escape')set(false)});document.addEventListener('click',e=>{if(!h.contains(e.target))set(false)});n.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});})();</script>
 </body>
 </html>
 
