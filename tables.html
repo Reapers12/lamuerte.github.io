@@ -2034,7 +2034,24 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 }
 </style>
 
-</head>
+<style id="veritas-breadcrumb-links">
+    .veritas-breadcrumb-link {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color .18s ease, text-shadow .18s ease;
+    }
+    .veritas-breadcrumb-link:hover,
+    .veritas-breadcrumb-link:focus-visible {
+      color: #8dbaff;
+      text-shadow: 0 0 10px rgba(65,135,235,.35);
+      outline: none;
+    }
+    .veritas-breadcrumb-link.current {
+      color: #83b3f5;
+    }
+  </style>
+  </head>
 <body>
   <header class="lm-unified-header">
 <a class="logo" href="index.html">
@@ -2072,7 +2089,13 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 </button>
 </header>
 
-  <div class="lm-demo-breadcrumb">VERITAS　/　ТАБЛИЦЫ　/　<b>КУЛИНАРИЯ</b></div>
+  <div class="lm-demo-breadcrumb" aria-label="Навигация">
+    <a class="veritas-breadcrumb-link" href="index.html">VERITAS</a>
+    <span aria-hidden="true"> / </span>
+    <a class="veritas-breadcrumb-link" href="tables.html">ТАБЛИЦЫ</a>
+    <span aria-hidden="true"> / </span>
+    <a class="veritas-breadcrumb-link current" href="tables.html" aria-current="page">КУЛИНАРИЯ</a>
+  </div>
   <section class="page-hero lm-demo-hero">
     <div><h1>Игровые Таблицы</h1><p>Выберите нужный раздел для просмотра рецептов, улучшений и крафта.</p></div>
     <div class="lm-demo-guide">🟢　СПРАВОЧНИК VERITAS</div>

@@ -558,6 +558,25 @@ header { background-color:#101319 !important; }
       letter-spacing:2px;
       position:relative;
     }
+    .contracts-eyebrow .contracts-crumb-link {
+      color: inherit;
+      text-decoration: none;
+      transition: color .18s ease, text-shadow .18s ease;
+      cursor: pointer;
+    }
+    .contracts-eyebrow .contracts-crumb-link:hover,
+    .contracts-eyebrow .contracts-crumb-link:focus-visible {
+      color: #9bc5ff;
+      text-shadow: 0 0 12px rgba(75,145,255,.35);
+      outline: none;
+    }
+    .contracts-eyebrow .contracts-crumb-current {
+      color: #a9caff;
+    }
+    .contracts-eyebrow .contracts-crumb-separator {
+      color: #6684ae;
+      margin: 0 .45rem;
+    }
     .page-hero h1 {
       grid-area:heading;
       margin:0;
@@ -569,17 +588,6 @@ header { background-color:#101319 !important; }
       grid-area:description;
       margin:0;
       font-size:.88rem;
-      position:relative;
-    }
-    .page-hero button {
-      grid-area:action;
-      margin:0!important;
-      padding:12px 17px!important;
-      border:1px solid #4787e7!important;
-      border-radius:9px!important;
-      background:linear-gradient(135deg,#3474d4,#2b5ca6)!important;
-      box-shadow:0 5px 16px rgba(42,99,183,.2);
-      white-space:nowrap;
       position:relative;
     }
     .contracts-summary {
@@ -846,6 +854,15 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 </style>
 
 <link rel="stylesheet" href="./assets/css/header-unified-v39.css?v=40">
+<style id="veritas-payout-split-styles">
+.payout-breakdown{margin:10px 0 16px;padding:14px 16px;border:1px solid rgba(75,139,220,.42);border-radius:12px;background:linear-gradient(135deg,rgba(18,43,76,.72),rgba(9,17,31,.94));color:var(--text,#e8eef8)}
+.payout-breakdown-title{font-weight:800;letter-spacing:.04em;color:#8dbbff;margin-bottom:10px}
+.payout-breakdown-row,.payout-breakdown-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;font-size:.92rem}
+.payout-breakdown-row strong{color:#dbeafe;white-space:nowrap}
+.payout-breakdown-total{border-top:1px solid rgba(125,170,230,.25);margin-top:5px;padding-top:11px;font-weight:800}
+.payout-breakdown-total strong{color:#8dbbff;white-space:nowrap}
+.payout-breakdown small{display:block;color:var(--muted,#9aa9bd);margin-top:8px;line-height:1.45}
+</style>
 </head>
 <body>
   <header class="lm-unified-header">
@@ -873,12 +890,13 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 </header>
 
   <section class="page-hero">
-    <div class="contracts-eyebrow">VERITAS&nbsp; / &nbsp;ИГРОВЫЕ КОНТРАКТЫ</div>
+    <div class="contracts-eyebrow" aria-label="Навигация">
+      <a class="contracts-crumb-link" href="index.html">VERITAS</a>
+      <span class="contracts-crumb-separator" aria-hidden="true">/</span>
+      <a class="contracts-crumb-link contracts-crumb-current" href="contracts.html" aria-current="page">ИГРОВЫЕ КОНТРАКТЫ</a>
+    </div>
     <h1>Контракты <em>Veritas</em></h1>
     <p>Актуальные цены на контракты в семье!</p>
-    <button onclick="openForm()" style="display: inline-block; margin-top: 1.5rem; padding: 0.8rem 1.5rem; background: var(--accent); color: #fff; border: none; border-radius: 8px; text-decoration: none; font-weight: 700; font-family: inherit; font-size: 1rem; cursor: pointer; transition: 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-      📝 Подать заявку на сдачу контракта
-    </button>
   </section>
 
   <section class="contracts-summary" aria-label="Состав каталога">
@@ -1143,8 +1161,15 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           <input type="number" id="quantity" min="1" max="1150" step="1" value="1" oninput="calculateTotal()">
         </div>
         <div class="form-group">
-          <label>Сумма к выплате (автоматически)</label>
+          <label>Общая сумма контракта (автоматически)</label>
           <input type="number" id="reward" type="number" step="0.1" placeholder="Выберите ресурс выше" readonly>
+        </div>
+        <div id="payoutBreakdown" class="payout-breakdown" style="display:none;">
+          <div class="payout-breakdown-title">Распределение выплаты</div>
+          <div class="payout-breakdown-row"><span>На руки участнику — 90%</span><strong id="payoutNet">0 $</strong></div>
+          <div class="payout-breakdown-row"><span>Организации — 10%</span><strong id="payoutOrg">0 $</strong></div>
+          <div class="payout-breakdown-total"><span>Общая сумма</span><strong id="payoutGross">0 $</strong></div>
+          <small>Правило применяется к категориям «Грибы», «Дерево», «Ферма» и «Рыба».</small>
         </div>
         <div class="form-group">
           <label>Ссылка на скриншот</label>
@@ -1499,6 +1524,23 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
     let currentBasePrice = 0;
 
+    const ORG_SHARE_CATEGORIES = new Set(['Грибы', 'Дерево', 'Ферма', 'Рыба']);
+    const formatMoney = value => `${Math.round(Number(value) || 0).toLocaleString('ru-RU')} $`;
+
+    function updatePayoutBreakdown(total) {
+      const category = document.getElementById('categorySelect').value;
+      const panel = document.getElementById('payoutBreakdown');
+      const visible = ORG_SHARE_CATEGORIES.has(category) && Number(total) > 0;
+      panel.style.display = visible ? 'block' : 'none';
+      if (!visible) return;
+      const gross = Math.round(Number(total) || 0);
+      const net = Math.round(gross * 0.90);
+      const organization = gross - net;
+      document.getElementById('payoutNet').textContent = formatMoney(net);
+      document.getElementById('payoutOrg').textContent = formatMoney(organization);
+      document.getElementById('payoutGross').textContent = formatMoney(gross);
+    }
+
     window.updateCategories = function() {
       const category = document.getElementById('categorySelect').value;
       const resSelect = document.getElementById('resourceSelect');
@@ -1513,6 +1555,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       resSelect.innerHTML = '<option value="" disabled selected>Выберите ресурс...</option>';
       qtyGroup.classList.remove('visible');
       rewardInput.value = '';
+      document.getElementById('payoutBreakdown').style.display = 'none';
       currentBasePrice = 0;
 
       const isActivation = category === 'Активация контракта';
@@ -1565,6 +1608,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         amount = parseFloat(selected?.dataset.price) || 0;
       }
       reward.value = amount > 0 ? amount : '';
+      updatePayoutBreakdown(amount);
     };
 
     window.updateReward = function() {
@@ -1609,6 +1653,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       qtyInput.value = qty;
       const total = currentBasePrice * qty;
       document.getElementById('reward').value = total ? total.toFixed(1) : '';
+      updatePayoutBreakdown(total);
     };
 
     document.getElementById('payoutForm').addEventListener('submit', async function(e) {
@@ -1625,7 +1670,11 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       const resource = isActivation
         ? (activationName === 'Дары моря' ? `Дары моря — ${activationRank || ''} ранг` : activationName)
         : document.getElementById('resourceSelect').value;
-      const reward = parseFloat(document.getElementById('reward').value);
+      const grossRewardRaw = parseFloat(document.getElementById('reward').value);
+      const grossReward = Number.isFinite(grossRewardRaw) ? Math.round(grossRewardRaw) : 0;
+      const hasOrganizationShare = ORG_SHARE_CATEGORIES.has(category);
+      const organizationShare = hasOrganizationShare ? grossReward - Math.round(grossReward * 0.90) : 0;
+      const payoutAmount = hasOrganizationShare ? Math.round(grossReward * 0.90) : grossReward;
       const isQtyVisible = document.getElementById('qtyGroup').classList.contains('visible');
       const qty = isQtyVisible ? parseInt(document.getElementById('quantity').value, 10) : 1;
       const selectedFarmItem = document.getElementById('resourceSelect').selectedOptions[0];
@@ -1637,7 +1686,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         statusMsg.style.display = 'block';
         return;
       }
-      if (!Number.isFinite(reward) || reward <= 0) {
+      if (!Number.isFinite(grossRewardRaw) || grossReward <= 0) {
         statusMsg.textContent = 'Не удалось рассчитать сумму. Проверьте выбранный контракт или ресурс.';
         statusMsg.className = 'status-msg error';
         statusMsg.style.display = 'block';
@@ -1667,9 +1716,12 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       btn.textContent = 'Отправка...';
       statusMsg.className = 'status-msg';
       statusMsg.style.display = 'none';
-      const displayResource = isActivation
+      const baseDisplayResource = isActivation
         ? (activationName === 'Дары моря' ? `Активация: Дары моря (${activationRank} ранг)` : `Активация: ${activationName}`)
         : (isQtyVisible ? `${resource} (${qty} шт.)` : resource);
+      const displayResource = hasOrganizationShare
+        ? `${baseDisplayResource} · Общая сумма: ${formatMoney(grossReward)} · На руки 90%: ${formatMoney(payoutAmount)} · Организации 10%: ${formatMoney(organizationShare)}`
+        : baseDisplayResource;
 
       try {
         const { data: { session } } = await supabase.auth.getSession();
@@ -1696,10 +1748,12 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           nickname,
           category,
           details: displayResource,
-          amount: reward,
+          amount: payoutAmount,
           screenshot,
           discord: discordId,
-          comment,
+          comment: hasOrganizationShare
+            ? `${comment}\nРаспределение: общая сумма ${formatMoney(grossReward)}; участнику 90% — ${formatMoney(payoutAmount)}; организации 10% — ${formatMoney(organizationShare)}.`
+            : comment,
           status: 'pending'
         }]);
         if (error) throw error;
@@ -1738,6 +1792,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         document.getElementById('activationRankGroup').style.display = 'none';
         document.getElementById('qtyGroup').classList.remove('visible');
         document.getElementById('reward').value = '';
+        document.getElementById('payoutBreakdown').style.display = 'none';
         currentBasePrice = 0;
       } catch (error) {
         console.error(error);

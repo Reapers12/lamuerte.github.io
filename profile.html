@@ -1812,7 +1812,24 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 </style>
 
 <link rel="stylesheet" href="./assets/css/header-unified-v39.css?v=40">
-</head>
+<style id="veritas-breadcrumb-links">
+    .veritas-breadcrumb-link {
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color .18s ease, text-shadow .18s ease;
+    }
+    .veritas-breadcrumb-link:hover,
+    .veritas-breadcrumb-link:focus-visible {
+      color: #8dbaff;
+      text-shadow: 0 0 10px rgba(65,135,235,.35);
+      outline: none;
+    }
+    .veritas-breadcrumb-link.current {
+      color: #83b3f5;
+    }
+  </style>
+  </head>
 <body>
   <!-- Модалка 2FA -->
   <div class="mfa-overlay" id="mfaOverlay">
@@ -1881,7 +1898,13 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
       <div class="stats-card">
         <div class="lm-profile-pagehead" id="lmProfilePageHeader" aria-live="polite">
-          <div class="lm-profile-breadcrumb">VERITAS <span>/</span> ЛИЧНЫЙ КАБИНЕТ <span>/</span> <b id="lmProfileBreadcrumb">ДАШБОРД</b></div>
+          <div class="lm-profile-breadcrumb" aria-label="Навигация">
+            <a class="veritas-breadcrumb-link" href="index.html">VERITAS</a>
+            <span>/</span>
+            <a class="veritas-breadcrumb-link" href="profile.html">ЛИЧНЫЙ КАБИНЕТ</a>
+            <span>/</span>
+            <b id="lmProfileBreadcrumb" aria-current="page">ДАШБОРД</b>
+          </div>
           <div class="lm-profile-pagehead-row">
             <div>
               <h1 id="lmProfilePageTitle">Личный кабинет</h1>
