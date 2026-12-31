@@ -132,6 +132,13 @@ header { background-color:#101319 !important; }
 
     <div class="auth-title">Регистрация</div>
 
+    <section id="veritasResubmitPanel" hidden style="display:none;margin:0 0 18px;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+      <strong>Заявка была отклонена</strong>
+      <p style="font-size:.88rem;color:var(--muted);margin:7px 0 12px;">Вы можете отправить повторную заявку на рассмотрение. Повторно создавать аккаунт не нужно.</p>
+      <button type="button" class="btn-save" id="veritasResubmitBtn" style="margin-top:0;">Подать заявку повторно</button>
+      <div class="status-msg" id="veritasResubmitMsg"></div>
+    </section>
+
     <form id="registerForm">
       <div class="form-group">
         <label for="regGameName">Укажите свое игровое имя</label>
@@ -167,6 +174,46 @@ header { background-color:#101319 !important; }
     const SUPABASE_KEY = 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     window.__LM_SUPABASE_CLIENT__ = supabase;
+
+    // Повторная подача доступна только владельцу уже существующего отклонённого аккаунта.
+    (async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) return;
+        const { data: profile, error } = await supabase
+          .from('profiles').select('approval_status').eq('id', user.id).maybeSingle();
+        if (error || profile?.approval_status !== 'rejected') return;
+        const panel = document.getElementById('veritasResubmitPanel');
+        const form = document.getElementById('registerForm');
+        if (panel) { panel.hidden = false; panel.style.display = 'block'; }
+        if (form) form.style.display = 'none';
+      } catch (error) {
+        console.warn('[Veritas] Не удалось проверить статус повторной заявки:', error);
+      }
+    })();
+
+    document.getElementById('veritasResubmitBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('veritasResubmitBtn');
+      const msg = document.getElementById('veritasResubmitMsg');
+      if (!btn || !msg) return;
+      btn.disabled = true;
+      btn.textContent = 'Отправка…';
+      msg.className = 'status-msg';
+      try {
+        const { data: { user }, error: userError } = await supabase.auth.getUser();
+        if (userError || !user) throw new Error('Сначала войдите в прежний аккаунт.');
+        const { error } = await supabase.rpc('resubmit_own_registration');
+        if (error) throw error;
+        msg.textContent = 'Заявка отправлена повторно. Дождитесь решения владельца сайта.';
+        msg.className = 'status-msg success';
+        btn.style.display = 'none';
+      } catch (error) {
+        msg.textContent = 'Не удалось отправить заявку: ' + (error.message || 'ошибка');
+        msg.className = 'status-msg error';
+        btn.disabled = false;
+        btn.textContent = 'Подать заявку повторно';
+      }
+    });
 
     document.getElementById('themeToggle').addEventListener('click', () => {
       document.documentElement.classList.toggle('dark');

@@ -1262,6 +1262,24 @@ header { background-color:#101319 !important; }
 </style>
 <link rel="stylesheet" href="./assets/css/header-unified-v41.css?v=41">
 <link rel="stylesheet" href="./assets/css/header-unified-v42.css?v=42">
+<style id="veritas-admin-cleanup-v1">
+/* Readability pass requested for VERITAS Control Center. */
+.lm-admin-view, .lm-admin-view p, .lm-admin-view small,
+.lm-admin-view label, .lm-admin-view input, .lm-admin-view select,
+.lm-admin-view button, .lm-dashboard-panel, .lm-dashboard-panel small,
+.lm-overview-card, .lm-quick-grid b, .lm-quick-grid small,
+.lm-nav-item, .admin-approval-panel, .admin-approval-panel p {
+  font-size:clamp(14px, .92rem, 16px) !important;
+}
+.lm-view-heading h2 { font-size:clamp(21px,1.35rem,24px) !important; }
+.lm-panel-title span, .lm-overview-card > div > span,
+.lm-quick-grid b, .admin-approval-title { font-size:15px !important; }
+.lm-overview-card strong { font-size:23px !important; }
+.lm-overview-card small, .lm-quick-grid small { font-size:13px !important; }
+.lm-admin-nav .lm-nav-item { font-size:15px !important; }
+.lm-admin-view [data-lm-panel="contracts"] { font-size:15px; }
+</style>
+
 </head>
 <body>
 <header class="lm-unified-header lm-admin-sitebar">
@@ -1310,7 +1328,6 @@ header { background-color:#101319 !important; }
 <button class="lm-nav-item" data-lm-tab="access" id="lmOwnerAccessNav" type="button" hidden><span>🛡</span><b>Доступы</b><i id="lmOwnerAccessBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="applications" type="button"><span>✉</span><b>Заявки</b><i id="lmApplicationsNavBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="contracts" type="button"><span>⚒</span><b>Контракты</b><i id="lmContractsNavBadge">0</i></button>
-<button class="lm-nav-item" data-lm-tab="payouts" type="button"><span>◈</span><b>Выплаты</b><i id="lmPayoutsNavBadge">0</i></button>
 <button class="lm-nav-item" data-lm-tab="announcements" type="button"><span>⚑</span><b>Объявления</b></button>
 <button class="lm-nav-item" data-lm-tab="security" type="button"><span>♢</span><b>Безопасность</b></button>
 </nav>
@@ -1336,22 +1353,18 @@ header { background-color:#101319 !important; }
 <div class="lm-overview-grid">
 <article class="lm-overview-card"><div class="lm-overview-icon">✉</div><div><span>Заявки в семью</span><strong data-lm-mirror="familyApplicationsPendingCount">—</strong><small>Ожидают рассмотрения</small></div><button data-lm-go="applications" type="button">Открыть →</button></article>
 <article class="lm-overview-card"><div class="lm-overview-icon">🚘</div><div><span>Транспорт</span><strong data-lm-mirror="carSubmissionsPendingCount">—</strong><small>Новые предложения</small></div><button data-lm-go="applications" type="button">Открыть →</button></article>
-<article class="lm-overview-card"><div class="lm-overview-icon">⚒</div><div><span>Контракты</span><strong data-lm-mirror="adminContractPendingCount">—</strong><small>Заявки на обработку</small></div><button data-lm-go="contracts" type="button">Открыть →</button></article>
-<article class="lm-overview-card"><div class="lm-overview-icon">◈</div><div><span>Выплаты</span><strong data-lm-mirror="moneyPayoutPendingCount">—</strong><small>Ожидают решения</small></div><button data-lm-go="payouts" type="button">Открыть →</button></article>
 </div>
 <div class="lm-overview-lower">
 <article class="lm-dashboard-panel"><div class="lm-panel-title"><span>Быстрый доступ</span><small>Основные инструменты</small></div>
 <div class="lm-quick-grid">
 <button data-lm-go="members" type="button"><span>♟</span><b>Участники</b><small>Поиск и управление аккаунтами</small></button>
 <button data-lm-go="applications" type="button"><span>✉</span><b>Заявки</b><small>Семья и транспорт</small></button>
-<button data-lm-go="contracts" type="button"><span>⚒</span><b>Контракты</b><small>Заявки, счётчики и история</small></button>
-<button data-lm-go="payouts" type="button"><span>◈</span><b>Выплаты</b><small>Одобрение и история выплат</small></button>
 <button data-lm-go="announcements" type="button"><span>⚑</span><b>Объявления</b><small>Новости и сообщения семье</small></button>
 <button data-lm-go="security" type="button"><span>♢</span><b>Безопасность</b><small>Журнал и центр безопасности</small></button>
 </div></article>
-<article class="lm-dashboard-panel lm-dashboard-note"><div class="lm-panel-title"><span>Veritas</span><small>Панель управления</small></div><div class="lm-note-emblem">💀</div><h3>Порядок в семье начинается здесь</h3><p>Используйте разделы слева для обработки заявок, управления участниками, контрактами и выплатами.</p><div class="lm-note-footer"><span class="lm-online-dot"></span> Панель подключена к существующей системе</div></article>
+<article class="lm-dashboard-panel lm-dashboard-note"><div class="lm-panel-title"><span>Veritas</span><small>Панель управления</small></div><div class="lm-note-emblem">💀</div><h3>Порядок в семье начинается здесь</h3><p>Используйте разделы слева для управления участниками, заявками и безопасностью.</p><div class="lm-note-footer"><span class="lm-online-dot"></span> Панель подключена к существующей системе</div></article>
 </div>
-</section><section aria-label="Участники семьи" class="lm-admin-view" data-lm-panel="members"><div class="lm-view-heading"><h2>Участники семьи</h2><p>Поиск, подробная информация и управление аккаунтами участников.</p></div><section class="admin-search-panel">
+</section><section aria-label="Участники семьи" class="lm-admin-view" data-lm-panel="members"><div class="lm-view-heading"><h2>Участники семьи</h2><p>Поиск, информация и управление участниками.</p></div><section class="admin-search-panel">
 <label for="adminUserSearch">Найти участника</label>
 <input autocomplete="off" id="adminUserSearch" placeholder="🔎 Никнейм, ранг или заметка..." type="search"/>
 <div id="adminUserSearchCount">Загрузка списка участников...</div>
@@ -1456,7 +1469,9 @@ header { background-color:#101319 !important; }
 <div aria-live="polite" class="car-submissions-list" id="carSubmissionsList">
 <div class="admin-approval-message">Загрузка заявок на транспорт...</div>
 </div>
-</section></section><section aria-label="Контракты" class="lm-admin-view" data-lm-panel="contracts"><div class="lm-view-heading"><h2>Контракты</h2><p>Лимиты, заявки на принятие контрактов и история.</p></div><details class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
+</section></section><section aria-label="Контракты" class="lm-admin-view" data-lm-panel="contracts">
+<div class="lm-view-heading"><h2>Контракты</h2><p>Управление лимитами и временем восстановления категорий.</p></div>
+<details class="admin-approval-panel admin-history-full-width lm-contract-cycle-panel" id="contractCycleAdminPanel">
 <summary class="lm-cycle-panel-summary">
 <div>
 <div class="admin-approval-title">⏱️ Счётчики контрактов и КД</div>
@@ -1475,54 +1490,9 @@ header { background-color:#101319 !important; }
 <div class="admin-approval-message" id="contractCycleAdminMessage">Загрузка счётчиков...</div>
 <div class="lm-cycle-admin-groups" id="contractCycleAdminGroups"></div>
 </div>
-</details><section class="admin-approval-panel admin-history-full-width">
-<div class="admin-approval-heading">
-<div>
-<div class="admin-approval-title">📑 Заявки на принятие контрактов <span class="admin-approval-badge" id="adminContractBadge" style="display:none;">0</span></div>
-<p>Заявки на сдачу контрактов из раздела «Контракты». При одобрении участнику начисляется награда и засчитывается выполненный контракт.</p>
-</div>
-<button class="btn-clear" onclick="loadAdminContractRequests()" type="button">↻ Обновить</button>
-</div>
-<div class="admin-approval-stats">
-<div><span>⏳ Ожидают решения</span><strong id="adminContractPendingCount">—</strong></div>
-</div>
-<div class="admin-approval-message" id="adminContractLoader" style="display:none;">Загрузка заявок...</div>
-<div class="admin-approval-error" id="adminContractError" role="alert" style="display:none;"></div>
-<div class="admin-approval-message" id="adminContractEmpty" style="display:none;">Ожидающих заявок нет.</div>
-<div id="adminContractTableWrap" style="display:none;overflow-x:auto;">
-<table class="admin-approval-table">
-<thead><tr><th>Дата</th><th>Участник</th><th>Статический ID</th><th>Ресурс / контракт</th><th>Сумма</th><th>Скриншот</th><th>Действия</th></tr></thead>
-<tbody id="adminContractTableBody"></tbody>
-</table>
-</div>
-<details class="contract-history-dropdown" style="margin-top:24px;border-top:1px solid var(--border,rgba(255,255,255,.12));padding-top:16px;">
-<summary style="display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:12px 14px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:10px;background:var(--card-bg,rgba(255,255,255,.025));">
-<span style="display:flex;flex-direction:column;gap:4px;">
-<strong class="admin-approval-title">🗂️ История выполненных / отклонённых контрактов</strong>
-<span style="font-size:.82rem;color:var(--muted);font-weight:400;">Нажмите, чтобы открыть историю одобренных и отклонённых заявок</span>
-</span>
-<span aria-hidden="true" class="contract-history-chevron" style="color:var(--gold);font-size:1.2rem;transition:transform .2s;">⌄</span>
-</summary>
-<div class="contract-history-content" style="padding-top:16px;">
-<div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
-<button class="btn-clear" id="refreshContractHistoryBtn" type="button">↻ Обновить историю</button>
-</div>
-<div class="admin-approval-stats" style="margin-bottom:14px;">
-<div><span>✅ Одобрено контрактов</span><strong id="contractHistoryCount">—</strong></div>
-<div><span>💰 Всего выплачено</span><strong id="contractHistoryTotal">—</strong></div>
-</div>
-<div class="admin-approval-message" id="contractHistoryLoading">Загрузка истории...</div>
-<div class="admin-approval-error" id="contractHistoryError" role="alert" style="display:none;"></div>
-<div class="admin-approval-message" id="contractHistoryEmpty" style="display:none;">Заявок в истории пока нет.</div>
-<div id="contractHistoryTableWrap" style="display:none;overflow-x:auto;">
-<table class="admin-approval-table">
-<thead><tr><th>Участник</th><th>Статический ID</th><th>Дата и время сдачи</th><th>Название контракта</th><th>Скриншот</th><th>Сумма</th><th>Статус</th><th>Обработал</th></tr></thead>
-<tbody id="contractHistoryTableBody"></tbody>
-</table>
-</div>
-</div>
 </details>
-</section></section><section aria-label="Выплаты" class="lm-admin-view" data-lm-panel="payouts"><div class="lm-view-heading"><h2>Выплаты</h2><p>Обработка заявок на выплаты и история операций.</p></div><section class="admin-approval-panel admin-history-full-width" style="margin-top:22px;">
+</section>
+<section aria-label="Выплаты" class="lm-admin-view" data-lm-panel="payouts"><div class="lm-view-heading"><h2>Выплаты</h2><p>Обработка заявок на выплаты и история операций.</p></div><section class="admin-approval-panel admin-history-full-width" style="margin-top:22px;">
 <div class="admin-approval-heading">
 <div>
 <div class="admin-approval-title">💸 Заявки на выплаты <span class="admin-approval-badge" id="moneyPayoutAdminBadge" style="display:none;">0</span></div>
@@ -2427,10 +2397,10 @@ header { background-color:#101319 !important; }
       list.innerHTML = '<div class="admin-empty-state">Загрузка…</div>';
       const { data, error } = await supabase.rpc('owner_list_account_requests');
       if (error) { list.textContent = 'Не удалось загрузить заявки: ' + error.message; return; }
-      const rows = (Array.isArray(data) ? data : []).filter(x => x.user_id !== currentAdmin?.id);
+      const rows = (Array.isArray(data) ? data : []).filter(x => x.user_id !== currentAdmin?.id && x.approval_status !== 'rejected');
       const pending = rows.filter(x => x.approval_status === 'pending').length;
       const approved = rows.filter(x => x.approval_status === 'approved').length;
-      const blocked = rows.filter(x => ['blocked','rejected'].includes(x.approval_status)).length;
+      const blocked = rows.filter(x => x.approval_status === 'blocked').length;
       document.getElementById('lmOwnerPendingCount').textContent = pending;
       document.getElementById('lmOwnerApprovedCount').textContent = approved;
       document.getElementById('lmOwnerBlockedCount').textContent = blocked;
@@ -2450,8 +2420,8 @@ header { background-color:#101319 !important; }
         select.value = roleOptions.includes(row.role) ? row.role : 'Новичок';
         const actions = document.createElement('div'); actions.className='lm-owner-access-actions';
         const addAction=(label,status,klass='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(klass)b.className=klass;b.addEventListener('click',()=>changeOwnerAccountAccess(row.user_id,status,select.value,b));actions.append(b);};
-        if (row.approval_status === 'pending' || row.approval_status === 'rejected' || row.approval_status === 'blocked') addAction('Одобрить','approved');
-        if (row.approval_status !== 'rejected') addAction('Отклонить','rejected','danger');
+        if (row.approval_status === 'pending' || row.approval_status === 'blocked') addAction('Одобрить','approved');
+        if (row.approval_status !== 'rejected' && row.approval_status !== 'blocked') addAction('Отклонить','rejected','danger');
         if (row.approval_status !== 'blocked') addAction('Заблокировать','blocked','danger');
         if (row.approval_status !== 'pending') addAction('Вернуть на рассмотрение','pending');
         card.append(user,select,actions); list.append(card);
@@ -4157,13 +4127,12 @@ header { background-color:#101319 !important; }
     overview:['Панель управления','Управление семьёй, заявками и внутренними процессами'],
     members:['Участники семьи','Поиск, подробная информация и управление аккаунтами участников'],
     applications:['Заявки','Заявки на вступление в семью и добавление транспорта'],
-    contracts:['Контракты','Лимиты, заявки на принятие контрактов и история'],
-    payouts:['Выплаты','Обработка заявок на выплаты и история операций'],
+    contracts:['Контракты','Лимиты и время восстановления категорий'],
     announcements:['Объявления администрации','Новости и персональные сообщения участникам'],
     security:['Безопасность и журнал','Журнал действий и инструменты защиты аккаунтов']
   };
   function activate(key){
-    if(!panels.some(p=>p.dataset.lmPanel===key)) key='overview';
+    if(!panels.some(p=>p.dataset.lmPanel===key) || key==='payouts') key='overview';
     tabs.forEach(b=>b.classList.toggle('is-active',b.dataset.lmTab===key));
     panels.forEach(p=>p.classList.toggle('is-active',p.dataset.lmPanel===key));
     const h=shell.querySelector('.admin-workspace-header h1');
