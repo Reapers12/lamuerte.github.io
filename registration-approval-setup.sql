@@ -1,4 +1,4 @@
--- La Muerte: owner-controlled registration approval
+-- Veritas: owner-controlled registration approval
 -- Applied to project drumwcypxzwmwmtozrhd on 2026-12-27.
 -- This file documents the database layer used by admin.html and the Edge Function.
 

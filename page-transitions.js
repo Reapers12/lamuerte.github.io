@@ -1,4 +1,4 @@
-/* La Muerte — плавные переходы между внутренними страницами */
+/* Veritas — плавные переходы между внутренними страницами */
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia &&

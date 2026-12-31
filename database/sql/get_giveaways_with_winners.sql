@@ -1,4 +1,4 @@
--- LA MUERTE: giveaway history with multiple winners
+-- VERITAS: giveaway history with multiple winners
 -- Run this migration in Supabase SQL Editor AFTER the giveaway_winners
 -- table and finish_expired_giveaways() have been installed.
 

@@ -1,4 +1,4 @@
-# La Muerte — organized project
+# Veritas — organized project
 
 ## Structure
 - Root: HTML pages, `sw.js`, `manifest.json`, and runtime/edge-function source files that are intentionally kept at root.

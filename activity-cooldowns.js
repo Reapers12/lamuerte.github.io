@@ -1,4 +1,4 @@
-/* La Muerte — игровые КД курьера и казино.
+/* Veritas — игровые КД курьера и казино.
  * Отсчёт отображается на всех страницах. В разделе «Таблицы» карточки
  * встраиваются в общий виджет кулинарии/мастерской и подстраиваются под его ширину.
  * По завершении создаётся push_reminders запись: действующий send-push Cron
@@ -15,19 +15,19 @@
     {
       id: 'courier', icon: '📦', name: 'Контракт: Курьер', minutes: 90,
       category: 'courier_ready', eventKey: 'courier_ready',
-      title: '📦 LA MUERTE — контракт курьера снова доступен!',
+      title: '📦 VERITAS — контракт курьера снова доступен!',
       body: 'Прошло 1 час 30 минут. Теперь снова можно взять контракт курьера.'
     },
     {
       id: 'casino', icon: '🎟️', name: 'Жетон казино', minutes: 240,
       category: 'casino_token_ready', eventKey: 'casino_token_ready',
-      title: '🎟️ LA MUERTE — жетон казино снова доступен!',
+      title: '🎟️ VERITAS — жетон казино снова доступен!',
       body: 'Прошло 4 часа. Теперь можно забрать новый жетон в казино.'
     },
     {
       id: 'tuning', icon: '🔧', name: 'Контракт: Тюнинг', minutes: 120,
       category: 'tuning_contract_ready', eventKey: 'tuning_contract_ready',
-      title: '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
+      title: '🔧 VERITAS — Контракт: Тюнинг снова доступен!',
       body: 'Прошло 2 часа. Контракт «Тюнинг» снова можно активировать.'
     }
   ];
@@ -48,7 +48,7 @@
   const root = document.createElement('aside');
   root.id = 'lm-activity-cooldowns';
   root.hidden = true;
-  root.setAttribute('aria-label', 'Игровые таймеры La Muerte');
+  root.setAttribute('aria-label', 'Игровые таймеры Veritas');
 
   const css = document.createElement('style');
   css.id = 'lm-activity-cooldowns-styles';
@@ -56,45 +56,45 @@
 #lm-activity-cooldowns{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px));z-index:12000;display:grid;gap:8px;font:600 13px/1.3 Overpass,system-ui,sans-serif;color:var(--text,#eaeaea);box-sizing:border-box}
 #lm-activity-cooldowns[hidden],#lm-activity-cooldowns [hidden],#lm-activity-prefs[hidden]{display:none!important}
 #lm-activity-cooldowns *{box-sizing:border-box}
-#lm-activity-cooldowns .lm-ac-row{position:relative;min-width:0;background:linear-gradient(145deg,#171314,#100d0e);border:1px solid #49373a;border-left:3px solid #d5b45f;border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 9px;overflow:hidden}
+#lm-activity-cooldowns .lm-ac-row{position:relative;min-width:0;background:linear-gradient(145deg,#181c25,#14171e);border:1px solid #434f60;border-left:3px solid #699eec;border-radius:10px;box-shadow:0 6px 18px rgba(9,11,14,.35);padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 9px;overflow:hidden}
 #lm-activity-cooldowns .lm-ac-title-line{min-width:0;display:flex;align-items:center;gap:5px;grid-column:1/2;padding-right:32px}
 #lm-activity-cooldowns .lm-ac-name{min-width:0;flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5eeee;font-weight:850}
-#lm-activity-cooldowns .lm-ac-config{position:absolute;top:7px;right:7px;z-index:3;flex:0 0 25px;width:25px;min-width:25px;min-height:25px;height:25px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #554332;background:#211a14;color:#d9bd79;font-size:13px;line-height:1;border-radius:6px;box-shadow:0 2px 6px #0006}
-#lm-activity-cooldowns .lm-ac-config:hover{background:#38251c;border-color:#d5b45f;color:#ffe4a0}
-#lm-activity-cooldowns .lm-ac-status{font-variant-numeric:tabular-nums;color:#e0bd68;font-weight:850;font-size:12px;text-align:right;white-space:nowrap}
+#lm-activity-cooldowns .lm-ac-config{position:absolute;top:7px;right:7px;z-index:3;flex:0 0 25px;width:25px;min-width:25px;min-height:25px;height:25px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid #40516c;background:#1c232f;color:#86b0f0;font-size:13px;line-height:1;border-radius:6px;box-shadow:0 2px 6px #0006}
+#lm-activity-cooldowns .lm-ac-config:hover{background:#232f46;border-color:#699eec;color:#a0c6ff}
+#lm-activity-cooldowns .lm-ac-status{font-variant-numeric:tabular-nums;color:#73a8f7;font-weight:850;font-size:12px;text-align:right;white-space:nowrap}
 #lm-activity-cooldowns .lm-ac-status.ready{color:#80cf8c;font-size:11px}
-#lm-activity-cooldowns button{border:1px solid #6b5934;background:#211a12;color:#f0d99c;border-radius:7px;padding:6px 9px;font:inherit;font-size:11px;cursor:pointer;min-height:31px;transition:border-color .15s,background .15s}
-#lm-activity-cooldowns button:hover,#lm-activity-cooldowns button:focus-visible{border-color:#d5b45f;outline:none}
-#lm-activity-cooldowns .lm-ac-progress{height:4px;background:#302a2a;border-radius:5px;overflow:hidden;align-self:center;grid-column:1/2}
+#lm-activity-cooldowns button{border:1px solid #3f5a82;background:#1a212f;color:#a6c9ff;border-radius:7px;padding:6px 9px;font:inherit;font-size:11px;cursor:pointer;min-height:31px;transition:border-color .15s,background .15s}
+#lm-activity-cooldowns button:hover,#lm-activity-cooldowns button:focus-visible{border-color:#699eec;outline:none}
+#lm-activity-cooldowns .lm-ac-progress{height:4px;background:#28303e;border-radius:5px;overflow:hidden;align-self:center;grid-column:1/2}
 #lm-activity-cooldowns .lm-ac-progress i{display:block;height:100%;background:linear-gradient(90deg,#4ba65e,#70c879);width:0;transition:width .25s linear}
 #lm-activity-cooldowns .lm-ac-action{grid-column:2/3;grid-row:2/3;justify-self:end;min-width:76px}
 #lm-activity-cooldowns .lm-ac-end{display:none;grid-column:1/-1;color:#b9a8a4;font-size:10px}
-#lm-activity-cooldowns .lm-ac-error{padding:7px 9px;background:#151112;border:1px solid rgba(192,57,43,.5);border-radius:7px;font-size:11px;line-height:1.4;color:#e0786c}
+#lm-activity-cooldowns .lm-ac-error{padding:7px 9px;background:#171b23;border:1px solid rgba(48,115,215,.5);border-radius:7px;font-size:11px;line-height:1.4;color:#77aaf7}
 #lm-activity-prefs{padding:.25rem 0;color:var(--text,#eaeaea)}
 
-#lm-ac-duration-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:min(390px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #684b3e;border-radius:14px;background:linear-gradient(145deg,#211719,#100d0e);color:#f3eaea;box-shadow:0 24px 70px #000b}
-#lm-ac-duration-dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+#lm-ac-duration-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:min(390px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #4c607f;border-radius:14px;background:linear-gradient(145deg,#1f242f,#14171e);color:#f3eaea;box-shadow:0 24px 70px #000b}
+#lm-ac-duration-dialog::backdrop{background:rgba(9,11,14,.72);backdrop-filter:blur(4px)}
 #lm-ac-duration-dialog .lm-ac-duration-form{padding:18px;margin:0}
 #lm-ac-duration-dialog .lm-ac-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
-#lm-ac-duration-dialog .lm-ac-dialog-head small{color:#d5b45f;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#lm-ac-duration-dialog .lm-ac-dialog-head small{color:#699eec;font-size:9px;font-weight:900;letter-spacing:1.5px}
 #lm-ac-duration-dialog .lm-ac-dialog-head h3{margin:5px 0 0;font-size:18px;color:#f8e9df}
-#lm-ac-duration-dialog .lm-ac-dialog-close{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid #493638;background:#171213;color:#d6c6c2;font-size:20px;line-height:1}
+#lm-ac-duration-dialog .lm-ac-dialog-close{width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border:1px solid #434f60;background:#181c25;color:#d6c6c2;font-size:20px;line-height:1}
 #lm-ac-duration-dialog .lm-ac-dialog-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #lm-ac-duration-dialog .lm-ac-dialog-fields label{display:grid;gap:6px;color:#b9a8a4;font-size:12px;font-weight:750}
-#lm-ac-duration-dialog .lm-ac-dialog-fields input{width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #594044;border-radius:8px;background:#0b0909;color:#fff;font:inherit;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-#lm-ac-duration-dialog .lm-ac-dialog-fields input:focus{outline:2px solid #d5b45f55;border-color:#d5b45f}
+#lm-ac-duration-dialog .lm-ac-dialog-fields input{width:100%;min-width:0;min-height:43px;padding:9px 11px;border:1px solid #4e5c70;border-radius:8px;background:#101319;color:#fff;font:inherit;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#lm-ac-duration-dialog .lm-ac-dialog-fields input:focus{outline:2px solid #d5b45f55;border-color:#699eec}
 #lm-ac-duration-dialog .lm-ac-dialog-note{margin:13px 0;color:#a99b9b;font-size:11px;line-height:1.45}
-#lm-ac-duration-dialog .lm-ac-dialog-error{margin:8px 0;color:#e0786c;font-size:11px}
+#lm-ac-duration-dialog .lm-ac-dialog-error{margin:8px 0;color:#77aaf7;font-size:11px}
 #lm-ac-duration-dialog .lm-ac-dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 #lm-ac-duration-dialog .lm-ac-dialog-actions button{min-height:37px;padding:8px 15px;border-radius:8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
-#lm-ac-duration-dialog .lm-ac-dialog-cancel{border:1px solid #514044;background:#171213;color:#d8caca}
-#lm-ac-duration-dialog .lm-ac-dialog-save{border:1px solid #8a6e3c;background:#302316;color:#f3d991}
-#lm-ac-duration-dialog .lm-ac-dialog-save:hover{background:#49351e;border-color:#d5b45f}
+#lm-ac-duration-dialog .lm-ac-dialog-cancel{border:1px solid #495568;background:#181c25;color:#d8caca}
+#lm-ac-duration-dialog .lm-ac-dialog-save{border:1px solid #466aa1;background:#1c283e;color:#98c1ff}
+#lm-ac-duration-dialog .lm-ac-dialog-save:hover{background:#273e60;border-color:#699eec}
 @media(max-width:480px){#lm-ac-duration-dialog .lm-ac-duration-form{padding:15px}#lm-ac-duration-dialog .lm-ac-dialog-fields{gap:9px}}
 /* Обычные внутренние страницы: компактный блок раскрывается наведением, как в Tables. */
 @media(min-width:901px) and (hover:hover) and (pointer:fine){
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout){padding:9px;border:1px solid #493638;border-radius:13px;background:rgba(15,12,13,.97);box-shadow:0 12px 34px rgba(0,0,0,.48)}
-  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout)::before{content:'⏱  ИГРОВЫЕ ТАЙМЕРЫ';display:flex;align-items:center;min-height:30px;padding:0 5px;color:#d5b45f;font-size:10px;font-weight:900;letter-spacing:1.5px}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout){padding:9px;border:1px solid #434f60;border-radius:13px;background:rgba(19,22,29,.97);box-shadow:0 12px 34px rgba(9,11,14,.48)}
+  #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout)::before{content:'⏱  ИГРОВЫЕ ТАЙМЕРЫ';display:flex;align-items:center;min-height:30px;padding:0 5px;color:#699eec;font-size:10px;font-weight:900;letter-spacing:1.5px}
   #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout) .lm-ac-row{max-height:0;min-height:0;margin:0;padding:0;border-width:0;opacity:0;visibility:hidden;transform:translateY(7px);pointer-events:none;transition:max-height .42s ease,opacity .25s ease,transform .38s ease,margin .25s ease,padding .25s ease,visibility 0s linear .42s}
   #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout):hover .lm-ac-row,
   #lm-activity-cooldowns:not(.lm-ac-inside-widget):not(.lm-ac-profile-layout):not(.lm-ac-tables-layout):focus-within .lm-ac-row{max-height:120px;margin-bottom:7px;padding:8px 10px;border-width:1px;opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:max-height .42s ease,opacity .25s ease .03s,transform .38s ease,margin .25s ease,padding .25s ease,visibility 0s}
@@ -106,14 +106,14 @@
   position:relative !important; inset:auto !important; left:auto !important; right:auto !important; top:auto !important; bottom:auto !important;
   width:100% !important; min-width:0 !important; max-width:none !important; margin:0 !important; padding:8px !important;
   display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; align-items:stretch !important; gap:8px !important;
-  border:1px solid #493638 !important; border-radius:12px !important; background:rgba(15,12,13,.96) !important;
-  box-shadow:0 7px 22px rgba(0,0,0,.24) !important; overflow:visible !important;
+  border:1px solid #434f60 !important; border-radius:12px !important; background:rgba(19,22,29,.96) !important;
+  box-shadow:0 7px 22px rgba(9,11,14,.24) !important; overflow:visible !important;
 }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row {
   min-width:0; min-height:104px; padding:10px !important; display:grid;
   grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto 5px auto; align-content:start; gap:6px !important;
-  border:1px solid #49373a !important; border-left:3px solid #d5b45f !important; border-radius:9px !important;
-  background:linear-gradient(145deg,#211719,#100d0e) !important; box-shadow:none !important;
+  border:1px solid #434f60 !important; border-left:3px solid #699eec !important; border-radius:9px !important;
+  background:linear-gradient(145deg,#1f242f,#14171e) !important; box-shadow:none !important;
 }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line { grid-column:1; min-width:0; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-name { font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:normal; }
@@ -122,7 +122,7 @@
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end { display:block !important; min-height:12px; font-size:10px; color:#b9a8a4; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-progress { grid-column:1/-1; grid-row:4; height:5px; }
 #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-action { grid-column:1/-1; grid-row:5; justify-self:stretch; width:100%; min-width:0; min-height:29px; padding:5px 7px; font-size:10px; }
-#lm-activity-cooldowns .lm-ac-row[data-kind="courier"] { border-left-color:#d5b45f !important; }
+#lm-activity-cooldowns .lm-ac-row[data-kind="courier"] { border-left-color:#699eec !important; }
 #lm-activity-cooldowns .lm-ac-row[data-kind="casino"] { border-left-color:#b18bd8 !important; }
 #lm-activity-cooldowns .lm-ac-row[data-kind="tuning"] { border-left-color:#76a9d8 !important; }
 #lm-activity-cooldowns .lm-ac-row[data-kind="casino"] .lm-ac-progress i { background:linear-gradient(90deg,#8c65c7,#b18bd8) !important; }
@@ -166,9 +166,9 @@
   position:relative !important; inset:auto !important; width:100% !important; max-width:none !important;
   margin:0 !important; padding:8px !important; display:grid !important;
   grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:8px !important;
-  border:1px solid #493638 !important; border-radius:12px !important;
-  background:linear-gradient(145deg,#151112,#0d0b0c) !important;
-  box-shadow:0 6px 20px rgba(0,0,0,.22) !important;
+  border:1px solid #434f60 !important; border-radius:12px !important;
+  background:linear-gradient(145deg,#171b23,#12151b) !important;
+  box-shadow:0 6px 20px rgba(9,11,14,.22) !important;
 }
 #lmCookingGameTimers > #lm-activity-cooldowns.lm-ac-tables-layout .lm-ac-row {
   min-width:0; min-height:92px !important; max-height:155px !important; margin:0 !important;
@@ -512,7 +512,7 @@
     return supabaseClient;
   }
   async function scheduleReadyReminder(def, end, dedupeKey, durationMs, isTest = false) {
-    if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт La Muerte.');
+    if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт Veritas.');
     const client = await getClient();
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError) throw sessionError;
@@ -535,7 +535,7 @@
       category: def.category,
       dedupe_key: dedupeKey,
       title: isTest ? `🧪 ТЕСТ — ${def.name}: КД завершён` : def.title,
-      body: isTest ? 'Тестовый отсчёт завершён. Проверка доставки уведомлений La Muerte.' : `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. ${def.id === 'courier' ? 'Теперь снова можно взять контракт курьера.' : 'Теперь можно забрать новый жетон в казино.'}`,
+      body: isTest ? 'Тестовый отсчёт завершён. Проверка доставки уведомлений Veritas.' : `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. ${def.id === 'courier' ? 'Теперь снова можно взять контракт курьера.' : 'Теперь можно забрать новый жетон в казино.'}`,
       send_at: new Date(end).toISOString(),
       sent: false,
       link: targetUrl.href
@@ -544,7 +544,7 @@
     return true;
   }
   async function scheduleTuningReminders(def, end, dedupeKey, durationMs, isTest = false, includeStarted = true) {
-    if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт La Muerte.');
+    if (!uid) throw new Error('Нет авторизованного пользователя. Войдите в аккаунт Veritas.');
     const client = await getClient();
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError) throw sessionError;
@@ -564,7 +564,7 @@
       {
         suffix: 'started',
         category: 'tuning_contract_started',
-        title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг запущен' : '🔧 LA MUERTE — Контракт: Тюнинг запущен',
+        title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг запущен' : '🔧 VERITAS — Контракт: Тюнинг запущен',
         body: isTest
           ? 'Тестовый таймер запущен. Проверка уведомления о начале.'
           : `Запущен КД на ${formatDurationLabel(Math.round(durationMs / 60000))}. Мы напомним за 15 минут до окончания.`,
@@ -573,7 +573,7 @@
       {
         suffix: 'soon',
         category: 'tuning_contract_soon',
-        title: isTest ? '🧪 ТЕСТ — Скоро завершится КД Тюнинга' : '⏳ LA MUERTE — До окончания КД Тюнинга 15 минут',
+        title: isTest ? '🧪 ТЕСТ — Скоро завершится КД Тюнинга' : '⏳ VERITAS — До окончания КД Тюнинга 15 минут',
         body: isTest
           ? 'Тестовое предупреждение: таймер скоро завершится.'
           : 'До завершения перезарядки контракта «Тюнинг» осталось 15 минут.',
@@ -582,7 +582,7 @@
       {
         suffix: 'ready',
         category: 'tuning_contract_ready',
-        title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг снова доступен' : '🔧 LA MUERTE — Контракт: Тюнинг снова доступен!',
+        title: isTest ? '🧪 ТЕСТ — Контракт: Тюнинг снова доступен' : '🔧 VERITAS — Контракт: Тюнинг снова доступен!',
         body: isTest
           ? 'Тестовый отсчёт завершён. Контракт снова доступен.'
           : `Прошло ${formatDurationLabel(Math.round(durationMs / 60000))}. Контракт «Тюнинг» снова можно активировать.`,

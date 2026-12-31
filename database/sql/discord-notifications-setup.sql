@@ -1,4 +1,4 @@
--- LA MUERTE: безопасная отправка уведомлений в Discord через Edge Function.
+-- VERITAS: безопасная отправка уведомлений в Discord через Edge Function.
 -- Выполнить один раз в Supabase -> SQL Editor перед публикацией Edge Function.
 
 create table if not exists public.discord_notification_log (

@@ -1,4 +1,4 @@
-# LA MUERTE — FULL CLEAN BUILD v41
+# VERITAS — FULL CLEAN BUILD v41
 
 Полный очищенный комплект сайта на базе LaMuerte_Clean_Build.zip (27.12.2026),
 с добавленной вкладкой «Заявки на регистрацию» и серверной функцией управления доступом.

@@ -1,4 +1,4 @@
--- La Muerte: отдельные заявки на вывод денег.
+-- Veritas: отдельные заявки на вывод денег.
 -- Выполните этот скрипт в Supabase SQL Editor один раз.
 
 create table if not exists public.money_payout_requests (

@@ -1,10 +1,10 @@
 {
-  "name": "La Muerte — Семейный портал",
-  "short_name": "La Muerte",
+  "name": "Veritas — Семейный портал",
+  "short_name": "Veritas",
   "lang": "ru",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#050505",
-  "theme_color": "#0a0a0a"
+  "background_color": "#0c0f13",
+  "theme_color": "#101218"
 }

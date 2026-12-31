@@ -127,7 +127,7 @@ async function processContractCycleNotifications(supabase: any) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            username: 'LA MUERTE',
+            username: 'VERITAS',
             embeds: [{
               title: `⏱️ Категория «${categoryName}» снова доступна!`,
               color: 0x2ecc71,
@@ -136,7 +136,7 @@ async function processContractCycleNotifications(supabase: any) {
                 { name: 'Категория', value: categoryName || '—', inline: true },
                 { name: 'Цикл', value: String(cycleNumber), inline: true }
               ],
-              footer: { text: 'LA MUERTE • Автоматический контроль КД' },
+              footer: { text: 'VERITAS • Автоматический контроль КД' },
               timestamp: new Date().toISOString()
             }],
             allowed_mentions: { parse: [] }
@@ -276,7 +276,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // Сначала обрабатываем истёкшие КД контрактов. Ошибка этого блока
-  // не останавливает обычные уведомления La Muerte.
+  // не останавливает обычные уведомления Veritas.
   try {
     await processContractCycleNotifications(supabase);
   } catch (contractCycleError) {
@@ -427,7 +427,7 @@ Deno.serve(async (req: Request) => {
           {
             user_id: reminder.user_id,
             push_reminder_id: reminderId,
-            title: reminder.title || 'La Muerte',
+            title: reminder.title || 'Veritas',
             body: reminder.body || '',
             link: reminder.link || null,
             is_read: false
@@ -515,7 +515,7 @@ Deno.serve(async (req: Request) => {
                     }
                   },
                   JSON.stringify({
-                    title: reminder.title || 'La Muerte',
+                    title: reminder.title || 'Veritas',
                     body: reminder.body || '',
                     url: '/'
                   }),
@@ -660,7 +660,7 @@ Deno.serve(async (req: Request) => {
                     },
                     body: JSON.stringify({
                       token: device.fcm_token,
-                      title: reminder.title || 'La Muerte',
+                      title: reminder.title || 'Veritas',
                       body: reminder.body || '',
                       reminder_id: reminderId
                     })
@@ -813,7 +813,7 @@ Deno.serve(async (req: Request) => {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                       chat_id: connection.chat_id,
-                      text: `${reminder.title || '💀 La Muerte'}\n\n${reminder.body || ''}`,
+                      text: `${reminder.title || '💀 Veritas'}\n\n${reminder.body || ''}`,
                       disable_web_page_preview: true,
                       ...(String(reminder.category || '').toLowerCase() === 'speedup_ready'
                         ? {

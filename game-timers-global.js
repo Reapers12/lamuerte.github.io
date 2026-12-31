@@ -1,4 +1,4 @@
-/* LA MUERTE — общие игровые таймеры. Внешний вид и поведение повторяют Tables. */
+/* VERITAS — общие игровые таймеры. Внешний вид и поведение повторяют Tables. */
 (() => {
   'use strict';
 
@@ -67,7 +67,7 @@
   function createWidget() {
     const panel = document.createElement('aside');
     panel.id = 'lmDesktopGameTimers';
-    panel.setAttribute('aria-label', 'Игровые таймеры La Muerte');
+    panel.setAttribute('aria-label', 'Игровые таймеры Veritas');
     panel.innerHTML = `
       <div class="lm-global-timers-cards" id="lmGlobalTimersCards">
         ${createCard('courier', CONFIG.courier)}

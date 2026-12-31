@@ -1,4 +1,4 @@
--- LA MUERTE: история одобренных контрактов
+-- VERITAS: история одобренных контрактов
 -- Выполнить один раз в Supabase SQL Editor ДО публикации обновлённого admin.html.
 
 ALTER TABLE public.payout_requests

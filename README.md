@@ -1,4 +1,4 @@
-# La Muerte — clean v40
+# Veritas — clean v40
 
 This is a cleaned copy of the v40 website build.
 

@@ -27,15 +27,15 @@ export function showToast(message, type = 'error', duration = 5000) {
     document.body.appendChild(container);
   }
   const isDark = document.documentElement.classList.contains('dark');
-  const colors = { error: '#c0392b', success: '#2e7d32', info: '#3498db' };
+  const colors = { error: '#3073d7', success: '#2e7d32', info: '#3498db' };
   const icons = { error: '❌', success: '✅', info: 'ℹ️' };
   const el = document.createElement('div');
   el.style.cssText = `
-    background: ${isDark ? '#222' : '#fff'}; 
-    color: ${isDark ? '#eaeaea' : '#1a1a1a'};
+    background: ${isDark ? '#1f2530' : '#fff'}; 
+    color: ${isDark ? '#eaeaea' : '#1a1f28'};
     padding: 0.8rem 1rem; border-radius: 8px;
     border-left: 4px solid ${colors[type] || colors.info};
-    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    box-shadow: 0 4px 15px rgba(9,11,14,0.15);
     font-family: 'Overpass', sans-serif; font-size: 0.9rem; font-weight: 600;
     min-width: 240px; pointer-events: auto; cursor: pointer;
   `;

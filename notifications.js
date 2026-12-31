@@ -1,4 +1,4 @@
-// notifications.js — единый центр уведомлений La Muerte для всех страниц
+// notifications.js — единый центр уведомлений Veritas для всех страниц
 // Показывает колокольчик только авторизованным пользователям.
 // Таблица: public.notifications
 (function () {
@@ -68,7 +68,7 @@
                         wrap.querySelector('.notification-read-all');
 
   if (!bellButton || !panel || !countBadge || !list || !readAllButton) {
-    console.error('[La Muerte] Не найдены элементы центра уведомлений.');
+    console.error('[Veritas] Не найдены элементы центра уведомлений.');
     return;
   }
 
@@ -116,7 +116,7 @@
         color: inherit;
         cursor: pointer;
       }
-      .notification-btn:hover { border-color: var(--accent, #c9a84c); }
+      .notification-btn:hover { border-color: var(--accent, #558ce0); }
       .notification-btn svg { width: 21px; height: 21px; }
       .notification-count {
         position: absolute;
@@ -126,7 +126,7 @@
         height: 18px;
         padding: 0 4px;
         border-radius: 20px;
-        background: #c0392b;
+        background: #3073d7;
         color: #fff;
         font: 700 11px/18px Arial, sans-serif;
         text-align: center;
@@ -141,16 +141,16 @@
         display: flex;
         flex-direction: column;
         background: var(--panel, #fff);
-        color: var(--text, #222);
-        border: 1px solid var(--border, rgba(0,0,0,.15));
+        color: var(--text, #1f2530);
+        border: 1px solid var(--border, rgba(9,11,14,.15));
         border-radius: 13px;
-        box-shadow: 0 12px 38px rgba(0,0,0,.25);
+        box-shadow: 0 12px 38px rgba(9,11,14,.25);
         z-index: 10002;
       }
       .notification-panel[hidden], .notification-btn[hidden],
       .notification-count[hidden] { display: none !important; }
       html.dark .notification-panel {
-        --panel: #171717;
+        --panel: #181c25;
         --text: #f1f1f1;
         --border: rgba(255,255,255,.15);
       }
@@ -160,7 +160,7 @@
         justify-content: space-between;
         gap: 10px;
         padding: 13px 14px;
-        border-bottom: 1px solid var(--border, rgba(0,0,0,.12));
+        border-bottom: 1px solid var(--border, rgba(9,11,14,.12));
       }
       .notification-actions {
         display: flex;
@@ -172,7 +172,7 @@
       .notification-read-all, .notification-delete-all {
         border: 0;
         background: transparent;
-        color: var(--accent, #b99736);
+        color: var(--accent, #3d78d0);
         cursor: pointer;
         font-size: 11px;
         font-weight: 600;
@@ -189,7 +189,7 @@
         align-items: stretch;
         gap: 4px;
         padding: 0 8px 0 0;
-        border-bottom: 1px solid var(--border, rgba(0,0,0,.1));
+        border-bottom: 1px solid var(--border, rgba(9,11,14,.1));
       }
       .notification-item {
         flex: 1 1 auto;
@@ -204,7 +204,7 @@
         cursor: pointer;
       }
       .notification-item:hover { background: rgba(127,127,127,.09); }
-      .notification-item.unread { background: rgba(192,57,43,.07); }
+      .notification-item.unread { background: rgba(48,115,215,.07); }
       .notification-item strong { display: block; margin-bottom: 4px; font-size: 13px; }
       .notification-item p { margin: 0; font-size: 13px; line-height: 1.4; opacity: .82; overflow-wrap: anywhere; }
       .notification-item small { display: block; margin-top: 6px; font-size: 11px; opacity: .6; }
@@ -223,7 +223,7 @@
         line-height: 1;
         cursor: pointer;
       }
-      .notification-delete:hover { background: rgba(192,57,43,.13); color: #e05252; opacity: 1; }
+      .notification-delete:hover { background: rgba(48,115,215,.13); color: #5a99f7; opacity: 1; }
       .notification-empty {
         padding: 24px 14px;
         text-align: center;
@@ -252,7 +252,7 @@
         align-items: center;
         justify-content: center;
         padding: 20px;
-        background: rgba(0,0,0,.72);
+        background: rgba(9,11,14,.72);
         backdrop-filter: blur(4px);
       }
       .lm-confirm-overlay[hidden] { display: none !important; }
@@ -261,9 +261,9 @@
         padding: 25px;
         border: 1px solid rgba(255,255,255,.12);
         border-radius: 14px;
-        background: #111;
+        background: #14181f;
         color: #f5f5f5;
-        box-shadow: 0 18px 60px rgba(0,0,0,.55);
+        box-shadow: 0 18px 60px rgba(9,11,14,.55);
         text-align: center;
         animation: lmConfirmIn .18s ease-out both;
       }
@@ -278,8 +278,8 @@
         flex: 1; min-height: 42px; border-radius: 7px; cursor: pointer;
         font-weight: 700; font-size: 13px;
       }
-      .lm-confirm-cancel { background: transparent; color: #eee; border: 1px solid #333; }
-      .lm-confirm-accept { background: #bd382e; color: #fff; border: 1px solid #bd382e; }
+      .lm-confirm-cancel { background: transparent; color: #eee; border: 1px solid #2a3241; }
+      .lm-confirm-accept { background: #3474d4; color: #fff; border: 1px solid #3474d4; }
       .lm-confirm-actions button:focus-visible { outline: 2px solid #d5bd65; outline-offset: 3px; }
       @media(prefers-reduced-motion:reduce) {
         .lm-confirm-dialog { animation: none; }
@@ -519,7 +519,7 @@
       countBadge.hidden = unreadCount === 0;
       renderNotifications();
     } catch (error) {
-      console.error('[La Muerte notifications]', error);
+      console.error('[Veritas notifications]', error);
       list.replaceChildren();
       const message = document.createElement('div');
       message.className = 'notification-empty';
@@ -546,7 +546,7 @@
         await refreshNotifications();
       }
     } catch (error) {
-      console.error('[La Muerte] Не удалось открыть уведомление:', error);
+      console.error('[Veritas] Не удалось открыть уведомление:', error);
     }
   }
 
@@ -569,7 +569,7 @@
       if (error) throw error;
       await refreshNotifications();
     } catch (error) {
-      console.error('[La Muerte] Ошибка удаления уведомления:', error);
+      console.error('[Veritas] Ошибка удаления уведомления:', error);
       button.disabled = false;
       alert('Не удалось удалить уведомление. Сначала выполните notifications-delete-and-cancel.sql в Supabase SQL Editor.');
     }
@@ -593,7 +593,7 @@
       if (error) throw error;
       await refreshNotifications();
     } catch (error) {
-      console.error('[La Muerte] Ошибка удаления всех уведомлений:', error);
+      console.error('[Veritas] Ошибка удаления всех уведомлений:', error);
       deleteAllButton.disabled = false;
       alert('Не удалось удалить уведомления. Сначала выполните notifications-delete-and-cancel.sql в Supabase SQL Editor.');
     }
@@ -612,7 +612,7 @@
       if (error) throw error;
       await refreshNotifications();
     } catch (error) {
-      console.error('[La Muerte] Ошибка отметки всех уведомлений:', error);
+      console.error('[Veritas] Ошибка отметки всех уведомлений:', error);
       readAllButton.disabled = false;
     }
   }
@@ -661,7 +661,7 @@
 
     const { error } = await supabase.rpc('record_site_visit');
     if (error) {
-      console.warn('[La Muerte] Не удалось записать посещение сайта:', error.message);
+      console.warn('[Veritas] Не удалось записать посещение сайта:', error.message);
       return;
     }
 
@@ -701,7 +701,7 @@
 
         if (currentUser) {
           recordSiteVisit(supabase, currentUser).catch(error =>
-            console.warn('[La Muerte] Ошибка записи посещения:', error)
+            console.warn('[Veritas] Ошибка записи посещения:', error)
           );
           refreshNotifications();
           subscribeToNotifications(supabase, currentUser.id);
@@ -711,7 +711,7 @@
       });
     } catch (error) {
       console.error('[LM_BELL_DIAG] initialization failed', error?.message || error, error);
-      console.error('[La Muerte] Ошибка инициализации центра уведомлений:', error);
+      console.error('[Veritas] Ошибка инициализации центра уведомлений:', error);
       bellButton.hidden = true;
     }
   }

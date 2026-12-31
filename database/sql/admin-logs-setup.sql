@@ -1,4 +1,4 @@
--- La Muerte: настройка журнала действий.
+-- Veritas: настройка журнала действий.
 -- Выполнить один раз в Supabase -> SQL Editor.
 
 create table if not exists public.admin_logs (

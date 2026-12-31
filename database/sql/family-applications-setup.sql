@@ -1,4 +1,4 @@
--- La Muerte: заявки на вступление в семью
+-- Veritas: заявки на вступление в семью
 -- Выполнить целиком в Supabase Dashboard -> SQL Editor.
 
 create table if not exists public.family_applications (

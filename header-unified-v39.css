@@ -1,4 +1,4 @@
-/* LA MUERTE v39 — единая адаптивная шапка по эталону TABLES.
+/* VERITAS v39 — единая адаптивная шапка по эталону TABLES.
    Только геометрия и оформление header; логика ссылок/темы/уведомлений не меняется. */
 :root { --lm-header-height: 60px; }
 body > header.lm-unified-header {
@@ -18,10 +18,10 @@ body > header.lm-unified-header {
   gap: 12px !important;
   overflow: visible !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(150,45,43,.38) !important;
+  border-bottom: 1px solid rgba(50,99,173,.38) !important;
   border-radius: 0 !important;
-  background: linear-gradient(180deg,rgba(17,15,16,.99),rgba(7,7,8,.99)) !important;
-  box-shadow: 0 8px 26px rgba(0,0,0,.38) !important;
+  background: linear-gradient(180deg,rgba(20,24,31,.99),rgba(14,17,22,.99)) !important;
+  box-shadow: 0 8px 26px rgba(9,11,14,.38) !important;
   backdrop-filter: blur(16px) saturate(1.2) !important;
   font-family: Overpass, sans-serif !important;
 }
@@ -42,7 +42,7 @@ body > header.lm-unified-header > .logo {
   padding: 0 !important;
   gap: 10px !important;
   overflow: visible !important;
-  color: #b94a48 !important;
+  color: #5184d0 !important;
   text-decoration: none !important;
   white-space: nowrap !important;
 }
@@ -61,7 +61,7 @@ body > header.lm-unified-header > .logo img.lm-new-brand-logo {
   padding: 0 !important;
   object-fit: contain !important;
   background: transparent !important;
-  filter: drop-shadow(0 0 7px rgba(180,35,35,.28)) !important;
+  filter: drop-shadow(0 0 7px rgba(39,105,203,.28)) !important;
 }
 body > header.lm-unified-header > .logo .lm-wordmark {
   display: inline-block !important;
@@ -70,7 +70,7 @@ body > header.lm-unified-header > .logo .lm-wordmark {
   height: auto !important;
   margin: 0 !important;
   padding: 0 !important;
-  color: #b94a48 !important;
+  color: #5184d0 !important;
   font-family: Overpass,sans-serif !important;
   font-size: 19px !important;
   font-weight: 800 !important;
@@ -138,15 +138,15 @@ body > header.lm-unified-header > .nav-container nav a {
   transition: color .18s ease,background .18s ease,border-color .18s ease !important;
 }
 body > header.lm-unified-header > .nav-container nav a:hover {
-  color: #f0d7a0 !important;
-  background: rgba(125,39,37,.22) !important;
-  border-color: rgba(190,83,67,.28) !important;
+  color: #aaccff !important;
+  background: rgba(44,85,148,.22) !important;
+  border-color: rgba(75,130,213,.28) !important;
 }
 body > header.lm-unified-header > .nav-container nav a.active {
-  color: #f0d7a0 !important;
-  background: linear-gradient(135deg,rgba(125,39,37,.38),rgba(75,29,30,.28)) !important;
-  border-color: rgba(190,83,67,.48) !important;
-  box-shadow: inset 0 0 16px rgba(139,42,38,.12) !important;
+  color: #aaccff !important;
+  background: linear-gradient(135deg,rgba(44,85,148,.38),rgba(38,62,98,.28)) !important;
+  border-color: rgba(75,130,213,.48) !important;
+  box-shadow: inset 0 0 16px rgba(44,91,162,.12) !important;
 }
 body > header.lm-unified-header > .nav-container nav a .lightning,
 body > header.lm-unified-header > .nav-container nav a .spark { display: none !important; }
@@ -156,15 +156,15 @@ body > header.lm-unified-header > .nav-container nav a.logout-btn-profile {
   min-height: 36px !important;
   margin-left: 12px !important;
   padding: 0 18px !important;
-  border: 1px solid rgba(212,175,55,.78) !important;
+  border: 1px solid rgba(61,131,235,.78) !important;
   border-radius: 22px !important;
-  background: linear-gradient(135deg,rgba(212,175,55,.12),rgba(212,175,55,.035)) !important;
-  color: #e2c36e !important;
+  background: linear-gradient(135deg,rgba(61,131,235,.12),rgba(61,131,235,.035)) !important;
+  color: #79acf9 !important;
   font-weight: 800 !important;
 }
 body > header.lm-unified-header > .nav-container nav a.logout-btn-profile {
-  border-color: rgba(190,83,67,.65) !important;
-  color: #d85b50 !important;
+  border-color: rgba(75,130,213,.65) !important;
+  color: #5895ef !important;
 }
 body > header.lm-unified-header > .theme-btn,
 body > header.lm-unified-header > button.theme-btn {
@@ -185,10 +185,10 @@ body > header.lm-unified-header > button.theme-btn {
   max-height: 36px !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 1px solid rgba(212,175,55,.55) !important;
+  border: 1px solid rgba(61,131,235,.55) !important;
   border-radius: 50% !important;
-  background: rgba(212,175,55,.045) !important;
-  color: #d9bd68 !important;
+  background: rgba(61,131,235,.045) !important;
+  color: #73a5f0 !important;
   z-index: 3 !important;
 }
 body > header.lm-unified-header .notification-wrap,
@@ -251,15 +251,15 @@ body > header.lm-unified-header > .nav-container .nav-row > a {
   white-space:nowrap !important;
 }
 body > header.lm-unified-header > .nav-container .nav-row > a:hover {
-  color:#f0d7a0 !important;
-  background:rgba(125,39,37,.22) !important;
-  border-color:rgba(190,83,67,.28) !important;
+  color:#aaccff !important;
+  background:rgba(44,85,148,.22) !important;
+  border-color:rgba(75,130,213,.28) !important;
 }
 body > header.lm-unified-header > .nav-container .nav-row > a.active {
-  color:#f0d7a0 !important;
-  background:linear-gradient(135deg,rgba(125,39,37,.38),rgba(75,29,30,.28)) !important;
-  border-color:rgba(190,83,67,.48) !important;
-  box-shadow:inset 0 0 16px rgba(139,42,38,.12) !important;
+  color:#aaccff !important;
+  background:linear-gradient(135deg,rgba(44,85,148,.38),rgba(38,62,98,.28)) !important;
+  border-color:rgba(75,130,213,.48) !important;
+  box-shadow:inset 0 0 16px rgba(44,91,162,.12) !important;
 }
 body > header.lm-unified-header > .nav-container .nav-row > a.profile-btn,
 body > header.lm-unified-header > .nav-container .nav-row > a.logout-btn-profile {
@@ -267,10 +267,10 @@ body > header.lm-unified-header > .nav-container .nav-row > a.logout-btn-profile
   min-height:40px !important;
   margin-left:12px !important;
   padding:0 20px !important;
-  border:1px solid rgba(212,175,55,.78) !important;
+  border:1px solid rgba(61,131,235,.78) !important;
   border-radius:22px !important;
-  background:linear-gradient(135deg,rgba(212,175,55,.12),rgba(212,175,55,.035)) !important;
-  color:#e2c36e !important;
+  background:linear-gradient(135deg,rgba(61,131,235,.12),rgba(61,131,235,.035)) !important;
+  color:#79acf9 !important;
   font-weight:800 !important;
 }
 @media (min-width:901px) and (max-width:1250px) {

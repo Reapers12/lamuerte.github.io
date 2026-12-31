@@ -33,10 +33,10 @@ self.addEventListener('push', (event) => {
         data = { body: raw };
       }
 
-      const title = data.title || 'La Muerte';
+      const title = data.title || 'Veritas';
 
       const options = {
-        body: data.body || 'Новое уведомление La Muerte',
+        body: data.body || 'Новое уведомление Veritas',
         icon: data.icon || DEFAULT_ICON,
         badge: data.badge || DEFAULT_ICON,
         tag: data.tag ||
@@ -51,10 +51,10 @@ self.addEventListener('push', (event) => {
 
       await self.registration.showNotification(title, options);
 
-      console.log('[La Muerte SW] Notification displayed:', title);
+      console.log('[Veritas SW] Notification displayed:', title);
 
     } catch (error) {
-      console.error('[La Muerte SW] Push error:', error);
+      console.error('[Veritas SW] Push error:', error);
       throw error;
     }
   })());

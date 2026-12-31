@@ -1,5 +1,5 @@
 
-// nav.js — единая шапка La Muerte с центром уведомлений
+// nav.js — единая шапка Veritas с центром уведомлений
 // Требует: <header id="siteHeader"></header>
 // Таблица Supabase: public.notifications
 
@@ -83,7 +83,7 @@
             </div>
 
             <div class="lm-notification-foot">
-              История уведомлений La Muerte
+              История уведомлений Veritas
             </div>
           </section>
         </div>
@@ -183,7 +183,7 @@
         height: 18px;
         padding: 0 5px;
         border-radius: 999px;
-        background: #d93025;
+        background: #2b7af0;
         color: white;
         font: 700 11px/18px Arial, sans-serif;
         text-align: center;
@@ -200,15 +200,15 @@
         display: flex;
         flex-direction: column;
         background: var(--notification-bg, #fff);
-        color: var(--notification-text, #202124);
-        border: 1px solid var(--notification-border, rgba(0,0,0,.12));
+        color: var(--notification-text, #212632);
+        border: 1px solid var(--notification-border, rgba(9,11,14,.12));
         border-radius: 14px;
-        box-shadow: 0 12px 40px rgba(0,0,0,.22);
+        box-shadow: 0 12px 40px rgba(9,11,14,.22);
         z-index: 10000;
       }
 
       html.dark .lm-notification-panel {
-        --notification-bg: #1d1d1f;
+        --notification-bg: #1d232d;
         --notification-text: #f2f2f2;
         --notification-border: rgba(255,255,255,.12);
       }
@@ -516,7 +516,7 @@
       renderNotifications();
 
     } catch (error) {
-      console.error('[La Muerte notifications]', error);
+      console.error('[Veritas notifications]', error);
 
       list.replaceChildren();
 
@@ -545,7 +545,7 @@
 
     } catch (error) {
       console.error(
-        '[La Muerte] Ошибка отметки уведомления:',
+        '[Veritas] Ошибка отметки уведомления:',
         error
       );
     }
@@ -580,7 +580,7 @@
 
     } catch (error) {
       console.error(
-        '[La Muerte] Ошибка отметки всех уведомлений:',
+        '[Veritas] Ошибка отметки всех уведомлений:',
         error
       );
 
@@ -688,7 +688,7 @@
 
     } catch (error) {
       console.error(
-        '[La Muerte] Ошибка инициализации уведомлений:',
+        '[Veritas] Ошибка инициализации уведомлений:',
         error
       );
 

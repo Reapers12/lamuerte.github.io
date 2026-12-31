@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 
 
-  <!-- La Muerte: тёмный базовый фон до загрузки основного CSS,
+  <!-- Veritas: тёмный базовый фон до загрузки основного CSS,
        чтобы при перерисовке WebView не просвечивал системный голубой фон. -->
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#101218">
   <style id="lm-refresh-background-fix">
     html {
-      background-color: #0a0a0a !important;
+      background-color: #101218 !important;
       overscroll-behavior: none;
     }
     body {
@@ -23,7 +23,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-  <title>Регистрация — La Muerte</title>
+  <title>Регистрация — Veritas</title>
   <script>
     // Фикс темы: если ключа нет — ставим dark по умолчанию
     (function() {
@@ -38,20 +38,20 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --bg: #f4f4f7; --panel: rgba(255, 255, 255, 0.92); --border: #e0e0e6;
-      --text: #1a1a1a; --muted: #666; --accent: #c0392b; --gold: #b8860b; --green: #2e7d32;
-      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80'); --bg-overlay: rgba(255, 255, 255, 0.9);
+      --bg: #f4f4f7; --panel: rgba(255,255,255, 0.92); --border: #e0e0e6;
+      --text: #1a1f28; --muted: #666; --accent: #3073d7; --gold: #2569cf; --green: #2e7d32;
+      --bg-image: url('https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=1920&q=80'); --bg-overlay: rgba(255,255,255, 0.9);
     }
     html.dark {
-      --bg: #0a0a0a; --panel: rgba(17, 17, 17, 0.95); --border: #222;
-      --text: #eaeaea; --muted: #999; --gold: #d4af37; --green: #4caf50;
-      --bg-overlay: rgba(0, 0, 0, 0.85);
+      --bg: #101218; --panel: rgba(20,24,31, 0.95); --border: #1f2530;
+      --text: #eaeaea; --muted: #999; --gold: #3d83eb; --green: #4caf50;
+      --bg-overlay: rgba(9,11,14, 0.85);
     }
     html, body { transition: background 0.4s ease, color 0.4s ease; }
     body { font-family: 'Overpass', sans-serif; background: var(--bg-image) center/cover no-repeat fixed; background-color: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     body::before { content: ""; position: fixed; inset: 0; background: var(--bg-overlay); z-index: -1; pointer-events: none; transition: background 0.4s ease; }
 
-    .auth-container { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; }
+    .auth-container { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 30px rgba(9,11,14,0.1); position: relative; }
     .auth-logo { display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-weight: 800; font-size: 1.5rem; letter-spacing: 3px; color: var(--text); text-decoration: none; margin-bottom: 2rem; }
     .auth-logo img { height: 40px; border-radius: 4px; }
     .auth-logo span { color: var(--accent); }
@@ -60,11 +60,11 @@
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
     .form-group input { width: 100%; padding: 0.7rem; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 6px; font-family: inherit; font-size: 0.95rem; outline: none; transition: 0.2s; }
-    .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(192, 57, 43, 0.2); }
+    .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(48,115,215, 0.2); }
     .form-hint { display:block; margin-top:.35rem; color:var(--muted); font-size:.75rem; line-height:1.4; }
     
     .btn-save { width: 100%; padding: 0.8rem; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 1rem; margin-top: 1rem; }
-    .btn-save:hover { background: #a93226; }
+    .btn-save:hover { background: #2b67c0; }
     .btn-save:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .auth-links { margin-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--muted); }
@@ -72,8 +72,8 @@
     .auth-links a:hover { text-decoration: underline; }
 
     .status-msg { font-size: 0.85rem; margin-top: 1rem; text-align: center; display: none; padding: 0.5rem; border-radius: 6px; }
-    .status-msg.error { display: block; color: var(--accent); background: rgba(192, 57, 43, 0.1); border: 1px solid rgba(192, 57, 43, 0.3); }
-    .status-msg.success { display: block; color: var(--green); background: rgba(76, 175, 80, 0.1); border: 1px solid rgba(76, 175, 80, 0.3); }
+    .status-msg.error { display: block; color: var(--accent); background: rgba(48,115,215, 0.1); border: 1px solid rgba(48,115,215, 0.3); }
+    .status-msg.success { display: block; color: var(--green); background: rgba(76,175,80, 0.1); border: 1px solid rgba(76,175,80, 0.3); }
 
     .theme-toggle { position: absolute; top: 1rem; right: 1rem; background: transparent; border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted); transition: 0.3s; }
     .theme-toggle:hover { color: var(--gold); border-color: var(--gold); }
@@ -85,7 +85,7 @@
 
 <style>
 
-/* La Muerte — плавное появление и переход между страницами */
+/* Veritas — плавное появление и переход между страницами */
 @keyframes lmPageEnter {
   from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
@@ -110,11 +110,11 @@ html.lm-page-leaving body {
 </style>
 
 <style id="lm-total-build-dark-backdrop">
-/* La Muerte Total Build v1: unified near-black page backdrop. */
-html, body { background-color:#050505 !important; background-image:none !important; }
-body { background:#050505 !important; }
-body::before { background:#050505 !important; background-image:none !important; opacity:1 !important; }
-header { background-color:#0b0b0b !important; }
+/* Veritas Total Build v1: unified near-black page backdrop. */
+html, body { background-color:#0c0f13 !important; background-image:none !important; }
+body { background:#0c0f13 !important; }
+body::before { background:#0c0f13 !important; background-image:none !important; opacity:1 !important; }
+header { background-color:#101319 !important; }
 </style>
 <link rel="stylesheet" href="./assets/css/site-inner-background.css?v=3">
 </head>
@@ -242,7 +242,7 @@ body > header.lm-unified-header > .logo {order:0!important;flex:1 1 0!important;
 body > header.lm-unified-header > .logo img.lm-new-brand-logo {width:32px!important;min-width:32px!important;max-width:32px!important;height:36px!important;min-height:36px!important;flex-basis:32px!important;}
 body > header.lm-unified-header > .logo .lm-wordmark {font-size:14px!important;letter-spacing:1px!important;}
 body > header.lm-unified-header > .theme-btn,body > header.lm-unified-header > .notification-wrap,body > header.lm-unified-header > #notificationWrap {order:1!important;position:relative!important;inset:auto!important;transform:none!important;margin:0!important;flex:0 0 36px!important;}
-#lm-mobile-menu-toggle {display:grid!important;place-items:center;order:2;flex:0 0 40px;width:40px;height:40px;border:1px solid #79504c;border-radius:8px;background:#251719;color:#e2c36e;font-size:23px;cursor:pointer;}
+#lm-mobile-menu-toggle {display:grid!important;place-items:center;order:2;flex:0 0 40px;width:40px;height:40px;border:1px solid #5a7090;border-radius:8px;background:#202633;color:#79acf9;font-size:23px;cursor:pointer;}
 body > header.lm-unified-header > .nav-container {display:none!important;order:3!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height: min(60vh,420px)!important;overflow:auto!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:6px 0!important;}
 body > header.lm-unified-header.lm-mobile-open > .nav-container {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;}
 body > header.lm-unified-header > .nav-container nav a,body > header.lm-unified-header > .nav-container .nav-row > a {width:100%!important;min-width:0!important;margin:0!important;padding:8px 4px!important;min-height:44px!important;height:auto!important;font-size:13px!important;white-space:normal!important;text-align:center!important;}
