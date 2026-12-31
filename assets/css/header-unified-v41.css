@@ -1,0 +1,97 @@
+/* VERITAS v41 — compact unified header, matching the approved desktop reference. */
+:root { --veritas-header-h: 46px; }
+body > header.lm-unified-header {
+  position: sticky !important; top:0 !important; z-index:1000 !important;
+  box-sizing:border-box !important; display:grid !important;
+  grid-template-columns: minmax(170px,1fr) auto minmax(40px,1fr) !important;
+  align-items:center !important; width:100% !important;
+  height:var(--veritas-header-h) !important; min-height:var(--veritas-header-h) !important;
+  max-height:var(--veritas-header-h) !important; margin:0 !important;
+  padding:0 16px !important; gap:8px !important; overflow:visible !important;
+  border:0 !important; border-bottom:1px solid rgba(67,125,203,.42) !important;
+  border-radius:0 !important;
+  background:linear-gradient(180deg,rgba(18,23,33,.99),rgba(12,16,24,.99)) !important;
+  box-shadow:0 5px 18px rgba(0,0,0,.32) !important;
+  font-family:Overpass,Arial,sans-serif !important;
+}
+body > header.lm-unified-header > .logo {
+  grid-column:1 !important; justify-self:start !important; display:inline-flex !important;
+  align-items:center !important; justify-content:flex-start !important;
+  width:auto !important; min-width:150px !important; max-width:100% !important;
+  height:42px !important; min-height:42px !important; margin:0 !important; padding:0 !important;
+  gap:7px !important; color:#79aef5 !important; text-decoration:none !important;
+  white-space:nowrap !important; overflow:visible !important;
+}
+body > header.lm-unified-header > .logo img.lm-new-brand-logo {
+  display:block !important; flex:0 0 34px !important; width:34px !important;
+  min-width:34px !important; max-width:34px !important; height:34px !important;
+  min-height:34px !important; max-height:34px !important; margin:0 !important; padding:0 !important;
+  object-fit:contain !important; border-radius:0 !important; background:transparent !important;
+  filter:drop-shadow(0 0 5px rgba(65,139,235,.35)) !important;
+}
+body > header.lm-unified-header > .logo .lm-wordmark {
+  display:inline-block !important; width:auto !important; height:auto !important;
+  margin:0 !important; padding:0 !important; color:#6f9fe6 !important;
+  font-family:Overpass,Arial,sans-serif !important; font-size:16px !important;
+  font-weight:850 !important; line-height:1 !important; letter-spacing:2.4px !important;
+  white-space:nowrap !important;
+}
+body > header.lm-unified-header > .nav-container {
+  grid-column:2 !important; justify-self:center !important; display:flex !important;
+  align-items:center !important; justify-content:center !important; flex-direction:row !important;
+  width:max-content !important; min-width:0 !important; max-width:100% !important;
+  height:40px !important; min-height:40px !important; max-height:40px !important;
+  margin:0 !important; padding:0 !important; gap:0 !important; overflow:visible !important;
+  position:static !important; transform:none !important; background:transparent !important;
+  border:0 !important; box-shadow:none !important;
+}
+body > header.lm-unified-header > .nav-container > .nav-row,
+body > header.lm-unified-header > .nav-container .nav-row,
+body > header.lm-unified-header > .nav-container nav { display:contents !important; }
+body > header.lm-unified-header > .nav-container nav a {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  height:32px !important; min-height:32px !important; max-height:32px !important;
+  width:auto !important; min-width:0 !important; margin:0 2px !important; padding:0 9px !important;
+  border:1px solid transparent !important; border-radius:7px !important; background:transparent !important;
+  color:#b5bdcb !important; font-size:12px !important; font-weight:650 !important;
+  line-height:1 !important; text-decoration:none !important; white-space:nowrap !important;
+}
+body > header.lm-unified-header > .nav-container nav a:hover,
+body > header.lm-unified-header > .nav-container nav a.active {
+  color:#a9ccff !important; background:rgba(48,94,158,.22) !important;
+  border-color:rgba(85,145,222,.38) !important;
+}
+body > header.lm-unified-header > .nav-container nav a.profile-btn,
+body > header.lm-unified-header > .nav-container nav a.logout-btn-profile {
+  height:32px !important; min-height:32px !important; margin-left:7px !important;
+  padding:0 13px !important; border:1px solid rgba(76,139,220,.72) !important;
+  border-radius:18px !important; color:#82b5ff !important; font-weight:800 !important;
+  background:linear-gradient(135deg,rgba(61,131,235,.13),rgba(61,131,235,.035)) !important;
+}
+body > header.lm-unified-header > .theme-btn,
+body > header.lm-unified-header > button.theme-btn,
+body > header.lm-unified-header .notification-wrap,
+body > header.lm-unified-header #notificationWrap {
+  grid-column:3 !important; justify-self:end !important;
+}
+body > header.lm-unified-header > .theme-btn,
+body > header.lm-unified-header > button.theme-btn {
+  width:30px !important; min-width:30px !important; height:30px !important; min-height:30px !important;
+}
+@media (max-width:900px) {
+  body > header.lm-unified-header {
+    display:flex !important; flex-wrap:wrap !important; justify-content:flex-start !important;
+    height:auto !important; min-height:46px !important; max-height:none !important; padding:4px 9px !important;
+    gap:5px !important;
+  }
+  body > header.lm-unified-header > .logo { order:0 !important; flex:1 1 0 !important; min-width:0 !important; height:36px !important; }
+  body > header.lm-unified-header > .logo img.lm-new-brand-logo { width:30px !important; min-width:30px !important; height:30px !important; min-height:30px !important; flex-basis:30px !important; }
+  body > header.lm-unified-header > .logo .lm-wordmark { font-size:14px !important; letter-spacing:1.6px !important; }
+  body > header.lm-unified-header > .theme-btn,
+  body > header.lm-unified-header > button.theme-btn,
+  body > header.lm-unified-header .notification-wrap,
+  body > header.lm-unified-header #notificationWrap { order:1 !important; }
+  body > header.lm-unified-header > .nav-container { display:none !important; order:3 !important; flex:0 0 100% !important; width:100% !important; max-height:60vh !important; overflow:auto !important; }
+  body > header.lm-unified-header.lm-mobile-open > .nav-container { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:5px !important; }
+  body > header.lm-unified-header > .nav-container nav a { width:100% !important; min-height:40px !important; height:auto !important; padding:7px 4px !important; font-size:12px !important; }
+}

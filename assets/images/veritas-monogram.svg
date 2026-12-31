@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#b9d8ff"/><stop offset=".48" stop-color="#5b9df0"/><stop offset="1" stop-color="#2b5fa9"/>
+ </linearGradient>
+ <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#e4f1ff"/><stop offset=".55" stop-color="#8fc2ff"/><stop offset="1" stop-color="#4f8bd8"/>
+ </linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+  <feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+ </filter>
+</defs>
+<rect x="7" y="7" width="114" height="114" rx="22" fill="#101d33" stroke="url(#frame)" stroke-width="2.8"/>
+<rect x="12" y="12" width="104" height="104" rx="18" fill="none" stroke="#6fa9ed" stroke-opacity=".25" stroke-width="1"/>
+<g fill="none" stroke="url(#ink)" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M31 34 C37 49 48 78 61 98 C68 79 80 48 96 31" stroke-width="5.1"/>
+ <path d="M30 34 C20 24 22 17 31 17 C38 17 40 24 35 29" stroke-width="2.1"/>
+ <path d="M96 31 C105 24 111 27 108 34 C106 39 100 40 96 36" stroke-width="2.1"/>
+ <path d="M60 98 C67 105 76 107 83 101 C88 97 88 91 83 89" stroke-width="2.1"/>
+ <path d="M45 55 C50 59 54 63 57 70" stroke-width="1.5" opacity=".8"/>
+</g>
+<path d="M22 104 Q64 117 106 104" fill="none" stroke="#6fa9ed" stroke-opacity=".3" stroke-width="1"/>
+</svg>
