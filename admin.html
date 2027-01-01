@@ -1298,6 +1298,16 @@ header { background-color:#101319 !important; }
   letter-spacing:.35px;
 }
 </style>
+<style id="veritas-access-confirm-style">
+#veritasAccessConfirm { position:fixed; inset:0; margin:auto; box-sizing:border-box; width:min(440px,calc(100% - 32px)); max-height:calc(100dvh - 32px); padding:24px; border:1px solid #345783; border-radius:16px; background:var(--panel,#171e2a); color:var(--text,#eaeaea); box-shadow:0 20px 70px #0008; font:inherit; }
+#veritasAccessConfirm::backdrop { background:rgba(5,9,16,.72); backdrop-filter:blur(4px); }
+#veritasAccessConfirm h2 { font-size:20px; margin:0 0 14px; }
+#veritasAccessConfirm .vac-message { font-size:15px; line-height:1.55; margin:0 0 22px; }
+#veritasAccessConfirm .vac-actions { display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+#veritasAccessConfirm button { border:1px solid #345783; border-radius:9px; padding:11px 16px; font:inherit; font-weight:700; cursor:pointer; }
+#veritasAccessConfirm .vac-cancel { background:transparent; color:var(--text,#eaeaea); }
+#veritasAccessConfirm .vac-confirm { background:#3068b8; color:white; }
+</style>
 </head>
 <body>
 <header class="lm-unified-header lm-admin-sitebar">
@@ -2450,10 +2460,22 @@ header { background-color:#101319 !important; }
       }
     }
 
+    function veritasAccessConfirm(message, action) {
+      const dialog = document.getElementById('veritasAccessConfirm');
+      if (dialog.open) return Promise.resolve(false);
+      dialog.querySelector('.vac-message').textContent = message;
+      dialog.querySelector('.vac-confirm').textContent = action;
+      dialog.returnValue = 'cancel';
+      return new Promise(resolve => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), {once:true});
+        dialog.showModal();
+      });
+    }
+
     async function changeOwnerAccountAccess(userId, status, role, button) {
       if (!lmIsSiteOwner) return;
       const labels={approved:'одобрить',rejected:'отклонить',blocked:'заблокировать',pending:'вернуть на рассмотрение'};
-      if (!confirm('Вы действительно хотите '+labels[status]+' этот аккаунт?')) return;
+      if (!(await veritasAccessConfirm('Вы действительно хотите '+labels[status]+' этот аккаунт?', button.textContent))) return;
       button.disabled=true;
       const { data, error } = await supabase.functions.invoke('owner-account-session-control', { body:{user_id:userId,status,role} });
       button.disabled=false;
@@ -4244,6 +4266,11 @@ html body > header.lm-unified-header > #notificationWrap > .notification-btn[hid
  html body > header.lm-unified-header.lm-unified-header > .nav-container {order:4!important;}
 }
 </style>
+<dialog id="veritasAccessConfirm" aria-labelledby="vac-title" aria-describedby="vac-message">
+<h2 id="vac-title">Подтверждение действия</h2>
+<p class="vac-message" id="vac-message"></p>
+<form method="dialog" class="vac-actions"><button class="vac-cancel" value="cancel" autofocus>Отмена</button><button class="vac-confirm" value="confirm">Подтвердить</button></form>
+</dialog>
 </body>
 </html>
 
