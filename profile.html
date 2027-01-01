@@ -4876,3 +4876,38 @@ html:root body > footer.veritas-copyright.veritas-copyright {position:static!imp
 html:root body > footer.veritas-copyright span {color:#78aaf3!important;}
 html:root body > footer.veritas-copyright::before {content:none;}
 </style>
+
+<style id="veritas-mobile-timer-gear-v1">
+@media (max-width:900px) {
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-row {
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto 5px auto!important;
+    gap:6px!important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line {
+    grid-column:1/-1!important;grid-row:1!important;
+    display:flex!important;align-items:center!important;
+    padding-right:0!important;gap:8px!important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line .lm-ac-name {
+    flex:1 1 0!important;min-width:0!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-title-line .lm-ac-config {
+    position:static!important;inset:auto!important;
+    flex:0 0 32px!important;width:32px!important;height:32px!important;
+    min-width:32px!important;min-height:32px!important;margin:0!important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status {
+    grid-column:1/-1!important;grid-row:2!important;
+    text-align:left!important;justify-self:start!important;
+    min-width:0!important;max-width:100%!important;
+    white-space:normal!important;overflow-wrap:anywhere!important;
+    font-size:15px!important;line-height:1.25!important;
+  }
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-status.ready {font-size:13px!important;}
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-end {grid-column:1/-1!important;grid-row:3!important;}
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-progress {grid-column:1/-1!important;grid-row:4!important;}
+  #lm-activity-cooldowns.lm-ac-profile-layout .lm-ac-action {grid-column:1/-1!important;grid-row:5!important;}
+}
+</style>
