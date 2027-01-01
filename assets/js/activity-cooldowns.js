@@ -72,9 +72,10 @@
 #lm-activity-cooldowns .lm-ac-error{padding:7px 9px;background:#171b23;border:1px solid rgba(48,115,215,.5);border-radius:7px;font-size:11px;line-height:1.4;color:#77aaf7}
 #lm-activity-prefs{padding:.25rem 0;color:var(--text,#eaeaea)}
 
-#lm-ac-duration-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:min(390px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);overflow:auto;padding:0;border:1px solid #4c607f;border-radius:14px;background:linear-gradient(145deg,#1f242f,#14171e);color:#f3eaea;box-shadow:0 24px 70px #000b}
+#lm-ac-duration-dialog{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;box-sizing:border-box;width:min(390px,calc(100vw - 28px));max-width:none;height:auto;min-height:0;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #4c607f;border-radius:14px;background:linear-gradient(145deg,#1f242f,#14171e);color:#f3eaea;box-shadow:0 24px 70px #000b}
 #lm-ac-duration-dialog::backdrop{background:rgba(9,11,14,.72);backdrop-filter:blur(4px)}
-#lm-ac-duration-dialog .lm-ac-duration-form{padding:18px;margin:0}
+#lm-ac-duration-dialog[open]{display:block!important}
+#lm-ac-duration-dialog .lm-ac-duration-form{display:block!important;box-sizing:border-box;width:100%;height:auto;min-height:0;max-height:none;padding:18px;margin:0}
 #lm-ac-duration-dialog .lm-ac-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:18px}
 #lm-ac-duration-dialog .lm-ac-dialog-head small{color:#699eec;font-size:9px;font-weight:900;letter-spacing:1.5px}
 #lm-ac-duration-dialog .lm-ac-dialog-head h3{margin:5px 0 0;font-size:18px;color:#f8e9df}
@@ -289,11 +290,12 @@
 
   const durationDialog = document.createElement('dialog');
   durationDialog.id = 'lm-ac-duration-dialog';
+  durationDialog.setAttribute('aria-labelledby', 'lmAcDurationTitle');
   durationDialog.innerHTML = `
     <form method="dialog" class="lm-ac-duration-form">
       <div class="lm-ac-dialog-head">
         <div><small>НАСТРОЙКА ИГРОВОГО ТАЙМЕРА</small><h3 id="lmAcDurationTitle">Длительность КД</h3></div>
-        <button type="button" class="lm-ac-dialog-close" aria-label="Закрыть">×</button>
+        <button type="button" class="lm-ac-dialog-close" aria-label="Закрыть" autofocus>×</button>
       </div>
       <div class="lm-ac-dialog-fields">
         <label>Часы<input id="lmAcDurationHours" type="number" min="0" max="168" step="1" inputmode="numeric" value="1"></label>
@@ -393,6 +395,43 @@
     if (hours) return `${hours} ${pluralHours}`;
     return `${minutes} мин`;
   }
+  // Android WebView can report a collapsed dynamic viewport when a native
+  // dialog gains focus. Use actual viewport pixels and keep the form scrollable.
+  function durationViewportGeometry(innerWidth, innerHeight, clientWidth, clientHeight, visual) {
+    const positive = (...values) => values.find(value => Number.isFinite(value) && value >= 1);
+    const layoutWidth = positive(innerWidth, clientWidth, 360);
+    const layoutHeight = positive(innerHeight, clientHeight, 480);
+    const width = Math.min(layoutWidth, positive(visual?.width, layoutWidth));
+    const height = Math.min(layoutHeight, positive(visual?.height, layoutHeight));
+    const left = Number.isFinite(visual?.offsetLeft) ? visual.offsetLeft : 0;
+    const top = Number.isFinite(visual?.offsetTop) ? visual.offsetTop : 0;
+    return {
+      width: Math.max(1, Math.floor(Math.min(390, width - 28))),
+      maxHeight: Math.max(1, Math.floor(height - 24)),
+      left: left + width / 2,
+      top: top + height / 2
+    };
+  }
+  function fitDurationDialog() {
+    const geometry = durationViewportGeometry(window.innerWidth, window.innerHeight,
+      document.documentElement.clientWidth, document.documentElement.clientHeight, window.visualViewport);
+    const style = durationDialog.style;
+    style.setProperty('position', 'fixed', 'important');
+    style.setProperty('inset', 'auto', 'important');
+    style.setProperty('top', geometry.top + 'px', 'important');
+    style.setProperty('left', geometry.left + 'px', 'important');
+    style.setProperty('transform', 'translate(-50%,-50%)', 'important');
+    style.setProperty('margin', '0', 'important');
+    style.setProperty('box-sizing', 'border-box', 'important');
+    style.setProperty('width', geometry.width + 'px', 'important');
+    style.setProperty('height', 'auto', 'important');
+    style.setProperty('min-height', '0', 'important');
+    style.setProperty('max-height', geometry.maxHeight + 'px', 'important');
+    style.setProperty('overflow-y', 'auto', 'important');
+  }
+  function onDurationViewportChange() {
+    if (durationDialog.open) fitDurationDialog();
+  }
   function openDurationDialog(def) {
     if (!def || typeof durationDialog.showModal !== 'function') return;
     editingDurationId = def.id;
@@ -410,8 +449,17 @@
     durationDialog.querySelector('#lmAcDurationMinutes').value = String(total % 60);
     durationDialog.querySelector('#lmAcDurationError').hidden = true;
     durationDialog.querySelector('.lm-ac-dialog-save').textContent = active ? 'Изменить время' : 'Сохранить';
-    durationDialog.showModal();
-    durationDialog.querySelector('#lmAcDurationHours').focus();
+    fitDurationDialog();
+    if (!durationDialog.open) durationDialog.showModal();
+    // Do not open the soft keyboard before the dialog has been laid out.
+    if (!window.matchMedia('(pointer:coarse)').matches && window.innerWidth > 900) {
+      durationDialog.querySelector('#lmAcDurationHours').focus({preventScroll:true});
+    }
+    fitDurationDialog();
+    requestAnimationFrame(onDurationViewportChange);
+    window.addEventListener('resize', onDurationViewportChange);
+    window.visualViewport?.addEventListener('resize', onDurationViewportChange);
+    window.visualViewport?.addEventListener('scroll', onDurationViewportChange);
   }
   async function saveDurationFromDialog(event) {
     event.preventDefault();
@@ -795,7 +843,12 @@
   durationDialog.querySelector('.lm-ac-dialog-close').addEventListener('click', () => durationDialog.close());
   durationDialog.querySelector('.lm-ac-dialog-cancel').addEventListener('click', () => durationDialog.close());
   durationDialog.querySelector('.lm-ac-duration-form').addEventListener('submit', saveDurationFromDialog);
-  durationDialog.addEventListener('close', () => { editingDurationId = null; });
+  durationDialog.addEventListener('close', () => {
+    editingDurationId = null;
+    window.removeEventListener('resize', onDurationViewportChange);
+    window.visualViewport?.removeEventListener('resize', onDurationViewportChange);
+    window.visualViewport?.removeEventListener('scroll', onDurationViewportChange);
+  });
 
   prefs?.querySelector('[data-lm-hide-active-timers]')?.addEventListener('change', event => {
     userSettings.hideActiveTimers = event.target.checked;
