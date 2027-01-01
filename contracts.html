@@ -883,6 +883,21 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 .contracts-search-wrap::before { top:50%; transform:translateY(-50%); left:14px; line-height:1; z-index:1; }
 .contracts-search-wrap > input#contractSearch { padding-left:44px !important; box-sizing:border-box; }
 </style>
+<style id="veritas-contract-v56">
+html body #veritas-contract-catalog {display:block!important;box-sizing:border-box!important;width:100%!important;max-width:1320px!important;min-width:0!important;align-self:center!important;flex:1 0 auto!important;margin:0 auto!important;padding:0 24px!important;}
+html body #veritas-contract-catalog > section {box-sizing:border-box!important;width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;}
+html body #veritas-contract-catalog > section.block {padding:0!important;}
+html body #veritas-contract-catalog .accordion,html body #veritas-contract-catalog .accordion-header {box-sizing:border-box!important;width:100%!important;max-width:none!important;}
+html body #veritas-contract-catalog > .contracts-summary,html body #veritas-contract-catalog > .contracts-toolbar {padding-left:0!important;padding-right:0!important;}
+html body #veritas-contract-catalog .contracts-search {padding-left:44px!important;width:100%!important;}
+html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!important;transform:translateY(-50%)!important;}
+#veritas-contract-catalog [hidden]{display:none!important;}
+#veritas-contract-catalog .accordion-content.open {height:auto!important;overflow:visible!important;}
+.veritas-share {display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1 0 100%;width:100%;font-size:12px;}
+.veritas-share span {display:flex;flex-direction:column;padding:8px;border:1px solid var(--border);border-radius:7px;color:var(--muted);}
+.veritas-share strong {color:var(--text);font-size:13px;}
+@media(max-width:640px){html body #veritas-contract-catalog{padding:0 12px!important;} .veritas-share{grid-template-columns:1fr 1fr;}}
+</style>
 </head>
 <body>
   <header class="lm-unified-header">
@@ -909,6 +924,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 </button>
 <button type="button" id="lm-mobile-menu-toggle" aria-label="Меню навигации" aria-expanded="false" onclick="const h=this.closest('header');const open=h.classList.toggle('lm-mobile-open');this.setAttribute('aria-expanded',String(open));this.textContent=open?'×':'☰';">☰</button></header>
 
+  <main id="veritas-contract-catalog">
   <section class="page-hero">
     <div class="contracts-eyebrow" aria-label="Навигация">
       <a class="contracts-crumb-link" href="index.html">VERITAS</a>
@@ -964,12 +980,12 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Шампиньоны</span></div><span class="contract-payment">82,6 $/шт. · лимит 1 150 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Вёшанки</span></div><span class="contract-payment">95,6 $/шт. · лимит 1 150 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Гипсизикусы</span></div><span class="contract-payment">113,0 $/шт. · лимит 1 150 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Мухоморы</span></div><span class="contract-payment">121,7 $/шт. · лимит 1 150 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подболотники</span></div><span class="contract-payment">147,8 $/шт. · лимит 1 150 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подберезовики</span></div><span class="contract-payment">173,9 $/шт. · лимит 1 150 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Шампиньоны</span></div><span class="contract-payment">лимит 1 150 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Вёшанки</span></div><span class="contract-payment">лимит 1 150 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Гипсизикусы</span></div><span class="contract-payment">лимит 1 150 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Мухоморы</span></div><span class="contract-payment">лимит 1 150 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подболотники</span></div><span class="contract-payment">лимит 1 150 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍄‍🟫</span><span class="contract-name">Подберезовики</span></div><span class="contract-payment">лимит 1 150 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
         </div>
       </div>
     </div>
@@ -985,9 +1001,9 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Сосна</span></div><span class="contract-payment">186,6 $/шт. · лимит 750 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Дуб</span></div><span class="contract-payment">230,6 $/шт. · лимит 750 шт.</span></div>
-          <div class="contract-item centered"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Берёза</span></div><span class="contract-payment">280 $/шт. · лимит 750 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Сосна</span></div><span class="contract-payment">лимит 750 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Дуб</span></div><span class="contract-payment">лимит 750 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item centered"><div class="contract-info"><span class="contract-icon">🌲</span><span class="contract-name">Берёза</span></div><span class="contract-payment">лимит 750 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
         </div>
       </div>
     </div>
@@ -1003,12 +1019,12 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">44,25 $/шт. · лимит 2 000 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">364,2 $/шт. · лимит 280 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">480 $/шт. · лимит 250 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">636,3 $/шт. · лимит 220 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">970,5 $/шт. · лимит 170 шт.</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">1 187,5 $/шт. · лимит 160 шт.</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🍊</span><span class="contract-name">Апельсины</span></div><span class="contract-payment">лимит 2 000 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌾</span><span class="contract-name">Пшеница</span></div><span class="contract-payment">лимит 280 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥔</span><span class="contract-name">Картофель</span></div><span class="contract-payment">лимит 250 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🥬</span><span class="contract-name">Капуста</span></div><span class="contract-payment">лимит 220 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🌽</span><span class="contract-name">Кукуруза</span></div><span class="contract-payment">лимит 170 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🎃</span><span class="contract-name">Тыква</span></div><span class="contract-payment">лимит 160 шт.</span><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
         </div>
       </div>
     </div>
@@ -1058,14 +1074,14 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       </div>
       <div class="accordion-content">
         <div class="contracts-grid">
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">1 ранг</span></div><span class="contract-payment">78.300$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">2 ранг</span></div><span class="contract-payment">102.600$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">3 ранг</span></div><span class="contract-payment">121.500$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">4 ранг</span></div><span class="contract-payment">144.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">5 ранг</span></div><span class="contract-payment">163.800$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">6 ранг</span></div><span class="contract-payment">189.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">7 ранг</span></div><span class="contract-payment">216.000$</span></div>
-          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">8 ранг</span></div><span class="contract-payment">243.000$</span></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">1 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">2 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">3 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">4 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">5 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">6 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">7 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">8 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
         </div>
       </div>
     </div>
@@ -1118,6 +1134,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
   <div class="back-block">
     <a href="index.html" class="btn-back">← Вернуться на главную</a>
   </div>
+  </main>
   <footer class="veritas-copyright">© 2025 - 2027 <span>Veritas</span> — Все права защищены.</footer>
 
   <div class="modal-overlay" id="formModal">
@@ -1211,6 +1228,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
   <div class="toast-container" id="toastContainer"></div>
 
+  <script>window.toggleAccordion=function(header){const content=header.nextElementSibling;const open=content.classList.toggle("open");header.classList.toggle("active",open);content.style.height=open?"auto":"0px";};</script>
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const supabase = createClient('https://drumwcypxzwmwmtozrhd.supabase.co', 'sb_publishable_LUAvDl9YpoCe6ordyuPttQ_tVLal6QY');
@@ -1236,30 +1254,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       setTimeout(remove, duration);
       el.addEventListener('click', remove);
     };
-
-    window.toggleAccordion = function(header) {
-      header.classList.toggle('active');
-      const content = header.nextElementSibling;
-      if (content.classList.contains('open')) {
-        content.style.height = content.scrollHeight + 'px';
-        void content.offsetHeight;
-        content.style.height = '0px';
-        content.classList.remove('open');
-        content.addEventListener('transitionend', function handler(e) {
-          if (e.propertyName === 'height') { content.style.height = ''; content.removeEventListener('transitionend', handler); }
-        });
-      } else {
-        content.classList.add('open');
-        const targetHeight = content.scrollHeight;
-        content.style.height = '0px';
-        void content.offsetHeight;
-        content.style.height = targetHeight + 'px';
-        content.addEventListener('transitionend', function handler(e) {
-          if (e.propertyName === 'height') { content.style.height = 'auto'; content.removeEventListener('transitionend', handler); }
-        });
-      }
-    }
-
 
     // Поиск и фильтрация только отображения: исходные данные контрактов не меняются.
     function initContractFilters() {
@@ -1451,7 +1445,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
         if (sharedRemaining > 0) {
           statusNode.className = 'lm-contract-cycle-status is-cooldown';
-          statusNode.innerHTML = `<span>⏳ Общий КД категории «${category}» · ${count}/${target}</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`;
+          statusNode.innerHTML = `<span>⏳ Общий КД категории «${category}»</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`;
         } else if (state.status === 'cooldown' && state.cooldown_ends_at) {
           const end = Date.parse(state.cooldown_ends_at);
           const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -1466,10 +1460,10 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           }
         } else if (state.status === 'ready') {
           statusNode.className = 'lm-contract-cycle-status is-ready';
-          statusNode.innerHTML = `<span>✓ Можно активировать · следующий цикл</span><strong>${count}/${target}</strong>`;
+          statusNode.innerHTML = `<span>✓ Можно активировать</span>`;
         } else {
           statusNode.className = 'lm-contract-cycle-status is-collecting';
-          statusNode.innerHTML = `<span>Подано заявок в текущем цикле</span><strong>${count}/${target}</strong>`;
+          statusNode.innerHTML = `<span>✓ Можно активировать</span>`;
         }
       });
     }
@@ -1945,14 +1939,4 @@ html:root body > footer.veritas-copyright span {color:#78aaf3!important;}
 html:root body > footer.veritas-copyright::before {content:none;}
 </style>
 
-<style id="veritas-contract-width-v54">
-html:root body > section.page-hero,
-html:root body > section.contracts-summary,
-html:root body > section.contracts-toolbar,
-html:root body > section.block {
- box-sizing:border-box!important; width:100%!important; max-width:1320px!important;
- align-self:center!important; margin-left:auto!important; margin-right:auto!important; flex-shrink:0!important;
-}
-html:root body > section.page-hero {width:calc(100% - 48px)!important; max-width:1272px!important; grid-template-columns:minmax(0,1fr);grid-template-areas:"eyebrow" "heading" "description";}
-@media(max-width:640px){html:root body > section.page-hero{width:calc(100% - 24px)!important;}}
-</style>
+
