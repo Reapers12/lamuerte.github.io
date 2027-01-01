@@ -1,0 +1,155 @@
+/* VERITAS — variant C / Blue accent. Visual layer only.
+   Light theme stays untouched. No layout or interaction overrides. */
+html:root.dark {
+  --bg:#101218;--panel:#171e29;--border:#334b6b;--text:#e4edff;
+  --muted:#a4b0c1;--accent:#3073d7;--gold:#699eec;
+}
+html:root.dark body > header.lm-unified-header {
+  background:linear-gradient(110deg,#152136,#151b25 72%)!important;
+  border-bottom-color:#446da6!important;
+}
+html:root.dark body > header.lm-unified-header .lm-wordmark {color:#92b9ff!important}
+html:root.dark body > header.lm-unified-header .nav-container nav a.active {
+  background-color:#22344f!important;border-color:#4676b8!important;color:#a6caff!important;
+}
+html:root.dark body > header.lm-unified-header :is(.theme-btn,.notification-btn,#lm-mobile-menu-toggle) {
+  border-color:#354b68!important;background-color:#182333;color:#92b9ff;
+}
+html:root.dark body :is(.profile-card,.stats-card,.stat-item,.auth-card,.contracts-summary-card,.job-card,.recipe-card,.garage-build-card,.garage-features-panel,.lm-upgrade-overview-card,.lm-grill-panel,.workshop-feature-panel,.lm-overview-card,.lm-dashboard-panel,.admin-approval-panel,.admin-search-panel,.admin-results-panel,.admin-details-panel,.lm-cycle-admin-row,.lm-cycle-category,.mobile-app-card,.fuel-breakdown-card,.history-panel) {
+  background-color:#161c26!important;border-color:#334b6b!important;border-top-color:#41628a!important;
+}
+html:root.dark body :is(.profile-card,.lm-overview-card,.lm-dashboard-panel,.stat-item) {
+  background-image:linear-gradient(145deg,rgba(49,87,139,.13),rgba(22,28,38,0) 72%)!important;
+}
+html:root.dark body .profile-card {border-top-color:#699eec!important}
+html:root.dark body .avatar-wrapper {border-color:#7aaaf0!important;box-shadow:0 0 15px rgba(64,135,237,.25)!important}
+html:root.dark body .profile-status {border-color:#527fbe!important;background-color:rgba(48,115,215,.15)!important;color:#a6caff!important}
+html:root.dark body #tabsHeader .tab-btn:not(.active) {background-color:#1b2635!important;border-color:#334b6b!important;color:#c0ccdf!important}
+html:root.dark body #tabsHeader .tab-btn.active {background:linear-gradient(110deg,#275eab,#3073d7)!important;border-color:#5488cf!important;color:#fff!important}
+html:root.dark body :is(.accordion,.nested-accordion,.settings-accordion,.garage-house-accordion,.garage-level-accordion) {
+  border-color:#334b6b!important;background-color:#161c26;
+}
+html:root.dark body :is(.accordion-header,.settings-header) {border-left-color:#79aafa!important}
+html:root.dark body .accordion-header.active {background-color:#22344f!important;border-color:#4b78ba!important}
+html:root.dark body :is(.accordion-header,.settings-header) .arrow {color:#79aafa!important}
+html:root.dark body > .tabs-container.lm-demo-tabs > .lm-demo-tab {border-color:#334b6b!important}
+html:root.dark body > .tabs-container.lm-demo-tabs > .lm-demo-tab.active {
+  background:linear-gradient(110deg,#223653,#1c2633)!important;border-color:#4b78ba!important;
+  box-shadow:inset 0 0 0 1px #41628a!important;
+}
+html:root.dark body :is(.cook-table,.upgrade-table,.lm-grill-table,.history-table,.payouts-table,.admin-approval-table) th {
+  background-color:#192b42!important;color:#b5c9e6!important;border-bottom-color:#41628a!important;
+}
+html:root.dark body :is(.cook-table,.upgrade-table,.lm-grill-table,.history-table,.payouts-table,.admin-approval-table) td {border-bottom-color:#334052}
+html:root.dark body :is(.btn-outline,.lm-cycle-admin-control button,.lm-cycle-reset,.lm-ac-config,.lm-ac-action) {
+  border-color:#41628a;background-color:#223652;color:#a6caff;
+}
+html:root.dark body :is(.modal,.modal-content,.custom-modal,.mfa-modal,.mam-shell,.gw-dialog-panel) {border-color:#41628a!important}
+html:root.dark body :is(.lm-cycle-progress,.lm-ac-progress) {background-color:#303743}
+html:root.dark body .lm-cycle-progress>span {background:linear-gradient(90deg,#3475d4,#70a9ff)}
+html:root.dark body .lm-ac-row {background-color:#161c26!important;border-top-color:#41628a!important;border-right-color:#334b6b!important;border-bottom-color:#334b6b!important}
+html:root.dark body > footer.veritas-copyright {border-top-color:#334b6b!important}
+html:root.dark body > footer.veritas-copyright span {color:#92b9ff!important}
+html:root.dark body :is(button,a,input,select,textarea):focus-visible {outline-color:#92b9ff}
+html:root.dark body {scrollbar-color:#385986 #101218}
+html:root[data-veritas-accent-frame] body {background:#161c26;color:#e4edff}
+html:root[data-veritas-accent-frame] :is(#medals article,#history article,details) {background-color:#171e29;border-color:#334b6b;border-top-color:#41628a}
+html:root[data-veritas-accent-frame] #medals article:not(.locked) {border-color:#6290ca}
+html:root[data-veritas-accent-frame] button.active {background:#275eab;border-color:#76a9f5}
+html:root[data-veritas-accent-frame] progress {accent-color:#70a9ff}
+html:root[data-veritas-accent-frame] small {color:#a4b0c1}
+
+/* C v2: stronger, visibly distinct accent; scope to dark theme, preserve layout. */
+html:root.dark[data-veritas-blue="2"],
+html:root.dark[data-veritas-blue="2"] body {
+  background-color:#101620!important;
+  background-image:radial-gradient(ellipse at 85% 0%,rgba(38,77,136,.30),transparent 58%)!important;
+}
+html:root.dark[data-veritas-blue="2"] body::before {
+  background-color:#101620!important;
+  background-image:radial-gradient(ellipse at 85% 0%,rgba(38,77,136,.30),transparent 58%)!important;
+}
+html:root.dark[data-veritas-blue="2"] body > header.lm-unified-header.lm-unified-header {
+  background:linear-gradient(105deg,#142c4c,#1b2c44 48%,#151c2a)!important;
+  border-bottom-color:#5689d0!important;
+  box-shadow:0 3px 18px rgba(27,79,156,.22)!important;
+}
+html:root.dark[data-veritas-blue="2"] body > header.lm-unified-header .lm-wordmark {
+  color:#a6caff!important;text-shadow:0 0 12px rgba(78,141,235,.38)!important;
+}
+html:root.dark[data-veritas-blue="2"] body > header.lm-unified-header .nav-container nav a.active {
+  background:linear-gradient(110deg,#2c4f7f,#233b5b)!important;
+  color:#d5e7ff!important;border-color:#6596db!important;
+}
+html:root.dark[data-veritas-blue="2"] body > #home.hero {
+  background:radial-gradient(ellipse at 50% 10%,#264d8470,transparent 72%),linear-gradient(150deg,#151f30,#111722)!important;
+  box-shadow:inset 0 0 0 1px #3a5780,inset 0 -2px 0 #29476c!important;
+  border-radius:12px;
+}
+html:root.dark[data-veritas-blue="2"] body > #home.hero h1 em,
+html:root.dark[data-veritas-blue="2"] body :is(.page-hero,.lm-profile-pagehead) h1 em {color:#92b9ff!important}
+html:root.dark[data-veritas-blue="2"] body > #family.block h2 {color:#a6caff!important}
+html:root.dark[data-veritas-blue="2"] body #globalSearchInput,
+html:root.dark[data-veritas-blue="2"] body .contracts-search {
+  background-color:#131f30!important;border-color:#4b6f9e!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.profile-card,.stats-card,.stat-item,.auth-card,.contracts-summary-card,.job-card,.recipe-card,.garage-build-card,.garage-features-panel,.lm-upgrade-overview-card,.lm-grill-panel,.workshop-feature-panel,.lm-overview-card,.lm-dashboard-panel,.admin-approval-panel,.admin-search-panel,.admin-results-panel,.admin-details-panel,.lm-cycle-admin-row,.mobile-app-card,.fuel-breakdown-card,.history-panel) {
+  background:linear-gradient(145deg,#202c40,#161c26 78%)!important;
+  border-color:#3e587c!important;
+  border-top-color:#5478a8!important;
+}
+html:root.dark[data-veritas-blue="2"] body .profile-card {border-top-color:#80b3ff!important}
+html:root.dark[data-veritas-blue="2"] body .avatar-wrapper {
+  border-color:#92b9ff!important;box-shadow:0 0 0 4px #264466,0 0 19px #4087ed55!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.page-hero,.lm-profile-pagehead) {
+  background-image:linear-gradient(105deg,rgba(43,83,140,.18),transparent 70%)!important;
+  box-shadow:inset 0 -1px 0 #385780;
+}
+html:root.dark[data-veritas-blue="2"] body #tabsHeader .tab-btn:not(.active) {
+  background:linear-gradient(145deg,#23334a,#1b2635)!important;
+  border-color:#405d82!important;color:#d1dff2!important;
+}
+html:root.dark[data-veritas-blue="2"] body #tabsHeader .tab-btn.active {
+  background:linear-gradient(110deg,#285eaa,#397fdc)!important;
+  border-color:#76a9f5!important;box-shadow:inset 0 1px 0 #ffffff20,0 4px 12px #245aa344!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.accordion,.nested-accordion,.settings-accordion,.garage-house-accordion,.garage-level-accordion,.lm-cycle-category) {
+  border-color:#405d82!important;background-color:#172233!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.accordion-header,.settings-header,.lm-cycle-category > summary) {
+  background-image:linear-gradient(100deg,#23354e,#192432)!important;
+  box-shadow:inset 3px 0 0 #79aafa!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.accordion-header.active,.settings-header.active) {
+  background:linear-gradient(110deg,#284a75,#20334d)!important;
+  box-shadow:inset 3px 0 0 #92b9ff!important;
+}
+html:root.dark[data-veritas-blue="2"] body .contract-item {
+  background-color:#1a2535!important;border-color:#405d82!important;
+}
+html:root.dark[data-veritas-blue="2"] body > .tabs-container.lm-demo-tabs > .lm-demo-tab {
+  background:linear-gradient(145deg,#202d40,#171f2b)!important;border-color:#405d82!important;
+}
+html:root.dark[data-veritas-blue="2"] body > .tabs-container.lm-demo-tabs > .lm-demo-tab.active {
+  background:linear-gradient(110deg,#2b4972,#20334d)!important;border-color:#80b3ff!important;
+  box-shadow:inset 3px 0 0 #80b3ff,inset 0 0 0 1px #4b78ba!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.cook-table,.upgrade-table,.lm-grill-table,.history-table,.payouts-table,.admin-approval-table) th {
+  background-color:#233a59!important;color:#e4edff!important;border-bottom-color:#6089bf!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.modal,.modal-content,.custom-modal,.mfa-modal,.mam-shell,.gw-dialog-panel) {
+  border-color:#648ec7!important;
+}
+html:root.dark[data-veritas-blue="2"] body :is(.lm-admin-sidebar,.admin-workspace) {border-color:#405d82!important}
+html:root.dark[data-veritas-blue="2"] body .lm-admin-sidebar {background-color:#172233!important}
+html:root.dark[data-veritas-blue="2"] body .admin-screen-backdrop {
+  background:radial-gradient(ellipse at 85% 0%,#223d63,#101620 65%)!important;
+}
+html:root.dark[data-veritas-blue="2"] body > footer.veritas-copyright {
+  background-color:#172131!important;border-top-color:#405d82!important;
+}
+html:root[data-veritas-accent-frame][data-veritas-blue="2"] #medals article {
+  background:linear-gradient(145deg,#243851,#192331);border-color:#4b6f9e;
+}
+html:root[data-veritas-accent-frame][data-veritas-blue="2"] #medals article.locked {border-color:#354b68}
