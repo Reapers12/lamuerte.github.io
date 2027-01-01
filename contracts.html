@@ -1449,6 +1449,14 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
       return name;
     }
 
+    const publicCycleRenderCache = new WeakMap();
+    function updatePublicCycleStatus(node, className, markup) {
+      const previous = publicCycleRenderCache.get(node);
+      if (previous?.className === className && previous?.markup === markup && node.className === className) return;
+      if (node.className !== className) node.className = className;
+      node.innerHTML = markup;
+      publicCycleRenderCache.set(node, { className, markup });
+    }
     function renderPublicContractCycleStates() {
       document.querySelectorAll('.contract-item').forEach(item => {
         const category = getContractCardCategory(item);
@@ -1476,31 +1484,29 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
           : 0;
 
         if (sharedRemaining > 0) {
-          statusNode.className = 'lm-contract-cycle-status is-cooldown';
-          statusNode.innerHTML = `<span>⏳ Общий КД категории «${category}»</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`;
+          updatePublicCycleStatus(statusNode, 'lm-contract-cycle-status is-cooldown', `<span>⏳ Общий КД категории «${category}»</span><strong>${formatPublicCycleTime(sharedRemaining)}</strong>`);
         } else if (state.status === 'cooldown' && state.cooldown_ends_at) {
           const end = Date.parse(state.cooldown_ends_at);
           const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
           if (remaining > 0) {
-            statusNode.className = 'lm-contract-cycle-status is-cooldown';
-            statusNode.innerHTML = `<span>⏳ КД · до активации</span><strong>${formatPublicCycleTime(remaining)}</strong>`;
+            updatePublicCycleStatus(statusNode, 'lm-contract-cycle-status is-cooldown', `<span>⏳ КД · до активации</span><strong>${formatPublicCycleTime(remaining)}</strong>`);
           } else {
             // Не ждём следующего фонового запуска worker: завершившийся КД
             // визуально уже доступен, а SQL обработает цикл перед новой заявкой.
-            statusNode.className = 'lm-contract-cycle-status is-ready';
-            statusNode.innerHTML = `<span>✓ КД завершён · можно активировать</span><strong>Готово</strong>`;
+            updatePublicCycleStatus(statusNode, 'lm-contract-cycle-status is-ready', `<span>✓ КД завершён · можно активировать</span><strong>Готово</strong>`);
           }
         } else if (state.status === 'ready') {
-          statusNode.className = 'lm-contract-cycle-status is-ready';
-          statusNode.innerHTML = `<span>✓ Можно активировать</span>`;
+          updatePublicCycleStatus(statusNode, 'lm-contract-cycle-status is-ready', `<span>✓ Можно активировать</span>`);
         } else {
-          statusNode.className = 'lm-contract-cycle-status is-collecting';
-          statusNode.innerHTML = `<span>✓ Можно активировать</span>`;
+          updatePublicCycleStatus(statusNode, 'lm-contract-cycle-status is-collecting', `<span>✓ Можно активировать</span>`);
         }
       });
     }
 
+    let publicCycleLoadBusy = false;
     async function loadPublicContractCycleStates() {
+      if (publicCycleLoadBusy) return;
+      publicCycleLoadBusy = true;
       try {
         const [{ data, error }, { data: groupData, error: groupError }] = await Promise.all([
           supabase
@@ -1519,12 +1525,18 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
         renderPublicContractCycleStates();
       } catch (error) {
         console.warn('[Veritas] Не удалось загрузить счётчики контрактов:', error.message || error);
-      }
+      } finally { publicCycleLoadBusy = false; }
     }
 
     loadPublicContractCycleStates();
-    setInterval(renderPublicContractCycleStates, 1000);
-    setInterval(loadPublicContractCycleStates, 15000);
+    setInterval(() => { if (!document.hidden) renderPublicContractCycleStates(); }, 1000);
+    setInterval(() => { if (!document.hidden) void loadPublicContractCycleStates(); }, 15000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        renderPublicContractCycleStates();
+        void loadPublicContractCycleStates();
+      }
+    });
 
 
     window.goToProfile = function(e) {

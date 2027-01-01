@@ -5130,6 +5130,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
     // === REALTIME ПОДПИСКА: телефон нажал → ПК сразу увидел ===
     let realtimeChannel = null;
+    let timerRealtimeHealthy = false;
     function subscribeTimerRealtime() {
       if (!supabaseClient || !TIMER_ROW_ID || !COOLDOWN_ROW_ID || realtimeChannel) return;
       realtimeChannel = supabaseClient.channel('site-timer-sync-v2-' + TIMER_ROW_ID)
@@ -5187,7 +5188,12 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
             // Re-read current state instead of applying a possibly delayed DELETE.
             if (!speedupSaving && !cookingStartPending) void pollCloudState();
           })
-        .subscribe((status, err) => console.log('Realtime status:', status, err));
+        .subscribe((status, err) => {
+          timerRealtimeHealthy = status === 'SUBSCRIBED';
+          console.log('Realtime status:', status, err);
+          // Reconcile on connect/reconnect; keep the fast fallback on errors.
+          if (timerRealtimeHealthy) void pollCloudState();
+        });
     }
 
     let cloudPollBusy = false;
@@ -6375,9 +6381,24 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         }
 
         subscribeTimerRealtime();
-        // Realtime — основной канал; опрос раз в 2.5 секунды — резервный.
-        setTimeout(pollCloudState, 1200);
-        setInterval(pollCloudState, 2500);
+        // Performance 4.0: Realtime is primary. A healthy channel needs only
+        // a 10-second reconciliation; disconnected channels retain 2.5 seconds.
+        let lastScheduledTimerPoll = 0;
+        const scheduledTimerPoll = () => {
+          const now = Date.now();
+          if (now - lastScheduledTimerPoll < (timerRealtimeHealthy ? 10000 : 2500)) return;
+          lastScheduledTimerPoll = now;
+          void pollCloudState();
+        };
+        setTimeout(scheduledTimerPoll, 1200);
+        setInterval(scheduledTimerPoll, 2500);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            lastScheduledTimerPoll = Date.now();
+            void pollCloudState();
+            renderSecondaryTimerCard();
+          }
+        });
       }
     })();
 

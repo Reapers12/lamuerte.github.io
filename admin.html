@@ -2841,7 +2841,8 @@ header { background-color:#101319 !important; }
         const end = Date.parse(node.dataset.endsAt || '');
         if (!Number.isFinite(end)) { node.textContent = '—'; return; }
         const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-        node.textContent = remaining > 0 ? formatContractDuration(remaining) : 'Завершение...';
+        const label = remaining > 0 ? formatContractDuration(remaining) : 'Завершение...';
+        if (node.textContent !== label) node.textContent = label;
       });
     }
 
@@ -3150,11 +3151,29 @@ header { background-color:#101319 !important; }
     });
 
     window.loadAdminContractCycles = loadAdminContractCycles;
+    function adminContractCyclesVisible() {
+      const panel = document.getElementById('contractCycleAdminPanel');
+      return !document.hidden && !!panel?.open && !!panel.closest('.lm-admin-view')?.classList.contains('is-active');
+    }
+    function refreshVisibleAdminCycles() {
+      if (adminContractCyclesVisible()) {
+        renderContractCycleCountdowns();
+        void loadAdminContractCycles();
+      }
+    }
     if (!window.__lmContractCycleCountdownTimer) {
-      window.__lmContractCycleCountdownTimer = setInterval(renderContractCycleCountdowns, 1000);
+      window.__lmContractCycleCountdownTimer = setInterval(() => {
+        if (adminContractCyclesVisible()) renderContractCycleCountdowns();
+      }, 1000);
     }
     if (!window.__lmContractCycleRefreshTimer) {
-      window.__lmContractCycleRefreshTimer = setInterval(loadAdminContractCycles, 15000);
+      window.__lmContractCycleRefreshTimer = setInterval(refreshVisibleAdminCycles, 15000);
+      document.getElementById('contractCycleAdminPanel')?.addEventListener('toggle', refreshVisibleAdminCycles);
+      const contractView = document.querySelector('.lm-admin-view[data-lm-panel="contracts"]');
+      if (contractView && window.MutationObserver) {
+        new MutationObserver(refreshVisibleAdminCycles).observe(contractView, {attributes:true,attributeFilter:['class']});
+      }
+      document.addEventListener('visibilitychange', refreshVisibleAdminCycles);
     }
 
 

@@ -1108,6 +1108,7 @@ function gwDemo(root,admin,db,user,userName){
   let lastSync=Date.now();
   timer=setInterval(async()=>{
     if(!root.isConnected){clearInterval(timer);return;}
+    if(document.hidden)return;
     if(Date.now()-lastSync>=15000){lastSync=Date.now();await load(true);render();}
     body.querySelectorAll('[data-gw-id]').forEach(card=>{const item=items.find(entry=>entry.id===card.dataset.gwId);if(!item||isHistory(item)){if(index===0)render();return;}const left=Math.max(0,Math.ceil((new Date(item.end_at).getTime()-Date.now())/1000)),time=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')),clock=card.querySelector('.gw-time');if(clock)clock.textContent=`${time[0]}д ${time[1]}:${time[2]}:${time[3]}`;});},1000);
 
@@ -2621,10 +2622,15 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
     function startRealtimeClock() {
       if (timeInterval) clearInterval(timeInterval);
       timeInterval = setInterval(() => {
+        if (document.hidden) return;
         const editId = document.getElementById('invEditId').value;
         if (!editId) {
-          document.getElementById('invDate').value = getLocalDateString();
-          document.getElementById('invTime').value = getLocalTimeString();
+          const date = document.getElementById('invDate');
+          const time = document.getElementById('invTime');
+          const nextDate = getLocalDateString();
+          const nextTime = getLocalTimeString();
+          if (date.value !== nextDate) date.value = nextDate;
+          if (time.value !== nextTime) time.value = nextTime;
         }
       }, 1000);
     }
