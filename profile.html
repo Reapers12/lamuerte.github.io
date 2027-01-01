@@ -1884,6 +1884,29 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
     .veritas-profile-summary-row .stat-value { text-align:left; }
   }
 </style>
+<style id="veritas-mobile-release-manager-v2">
+#mobileAppManagerDialog .mam-release-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+#mobileAppManagerDialog .mam-release-overview>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border:1px solid #354967;border-radius:12px;background:linear-gradient(140deg,#1d2b40,#171e29)}
+#mobileAppManagerDialog .mam-release-overview small,#mobileAppManagerDialog .mam-section-label{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#91a9cd}
+#mobileAppManagerDialog .mam-release-overview strong{font-size:22px;line-height:1.2;color:#a6caff;overflow-wrap:anywhere}
+#mobileAppManagerDialog .mam-release-overview span{font-size:11px;color:#aab7ca}
+#mobileAppManagerDialog #mamReleaseState[data-state="on"]{color:#80cf8c}
+#mobileAppManagerDialog #mamReleaseState[data-state="off"]{color:#bec6d3}
+#mobileAppManagerDialog #mamReleaseState[data-state="warning"]{color:#efc17d}
+#mobileAppManagerDialog .mam-section-label{margin:0 0 9px}
+#mobileAppManagerDialog .mam-tools-label{margin:18px 0 9px}
+#mobileAppManagerDialog .mam-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#mobileAppManagerDialog .mam-tools a{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid #354967;border-radius:9px;color:#a6caff;background:#1a2535;text-decoration:none}
+#mobileAppManagerDialog .mam-tools a:hover{border-color:#659ce6}
+#mobileAppManagerDialog .mam-tools a span{font-size:11px;color:#aab7ca}
+#mobileAppManagerDialog .mam-preview{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+#mobileAppManagerDialog .mam-preview>span{flex:1 1 190px}
+#mobileAppManagerDialog .mam-preview>a{flex:0 0 auto}
+#mobileAppManagerDialog .mam-changelog-preview{padding:14px;border:1px solid #354967;border-radius:9px;background:#141a23;color:#c5d0e0;font-size:13px;overflow-wrap:anywhere}
+#mobileAppManagerDialog .mam-changelog-preview ul{margin:0;padding-left:20px}
+#mobileAppManagerDialog .mam-changelog-preview li+li{margin-top:7px}
+@media(max-width:600px){#mobileAppManagerDialog .mam-release-overview>div{padding:12px}#mobileAppManagerDialog .mam-release-overview strong{font-size:18px}#mobileAppManagerDialog .mam-release-overview small{letter-spacing:.3px}}
+</style>
 </head>
 <body>
   <!-- Модалка 2FA -->
@@ -2338,18 +2361,23 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         <div class="mam-header">
           <div class="mam-title-wrap">
             <div class="mam-icon">📱</div>
-            <div><h2 id="mamDialogTitle">Veritas Mobile</h2><p>Управление мобильным приложением</p></div>
+            <div><h2 id="mamDialogTitle">VERITAS Mobile</h2><p>Управление релизом Android</p></div>
           </div>
           <button type="button" class="mam-close" id="mamCloseBtn" aria-label="Закрыть">×</button>
         </div>
         <div class="mam-tabs" role="tablist" aria-label="Разделы мобильного приложения">
-          <button type="button" class="mam-tab active" data-mam-tab="download">📥 Доступность закачки</button>
-          <button type="button" class="mam-tab" data-mam-tab="changelog">📋 Changelog</button>
+          <button type="button" class="mam-tab active" data-mam-tab="download">📦 Публикация APK</button>
+          <button type="button" class="mam-tab" data-mam-tab="changelog">📋 Что нового</button>
         </div>
         <div class="mam-body">
           <section class="mam-pane active" data-mam-pane="download">
+            <div class="mam-release-overview">
+              <div><small>ВЕРСИЯ РЕЛИЗА</small><strong id="mamVersionSummary">—</strong><span>Android · APK</span></div>
+              <div><small>ДОСТУП ПОЛЬЗОВАТЕЛЕЙ</small><strong id="mamReleaseState">—</strong><span id="mamReleaseStateHint">Загрузка настроек</span></div>
+            </div>
+            <div class="mam-section-label">ПУБЛИКАЦИЯ</div>
             <div class="mam-status-row">
-              <div><strong>Скачивание APK</strong><p>Включите доступность загрузки для пользователей.</p></div>
+              <div><strong>Разрешить скачивание APK</strong><p>Изменения вступят в силу после сохранения.</p></div>
               <label class="mam-switch"><input type="checkbox" id="mamDownloadAvailable"><span></span></label>
             </div>
             <label class="mam-field">Версия приложения
@@ -2359,12 +2387,19 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
               <input id="mamApkUrl" type="url" maxlength="1000" placeholder="https://...">
             </label>
             <div class="mam-preview" id="mamDownloadPreview">Загрузка отключена или ссылка ещё не добавлена.</div>
+            <div class="mam-section-label mam-tools-label">ИНСТРУМЕНТЫ РАЗРАБОТКИ</div>
+            <div class="mam-tools">
+              <a href="https://github.com/Reapers12/VERITAS-Android/releases" target="_blank" rel="noopener noreferrer"><strong>Релизы ↗</strong><span>VERITAS-Android</span></a>
+              <a href="https://github.com/Reapers12/VERITAS-Android/actions" target="_blank" rel="noopener noreferrer"><strong>Сборки APK ↗</strong><span>GitHub Actions</span></a>
+            </div>
           </section>
           <section class="mam-pane" data-mam-pane="changelog">
             <label class="mam-field">История изменений (Changelog)
               <textarea id="mamChangelog" rows="10" maxlength="12000" placeholder="Напишите, что нового в этой версии..."></textarea>
             </label>
-            <p class="mam-hint">Можно использовать отдельные строки для каждого изменения. Текст будет сохранён вместе с версией приложения.</p>
+            <p class="mam-hint">Каждое изменение — с новой строки. Это описание текущего релиза, а не архив предыдущих версий.</p>
+            <div class="mam-section-label mam-tools-label">ПРЕДПРОСМОТР</div>
+            <div class="mam-changelog-preview" id="mamChangelogPreview"></div>
           </section>
         </div>
         <div class="mam-footer">
@@ -4401,11 +4436,26 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       const available = document.getElementById('mamDownloadAvailable').checked;
       const version = document.getElementById('mamAppVersion').value.trim();
       const url = document.getElementById('mamApkUrl').value.trim();
+      const valid = /^https:\/\/\S+$/i.test(url);
       const preview = document.getElementById('mamDownloadPreview');
-      if (!available) { preview.textContent = 'Загрузка отключена.'; return; }
-      if (!url) { preview.textContent = 'Загрузка включена, но ссылка на APK ещё не добавлена.'; return; }
-      if (!/^https:\/\/\S+$/i.test(url)) { preview.textContent = 'Укажите корректную HTTPS-ссылку.'; return; }
-      preview.innerHTML = `Загрузка включена${version ? ' · версия ' + mamEscape(version) : ''}. <a href="${mamEscape(url)}" target="_blank" rel="noopener">Проверить ссылку на APK ↗</a>`;
+      document.getElementById('mamVersionSummary').textContent = version ? 'v' + version.replace(/^v/i,'') : 'Не указана';
+      const state = document.getElementById('mamReleaseState');
+      state.textContent = !available ? 'Закрыт' : valid ? 'Открыт' : 'Не готов';
+      state.dataset.state = !available ? 'off' : valid ? 'on' : 'warning';
+      document.getElementById('mamReleaseStateHint').textContent = !available ? 'Скачивание выключено' : valid ? 'Скачивание разрешено' : 'Необходима HTTPS-ссылка';
+      preview.replaceChildren();
+      const note = document.createElement('span');
+      note.textContent = !url ? 'Добавьте ссылку на файл APK или страницу релиза.' : !valid ? 'Укажите корректную HTTPS-ссылку.' : /github\.com\/Reapers12\/lamuerte\.github\.io\//i.test(url) ? 'Ссылка ведёт в старый репозиторий. Проверьте, актуальна ли она.' : 'Ссылка указана. Откройте её для проверки доступности файла.';
+      preview.append(note);
+      if(valid){
+        const link=document.createElement('a'); link.href=url; link.target='_blank'; link.rel='noopener noreferrer';
+        link.textContent='Открыть ссылку ↗'; preview.append(link);
+      }
+      const changes = document.getElementById('mamChangelogPreview');
+      changes.replaceChildren();
+      const rows = document.getElementById('mamChangelog').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+      if(!rows.length) changes.textContent='Описание обновления пока пустое.';
+      else {const ul=document.createElement('ul');for(const line of rows){const li=document.createElement('li');li.textContent=line;ul.append(li);}changes.append(ul);}
     }
 
     async function openMobileAppManager() {
@@ -4470,6 +4520,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
       mamStatus.textContent = 'Загрузка данных…';
       document.getElementById('mamSaveBtn').disabled = true;
+      let mamLoaded = false;
       try {
         const {data,error} = await supabase.from('mobile_app_settings')
           .select('id,download_available,app_version,apk_url,changelog,updated_at')
@@ -4481,11 +4532,12 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         document.getElementById('mamChangelog').value = data?.changelog || '';
         mamStatus.textContent = data?.updated_at ? 'Обновлено: ' + new Date(data.updated_at).toLocaleString('ru-RU') : 'Заполните данные приложения.';
         updateMamPreview();
+        mamLoaded = true;
       } catch(error) {
         console.error('[LM_APP_MANAGER] load:',error);
         mamStatus.textContent = 'Не удалось загрузить данные. Возможно, ещё не выполнена SQL-миграция.';
         toast('Ошибка загрузки: ' + (error.message || ''), 'error', 6000);
-      } finally { document.getElementById('mamSaveBtn').disabled = false; }
+      } finally { document.getElementById('mamSaveBtn').disabled = !mamLoaded; }
     };
 
     function closeMobileAppManager() {
@@ -4510,7 +4562,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       document.querySelectorAll('.mam-tab').forEach(t=>t.classList.toggle('active',t===btn));
       document.querySelectorAll('.mam-pane').forEach(p=>p.classList.toggle('active',p.dataset.mamPane===btn.dataset.mamTab));
     }));
-    ['mamDownloadAvailable','mamAppVersion','mamApkUrl'].forEach(id=>{
+    ['mamDownloadAvailable','mamAppVersion','mamApkUrl','mamChangelog'].forEach(id=>{
       document.getElementById(id).addEventListener('input',updateMamPreview);
       document.getElementById(id).addEventListener('change',updateMamPreview);
     });
