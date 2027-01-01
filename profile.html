@@ -1845,6 +1845,45 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
   letter-spacing:.35px;
 }
 </style>
+<style id="veritas-profile-cleanup-v1">
+  /* Removed from the profile UI for every role. Keep legacy DOM handlers dormant for compatibility. */
+  #tabsHeader [data-tab="tab-history"],
+  #tabsHeader [data-tab="tab-money-payout"],
+  #tab-history,
+  #tab-money-payout { display:none !important; }
+  .veritas-profile-summary { display:block !important; }
+  .veritas-profile-summary-card {
+    display:block !important;
+    padding:18px 20px !important;
+    border:1px solid var(--border, rgba(110,140,180,.2)) !important;
+    border-radius:14px !important;
+    background:var(--card-bg, rgba(18,25,38,.72)) !important;
+  }
+  .veritas-profile-summary-heading {
+    color:var(--text, #e8eef8);
+    font-size:15px;
+    font-weight:800;
+    margin-bottom:12px;
+  }
+  .veritas-profile-summary-row {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:9px 0;
+    border-top:1px solid rgba(125,155,195,.13);
+  }
+  .veritas-profile-summary-row .stat-label { margin:0; }
+  .veritas-profile-summary-row .stat-value {
+    text-align:right;
+    margin:0;
+    font-weight:700;
+  }
+  @media(max-width:600px) {
+    .veritas-profile-summary-row { align-items:flex-start; flex-direction:column; gap:4px; }
+    .veritas-profile-summary-row .stat-value { text-align:left; }
+  }
+</style>
 </head>
 <body>
   <!-- Модалка 2FA -->
@@ -1931,10 +1970,8 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         </div>
         <div class="tabs-header" id="tabsHeader">
           <button class="tab-btn active" data-tab="tab-stats" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
-          <button class="tab-btn" data-tab="tab-history" onclick="switchTab(event, 'tab-history')">🧾 История</button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
-          <button class="tab-btn" id="tabMoneyPayoutBtn" data-tab="tab-money-payout" onclick="switchTab(event, 'tab-money-payout')">💸 Заявка на выплаты</button>
           <button class="tab-btn" id="tabFeedbackBtn" data-tab="tab-feedback" onclick="switchTab(event, 'tab-feedback')" hidden>💬 Обратная связь</button>
           <button class="tab-btn" id="tabMobileAppBtn" type="button" onclick="openMobileAppManager()">📱 Моб. приложение</button>
           <button class="tab-btn" id="tabSettingsBtn" data-tab="tab-settings" onclick="switchTab(event, 'tab-settings')">⚙️ Настройки</button>
@@ -1946,30 +1983,25 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
             <p id="adminNoteText"></p>
           </div>
           <div class="stats-title">Ваш дашборд</div>
-          <div class="stats-grid profile-dashboard-grid">
-            <div class="stat-item money-stat">
-              <span class="stat-label">Баланс</span>
-              <span class="stat-value money skeleton" id="statMoney">0</span>
+          <div class="stats-grid profile-dashboard-grid veritas-profile-summary">
+            <div class="stat-item veritas-profile-summary-card">
+              <div class="veritas-profile-summary-heading">Информация аккаунта</div>
+              <div class="veritas-profile-summary-row">
+                <span class="stat-label">Дата регистрации</span>
+                <span class="stat-value profile-stat-date skeleton" id="statRegistered">—</span>
+              </div>
+              <div class="veritas-profile-summary-row">
+                <span class="stat-label">Последний раз на сайте</span>
+                <span class="stat-value profile-stat-date skeleton" id="statLastSeen">—</span>
+              </div>
+              <div class="veritas-profile-summary-row">
+                <span class="stat-label">Ранг</span>
+                <span class="stat-value skeleton" id="statRank">—</span>
+              </div>
             </div>
-            <div class="stat-item">
-              <span class="stat-label">Выполнено контрактов</span>
-              <span class="stat-value skeleton" id="statContracts">0</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Дата регистрации</span>
-              <span class="stat-value profile-stat-date skeleton" id="statRegistered">—</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Последний раз на сайте</span>
-              <span class="stat-value profile-stat-date skeleton" id="statLastSeen">—</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Заявки в ожидании</span>
-              <span class="stat-value skeleton" id="statPendingRequests">—</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-label">Ранг</span>
-              <span class="stat-value skeleton" id="statRank">—</span>
+            <div hidden aria-hidden="true" style="display:none!important">
+              <span id="statMoney">0</span><span id="statContracts">0</span>
+              <span id="statPendingRequests">0</span>
             </div>
           </div>
           <div class="stats-title">Информация профиля</div>
@@ -1990,21 +2022,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           <div class="quick-actions">
             <a href="contracts.html" class="action-btn">📝 Подать заявку</a>
             <a href="#" onclick="switchTab(event, 'tab-giveaways')" class="action-btn">🎁 Розыгрыши</a>
-          </div>
-        </div>
-
-        <div id="tab-history" class="tab-content">
-          <div class="stats-title">История заявок</div>
-          <div id="historyLoader" style="text-align: center; padding: 1rem; color: var(--muted); display: none;">Загрузка...</div>
-          <div id="historyContent" style="display: none; overflow-x: auto; -webkit-overflow-scrolling: touch;">
-            <table class="history-table">
-              <thead><tr><th>Дата</th><th>Ресурс</th><th>Сумма</th><th>Статус</th></tr></thead>
-              <tbody id="historyTableBody"></tbody>
-            </table>
-          </div>
-          <div id="historyEmpty" class="empty-state" style="display: none;">
-            <p style="font-size: 0.9rem;">Заявок пока нет.</p>
-            <a href="contracts.html" class="action-btn" style="margin-top: 1rem; display: inline-flex;">Перейти к контрактам →</a>
           </div>
         </div>
 
@@ -2096,38 +2113,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           <div id="membersLoader" style="text-align: center; padding: 1rem; color: var(--muted);">Загрузка...</div>
           <div id="membersList" class="members-list" style="display: none;"></div>
         </div>
-
-        <div id="tab-money-payout" class="tab-content">
-          <div class="stats-title">💸 Заявка на выплату денег</div>
-          <p style="color:var(--muted);margin:0 0 1.2rem;">Укажите сумму, которую хотите вывести со своего баланса. Заявка поступит администрации на рассмотрение.</p>
-          <form id="moneyPayoutForm" style="display:grid;gap:1rem;max-width:620px;">
-            <div class="form-group">
-              <label>Твой баланс и сумма</label>
-              <div id="moneyPayoutBalanceHint" style="color:var(--gold);font-weight:700;padding:.75rem 0;">Загрузка баланса...</div>
-            </div>
-            <div class="form-group">
-              <label for="moneyPayoutName">Ваше имя</label>
-              <input id="moneyPayoutName" type="text" required maxlength="120" autocomplete="given-name">
-            </div>
-            <div class="form-group">
-              <label for="moneyPayoutStaticId">Ваш статический ID</label>
-              <input id="moneyPayoutStaticId" type="text" inputmode="numeric" pattern="[0-9]+" required maxlength="32" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
-            </div>
-            <div class="form-group">
-              <label for="moneyPayoutAmount">Сумма выплаты ($)</label>
-              <input id="moneyPayoutAmount" type="number" min="1" step="1" required placeholder="Например, 500">
-            </div>
-            <button type="submit" class="action-btn" id="moneyPayoutSubmitBtn">Отправить заявку на выплату</button>
-            <div id="moneyPayoutFormMessage" role="status" style="font-size:.9rem;"></div>
-          </form>
-          <div class="stats-title" style="margin-top:2rem;">Мои заявки на выплату</div>
-          <div id="moneyPayoutHistoryLoading" style="color:var(--muted);">Загрузка...</div>
-          <div id="moneyPayoutHistoryEmpty" class="empty-state" style="display:none;">Заявок на выплату пока нет.</div>
-          <div id="moneyPayoutHistoryWrap" style="display:none;overflow-x:auto;">
-            <table class="history-table"><thead><tr><th>Дата</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="moneyPayoutHistoryBody"></tbody></table>
-          </div>
-        </div>
-
 
         <div id="tab-feedback" class="tab-content">
           <div class="stats-title">💬 Обратная связь</div>
@@ -2773,7 +2758,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
     });
 
     window.switchTab = function(evt, tabId) {
-      if (tabId === "tab-members") tabId = "tab-stats";
+      if (["tab-members", "tab-history", "tab-money-payout"].includes(tabId)) tabId = "tab-stats";
       if (evt) evt.preventDefault();
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       const tb = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
@@ -2783,8 +2768,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       if (tc) tc.classList.add('active');
       localStorage.setItem('activeProfileTab', tabId);
 
-      if (tabId === 'tab-history') loadHistory();
-      if (tabId === 'tab-money-payout') loadMoneyPayoutRequests();
       if (tabId === 'tab-feedback') loadMemberFeedback();
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
@@ -4324,233 +4307,6 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       });
     };
 
-    async function loadMoneyPayoutRequests() {
-      const loading = document.getElementById('moneyPayoutHistoryLoading');
-      const empty = document.getElementById('moneyPayoutHistoryEmpty');
-      const wrap = document.getElementById('moneyPayoutHistoryWrap');
-      const tbody = document.getElementById('moneyPayoutHistoryBody');
-      if (!targetUserId || !tbody) return;
-      const balanceHint = document.getElementById('moneyPayoutBalanceHint');
-      if (balanceHint) {
-        balanceHint.textContent = 'Загрузка баланса...';
-        try {
-          const { data: balanceProfile, error: balanceError } = await supabase.from('profiles')
-            .select('balance').eq('id', targetUserId).single();
-          if (balanceError) throw balanceError;
-          balanceHint.textContent = `Текущий баланс: ${Number(balanceProfile.balance || 0).toLocaleString('ru-RU')} $`;
-        } catch (balanceError) {
-          balanceHint.textContent = 'Не удалось загрузить баланс.';
-          console.error('[Veritas] Ошибка загрузки баланса:', balanceError);
-        }
-      }
-      loading.style.display = 'block'; empty.style.display = 'none'; wrap.style.display = 'none';
-      try {
-        const { data, error } = await supabase.from('money_payout_requests').select('*')
-          .eq('user_id', targetUserId).order('created_at', { ascending: false });
-        if (error) throw error;
-        loading.style.display = 'none';
-        tbody.innerHTML = '';
-        if (!data || !data.length) { empty.style.display = 'block'; return; }
-        data.forEach(req => {
-          const tr = document.createElement('tr');
-          const statusMap = { pending: ['В ожидании', 'status-pending'], approved: ['Выплачено', 'status-approved'], rejected: ['Отклонено', 'status-rejected'] };
-          const [label, cls] = statusMap[req.status] || ['—', ''];
-          const date = req.created_at ? new Date(req.created_at).toLocaleString('ru-RU') : '—';
-          const safe = value => String(value ?? '—').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-          tr.innerHTML = `<td>${safe(date)}</td><td>${Number(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="${cls}">${label}</span></td>`;
-          tbody.appendChild(tr);
-        });
-        wrap.style.display = 'block';
-      } catch (err) {
-        loading.textContent = 'Не удалось загрузить заявки. Выполните SQL-миграцию money-payout-requests.sql.';
-        console.error('[Veritas] Ошибка истории выплат:', err);
-      }
-    }
-
-    document.getElementById('moneyPayoutForm')?.addEventListener('submit', async event => {
-      event.preventDefault();
-      const amountInput = document.getElementById('moneyPayoutAmount');
-      const button = document.getElementById('moneyPayoutSubmitBtn');
-      const message = document.getElementById('moneyPayoutFormMessage');
-      const amount = Number(amountInput.value);
-      const applicantName = document.getElementById('moneyPayoutName').value.trim();
-      const staticId = document.getElementById('moneyPayoutStaticId').value;
-      if (!applicantName || !/^[0-9]{1,32}$/.test(staticId)) { message.textContent = 'Укажите имя и статический ID (только цифры).'; return; }
-      if (!currentUser || !targetUserId || currentUser.id !== targetUserId) {
-        message.textContent = 'Подать заявку можно только из собственного личного кабинета.';
-        return;
-      }
-      if (!Number.isFinite(amount) || amount <= 0) {
-        message.textContent = 'Укажите корректную сумму выплаты.';
-        return;
-      }
-      button.disabled = true; message.textContent = 'Отправка...';
-      try {
-        const { data: member, error: memberError } = await supabase.from('profiles').select('balance,nickname').eq('id', currentUser.id).single();
-        if (memberError) throw memberError;
-        if (amount > Number(member.balance || 0)) throw new Error('На балансе недостаточно средств.');
-        const { data: payoutRequest, error: insertError } = await supabase
-          .from('money_payout_requests')
-          .insert([{
-            user_id: currentUser.id,
-            nickname: member.nickname || myNickname,
-            amount,
-            applicant_name: applicantName,
-            static_id: staticId,
-            // Совместимость со старой схемой БД: колонка payment_details ещё NOT NULL.
-            // Поле реквизитов скрыто в интерфейсе, поэтому передаём пустую строку.
-            payment_details: '',
-            status: 'pending'
-          }])
-          .select('id')
-          .single();
-        if (insertError) throw insertError;
-        if (!payoutRequest?.id) throw new Error('Заявка создана, но сервер не вернул её ID.');
-
-        amountInput.value = '';
-        await loadMoneyPayoutRequests();
-
-        // Отправляем уведомление отдельно: ошибка Discord не должна приводить
-        // к повторному созданию уже сохранённой заявки.
-        try {
-          const { data: discordResult, error: discordError } = await supabase.functions.invoke('discord-notify', {
-            body: {
-              event: 'withdrawal_submitted',
-              record_id: String(payoutRequest.id)
-            }
-          });
-          if (discordError) throw discordError;
-          if (!discordResult?.ok) {
-            throw new Error(discordResult?.error || 'Discord не подтвердил отправку уведомления.');
-          }
-          message.textContent = 'Заявка отправлена администрации. Уведомление в Discord отправлено.';
-          toast('Заявка на выплату отправлена', 'success');
-        } catch (discordError) {
-          console.error('[Veritas Discord] Не удалось отправить уведомление о выплате:', discordError);
-          message.textContent = 'Заявка сохранена, но уведомление в Discord не отправлено. Сообщите администрации.';
-          toast('Заявка сохранена, но Discord не получил уведомление.', 'error');
-        }
-      } catch (err) {
-        message.textContent = err.message || 'Не удалось отправить заявку.';
-        toast(message.textContent, 'error');
-      } finally { button.disabled = false; }
-    });
-
-    async function loadHistory() {
-      if (!targetUserId) return;
-      const loader = document.getElementById('historyLoader');
-      const content = document.getElementById('historyContent');
-      const empty = document.getElementById('historyEmpty');
-      const tbody = document.getElementById('historyTableBody');
-      loader.style.display = 'block'; content.style.display = 'none'; empty.style.display = 'none';
-      try {
-        const { data, error } = await supabase.from('payout_requests').select('*').eq('user_id', targetUserId).order('created_at', { ascending: false });
-        if (error) throw error;
-        loader.style.display = 'none';
-        if (!data || data.length === 0) { empty.style.display = 'block'; return; }
-        content.style.display = 'block'; tbody.innerHTML = '';
-        const isAdmin = ADMIN_ROLES.includes(myRole);
-        data.forEach(req => {
-          const tr = document.createElement('tr');
-          const date = new Date(req.created_at).toLocaleDateString('ru-RU');
-          let sc = 'status-pending', st = 'В ожидании';
-          if (req.status === 'approved') { sc = 'status-approved'; st = 'Одобрено'; }
-          else if (req.status === 'rejected') { sc = 'status-rejected'; st = 'Отклонено'; }
-          tr.innerHTML = `<td>${date}</td><td>${req.details || req.category || '—'}</td><td style="color: var(--gold); font-weight: 700;">${(req.amount || 0).toLocaleString('ru-RU')} $</td><td><span class="status-badge ${sc}">${st}</span></td>`;
-          tbody.appendChild(tr);
-        });
-      } catch (err) { console.error(err); loader.textContent = '❌ Ошибка: ' + (err.message || ''); }
-    }
-
-    window.handleRequest = async function(reqId, action, userId, amount) {
-        const isApprove = action === 'approve';
-        const title = isApprove ? 'Одобрить заявку?' : 'Отклонить заявку?';
-        const confirmText = isApprove
-          ? `Вы уверены, что хотите начислить игроку ${amount}$ и засчитать 1 контракт?`
-          : `Вы уверены, что хотите отклонить заявку на ${amount}$?`;
-        const type = isApprove ? 'approve' : 'danger';
-
-        showCustomConfirm(title, confirmText, type, async () => {
-          try {
-            const newStatus = isApprove ? 'approved' : 'rejected';
-            const { data: changed, error: reqErr } = await supabase
-              .from('payout_requests')
-              .update({ status: newStatus })
-              .eq('id', reqId)
-              .eq('status', 'pending')
-              .select('id')
-              .maybeSingle();
-
-            if (reqErr) throw reqErr;
-            if (!changed) {
-              toast('Заявка уже обработана или недоступна.', 'error');
-              await loadHistory();
-              return;
-            }
-
-            if (isApprove) {
-              const { data: member, error: memberError } = await supabase
-                .from('profiles')
-                .select('balance, contracts, nickname')
-                .eq('id', userId)
-                .single();
-
-              if (memberError) throw memberError;
-
-              const { error: balanceError } = await supabase
-                .from('profiles')
-                .update({
-                  balance: Number(member.balance || 0) + Number(amount || 0),
-                  contracts: Number(member.contracts || 0) + 1
-                })
-                .eq('id', userId);
-
-              if (balanceError) {
-                await supabase.from('payout_requests')
-                  .update({ status: 'pending' })
-                  .eq('id', reqId)
-                  .eq('status', newStatus);
-                throw balanceError;
-              }
-
-              const { error: logError } = await supabase.from('admin_logs').insert([{
-                admin_id: currentUser.id,
-                admin_nick: myNickname,
-                target_user_id: userId,
-                target_nick: member.nickname || 'Игрок',
-                action: 'approve_contract',
-                details: `Одобрена заявка на ${amount}$. Начислено на баланс, +1 контракт.`
-              }]);
-              if (logError) console.warn('[Veritas] Не удалось записать admin_log:', logError);
-            }
-
-            const { data: queuedCount, error: queueError } = await supabase.rpc(
-              'enqueue_payout_status_notifications',
-              { p_request_id: reqId }
-            );
-
-            if (queueError) {
-              console.error('[Veritas] Не удалось поставить уведомление в очередь:', queueError);
-              toast('Статус заявки сохранён, но уведомление не поставлено в очередь.', 'error');
-            } else if (Number(queuedCount || 0) > 0) {
-              toast(isApprove
-                ? 'Заявка одобрена, выплата начислена. Уведомления поставлены в очередь.'
-                : 'Заявка отклонена. Уведомление поставлено в очередь.', 'success');
-            } else {
-              toast(isApprove
-                ? 'Заявка одобрена и выплата начислена. Уведомления отключены в настройках.'
-                : 'Заявка отклонена. Уведомления отключены в настройках.', 'success');
-            }
-
-            await loadHistory();
-          } catch (error) {
-            console.error('[Veritas] Ошибка обработки заявки:', error);
-            toast('Не удалось обработать заявку: ' + (error?.message || 'неизвестная ошибка'), 'error');
-            await loadHistory();
-          }
-        });
-    };
-
     async function loadMembers() {
       const loader = document.getElementById('membersLoader');
       const list = document.getElementById('membersList');
@@ -4838,11 +4594,11 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 (function(){
   const desktopQuery = window.matchMedia('(min-width: 1100px)');
   const pageMeta = {
-    'tab-stats':['ДАШБОРД','Дашборд','Обзор баланса, активности и информации профиля.'],
-    'tab-history':['ИСТОРИЯ','История заявок','Все отправленные заявки и их текущие статусы.'],
+    'tab-stats':['ДАШБОРД','Дашборд','Дата регистрации, активность и ранг участника.'],
+
     'tab-inventory':['ИНВЕНТАРЬ','Инвентарь','Журнал поступлений, расходов и учёта предметов.'],
     'tab-giveaways':['РОЗЫГРЫШИ','Розыгрыши','Активные розыгрыши и результаты участия.'],
-    'tab-money-payout':['ВЫПЛАТЫ','Заявка на выплаты','Создание и отслеживание заявок на выплату.'],
+
     'tab-feedback':['ОБРАТНАЯ СВЯЗЬ','Обратная связь','Предложения и обращения администрации.'],
     'tab-settings':['НАСТРОЙКИ','Настройки профиля','Устройства, уведомления, игровые таймеры и защита аккаунта.']
   };
@@ -4998,6 +4754,37 @@ body > header.lm-unified-header.lm-unified-header > .theme-btn,body > header.lm-
 body > header.lm-unified-header.lm-unified-header > #lm-mobile-menu-toggle {display:grid!important;place-items:center;order:2!important;flex:0 0 36px!important;height:36px;border:1px solid #42669a;border-radius:8px;background:#111e35;color:#93c5fd;cursor:pointer;}
 body > header.lm-unified-header.lm-unified-header > .nav-container {display:none!important;}
 body > header.lm-unified-header.lm-unified-header.lm-mobile-open > .nav-container {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;position:static!important;transform:none!important;order:3!important;flex:0 0 100%!important;width:100%!important;height:auto!important;max-height:60vh!important;overflow:auto!important;}
+}
+</style>
+<style id="veritas-header-v45">
+html body > header.lm-unified-header.lm-unified-header > #notificationWrap,
+html body > header.lm-unified-header.lm-unified-header > .theme-btn {
+ box-sizing:border-box!important; width:34px!important; min-width:34px!important; max-width:34px!important;
+ height:34px!important; min-height:34px!important; max-height:34px!important;
+ margin:0!important; padding:0!important; align-self:center!important; align-items:center!important; justify-content:center!important;
+}
+html body > header.lm-unified-header.lm-unified-header > #notificationWrap > .notification-btn {
+ box-sizing:border-box!important; width:34px!important; min-width:34px!important; max-width:34px!important;
+ height:34px!important; min-height:34px!important; max-height:34px!important; margin:0!important; padding:0!important;
+ position:relative!important; inset:auto!important; transform:none!important; align-items:center!important; justify-content:center!important;
+}
+html body > header.lm-unified-header > #notificationWrap:has(> .notification-btn[hidden]),
+html body > header.lm-unified-header > #notificationWrap > .notification-btn[hidden] {display:none!important;}
+@media(min-width:901px){
+ html body > header.lm-unified-header.lm-unified-header > #notificationWrap,
+ html body > header.lm-unified-header.lm-unified-header > .theme-btn {
+ position:absolute!important; grid-area:auto!important; top:50%!important; bottom:auto!important; left:auto!important; transform:translateY(-50%)!important;
+ }
+ html body > header.lm-unified-header.lm-unified-header > #notificationWrap {right:56px!important;}
+ html body > header.lm-unified-header.lm-unified-header > .theme-btn {right:12px!important;}
+}
+@media(max-width:900px){
+ html body > header.lm-unified-header.lm-unified-header > #notificationWrap,
+ html body > header.lm-unified-header.lm-unified-header > .theme-btn {position:relative!important; inset:auto!important; transform:none!important; flex:0 0 34px!important;}
+ html body > header.lm-unified-header.lm-unified-header > #notificationWrap {order:1!important;}
+ html body > header.lm-unified-header.lm-unified-header > .theme-btn {order:2!important;}
+ html body > header.lm-unified-header.lm-unified-header > #lm-mobile-menu-toggle {order:3!important;}
+ html body > header.lm-unified-header.lm-unified-header > .nav-container {order:4!important;}
 }
 </style>
 </body>
