@@ -2026,7 +2026,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           </div>
         </div>
 
-        <div id="tab-achievements" class="tab-content"><iframe title="Достижения VERITAS" src="achievements-v59.html" style="width:100%;height:900px;border:0;display:block" loading="lazy"></iframe></div>
+        <div id="tab-achievements" class="tab-content"><iframe id="achievementFrame" title="Достижения VERITAS" src="achievements-v59.html?v=60" style="width:100%;height:650px;border:0;display:block" loading="lazy"></iframe></div>
         <div id="tab-inventory" class="tab-content">
           <div class="stats-title">Журнал инвентаря</div>
 
@@ -4801,7 +4801,7 @@ html body > header.lm-unified-header > #notificationWrap > .notification-btn[hid
  html body > header.lm-unified-header.lm-unified-header > .nav-container {order:4!important;}
 }
 </style>
-</body>
+<script>(function(){const f=document.getElementById('achievementFrame');if(!f)return;let observer;function resize(){try{const d=f.contentDocument;if(!d||!d.querySelector('main'))return;f.style.height=Math.ceil(d.querySelector('main').getBoundingClientRect().height+8)+'px'}catch(e){}}f.addEventListener('load',()=>{if(observer)observer.disconnect();try{observer=new ResizeObserver(resize);observer.observe(f.contentDocument.querySelector('main'));resize()}catch(e){}});document.querySelector('[data-tab="tab-achievements"]')?.addEventListener('click',()=>requestAnimationFrame(resize));})();</script></body>
 </html>
 
 <style id="veritas-layout-v49">
