@@ -1944,3 +1944,15 @@ html:root body > footer.veritas-copyright.veritas-copyright {position:static!imp
 html:root body > footer.veritas-copyright span {color:#78aaf3!important;}
 html:root body > footer.veritas-copyright::before {content:none;}
 </style>
+
+<style id="veritas-contract-width-v54">
+html:root body > section.page-hero,
+html:root body > section.contracts-summary,
+html:root body > section.contracts-toolbar,
+html:root body > section.block {
+ box-sizing:border-box!important; width:100%!important; max-width:1320px!important;
+ align-self:center!important; margin-left:auto!important; margin-right:auto!important; flex-shrink:0!important;
+}
+html:root body > section.page-hero {width:calc(100% - 48px)!important; max-width:1272px!important; grid-template-columns:minmax(0,1fr);grid-template-areas:"eyebrow" "heading" "description";}
+@media(max-width:640px){html:root body > section.page-hero{width:calc(100% - 24px)!important;}}
+</style>

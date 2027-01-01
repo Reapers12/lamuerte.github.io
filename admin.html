@@ -1308,6 +1308,13 @@ header { background-color:#101319 !important; }
 #veritasAccessConfirm .vac-cancel { background:transparent; color:var(--text,#eaeaea); }
 #veritasAccessConfirm .vac-confirm { background:#3068b8; color:white; }
 </style>
+<style id="veritas-access-tabs-v53">
+.veritas-access-tabs > button { flex:1; min-width:150px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--bg); color:var(--text); font:inherit; cursor:pointer; }
+.veritas-access-tabs > button[aria-pressed="true"] { border-color:#548ee0; background:rgba(55,117,203,.16); box-shadow:inset 0 -2px #548ee0; }
+.veritas-access-tabs > button[aria-pressed="true"] span { color:var(--text); font-weight:700; }
+.veritas-access-tabs > button:hover { border-color:#548ee0; }
+.veritas-access-tabs > button:focus-visible { outline:2px solid #78aaf3; outline-offset:2px; }
+</style>
 </head>
 <body>
 <header class="lm-unified-header lm-admin-sitebar">
@@ -1417,7 +1424,7 @@ header { background-color:#101319 !important; }
 <div class="lm-view-heading"><h2>Заявки на регистрацию</h2><p>Доступ к семейному порталу открывает только владелец сайта — Kai Veritas.</p></div>
 <section class="admin-approval-panel lm-owner-access-panel">
   <div class="admin-approval-heading"><div><div class="admin-approval-title">🛡️ Управление доступом</div><p>Одобрение, отклонение и блокировка аккаунтов. При блокировке запрещается вход и закрывается доступ к данным.</p></div><button class="btn-clear" id="lmOwnerAccessRefresh" type="button">↻ Обновить</button></div>
-  <div class="admin-approval-stats"><div><span>⏳ Ожидают</span><strong id="lmOwnerPendingCount">—</strong></div><div><span>✅ Одобрены</span><strong id="lmOwnerApprovedCount">—</strong></div><div><span>⛔ Заблокированы</span><strong id="lmOwnerBlockedCount">—</strong></div></div>
+  <div class="admin-approval-stats veritas-access-tabs" role="group" aria-label="Статус аккаунтов"><button type="button" data-access-status="pending" aria-pressed="true" aria-controls="lmOwnerAccessList"><span>⏳ Ожидают</span><strong id="lmOwnerPendingCount">—</strong></button><button type="button" data-access-status="approved" aria-pressed="false" aria-controls="lmOwnerAccessList"><span>✅ Одобрены</span><strong id="lmOwnerApprovedCount">—</strong></button><button type="button" data-access-status="blocked" aria-pressed="false" aria-controls="lmOwnerAccessList"><span>⛔ Заблокированы</span><strong id="lmOwnerBlockedCount">—</strong></button></div>
   <div id="lmOwnerAccessList" class="lm-owner-access-list"><div class="admin-empty-state">Загрузка заявок…</div></div>
   <div class="lm-owner-access-note">Scrooge Muerte сохраняет доступ администратора, но не может одобрять регистрации или менять статусы доступа.</div>
 </section></section>
@@ -2422,13 +2429,22 @@ header { background-color:#101319 !important; }
 
 
     let lmIsSiteOwner = false;
+    let ownerAccessStatus = 'pending';
+    let ownerAccessRows = null;
+    document.querySelectorAll('[data-access-status]').forEach(button => {
+      button.addEventListener('click', () => {
+        ownerAccessStatus = button.dataset.accessStatus;
+        document.querySelectorAll('[data-access-status]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+        if (ownerAccessRows !== null) renderOwnerAccessRows(ownerAccessRows);
+      });
+    });
 
     async function loadOwnerAccessQueue() {
       const list = document.getElementById('lmOwnerAccessList');
       if (!list || !lmIsSiteOwner) return;
       list.innerHTML = '<div class="admin-empty-state">Загрузка…</div>';
       const { data, error } = await supabase.rpc('owner_list_account_requests');
-      if (error) { list.textContent = 'Не удалось загрузить заявки: ' + error.message; return; }
+      if (error) { ownerAccessRows = null; list.textContent = 'Не удалось загрузить заявки: ' + error.message; return; }
       const rows = (Array.isArray(data) ? data : []).filter(x => x.user_id !== currentAdmin?.id && x.approval_status !== 'rejected');
       const pending = rows.filter(x => x.approval_status === 'pending').length;
       const approved = rows.filter(x => x.approval_status === 'approved').length;
@@ -2437,8 +2453,19 @@ header { background-color:#101319 !important; }
       document.getElementById('lmOwnerApprovedCount').textContent = approved;
       document.getElementById('lmOwnerBlockedCount').textContent = blocked;
       document.getElementById('lmOwnerAccessBadge').textContent = pending;
+      ownerAccessRows = rows;
+      renderOwnerAccessRows(rows);
+    }
+
+    function renderOwnerAccessRows(allRows) {
+      const list = document.getElementById('lmOwnerAccessList');
+      const rows = allRows.filter(row => row.approval_status === ownerAccessStatus);
       list.replaceChildren();
-      if (!rows.length) { list.textContent = 'Аккаунтов пока нет.'; return; }
+      if (!rows.length) {
+        const empty = document.createElement('div'); empty.className = 'admin-empty-state';
+        empty.textContent = ({pending:'Нет ожидающих заявок.',approved:'Нет одобренных аккаунтов.',blocked:'Нет заблокированных аккаунтов.'})[ownerAccessStatus];
+        list.append(empty); return;
+      }
       const roleOptions = [...ROLE_ORDER].reverse();
       for (const row of rows) {
         const card = document.createElement('article');
