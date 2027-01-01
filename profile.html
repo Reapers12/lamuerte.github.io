@@ -1970,6 +1970,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         </div>
         <div class="tabs-header" id="tabsHeader">
           <button class="tab-btn active" data-tab="tab-stats" onclick="switchTab(event, 'tab-stats')">📊 Дашборд</button>
+          <button class="tab-btn" data-tab="tab-achievements" onclick="switchTab(event, 'tab-achievements')">🏆 Достижения</button>
           <button class="tab-btn" data-tab="tab-inventory" onclick="switchTab(event, 'tab-inventory')">🎒 Инвентарь</button>
           <button class="tab-btn" data-tab="tab-giveaways" onclick="switchTab(event, 'tab-giveaways')">🎁 Розыгрыши</button>
           <button class="tab-btn" id="tabFeedbackBtn" data-tab="tab-feedback" onclick="switchTab(event, 'tab-feedback')" hidden>💬 Обратная связь</button>
@@ -2004,7 +2005,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
               <span id="statPendingRequests">0</span>
             </div>
           </div>
-          <div class="stats-title">Информация профиля</div>
+          <div class="stats-title">Заработанные достижения</div><div class="stat-item" style="margin-bottom:1rem">Пока нет подтверждённых медалей. <a href="#" onclick="switchTab(event, 'tab-achievements');return false">Посмотреть достижения</a></div><div class="stats-title">Информация профиля</div>
           <div class="form-group">
             <label>Ваше игровое имя</label>
             <input type="text" id="inputName" readonly style="opacity: 0.7;" class="skeleton">
@@ -2025,6 +2026,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           </div>
         </div>
 
+        <div id="tab-achievements" class="tab-content"><iframe title="Достижения VERITAS" src="achievements-preview.html" sandbox="allow-scripts" style="width:100%;height:900px;border:0;display:block" loading="lazy"></iframe></div>
         <div id="tab-inventory" class="tab-content">
           <div class="stats-title">Журнал инвентаря</div>
 
@@ -4607,6 +4609,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
   const pageMeta = {
     'tab-stats':['ДАШБОРД','Дашборд','Дата регистрации, активность и ранг участника.'],
 
+    'tab-achievements':['ДОСТИЖЕНИЯ','Достижения','Профессиональные награды VERITAS — тестовый режим.'],
     'tab-inventory':['ИНВЕНТАРЬ','Инвентарь','Журнал поступлений, расходов и учёта предметов.'],
     'tab-giveaways':['РОЗЫГРЫШИ','Розыгрыши','Активные розыгрыши и результаты участия.'],
 
