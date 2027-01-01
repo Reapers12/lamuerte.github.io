@@ -2934,6 +2934,7 @@ header { background-color:#101319 !important; }
           selectedAdminContractByCategory.set(category, String(chosen.id));
           const categoryDurationMixed = new Set(items.map(item => Number(item.cooldown_duration_seconds))).size > 1;
           const cards = [chosen].map(row => {
+            const manualOnly = row.contract_key === 'клининг::клининг';
             const count = Number(row.submitted_count || 0);
             const target = Math.max(1, Number(row.required_people || 5));
             const groupKey = getAdminContractGroupKey(row.category);
@@ -2962,28 +2963,28 @@ header { background-color:#101319 !important; }
               <article class="lm-cycle-admin-row" data-cycle-id="${escapeApprovalHtml(row.id)}" data-category="${escapeApprovalHtml(category)}" data-category-ids="${escapeApprovalHtml(items.map(item => item.id).join(','))}">
                 <div class="lm-cycle-admin-main">
                   <div class="lm-cycle-admin-name">${escapeApprovalHtml(category)}<span class="lm-cycle-admin-category">Общий КД · цикл ${Number(row.cycle_number || 1)}</span></div>
-                  <div class="lm-cycle-admin-counter">
+                  ${manualOnly ? '<span class="lm-cycle-admin-category">КД неизвестен</span>' : `<div class="lm-cycle-admin-counter">
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="decrement" aria-label="Уменьшить счётчик" ${count <= 0 || isCooldown ? 'disabled' : ''}>−</button>
                     <strong>${displayCount}/${target}</strong>
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="increment" aria-label="Увеличить счётчик" ${isCooldown ? 'disabled' : ''}>+</button>
-                  </div>
+                  </div>`}
                 </div>
                 ${items.length > 1 ? `<label class="lm-cycle-contract-picker">Счётчик сдач:
                   <select data-cycle-select ${isGroupLocked ? 'disabled' : ''} aria-label="Вид контракта">
                     ${items.map(item => `<option value="${escapeApprovalHtml(item.id)}" ${String(item.id) === String(row.id) ? 'selected' : ''}>${escapeApprovalHtml(item.contract_name)} · ${Number(item.submitted_count || 0)}/${Number(item.required_people || 1)}</option>`).join('')}
                   </select>
                 </label>` : ''}
-                <div class="lm-cycle-progress"><span style="width:${percent}%"></span></div>
+                ${manualOnly ? '' : `<div class="lm-cycle-progress"><span style="width:${percent}%"></span></div>`}
                 <div class="lm-cycle-admin-status">
-                  <span class="lm-cycle-state-label ${stateClass}">${stateText}</span>
-                  ${timer}
+                  <span class="lm-cycle-state-label ${stateClass}">${manualOnly && !isCooldown ? 'КД неизвестен · ручной запуск' : stateText}</span>
+                  ${manualOnly && !isCooldown ? '' : timer}
                 </div>
                 <div class="lm-cycle-admin-controls">
-                  <div class="lm-cycle-admin-control">
+                  ${manualOnly ? `<div class="lm-cycle-admin-control"><label>Стандартный КД</label><span>Неизвестен</span><small>Введите оставшееся время вручную.</small></div>` : `<div class="lm-cycle-admin-control">
                     <label>Общая длительность КД · ЧЧ:ММ${categoryDurationMixed ? ' (значения различаются)' : ''}</label>
                     <input type="text" inputmode="numeric" maxlength="7" data-cycle-duration value="${formatContractDuration(row.cooldown_duration_seconds)}" aria-label="Длительность КД для ${escapeApprovalHtml(category)}">
                     <button type="button" data-cycle-action="save-duration">Сохранить КД категории</button>
-                  </div>
+                  </div>`}
                   <div class="lm-cycle-admin-control">
                     <label>Осталось до активации · ЧЧ:ММ</label>
                     <input type="text" inputmode="numeric" maxlength="7" data-cycle-remaining placeholder="Например, 01:45" aria-label="Оставшееся время для ${escapeApprovalHtml(category)}">
@@ -3064,6 +3065,7 @@ header { background-color:#101319 !important; }
 
       const contractId = row.dataset.cycleId;
       const action = button.dataset.cycleAction;
+      if (row.dataset.category === 'Клининг' && !['start-timer','reset'].includes(action)) return;
       const originalDisabled = new Map(Array.from(row.querySelectorAll('button,select')).map(item => [item,item.disabled]));
       const setBusy = busy => {
         adminContractCycleBusy = busy;
