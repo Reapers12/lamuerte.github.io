@@ -1888,10 +1888,11 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 <body>
   <!-- Модалка 2FA -->
   <div class="mfa-overlay" id="mfaOverlay">
-    <div class="mfa-modal">
-      <h2>🔒 Требуется 2FA</h2>
-      <p style="margin-bottom: 1rem; color: var(--muted); font-size: 0.9rem;">Введите 6-значный код из приложения-аутентификатора.</p>
+    <div class="mfa-modal" role="dialog" aria-modal="true" aria-labelledby="mfaLoginTitle" aria-describedby="mfaLoginDescription">
+      <h2 id="mfaLoginTitle">🔒 Двухфакторная аутентификация</h2>
+      <p id="mfaLoginDescription">Для входа в личный кабинет введите 6-значный код из приложения-аутентификатора.</p>
       <input type="text" id="mfaCodeInput" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" aria-label="Шестизначный код 2-FA">
+      <p id="mfaLoginStatus" role="status" aria-live="polite"></p>
       <button class="btn-save" id="mfaVerifyBtn">Подтвердить</button>
       <button class="btn-outline" style="margin-top: 0.5rem;" onclick="logout(event)">Выйти с личного кабинета</button>
     </div>
@@ -2858,6 +2859,27 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         if (e.target.id === 'confirmModal') closeConfirmModal();
     });
 
+    // The profile stays non-interactive until the existing server MFA check succeeds.
+    function showMfaLogin() {
+        const root = document.documentElement;
+        const overlay = document.getElementById('mfaOverlay');
+        const input = document.getElementById('mfaCodeInput');
+        const viewport = window.visualViewport;
+        function fit() {
+            const h = Math.min(window.innerHeight || Infinity, viewport?.height || Infinity);
+            if (Number.isFinite(h) && h > 0) root.style.setProperty('--veritas-mfa-height', Math.floor(h) + 'px');
+            root.style.setProperty('--veritas-mfa-top', Math.max(0, viewport?.offsetTop || 0) + 'px');
+        }
+        root.classList.add('veritas-mfa-lock');
+        fit();
+        window.addEventListener('resize', fit);
+        viewport?.addEventListener('resize', fit);
+        viewport?.addEventListener('scroll', fit);
+        overlay.classList.add('active');
+        input.focus({preventScroll:true});
+        requestAnimationFrame(fit);
+    }
+
     async function checkMFAOnLogin() {
         const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
         if (error) { return true; }
@@ -2866,8 +2888,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
             const totpFactor = factors?.totp?.find(f => f.status === 'verified');
             if (totpFactor) {
                 currentMfaFactorId = totpFactor.id;
-                document.getElementById('mfaOverlay').classList.add('active');
-                document.getElementById('mfaCodeInput').focus();
+                showMfaLogin();
                 return false;
             }
         }
@@ -2887,16 +2908,17 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         if (mfaVerificationInProgress) return;
 
         if (code.length !== 6) {
-            toast('Введите 6-значный код', 'error');
+            document.getElementById('mfaLoginStatus').textContent = 'Введите 6-значный код.';
             return;
         }
 
         if (!currentMfaFactorId) {
-            toast('Не удалось определить фактор 2-FA. Обновите страницу и попробуйте снова.', 'error');
+            document.getElementById('mfaLoginStatus').textContent = 'Не удалось определить фактор 2FA. Обновите страницу и попробуйте снова.';
             return;
         }
 
         mfaVerificationInProgress = true;
+        document.getElementById('mfaLoginStatus').textContent = '';
         btn.disabled = true;
         btn.textContent = 'Проверка...';
         input.disabled = true;
@@ -2912,14 +2934,14 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
             }
 
             // Скрываем окно только после успешной серверной проверки.
-            document.getElementById('mfaOverlay').classList.remove('active');
+            // Keep the lock in place until the verified session is reloaded.
             window.location.reload();
         } catch (error) {
             console.error('Ошибка проверки 2FA:', error);
-            toast('Неверный или просроченный код. Попробуйте снова.', 'error');
+            document.getElementById('mfaLoginStatus').textContent = 'Неверный или просроченный код. Попробуйте снова.';
             input.value = '';
             input.disabled = false;
-            input.focus();
+            input.focus({preventScroll:true});
             mfaVerificationInProgress = false;
             btn.disabled = false;
             btn.textContent = 'Подтвердить';
@@ -4801,7 +4823,49 @@ html body > header.lm-unified-header > #notificationWrap > .notification-btn[hid
  html body > header.lm-unified-header.lm-unified-header > .nav-container {order:4!important;}
 }
 </style>
-<script>(function(){const f=document.getElementById('achievementFrame');if(!f)return;let observer;function resize(){try{const d=f.contentDocument;if(!d||!d.querySelector('main'))return;f.style.height=Math.ceil(d.querySelector('main').getBoundingClientRect().height+8)+'px'}catch(e){}}f.addEventListener('load',()=>{if(observer)observer.disconnect();try{observer=new ResizeObserver(resize);observer.observe(f.contentDocument.querySelector('main'));resize()}catch(e){}});document.querySelector('[data-tab="tab-achievements"]')?.addEventListener('click',()=>requestAnimationFrame(resize));})();</script></body>
+<script>(function(){const f=document.getElementById('achievementFrame');if(!f)return;let observer;function resize(){try{const d=f.contentDocument;if(!d||!d.querySelector('main'))return;f.style.height=Math.ceil(d.querySelector('main').getBoundingClientRect().height+8)+'px'}catch(e){}}f.addEventListener('load',()=>{if(observer)observer.disconnect();try{observer=new ResizeObserver(resize);observer.observe(f.contentDocument.querySelector('main'));resize()}catch(e){}});document.querySelector('[data-tab="tab-achievements"]')?.addEventListener('click',()=>requestAnimationFrame(resize));})();</script>
+<style id="veritas-mfa-login-v5">
+html:root.veritas-mfa-lock, html:root.veritas-mfa-lock body {
+  overflow:hidden!important; overscroll-behavior:none!important;
+  height:100%!important; min-height:0!important; max-height:100%!important;
+}
+html:root.veritas-mfa-lock body {
+  position:fixed!important; inset:0!important; width:100%!important;
+  transform:none!important; filter:none!important; perspective:none!important;
+}
+/* Do not let fixed timers, notifications, or background controls compete with MFA. */
+html:root.veritas-mfa-lock body > :not(#mfaOverlay):not(script):not(style):not(link) {
+  display:none!important;
+}
+html:root.veritas-mfa-lock #mfaOverlay.active {
+  position:fixed!important; inset:auto!important; top:var(--veritas-mfa-top,0px)!important;
+  left:0!important; width:100%!important; height:var(--veritas-mfa-height,100vh)!important;
+  max-height:none!important; min-height:0!important; box-sizing:border-box!important;
+  display:flex!important; flex-direction:column!important; align-items:center!important;
+  justify-content:flex-start!important; overflow-y:auto!important; overflow-x:hidden!important;
+  overscroll-behavior:contain!important; touch-action:pan-y;
+  z-index:2147483647!important; background:#0c1018!important; padding:12px!important;
+}
+html:root.veritas-mfa-lock #mfaOverlay .mfa-modal {
+  flex:0 0 auto!important; display:flex!important; flex-direction:column!important;
+  gap:12px!important; box-sizing:border-box!important; width:100%!important;
+  max-width:420px!important; height:auto!important; min-height:0!important;
+  max-height:none!important; overflow:visible!important;
+  margin:auto 0!important; padding:18px!important; border:1px solid #385986!important;
+  border-radius:14px!important; background:#161e2c!important; color:#e4edff!important;
+}
+#mfaOverlay #mfaLoginTitle {font-size:clamp(17px,4.6vw,22px)!important; line-height:1.35!important; color:#92b9ff!important; margin:0!important;}
+#mfaOverlay #mfaLoginDescription {font-size:14px!important; line-height:1.45!important; color:#c0ccdf!important; margin:0!important;}
+#mfaOverlay #mfaCodeInput {display:block!important;box-sizing:border-box!important; width:100%!important;min-height:54px!important;flex-shrink:0!important;margin:0!important;background:#0e1520!important;color:#fff!important;border:1px solid #5275a9!important;outline-color:#92b9ff!important;}
+#mfaOverlay #mfaVerifyBtn,#mfaOverlay .mfa-modal > .btn-outline {display:block!important;min-height:44px!important;flex-shrink:0!important;width:100%!important;margin:0!important;}
+#mfaOverlay #mfaLoginStatus {margin:0!important;color:#ffa9a9!important;font-size:13px!important;line-height:1.35!important;}
+#mfaOverlay #mfaLoginStatus:empty {display:none!important;}
+@media (max-height:420px) {
+  html:root.veritas-mfa-lock #mfaOverlay .mfa-modal {padding:12px!important;gap:8px!important;}
+}
+</style>
+
+</body>
 </html>
 
 <style id="veritas-layout-v49">

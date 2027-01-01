@@ -736,6 +736,34 @@ html body > header.lm-unified-header > #notificationWrap > .notification-btn[hid
  html body > header.lm-unified-header.lm-unified-header > .nav-container {order:4!important;}
 }
 </style>
+
+<style id="veritas-family-footer-v5">
+@media (max-width:900px) {
+  html:root body {
+    min-height:100vh!important;
+    min-height:max(100vh,var(--veritas-family-viewport,100vh))!important;
+    min-height:max(100dvh,var(--veritas-family-viewport,100vh))!important;
+    display:flex!important; flex-direction:column!important;
+  }
+  html:root body > .container { flex:1 0 auto!important; }
+  html:root body > footer.veritas-copyright.veritas-copyright {
+    flex:0 0 auto!important; margin-top:auto!important;
+  }
+}
+</style>
+<script>
+(function(){
+  function updateHeight(){
+    const h = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0);
+    if(h > 0) document.documentElement.style.setProperty('--veritas-family-viewport',h+'px');
+  }
+  updateHeight();
+  window.addEventListener('resize',updateHeight);
+  window.addEventListener('pageshow',updateHeight);
+  window.visualViewport?.addEventListener('resize',updateHeight);
+})();
+</script>
+
 </body>
 </html>
 
