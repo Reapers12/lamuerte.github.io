@@ -1,104 +1,137 @@
-/* VERITAS mobile navigation: independent of legacy desktop header geometry. */
+/* VERITAS mobile menu v3: isolated dialog, independent of header styles. */
 (() => {
   function init() {
-    const h = document.querySelector('body > header.lm-unified-header');
-    const n = h?.querySelector('.nav-container');
-    if (!h || !n || h.dataset.veritasMobileNav === '2') return;
-    h.dataset.veritasMobileNav = '2';
+    const header = document.querySelector('body > header.lm-unified-header');
+    const nav = header?.querySelector('.nav-container');
+    if (!header || !nav || header.dataset.veritasMobileNav === '3') return;
+    header.dataset.veritasMobileNav = '3';
     const mq = window.matchMedia('(max-width: 900px)');
-    let b = h.querySelector('#lm-mobile-menu-toggle');
-    if (!b) {
-      b = document.createElement('button');
-      b.type = 'button';
-      b.id = 'lm-mobile-menu-toggle';
-      h.append(b);
+    let toggle = header.querySelector('#lm-mobile-menu-toggle');
+    if (!toggle) {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'lm-mobile-menu-toggle';
+      header.append(toggle);
     }
-    // Existing pages have an inline click handler. Use only one controller.
-    b.removeAttribute('onclick');
-    b.onclick = null;
-    b.setAttribute('aria-label', 'Меню навигации');
-    n.id = n.id || 'lm-mobile-navigation';
-    b.setAttribute('aria-controls', n.id);
-    const style = document.createElement('style');
-    style.id = 'veritas-mobile-nav-v2';
-    style.textContent = `
-      @media (max-width: 900px) {
-        html body > header.lm-unified-header.lm-unified-header.lm-unified-header[data-veritas-mobile-nav="2"] {
-          display:grid!important;
-          grid-template-columns:minmax(0,1fr) repeat(3,auto)!important;
-          grid-template-rows:auto!important;
-          grid-auto-rows:auto!important;
-          align-content:start!important; align-items:center!important;
-          justify-content:stretch!important; justify-items:stretch!important;
-          flex:0 0 auto!important;
-          box-sizing:border-box!important; width:100%!important;
-          height:auto!important; min-height:56px!important; max-height:none!important;
-          overflow:visible!important; gap:6px!important; padding:6px 10px!important;
-        }
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > .logo.logo.logo {
-          grid-column:1!important; grid-row:1!important;
-          width:auto!important; min-width:0!important; max-width:100%!important;
-          margin:0!important; padding:0!important; align-self:center!important;
-        }
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > #notificationWrap,
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > .theme-btn.theme-btn.theme-btn,
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > #lm-mobile-menu-toggle {
-          grid-row:1!important; position:relative!important; inset:auto!important; transform:none!important;
-          align-self:center!important; justify-self:end!important; margin:0!important;
-        }
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > #notificationWrap {grid-column:2!important;}
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > .theme-btn.theme-btn.theme-btn {grid-column:3!important;}
-        html body > header.lm-unified-header[data-veritas-mobile-nav="2"] > #lm-mobile-menu-toggle {
-          grid-column:4!important; display:grid!important; place-items:center!important;
-          width:36px!important; height:36px!important; min-width:36px!important; min-height:36px!important;
-          padding:0!important; border:1px solid #42669a; border-radius:8px;
-          color:#93c5fd; background:#111e35; font-size:22px; cursor:pointer;
-        }
-        html body > header.lm-unified-header.lm-unified-header[data-veritas-mobile-nav="2"] > .nav-container.nav-container {
-          display:none!important;
-        }
-        html body > header.lm-unified-header.lm-unified-header.lm-mobile-open[data-veritas-mobile-nav="2"] > .nav-container.nav-container {
-          display:grid!important; grid-column:1/-1!important; grid-row:2!important;
-          grid-template-columns:repeat(2,minmax(0,1fr))!important;
-          grid-template-rows:none!important; grid-auto-rows:minmax(44px,auto)!important;
-          align-items:stretch!important; justify-items:stretch!important;
-          align-content:start!important; justify-content:stretch!important; align-self:stretch!important;
-          position:static!important; inset:auto!important; transform:none!important;
-          opacity:1!important; visibility:visible!important;
-          box-sizing:border-box!important; width:100%!important; max-width:100%!important; min-width:0!important;
-          height:auto!important; min-height:0!important; max-height:60vh!important;
-          overflow:auto!important; margin:0!important; padding:4px 0!important; gap:6px!important;
-        }
-        html body > header.lm-unified-header.lm-mobile-open[data-veritas-mobile-nav="2"] > .nav-container.nav-container .nav-row,
-        html body > header.lm-unified-header.lm-mobile-open[data-veritas-mobile-nav="2"] > .nav-container.nav-container nav {
-          display:contents!important;
-        }
-        html body > header.lm-unified-header.lm-mobile-open[data-veritas-mobile-nav="2"] > .nav-container.nav-container a {
-          box-sizing:border-box!important; width:100%!important; min-width:0!important; max-width:100%!important;
-          min-height:44px!important; height:auto!important; max-height:none!important;
-          margin:0!important; padding:8px 5px!important; white-space:normal!important;
-          font-size:13px!important; line-height:1.3!important; text-align:center!important;
-          align-items:center!important; justify-content:center!important; position:relative!important;
-          inset:auto!important; transform:none!important;
-        }
-      }
+    toggle.removeAttribute('onclick');
+    toggle.onclick = null;
+    toggle.setAttribute('aria-label', 'Меню навигации');
+    toggle.setAttribute('aria-haspopup', 'dialog');
+    toggle.setAttribute('aria-controls', 'veritas-mobile-menu-host');
+    const host = document.createElement('div');
+    host.id = 'veritas-mobile-menu-host';
+    host.style.cssText = 'position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;';
+    const shadow = host.attachShadow({mode:'open'});
+    shadow.innerHTML = `
+      <style>
+        :host {font-family:Overpass,system-ui,sans-serif;color:#e4edff}
+        dialog {box-sizing:border-box;position:fixed;inset:0;width:min(460px,calc(100% - 24px));height:max-content;
+          max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:1px solid #385986;border-radius:16px;
+          color:#e4edff;background:#121b2a;box-shadow:0 12px 50px #0009;overflow:auto;pointer-events:auto;
+          font:inherit}
+        dialog:not([open]) {display:none}
+        dialog::backdrop {background:rgba(3,8,16,.68)}
+        .heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+        .heading strong {font-size:16px;letter-spacing:1px;color:#92b9ff}
+        .links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        button {box-sizing:border-box;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .close {width:40px;height:40px;flex:none;border:1px solid #385986;border-radius:10px;background:#1a2b44;color:#b9d5ff;font-size:24px}
+        .link {display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;width:100%;padding:10px 7px;
+          border:1px solid #304765;border-radius:10px;background:#1a2940;color:#e4edff;font-size:14px;line-height:1.35;
+          overflow-wrap:anywhere}
+        .link.active {background:#294d7d;border-color:#659ce6;color:#fff}
+        .link:focus-visible,.close:focus-visible {outline:2px solid #92b9ff;outline-offset:2px}
+        .fallback-shade {position:fixed;inset:0;background:#030810b3;pointer-events:auto}
+        .fallback-shade[hidden] {display:none}
+      </style>
+      <div class="fallback-shade" hidden></div>
+      <dialog aria-label="Меню VERITAS">
+        <div class="heading"><strong>МЕНЮ VERITAS</strong><button type="button" class="close" aria-label="Закрыть меню">×</button></div>
+        <div class="links"></div>
+      </dialog>
     `;
-    document.head.append(style);
-    function set(open) {
-      h.classList.toggle('lm-mobile-open', open && mq.matches);
-      const expanded = h.classList.contains('lm-mobile-open');
-      b.setAttribute('aria-expanded', String(expanded));
-      b.textContent = expanded ? '×' : '☰';
+    document.body.append(host);
+    const dialog = shadow.querySelector('dialog');
+    const links = shadow.querySelector('.links');
+    const shade = shadow.querySelector('.fallback-shade');
+    const closeButton = shadow.querySelector('.close');
+    const previousDisplay = nav.style.getPropertyValue('display');
+    const previousPriority = nav.style.getPropertyPriority('display');
+    let isOpen = false;
+    function setButton(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? '×' : '☰';
+      header.classList.remove('lm-mobile-open');
     }
-    set(false);
-    b.addEventListener('click', e => {
+    function finishClose() {
+      isOpen = false;
+      shade.hidden = true;
+      setButton(false);
+    }
+    function close() {
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+      finishClose();
+    }
+    function visibleLink(a) {
+      for (let e = a; e && e !== nav; e = e.parentElement) {
+        if (e.hidden || e.getAttribute('aria-hidden') === 'true' || e.style.display === 'none' ||
+            getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden') return false;
+      }
+      return true;
+    }
+    function open() {
+      if (!mq.matches) return;
+      links.replaceChildren();
+      for (const original of nav.querySelectorAll('a')) {
+        if (!visibleLink(original)) continue;
+        const label = original.textContent.trim().replace(/\s+/g,' ');
+        if (!label) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'link' + (original.classList.contains('active') ? ' active' : '');
+        button.textContent = label;
+        if (original.classList.contains('active')) button.setAttribute('aria-current','page');
+        button.addEventListener('click', () => { close(); original.click(); });
+        links.append(button);
+      }
+      if (!links.children.length) return;
+      try {
+        if (typeof dialog.showModal !== 'function') throw new Error('dialog fallback');
+        dialog.showModal();
+      } catch (_) {
+        shade.hidden = false;
+        dialog.setAttribute('open','');
+      }
+      isOpen = true;
+      setButton(true);
+      closeButton.focus();
+    }
+    function sync() {
+      close();
+      if (mq.matches) nav.style.setProperty('display','none','important');
+      else if (previousDisplay) nav.style.setProperty('display',previousDisplay,previousPriority);
+      else nav.style.removeProperty('display');
+    }
+    toggle.addEventListener('click', e => {
+      if (!mq.matches) return;
       e.preventDefault();
-      set(!h.classList.contains('lm-mobile-open'));
+      e.stopImmediatePropagation();
+      if (isOpen) close(); else open();
+    }, true);
+    closeButton.addEventListener('click', close);
+    shade.addEventListener('click', close);
+    dialog.addEventListener('close', finishClose);
+    dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
+    dialog.addEventListener('click', e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-    document.addEventListener('click', e => { if (!h.contains(e.target)) set(false); });
-    n.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
-    mq.addEventListener('change', () => set(false));
+    document.addEventListener('keydown', e => { if (isOpen && e.key === 'Escape') close(); });
+    if (mq.addEventListener) mq.addEventListener('change', sync);
+    else mq.addListener(sync);
+    sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
