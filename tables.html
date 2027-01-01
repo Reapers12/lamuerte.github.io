@@ -3681,8 +3681,8 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       if (mobileCraft) mobileCraft.dataset.baseCraft = baseCraft;
 
       const displayCraft = scaleCraftIngredients(baseCraft, Number(selected));
-      if (desktopCraft) desktopCraft.textContent = displayCraft;
-      if (mobileCraft) mobileCraft.textContent = displayCraft;
+      if (desktopCraft && desktopCraft.textContent !== displayCraft) desktopCraft.textContent = displayCraft;
+      if (mobileCraft && mobileCraft.textContent !== displayCraft) mobileCraft.textContent = displayCraft;
     };
 
     function initializeCraftQuantityControls() {
@@ -3810,7 +3810,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       } else {
         container.innerHTML = html;
       }
-      initializeCraftQuantityControls();
+      if (!onlyFavorites) initializeCraftQuantityControls();
       initializeFavoriteQuantities();
       if (typeof window.renderRecipePriceDisplays === 'function') window.renderRecipePriceDisplays();
       if (!favoriteCategory.rows.length) {
@@ -3867,21 +3867,22 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         .trim();
     }
 
+    let tableSearchQueryKey = null;
+    let tableSearchTokens = [];
     function matchesTableSearch(value, query) {
-      const q = normalizeTableSearch(query);
-      if (!q) return true;
-
+      const key = String(query || '');
+      if (key !== tableSearchQueryKey) {
+        tableSearchQueryKey = key;
+        tableSearchTokens = normalizeTableSearch(key).split(' ').filter(Boolean);
+      }
+      if (!tableSearchTokens.length) return true;
       const text = normalizeTableSearch(value);
-      const tokens = q.split(' ').filter(Boolean);
-      const words = text.match(/[a-zа-я0-9]+/gi) || [];
-
-      // Все слова запроса должны встретиться в содержимом позиции.
-      // Короткий префикс помогает находить русские словоформы
-      // (например, «древесину» по слову «древесина»).
-      return tokens.every(token => {
+      let words;
+      return tableSearchTokens.every(token => {
         if (text.includes(token)) return true;
         if (token.length < 4) return false;
         const prefix = token.slice(0, Math.min(5, token.length));
+        words ||= text.match(/[a-zа-я0-9]+/gi) || [];
         return words.some(word => word.startsWith(prefix));
       });
     }
@@ -3897,14 +3898,16 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       ];
 
       items.forEach(item => {
-        item.style.display = matchesTableSearch(item.textContent, q) ? '' : 'none';
+        const display = !q || matchesTableSearch(item.textContent, q) ? '' : 'none';
+        if (item.style.display !== display) item.style.display = display;
       });
 
       container.querySelectorAll(':scope > .accordion').forEach(accordion => {
         const hasMatch = [...accordion.querySelectorAll(
           '.cook-table tbody tr[data-name], .recipe-card[data-name]'
         )].some(item => item.style.display !== 'none');
-        accordion.style.display = !q || hasMatch ? '' : 'none';
+        const display = !q || hasMatch ? '' : 'none';
+        if (accordion.style.display !== display) accordion.style.display = display;
       });
 
       return [...container.querySelectorAll('.cook-table tbody tr[data-name]')]
@@ -3954,7 +3957,8 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
       const items = [...root.querySelectorAll('[data-work-name]')];
       items.forEach(item => {
-        item.style.display = matchesTableSearch(item.textContent, q) ? '' : 'none';
+        const display = !q || matchesTableSearch(item.textContent, q) ? '' : 'none';
+        if (item.style.display !== display) item.style.display = display;
       });
 
       const visibleRows = [...root.querySelectorAll('tbody tr[data-work-name]')]
@@ -6989,9 +6993,17 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
     if (status) status.textContent = `Качество: ${quality}%. ${bonusText}`;
   }
 
+  const renderedPriceMarkup = new WeakMap();
   function renderPriceDisplays() {
+    const markupByDish = new Map();
     document.querySelectorAll('[data-recipe-price]').forEach(node => {
-      node.innerHTML = priceText(node.dataset.recipePrice || '');
+      const name = node.dataset.recipePrice || '';
+      if (!markupByDish.has(name)) markupByDish.set(name, priceText(name));
+      const markup = markupByDish.get(name);
+      if (renderedPriceMarkup.get(node) !== markup) {
+        node.innerHTML = markup;
+        renderedPriceMarkup.set(node, markup);
+      }
     });
     renderSelectedPreview();
   }
@@ -7001,20 +7013,24 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
     saveJSON(MODIFIER_KEY, { quality, extraPriceBonus });
   }
 
-  function updateQuality() {
+  function updateQuality(render = true) {
     if (qualitySlider) {
       qualitySlider.value = String(quality);
       qualitySlider.style.background = `linear-gradient(90deg, #3073d7 0%, #3073d7 ${quality}%, rgba(120,120,120,.35) ${quality}%, rgba(120,120,120,.35) 100%)`;
     }
     if (qualityValue) qualityValue.textContent = quality + '%';
-    renderPriceDisplays();
-    persistModifiers();
+    if (render) {
+      renderPriceDisplays();
+      persistModifiers();
+    }
   }
 
-  function updateExtraPriceBonus() {
+  function updateExtraPriceBonus(render = true) {
     if (extraPriceToggle) extraPriceToggle.checked = extraPriceBonus;
-    renderPriceDisplays();
-    persistModifiers();
+    if (render) {
+      renderPriceDisplays();
+      persistModifiers();
+    }
   }
 
   function updateSelectedDishLabel() {
@@ -7295,10 +7311,11 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
   // Dialog placement is controlled by CSS; no JS viewport-offset adjustments are needed.
 
   populateDishSearch();
-  updateExtraPriceBonus();
-  updateQuality();
+  updateExtraPriceBonus(false);
+  updateQuality(false);
   setPriceAccessUI();
   renderPriceDisplays();
+  persistModifiers();
   loadSharedPrices();
 })();
 </script>

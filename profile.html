@@ -2055,7 +2055,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           </div>
         </div>
 
-        <div id="tab-achievements" class="tab-content"><iframe id="achievementFrame" title="Достижения VERITAS" src="achievements-v59.html?v=60" style="width:100%;height:650px;border:0;display:block" loading="lazy"></iframe></div>
+        <div id="tab-achievements" class="tab-content"><iframe id="achievementFrame" title="Достижения VERITAS" data-src="achievements-v59.html?v=60" style="width:100%;height:650px;border:0;display:block" loading="lazy"></iframe></div>
         <div id="tab-inventory" class="tab-content">
           <div class="stats-title">Журнал инвентаря</div>
 
@@ -2816,6 +2816,11 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       if (tc) tc.classList.add('active');
       localStorage.setItem('activeProfileTab', tabId);
 
+      if (tabId === 'tab-achievements') {
+        const frame = document.getElementById('achievementFrame');
+        // Load the achievements document once, only when its tab is opened.
+        if (frame?.dataset.src && !frame.hasAttribute('src')) frame.src = frame.dataset.src;
+      }
       if (tabId === 'tab-feedback') loadMemberFeedback();
       if (tabId === 'tab-inventory') loadInventory();
       if (tabId === 'tab-members' && ADMIN_ROLES.includes(myRole)) loadMembers();
