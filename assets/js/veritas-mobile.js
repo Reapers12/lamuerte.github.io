@@ -1,10 +1,10 @@
-/* VERITAS mobile menu v3: isolated dialog, independent of header styles. */
+/* VERITAS mobile menu v4: explicit fixed overlay dimensions for Android WebView. */
 (() => {
   function init() {
     const header = document.querySelector('body > header.lm-unified-header');
     const nav = header?.querySelector('.nav-container');
-    if (!header || !nav || header.dataset.veritasMobileNav === '3') return;
-    header.dataset.veritasMobileNav = '3';
+    if (!header || !nav || header.dataset.veritasMobileNav === '4') return;
+    header.dataset.veritasMobileNav = '4';
     const mq = window.matchMedia('(max-width: 900px)');
     let toggle = header.querySelector('#lm-mobile-menu-toggle');
     if (!toggle) {
@@ -20,20 +20,20 @@
     toggle.setAttribute('aria-controls', 'veritas-mobile-menu-host');
     const host = document.createElement('div');
     host.id = 'veritas-mobile-menu-host';
-    host.style.cssText = 'position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important;';
+    host.style.cssText = 'position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;pointer-events:auto!important;display:none!important;margin:0!important;padding:0!important;';
     const shadow = host.attachShadow({mode:'open'});
     shadow.innerHTML = `
       <style>
         :host {font-family:Overpass,system-ui,sans-serif;color:#e4edff}
-        dialog {box-sizing:border-box;position:fixed;inset:0;width:min(460px,calc(100% - 24px));height:max-content;
-          max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:1px solid #385986;border-radius:16px;
-          color:#e4edff;background:#121b2a;box-shadow:0 12px 50px #0009;overflow:auto;pointer-events:auto;
-          font:inherit}
-        dialog:not([open]) {display:none}
-        dialog::backdrop {background:rgba(3,8,16,.68)}
-        .heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+        .overlay {box-sizing:border-box;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+          padding:12px;background:rgba(3,8,16,.68);pointer-events:auto}
+        .panel {box-sizing:border-box;position:relative;display:flex;flex-direction:column;flex:0 0 auto;
+          width:100%;max-width:460px;min-height:0;margin:0;padding:16px;border:1px solid #385986;border-radius:16px;
+          color:#e4edff;background:#121b2a;box-shadow:0 12px 50px #0009;overflow:hidden;font:inherit}
+        .heading {display:flex;flex:0 0 40px;height:40px;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
         .heading strong {font-size:16px;letter-spacing:1px;color:#92b9ff}
-        .links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        .links {display:grid;flex:1 1 auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));
+          grid-auto-rows:minmax(54px,auto);align-content:start;gap:8px;overflow-y:auto;overscroll-behavior:contain}
         button {box-sizing:border-box;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
         .close {width:40px;height:40px;flex:none;border:1px solid #385986;border-radius:10px;background:#1a2b44;color:#b9d5ff;font-size:24px}
         .link {display:flex;align-items:center;justify-content:center;text-align:center;min-height:54px;width:100%;padding:10px 7px;
@@ -41,19 +41,19 @@
           overflow-wrap:anywhere}
         .link.active {background:#294d7d;border-color:#659ce6;color:#fff}
         .link:focus-visible,.close:focus-visible {outline:2px solid #92b9ff;outline-offset:2px}
-        .fallback-shade {position:fixed;inset:0;background:#030810b3;pointer-events:auto}
-        .fallback-shade[hidden] {display:none}
+
       </style>
-      <div class="fallback-shade" hidden></div>
-      <dialog aria-label="Меню VERITAS">
-        <div class="heading"><strong>МЕНЮ VERITAS</strong><button type="button" class="close" aria-label="Закрыть меню">×</button></div>
-        <div class="links"></div>
-      </dialog>
+      <div class="overlay">
+        <section class="panel" role="dialog" aria-modal="true" aria-label="Меню VERITAS">
+          <div class="heading"><strong>МЕНЮ VERITAS</strong><button type="button" class="close" aria-label="Закрыть меню">×</button></div>
+          <div class="links"></div>
+        </section>
+      </div>
     `;
     document.body.append(host);
-    const dialog = shadow.querySelector('dialog');
+    const panel = shadow.querySelector('.panel');
     const links = shadow.querySelector('.links');
-    const shade = shadow.querySelector('.fallback-shade');
+    const overlay = shadow.querySelector('.overlay');
     const closeButton = shadow.querySelector('.close');
     const previousDisplay = nav.style.getPropertyValue('display');
     const previousPriority = nav.style.getPropertyPriority('display');
@@ -63,15 +63,18 @@
       toggle.textContent = open ? '×' : '☰';
       header.classList.remove('lm-mobile-open');
     }
-    function finishClose() {
-      isOpen = false;
-      shade.hidden = true;
-      setButton(false);
-    }
     function close() {
-      if (dialog.open && typeof dialog.close === 'function') dialog.close();
-      else dialog.removeAttribute('open');
-      finishClose();
+      const wasOpen = isOpen;
+      isOpen = false;
+      host.style.setProperty('display','none','important');
+      setButton(false);
+      if (wasOpen) toggle.focus({preventScroll:true});
+    }
+    function resizePanel() {
+      const rows = Math.ceil(links.children.length / 2);
+      const desired = 34 + 40 + 14 + rows * 64 + Math.max(0, rows - 1) * 8;
+      const available = Math.max(100, Math.floor(window.innerHeight - 24));
+      panel.style.height = Math.min(desired, available) + 'px';
     }
     function visibleLink(a) {
       for (let e = a; e && e !== nav; e = e.parentElement) {
@@ -96,16 +99,11 @@
         links.append(button);
       }
       if (!links.children.length) return;
-      try {
-        if (typeof dialog.showModal !== 'function') throw new Error('dialog fallback');
-        dialog.showModal();
-      } catch (_) {
-        shade.hidden = false;
-        dialog.setAttribute('open','');
-      }
+      resizePanel();
+      host.style.setProperty('display','block','important');
       isOpen = true;
       setButton(true);
-      closeButton.focus();
+      closeButton.focus({preventScroll:true});
     }
     function sync() {
       close();
@@ -120,15 +118,18 @@
       if (isOpen) close(); else open();
     }, true);
     closeButton.addEventListener('click', close);
-    shade.addEventListener('click', close);
-    dialog.addEventListener('close', finishClose);
-    dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
-    dialog.addEventListener('click', e => {
-      if (e.target !== dialog) return;
-      const r = dialog.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close();
+    overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+    window.addEventListener('resize', () => { if (isOpen) resizePanel(); });
+    document.addEventListener('keydown', e => {
+      if (!isOpen) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Tab') {
+        const items = [closeButton, ...links.querySelectorAll('button')];
+        const focused = shadow.activeElement;
+        if (e.shiftKey && focused === items[0]) { e.preventDefault(); items.at(-1).focus(); }
+        else if (!e.shiftKey && focused === items.at(-1)) { e.preventDefault(); items[0].focus(); }
+      }
     });
-    document.addEventListener('keydown', e => { if (isOpen && e.key === 'Escape') close(); });
     if (mq.addEventListener) mq.addEventListener('change', sync);
     else mq.addListener(sync);
     sync();
