@@ -136,6 +136,8 @@ header { background-color:#101319 !important; }
 }
 </style>
 <link rel="stylesheet" href="./assets/css/veritas-blue-accent-v2.css?v=2">
+<link rel="preload" as="style" href="./assets/css/perf-mobile-adaptation-v1.css?v=1">
+<link rel="preload" as="style" href="./assets/css/perf-layout-v1.css?v=1">
 </head>
 <body>
   <div class="auth-container">
@@ -300,53 +302,10 @@ header { background-color:#101319 !important; }
 <script src="./assets/js/guest-access.js?v=guest-mode-20261218"></script>
 <script src="./assets/js/game-timers-global.js?v=4"></script>
 
-<style id="lm-mobile-adaptation-v1">
-#lm-mobile-menu-toggle {display:none!important}
-@media(max-width:900px){
-body > header.lm-unified-header {display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;padding:6px 10px!important;height:auto!important;min-height:56px!important;max-height:none!important;overflow:visible!important;}
-body > header.lm-unified-header > .logo {order:0!important;flex:1 1 0!important;min-width:0!important;width:auto!important;height:42px!important;min-height:42px!important;gap:5px!important;}
-body > header.lm-unified-header > .logo img.lm-new-brand-logo {width:32px!important;min-width:32px!important;max-width:32px!important;height:36px!important;min-height:36px!important;flex-basis:32px!important;}
-body > header.lm-unified-header > .logo .lm-wordmark {font-size:14px!important;letter-spacing:1px!important;}
-body > header.lm-unified-header > .theme-btn,body > header.lm-unified-header > .notification-wrap,body > header.lm-unified-header > #notificationWrap {order:1!important;position:relative!important;inset:auto!important;transform:none!important;margin:0!important;flex:0 0 36px!important;}
-#lm-mobile-menu-toggle {display:grid!important;place-items:center;order:2;flex:0 0 40px;width:40px;height:40px;border:1px solid #5a7090;border-radius:8px;background:#202633;color:#79acf9;font-size:23px;cursor:pointer;}
-body > header.lm-unified-header > .nav-container {display:none!important;order:3!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height: min(60vh,420px)!important;overflow:auto!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;padding:6px 0!important;}
-body > header.lm-unified-header.lm-mobile-open > .nav-container {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;}
-body > header.lm-unified-header > .nav-container nav a,body > header.lm-unified-header > .nav-container .nav-row > a {width:100%!important;min-width:0!important;margin:0!important;padding:8px 4px!important;min-height:44px!important;height:auto!important;font-size:13px!important;white-space:normal!important;text-align:center!important;}
-body > header.lm-unified-header .notification-panel {position:fixed!important;top:58px!important;right:8px!important;left:8px!important;width:auto!important;max-width:none!important;max-height:75vh!important;overflow:auto!important;}
-body > .hero,body > .page-hero {padding:24px 12px 16px!important;min-width:0!important;max-width:100%!important;}
-.search-form,.search-wrapper {min-width:0!important;max-width:100%!important;flex-wrap:wrap!important;}
-.search-input {min-width:0!important;max-width:100%!important;}
-.profile-grid {display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important;max-width:100%!important;}
-.profile-grid > .profile-card,.profile-grid > .stats-card {grid-area:auto!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;}
-.profile-grid #tabsHeader {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:0 0 12px!important;position:static!important;width:100%!important;}
-.profile-grid #tabsHeader .tab-btn {min-width:0!important;white-space:normal!important;min-height:44px!important;padding:8px 5px!important;}
-.profile-grid .tab-content.active {min-width:0!important;max-width:100%!important;margin:0!important;padding:12px!important;}
-.profile-dashboard-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-.profile-dashboard-grid .stat-item {min-width:0!important;overflow-wrap:anywhere;}
-.lm-profile-pagehead-row {flex-wrap:wrap!important;}
-body > .tabs-container.lm-demo-tabs {display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;padding:0 12px!important;gap:8px!important;}
-body > .tabs-container.lm-demo-tabs > .lm-demo-tab {width:100%!important;min-width:0!important;}
-#lm-activity-cooldowns.lm-ac-profile-layout,#lm-activity-cooldowns.lm-ac-tables-layout {grid-template-columns:minmax(0,1fr)!important;max-width:100%!important;}
-#lm-activity-cooldowns .lm-ac-config {min-width:32px!important;min-height:32px!important;}
-.table-wrapper,.inventory-table-wrapper {max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;}
-.garage-layout,.cars-grid,.contracts-grid,.fuel-breakdown-grid {grid-template-columns:minmax(0,1fr)!important;min-width:0!important;}
-.transport-shell,.garage-sidebar {min-width:0!important;max-width:100%!important;}
-.modal-content,.custom-modal,.adjust-box,.confirm-box,.gw-dialog-panel,.mfa-modal {max-width:calc(100vw - 24px)!important;max-height:calc(100vh - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;overscroll-behavior:contain;}
-
-
-
-}
-</style>
+<link id="lm-mobile-adaptation-v1" rel="stylesheet" href="./assets/css/perf-mobile-adaptation-v1.css?v=1">
 
 <footer class="veritas-copyright">© 2025 - 2027 <span>Veritas</span> — Все права защищены.</footer>
 </body>
 </html>
 
-<style id="veritas-layout-v49">
-html:root {height:auto!important; min-height:100%!important; overflow-y:visible!important; overflow-x:clip!important;}
-html:root body {box-sizing:border-box!important; min-height:100vh!important; min-height:100dvh!important; height:auto!important; display:flex!important; flex-direction:column!important; justify-content:flex-start!important; overflow-y:visible!important; overflow-x:clip!important; padding-bottom:0!important; margin-bottom:0!important;}
-html:root body > header.lm-unified-header.lm-unified-header {position:sticky!important; top:0!important; bottom:auto!important; flex-shrink:0!important; z-index:1000!important;}
-html:root body > footer.veritas-copyright.veritas-copyright {position:static!important; flex:0 0 auto!important; align-self:stretch!important; width:100%!important; max-width:none!important; margin: auto 0 0!important; order:9999!important;}
-html:root body > footer.veritas-copyright span {color:#78aaf3!important;}
-html:root body > footer.veritas-copyright::before {content:none;}
-</style><style>html:root body > .auth-container, html:root body > main.card {margin-block:auto!important; flex-shrink:0!important;} </style>
+<link id="veritas-layout-v49" rel="stylesheet" href="./assets/css/perf-layout-v1.css?v=1"><style>html:root body > .auth-container, html:root body > main.card {margin-block:auto!important; flex-shrink:0!important;} </style>
