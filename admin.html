@@ -1048,7 +1048,9 @@ dialog.admin-request-details-dialog.is-fallback {
   .lm-cycle-category>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-weight:800}
   .lm-cycle-category>summary::-webkit-details-marker{display:none}
   .lm-cycle-category>summary span{font-size:.78rem;color:var(--muted);font-weight:600}
-  .lm-cycle-category-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 10px 10px}
+  .lm-cycle-category-items{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 10px 10px}
+  .lm-cycle-contract-picker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+  .lm-cycle-contract-picker select{min-width:170px;max-width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text);font:600 .82rem 'Overpass',sans-serif}
   .lm-cycle-admin-row{min-width:0;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:10px}
   .lm-cycle-admin-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .lm-cycle-admin-name{font-weight:800;min-width:0;overflow-wrap:anywhere}
@@ -1510,7 +1512,7 @@ header { background-color:#101319 !important; }
 <summary class="lm-cycle-panel-summary">
 <div>
 <div class="admin-approval-title">⏱️ Счётчики контрактов и КД</div>
-<p>У каждого контракта свой лимит участников. При достижении лимита автоматически запускается КД.</p>
+<p>Одна карточка на категорию. КД общий для всех её контрактов; счётчик сдач относится к выбранному виду.</p>
 </div>
 <span aria-hidden="true" class="lm-cycle-panel-chevron">▼</span>
 </summary>
@@ -2842,7 +2844,12 @@ header { background-color:#101319 !important; }
       });
     }
 
-    async function loadAdminContractCycles() {
+    const selectedAdminContractByCategory = new Map();
+    let adminContractCycleBusy = false;
+    let adminContractCycleLoadId = 0;
+    async function loadAdminContractCycles(force = false) {
+      if (adminContractCycleBusy && force !== true) return;
+      const loadId = ++adminContractCycleLoadId;
       const panel = document.getElementById('contractCycleAdminPanel');
       const message = document.getElementById('contractCycleAdminMessage');
       const groups = document.getElementById('contractCycleAdminGroups');
@@ -2888,6 +2895,7 @@ header { background-color:#101319 !important; }
         ]);
         if (error) throw error;
         if (groupError) throw groupError;
+        if (loadId !== adminContractCycleLoadId || (adminContractCycleBusy && force !== true)) return;
 
         const activeContractGroupCooldowns = new Map(
           (groupData || [])
@@ -2917,7 +2925,15 @@ header { background-color:#101319 !important; }
 
         const html = [];
         for (const [category, items] of byCategory.entries()) {
-          const cards = items.map(row => {
+          const groupKeyForCategory = getAdminContractGroupKey(category);
+          const activeCategoryCooldown = groupKeyForCategory ? activeContractGroupCooldowns.get(groupKeyForCategory) : null;
+          const trigger = activeCategoryCooldown && items.find(item => String(item.id) === String(activeCategoryCooldown.trigger_contract_id));
+          const selected = items.find(item => String(item.id) === selectedAdminContractByCategory.get(category));
+          const mostProgress = [...items].sort((a,b) => Number(b.submitted_count || 0) - Number(a.submitted_count || 0))[0];
+          const chosen = trigger || selected || mostProgress;
+          selectedAdminContractByCategory.set(category, String(chosen.id));
+          const categoryDurationMixed = new Set(items.map(item => Number(item.cooldown_duration_seconds))).size > 1;
+          const cards = [chosen].map(row => {
             const count = Number(row.submitted_count || 0);
             const target = Math.max(1, Number(row.required_people || 5));
             const groupKey = getAdminContractGroupKey(row.category);
@@ -2940,18 +2956,23 @@ header { background-color:#101319 !important; }
               : (ownCooldownActive ? 'КД активен' : (row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? 'Можно активировать' : 'Сбор сдач'));
             const timer = isCooldown
               ? `<span class="lm-cycle-countdown" data-ends-at="${escapeApprovalHtml(effectiveEnd)}">${formatContractDuration(Math.max(0, Math.ceil((Date.parse(effectiveEnd)-Date.now())/1000)))}</span>`
-              : `<span class="lm-cycle-countdown">${row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? `Следующий цикл ${row.status === 'cooldown' ? 0 : count}/${target}` : `Ожидает ${target} ${target === 1 ? 'человека' : 'человек'}`}</span>`;
+              : `<span class="lm-cycle-countdown">${row.status === 'ready' || (row.status === 'cooldown' && ownCooldownEnd <= Date.now()) ? `Следующий цикл ${row.status === 'cooldown' ? 0 : count}/${target}` : `Ожидает ещё ${Math.max(0,target-displayCount)}`}</span>`;
 
             return `
-              <article class="lm-cycle-admin-row" data-cycle-id="${escapeApprovalHtml(row.id)}">
+              <article class="lm-cycle-admin-row" data-cycle-id="${escapeApprovalHtml(row.id)}" data-category="${escapeApprovalHtml(category)}" data-category-ids="${escapeApprovalHtml(items.map(item => item.id).join(','))}">
                 <div class="lm-cycle-admin-main">
-                  <div class="lm-cycle-admin-name">${escapeApprovalHtml(row.contract_name)}<span class="lm-cycle-admin-category">${escapeApprovalHtml(category)} · цикл ${Number(row.cycle_number || 1)}</span></div>
+                  <div class="lm-cycle-admin-name">${escapeApprovalHtml(category)}<span class="lm-cycle-admin-category">Общий КД · цикл ${Number(row.cycle_number || 1)}</span></div>
                   <div class="lm-cycle-admin-counter">
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="decrement" aria-label="Уменьшить счётчик" ${count <= 0 || isCooldown ? 'disabled' : ''}>−</button>
                     <strong>${displayCount}/${target}</strong>
                     <button type="button" class="lm-cycle-adjust" data-cycle-action="increment" aria-label="Увеличить счётчик" ${isCooldown ? 'disabled' : ''}>+</button>
                   </div>
                 </div>
+                ${items.length > 1 ? `<label class="lm-cycle-contract-picker">Счётчик сдач:
+                  <select data-cycle-select ${isGroupLocked ? 'disabled' : ''} aria-label="Вид контракта">
+                    ${items.map(item => `<option value="${escapeApprovalHtml(item.id)}" ${String(item.id) === String(row.id) ? 'selected' : ''}>${escapeApprovalHtml(item.contract_name)} · ${Number(item.submitted_count || 0)}/${Number(item.required_people || 1)}</option>`).join('')}
+                  </select>
+                </label>` : ''}
                 <div class="lm-cycle-progress"><span style="width:${percent}%"></span></div>
                 <div class="lm-cycle-admin-status">
                   <span class="lm-cycle-state-label ${stateClass}">${stateText}</span>
@@ -2959,23 +2980,23 @@ header { background-color:#101319 !important; }
                 </div>
                 <div class="lm-cycle-admin-controls">
                   <div class="lm-cycle-admin-control">
-                    <label>Длительность КД · ЧЧ:ММ</label>
-                    <input type="text" inputmode="numeric" maxlength="7" data-cycle-duration value="${formatContractDuration(row.cooldown_duration_seconds)}" aria-label="Длительность КД для ${escapeApprovalHtml(row.contract_name)}">
-                    <button type="button" data-cycle-action="save-duration">Сохранить КД</button>
+                    <label>Общая длительность КД · ЧЧ:ММ${categoryDurationMixed ? ' (значения различаются)' : ''}</label>
+                    <input type="text" inputmode="numeric" maxlength="7" data-cycle-duration value="${formatContractDuration(row.cooldown_duration_seconds)}" aria-label="Длительность КД для ${escapeApprovalHtml(category)}">
+                    <button type="button" data-cycle-action="save-duration">Сохранить КД категории</button>
                   </div>
                   <div class="lm-cycle-admin-control">
                     <label>Осталось до активации · ЧЧ:ММ</label>
-                    <input type="text" inputmode="numeric" maxlength="7" data-cycle-remaining placeholder="Например, 01:45" aria-label="Оставшееся время для ${escapeApprovalHtml(row.contract_name)}">
-                    <button type="button" data-cycle-action="start-timer" ${(isGroupLocked && !isGroupTrigger) ? 'disabled title="Общий КД запущен другим контрактом"' : ''}>Запустить / изменить</button>
+                    <input type="text" inputmode="numeric" maxlength="7" data-cycle-remaining placeholder="Например, 01:45" aria-label="Оставшееся время для ${escapeApprovalHtml(category)}">
+                    <button type="button" data-cycle-action="start-timer" ${(isGroupLocked && !isGroupTrigger) ? 'disabled title="Общий КД запущен другим контрактом"' : ''}>Запустить / изменить общий КД</button>
                   </div>
-                  <button type="button" class="lm-cycle-reset" data-cycle-action="reset" ${(isGroupLocked && !isGroupTrigger) ? 'disabled title="Общий КД можно сбросить только у контракта, который запустил таймер"' : ''}>${isGroupLocked && isGroupTrigger ? 'Сбросить общий КД и счётчик' : 'Сбросить КД и счётчик'}</button>
+                  <button type="button" class="lm-cycle-reset" data-cycle-action="reset" ${(isGroupLocked && !isGroupTrigger) ? 'disabled title="Общий КД можно сбросить только у контракта, который запустил таймер"' : ''}>${items.length > 1 ? 'Сбросить КД и счётчики категории' : 'Сбросить КД и счётчик'}</button>
                 </div>
               </article>`;
           }).join('');
 
           html.push(`
             <details class="lm-cycle-category" data-category="${escapeApprovalHtml(category)}">
-              <summary><strong>${escapeApprovalHtml(category)}</strong><span>${items.length} контрактов</span></summary>
+              <summary><strong>${escapeApprovalHtml(category)}</strong><span>${items.length} ${items.length === 1 ? 'контракт' : (items.length >= 2 && items.length <= 4 ? 'контракта' : 'контрактов')} · 1 карточка</span></summary>
               <div class="lm-cycle-category-items">${cards}</div>
             </details>`);
         }
@@ -3027,16 +3048,26 @@ header { background-color:#101319 !important; }
 
     document.getElementById('refreshContractCyclesBtn')?.addEventListener('click', loadAdminContractCycles);
 
+    document.getElementById('contractCycleAdminGroups')?.addEventListener('change', event => {
+      const select = event.target.closest('[data-cycle-select]');
+      const row = select?.closest('[data-cycle-id]');
+      if (!row || adminContractCycleBusy) return;
+      selectedAdminContractByCategory.set(row.dataset.category, select.value);
+      row.querySelectorAll('button').forEach(button => {button.disabled = true;});
+      loadAdminContractCycles();
+    });
     document.getElementById('contractCycleAdminGroups')?.addEventListener('click', async event => {
       const button = event.target.closest('button[data-cycle-action]');
-      if (!button || button.disabled) return;
+      if (!button || button.disabled || adminContractCycleBusy) return;
       const row = button.closest('[data-cycle-id]');
       if (!row) return;
 
       const contractId = row.dataset.cycleId;
       const action = button.dataset.cycleAction;
+      const originalDisabled = new Map(Array.from(row.querySelectorAll('button,select')).map(item => [item,item.disabled]));
       const setBusy = busy => {
-        row.querySelectorAll('button').forEach(item => { item.disabled = busy; });
+        adminContractCycleBusy = busy;
+        originalDisabled.forEach((disabled,item) => { item.disabled = busy || disabled; });
       };
 
       try {
@@ -3058,7 +3089,7 @@ header { background-color:#101319 !important; }
           const counterLimit = currentCounter.split('/')[1] || '5';
           const confirmed = await confirmModal({
             title: 'Сбросить КД и счётчик?',
-            text: `Текущий таймер будет отменён, счётчик станет 0/${counterLimit}. Это действие нельзя отменить.`,
+            text: `Текущий таймер категории «${row.dataset.category}» будет отменён, все её счётчики обнулятся. Это действие нельзя отменить.`,
             okText: 'Сбросить',
             safe: false
           });
@@ -3069,8 +3100,23 @@ header { background-color:#101319 !important; }
           return;
         }
 
-        const { data, error } = await supabase.rpc(rpcName, rpcArgs);
-        if (error) throw error;
+        let data;
+        if (action === 'save-duration') {
+          const ids = row.dataset.categoryIds.split(',').filter(Boolean);
+          let saved = 0;
+          for (const id of ids) {
+            const result = await supabase.rpc(rpcName, { ...rpcArgs, p_contract_id: id });
+            if (result.error) {
+              await loadAdminContractCycles(true);
+              throw new Error('Сохранено ' + saved + ' из ' + ids.length + ': ' + result.error.message);
+            }
+            saved++;
+          }
+        } else {
+          const result = await supabase.rpc(rpcName, rpcArgs);
+          if (result.error) throw result.error;
+          data = result.data;
+        }
 
         if (action === 'start-timer' || action === 'reset') {
           const remainingInput = row.querySelector('[data-cycle-remaining]');
@@ -3089,7 +3135,7 @@ header { background-color:#101319 !important; }
           toast('КД и счётчик сброшены.', 'success');
         }
 
-        await loadAdminContractCycles();
+        await loadAdminContractCycles(true);
       } catch (error) {
         console.error('[Veritas] Ошибка управления циклом контракта:', error);
         toast(error.message || 'Не удалось изменить цикл контракта.', 'error');
