@@ -72,6 +72,26 @@
     return;
   }
 
+  // Public bot address only. Account linking still uses the personal link in Settings.
+  if (!panel.querySelector('.notification-telegram-card')) {
+    const telegram = document.createElement('details');
+    telegram.className = 'notification-telegram-card';
+    telegram.innerHTML = `
+      <summary><span aria-hidden="true">✈</span> <strong>Telegram · VERITAS</strong><span class="notification-telegram-chevron" aria-hidden="true">⌄</span></summary>
+      <div class="notification-telegram-body">
+        <img class="notification-telegram-qr" width="148" height="148" decoding="async" alt="QR-код @VeritasControlBot">
+        <span class="notification-telegram-name">@VeritasControlBot</span>
+        <a class="notification-telegram-link" href="https://t.me/VeritasControlBot">Открыть бота</a>
+        <a class="notification-telegram-settings" href="./profile.html#telegram-connect">Привязать аккаунт в настройках</a>
+      </div>`;
+    telegram.addEventListener('toggle', () => {
+      if (!telegram.open || window.matchMedia('(max-width: 700px)').matches) return;
+      const image = telegram.querySelector('img');
+      if (!image.hasAttribute('src')) image.src = './assets/images/veritas-telegram-qr.svg';
+    });
+    panel.insertBefore(telegram, list);
+  }
+
   // Добавляем кнопку «Удалить все» в шапку панели.
   let actions = panel.querySelector('.notification-actions');
   if (!actions) {
@@ -183,6 +203,18 @@
         opacity: .4;
         cursor: default;
       }
+      .notification-telegram-card {flex:0 0 auto;margin:8px 10px 0;border:1px solid var(--border,#405879);border-radius:8px;background:rgba(48,115,215,.07);font-size:12px}
+      .notification-telegram-card summary {display:flex;align-items:center;gap:7px;cursor:pointer;padding:9px 10px;list-style:none;color:inherit}
+      .notification-telegram-card summary::-webkit-details-marker {display:none}
+      .notification-telegram-card summary strong {flex:1}
+      .notification-telegram-chevron {color:var(--accent,#3073d7);font-size:16px}
+      .notification-telegram-card[open] .notification-telegram-chevron {transform:rotate(180deg)}
+      .notification-telegram-body {display:grid;justify-items:center;gap:7px;padding:4px 10px 10px}
+      .notification-telegram-qr {display:block;width:148px;height:148px;max-width:100%;border-radius:8px;background:white}
+      .notification-telegram-name {font-weight:700;overflow-wrap:anywhere}
+      .notification-telegram-link {display:block;width:100%;box-sizing:border-box;padding:8px 10px;text-align:center;border-radius:7px;border:1px solid #456da6;background:#264b7c;color:#fff!important;text-decoration:none}
+      .notification-telegram-settings {color:var(--accent,#3073d7);text-align:center;text-decoration:underline}
+      @media(max-width:700px){.notification-telegram-qr {display:none!important}}
       .notification-list { overflow-y: auto; min-height: 75px; }
       .notification-row {
         display: flex;

@@ -53,6 +53,11 @@
     #notificationPrefsForm #telegramConnectedPanel { display:grid; gap:.55rem; }
     #notificationPrefsForm #telegramConnectedPanel[hidden] { display:none !important; }
     #notificationPrefsForm .telegram-channel-switch { margin:.15rem 0; }
+    #notificationPrefsForm .telegram-public-qr {display:grid;grid-template-columns:132px minmax(0,1fr);align-items:center;gap:12px;padding:10px;border:1px solid var(--border);border-radius:9px;background:rgba(48,115,215,.06)}
+    #notificationPrefsForm .telegram-public-qr img {display:block;width:132px;height:132px;max-width:100%;border-radius:7px;background:#fff}
+    #notificationPrefsForm .telegram-public-qr-info {display:grid;gap:7px;min-width:0;overflow-wrap:anywhere}
+    #notificationPrefsForm .telegram-public-qr a {display:block;text-align:center;padding:8px 10px;text-decoration:none}
+    @media(max-width:700px){#notificationPrefsForm .telegram-public-qr {grid-template-columns:minmax(0,1fr)}#notificationPrefsForm .telegram-public-qr img{display:none!important}}
     #notificationPrefsForm .push-switch-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px; background:var(--panel); cursor:pointer; }
     #notificationPrefsForm .push-switch { appearance:none; -webkit-appearance:none; position:relative; flex:0 0 48px; width:48px; height:28px; margin:0; border:0; border-radius:99px; background:#777; cursor:pointer; transition:background .2s; }
     #notificationPrefsForm .push-switch::before { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 4px #0004; transition:transform .2s; }
@@ -2207,6 +2212,14 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
                             <p class="notify-hint">Подключите бота Veritas, чтобы получать уведомления в Telegram.</p>
                           </div>
                         </div>
+                        <div class="telegram-public-qr">
+                          <img src="./assets/images/veritas-telegram-qr.svg" width="132" height="132" alt="QR-код @VeritasControlBot" loading="lazy" decoding="async">
+                          <div class="telegram-public-qr-info">
+                            <strong>@VeritasControlBot</strong>
+                            <p class="notify-hint">Откройте бота по QR-коду или ссылке. Для первой привязки используйте персональную кнопку ниже.</p>
+                            <a class="btn-outline" href="https://t.me/VeritasControlBot">Открыть бота</a>
+                          </div>
+                        </div>
                         <button type="button" class="btn-outline" id="connectTelegramButton">Подключить Telegram</button>
                         <p class="notify-hint" id="telegramConnectStatus" role="status" aria-live="polite">Нажмите кнопку, чтобы получить персональную ссылку для привязки.</p>
                         <div id="telegramConnectedPanel" hidden>
@@ -3723,6 +3736,28 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
           else if (isViewingOther && (savedTab === 'tab-settings' || savedTab === 'tab-inventory' || savedTab === 'tab-admin')) switchTab(null, 'tab-stats');
           else switchTab(null, savedTab);
         }
+        // Open the existing protected settings from the notification center.
+        if (!isViewingOther) {
+          const openTelegramSettings = () => {
+            if (location.hash !== '#telegram-connect' || !currentUser || isViewingOther) return;
+            switchTab(null, 'tab-settings');
+            const card = document.getElementById('telegramConnectCard');
+            const section = card?.closest('.settings-accordion');
+            const body = section?.querySelector('.settings-body');
+            const general = card?.closest('details');
+            if (general) general.open = true;
+            if (body && !body.classList.contains('open')) {
+              const header = section.querySelector('.settings-header');
+              if (header) toggleSettingsAccordion(header);
+            }
+            history.replaceState(history.state,'',location.pathname+location.search);
+            setTimeout(() => card?.scrollIntoView({block:'center',behavior:'smooth'}),350);
+          };
+          if (window.__veritasTelegramSettingsHandler) window.removeEventListener('hashchange',window.__veritasTelegramSettingsHandler);
+          window.__veritasTelegramSettingsHandler = openTelegramSettings;
+          window.addEventListener('hashchange',openTelegramSettings);
+          openTelegramSettings();
+        }
       } catch (err) {
         console.error('initProfile fatal:', err);
         removeSkeletons();
@@ -4690,7 +4725,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
 
   <script src="./assets/js/activity-cooldowns.js?v=20270102-dialog"></script>
-<script src="./assets/js/notifications.js?v=activity-cooldowns-2"></script>
+<script src="./assets/js/notifications.js?v=telegram-qr-1"></script>
 <script id="lm-profile-pc-redesign-v2-script">
 /* Veritas PC profile polish: page title + fluid accordions. */
 (function(){
