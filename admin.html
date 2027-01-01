@@ -1624,7 +1624,11 @@ header { background-color:#101319 !important; }
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
     window.__LM_SUPABASE_CLIENT__ = supabase;
 
-    const ROLE_ORDER = ['Гость', 'Друг семьи', 'Новичок', 'Стажер', 'Кровь семьи', 'Доверенный', 'Заместитель главы', 'Глава семьи', 'Администратор'];
+    const ROLE_ORDER = ['Origin','Новичок','Стажер','Devoted','Loyal','Кровь семьи','Доверенный','Prime','Заместитель главы','Глава семьи','Owner','Администратор'];
+    const ROLE_LABELS = {'Новичок':'Newbie','Стажер':'Member','Кровь семьи':'Reliable','Доверенный':'Close','Заместитель главы':'Deputy Leader','Глава семьи':'Leader'};
+    const roleLabel = role => ROLE_LABELS[role] || role;
+    const roleAssignable = role => role !== 'Owner'; // Owner is reserved; never grant ownership through a rank selector.
+
     const rolePriority = Object.fromEntries([...ROLE_ORDER].reverse().map((role, index) => [role, index]));
 
     const ACTION_LABELS = {
@@ -2425,17 +2429,17 @@ header { background-color:#101319 !important; }
       document.getElementById('lmOwnerAccessBadge').textContent = pending;
       list.replaceChildren();
       if (!rows.length) { list.textContent = 'Аккаунтов пока нет.'; return; }
-      const roleOptions = ['Гость','Друг семьи','Новичок','Стажер','Кровь семьи','Доверенный','Заместитель главы','Глава семьи','Администратор'];
+      const roleOptions = [...ROLE_ORDER].reverse();
       for (const row of rows) {
         const card = document.createElement('article');
         card.className = 'lm-owner-access-row';
         const user = document.createElement('div'); user.className = 'lm-owner-access-user';
         const name = document.createElement('strong'); name.textContent = row.nickname || 'Без никнейма';
-        const meta = document.createElement('small'); meta.textContent = row.approval_status + ' · ' + (row.role || 'без роли');
+        const meta = document.createElement('small'); meta.textContent = row.approval_status + ' · ' + (roleLabel(row.role) || 'без роли');
         user.append(name, meta);
         const select = document.createElement('select'); select.setAttribute('aria-label','Роль для '+(row.nickname||'пользователя'));
-        for (const role of roleOptions) { const opt=document.createElement('option'); opt.value=role; opt.textContent=role; select.append(opt); }
-        select.value = roleOptions.includes(row.role) ? row.role : 'Новичок';
+        for (const role of roleOptions) { const opt=document.createElement('option'); opt.value=role; opt.textContent=roleLabel(role); opt.disabled=!roleAssignable(role); select.append(opt); }
+        select.value = roleOptions.includes(row.role) ? row.role : 'Origin';
         const actions = document.createElement('div'); actions.className='lm-owner-access-actions';
         const addAction=(label,status,klass='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(klass)b.className=klass;b.addEventListener('click',()=>changeOwnerAccountAccess(row.user_id,status,select.value,b));actions.append(b);};
         if (row.approval_status === 'pending' || row.approval_status === 'blocked') addAction('Одобрить','approved');
@@ -3499,7 +3503,7 @@ header { background-color:#101319 !important; }
         button.type = 'button';
         button.className = 'admin-result-user' + (user.id === selectedAdminUserId ? ' active' : '');
         button.innerHTML = `<span class="admin-result-avatar">${safeAdminText(name.slice(0,1).toUpperCase())}</span>
-          <span class="admin-result-meta"><span class="admin-result-name">${safeAdminText(name)}</span><span class="admin-result-role">${safeAdminText(user.role || 'Без ранга')}</span></span>
+          <span class="admin-result-meta"><span class="admin-result-name">${safeAdminText(name)}</span><span class="admin-result-role">${safeAdminText(roleLabel(user.role) || 'Без ранга')}</span></span>
           <span class="admin-result-balance">${Number(user.balance || 0).toLocaleString('ru-RU')} $</span>`;
         button.addEventListener('click', () => selectAdminUser(user.id));
         results.appendChild(button);
@@ -3521,14 +3525,14 @@ header { background-color:#101319 !important; }
       const createdAt = user.created_at || user.registration_date || user.registered_at || null;
       const lastSiteVisit = latestLoginByUser[user.id] || null;
       const isRoleManager = ['Глава семьи', 'Администратор', 'Заместитель главы'].includes(currentRole);
-      let roleControl = `<span class="admin-role-pill">${safeAdminText(user.role || 'Без ранга')}</span>`;
+      let roleControl = `<span class="admin-role-pill">${safeAdminText(roleLabel(user.role) || 'Без ранга')}</span>`;
       if (isRoleManager) {
         const roles = [...ROLE_ORDER].reverse().filter(role => isSuperAdmin || role !== 'Администратор');
         roleControl = `
           <div class="role-edit-controls">
             <select id="role-select-${user.id}" aria-label="Новая роль участника"
               onchange="previewRoleChange('${user.id}', this.value)">
-              ${roles.map(role => `<option value="${role}" ${user.role===role?'selected':''}>${role}</option>`).join('')}
+              ${roles.map(role => `<option value="${role}" ${user.role===role?'selected':''} ${!roleAssignable(role)?'disabled':''}>${roleLabel(role)}</option>`).join('')}
             </select>
             <button type="button" class="btn-save-role" id="save-role-${user.id}"
               onclick="saveRoleChange('${user.id}', this)" style="display:none">Подтвердить</button>
@@ -3548,7 +3552,7 @@ header { background-color:#101319 !important; }
           <div class="admin-stat"><div class="admin-stat-label">Дата регистрации</div><div class="admin-stat-value">${formatAdminDate(createdAt)}</div></div>
           <div class="admin-stat"><div class="admin-stat-label">Последний раз на сайте</div><div class="admin-stat-value">${formatAdminDate(lastSiteVisit)}</div></div>
           <div class="admin-stat"><div class="admin-stat-label">Заявки в ожидании</div><div class="admin-stat-value">${pendingCount}</div></div>
-          <div class="admin-stat"><div class="admin-stat-label">Ранг</div><div class="admin-stat-value">${safeAdminText(user.role || '—')}</div></div>
+          <div class="admin-stat"><div class="admin-stat-label">Ранг</div><div class="admin-stat-value">${safeAdminText(roleLabel(user.role) || '—')}</div></div>
         </div>
         <div class="admin-detail-section">
           <h3>💰 Управление балансом</h3>
@@ -3710,6 +3714,7 @@ header { background-color:#101319 !important; }
       if (!select) return;
 
       const newRole = select.value;
+      if (!roleAssignable(newRole)) return;
       const user = adminUsers.find(item => item.id === userId);
       const oldRole = user?.role || '';
       if (!user || newRole === oldRole) {

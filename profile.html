@@ -2792,9 +2792,17 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       }
     };
 
-    window.logout = async function(evt) {
+    let veritasLogoutInProgress = false;
+    window.logout = function(evt) {
       if (evt) evt.preventDefault();
+      if (veritasLogoutInProgress) return;
+      window.showCustomConfirm('Выход из аккаунта', 'Вы действительно хотите выйти из личного кабинета VERITAS?', 'logout', performConfirmedLogout);
+    };
+    async function performConfirmedLogout() {
+      if (veritasLogoutInProgress) return;
+      veritasLogoutInProgress = true;
       try { await unregisterAndroidDevice(); } catch (e) {
+        veritasLogoutInProgress = false;
         androidPushLoggingOut = false;
         toast('Не удалось отвязать Android-устройство. Повторите выход.', 'error');
         return;
@@ -2815,7 +2823,10 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         document.getElementById('confirmModalText').textContent = text;
         const btnConfirm = document.getElementById('confirmModalBtn');
         const btnCancel = document.getElementById('confirmModalCancelBtn');
-        if (type === 'approve') {
+        if (type === 'logout') {
+            btnConfirm.textContent = 'Выйти';
+            btnConfirm.className = 'custom-modal-btn confirm';
+        } else if (type === 'approve') {
             btnConfirm.textContent = 'Да, одобрить';
             btnConfirm.className = 'custom-modal-btn confirm approve';
         } else if (type === 'reject' || type === 'danger') {
@@ -3546,7 +3557,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         document.getElementById('userRoleDisplay').textContent = data.role;
         document.getElementById('statMoney').textContent = (data.balance || 0).toLocaleString('ru-RU') + ' $';
         document.getElementById('statContracts').textContent = data.contracts || 0;
-        document.getElementById('statRank').textContent = data.role || '—';
+        document.getElementById('statRank').textContent = ({'Новичок':'Newbie','Стажер':'Member','Кровь семьи':'Reliable','Доверенный':'Close','Заместитель главы':'Deputy Leader','Глава семьи':'Leader'}[data.role] || data.role || '—');
 
         const formatProfileDate = value => {
           if (!value) return '—';
