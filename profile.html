@@ -1840,7 +1840,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
   border-top:1px solid rgba(103,145,201,.16);
 }
 .veritas-copyright span {
-  color:var(--text, #dce8f8);
+  color:#78aaf3 !important;
   font-weight:750;
   letter-spacing:.35px;
 }
@@ -1893,7 +1893,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 <svg class="icon-sun" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
 <svg class="icon-moon" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
 </button>
-</header>
+<button type="button" id="lm-mobile-menu-toggle" aria-label="Меню навигации" aria-expanded="false" onclick="const h=this.closest('header');const open=h.classList.toggle('lm-mobile-open');this.setAttribute('aria-expanded',String(open));this.textContent=open?'×':'☰';">☰</button></header>
 
   <section class="block">
     <div class="profile-grid">
@@ -4979,5 +4979,26 @@ body > .tabs-container.lm-demo-tabs > .lm-demo-tab {width:100%!important;min-wid
 
 <link rel="stylesheet" href="./assets/css/veritas-mobile.css?v=1">
 <script src="./assets/js/veritas-mobile.js?v=1"></script>
+<style id="veritas-header-v43">
+/* Final header layout, after all legacy styles. */
+body > header.lm-unified-header > .logo {flex-shrink:0!important;}
+@media(min-width:901px){
+body > header.lm-unified-header.lm-unified-header {display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;grid-template-rows:54px!important;align-items:center!important;padding:0 12px!important;gap:0!important;}
+body > header.lm-unified-header.lm-unified-header > .logo {grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;max-width:100%!important;}
+body > header.lm-unified-header.lm-unified-header > .nav-container {grid-column:2!important;grid-row:1!important;position:static!important;transform:none!important;display:flex!important;max-width:none!important;width:auto!important;justify-self:center!important;}
+body > header.lm-unified-header.lm-unified-header > .theme-btn {grid-column:3!important;grid-row:1!important;position:absolute!important;right:12px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;}
+body > header.lm-unified-header.lm-unified-header > #notificationWrap {grid-column:3!important;grid-row:1!important;position:absolute!important;right:54px!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;}
+body > header.lm-unified-header > #lm-mobile-menu-toggle {display:none!important;}
+}
+@media(min-width:901px) and (max-width:1200px){body > header.lm-unified-header.lm-unified-header > .nav-container nav a {font-size:12px!important;padding:0 6px!important;margin:0 1px!important;}body > header.lm-unified-header > .logo .lm-wordmark{font-size:16px!important;letter-spacing:1px!important;}}
+@media(max-width:900px){
+body > header.lm-unified-header.lm-unified-header {display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;align-items:center!important;}
+body > header.lm-unified-header.lm-unified-header > .logo {flex:1 1 0!important;min-width:0!important;max-width:none!important;}
+body > header.lm-unified-header.lm-unified-header > .theme-btn,body > header.lm-unified-header.lm-unified-header > #notificationWrap {position:relative!important;inset:auto!important;transform:none!important;order:1!important;flex:0 0 34px!important;}
+body > header.lm-unified-header.lm-unified-header > #lm-mobile-menu-toggle {display:grid!important;place-items:center;order:2!important;flex:0 0 36px!important;height:36px;border:1px solid #42669a;border-radius:8px;background:#111e35;color:#93c5fd;cursor:pointer;}
+body > header.lm-unified-header.lm-unified-header > .nav-container {display:none!important;}
+body > header.lm-unified-header.lm-unified-header.lm-mobile-open > .nav-container {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;position:static!important;transform:none!important;order:3!important;flex:0 0 100%!important;width:100%!important;height:auto!important;max-height:60vh!important;overflow:auto!important;}
+}
+</style>
 </body>
 </html>
