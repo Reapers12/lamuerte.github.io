@@ -10675,3 +10675,12 @@ html.dark #tab-grill .lm-grill-card{background:linear-gradient(135deg,#191d26,#1
 root.querySelectorAll('[data-grill-target]').forEach(btn=>btn.addEventListener('click',()=>{root.querySelectorAll('[data-grill-target]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));root.querySelectorAll('[data-grill-panel]').forEach(p=>p.hidden=p.dataset.grillPanel!==btn.dataset.grillTarget);}));
 root.querySelectorAll('.lm-grill-sort').forEach(check=>check.addEventListener('change',()=>{const body=check.closest('section').querySelector('tbody');const rows=Array.from(body.rows);const weight=r=>r.dataset.weight===''?Infinity:Number(r.dataset.weight);rows.sort((a,b)=>(check.checked?(weight(a)-weight(b)||0):0)||Number(a.dataset.index)-Number(b.dataset.index));rows.forEach((r,i)=>{r.cells[0].textContent=i+1;body.appendChild(r);});}));})();
 </script>
+
+<style id="veritas-layout-v49">
+html:root {height:auto!important; min-height:100%!important; overflow-y:visible!important; overflow-x:clip!important;}
+html:root body {box-sizing:border-box!important; min-height:100vh!important; min-height:100dvh!important; height:auto!important; display:flex!important; flex-direction:column!important; justify-content:flex-start!important; overflow-y:visible!important; overflow-x:clip!important; padding-bottom:0!important; margin-bottom:0!important;}
+html:root body > header.lm-unified-header.lm-unified-header {position:sticky!important; top:0!important; bottom:auto!important; flex-shrink:0!important; z-index:1000!important;}
+html:root body > footer.veritas-copyright.veritas-copyright {position:static!important; flex:0 0 auto!important; align-self:stretch!important; width:100%!important; max-width:none!important; margin: auto 0 0!important; order:9999!important;}
+html:root body > footer.veritas-copyright span {color:#78aaf3!important;}
+html:root body > footer.veritas-copyright::before {content:none;}
+</style>
