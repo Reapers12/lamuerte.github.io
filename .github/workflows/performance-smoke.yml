@@ -1,0 +1,35 @@
+name: VERITAS performance smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/performance-smoke.cjs'
+      - '.github/workflows/performance-smoke.yml'
+      - 'tables.html'
+      - 'assets/js/activity-cooldowns.js'
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated test dependency
+        run: npm install --prefix "$RUNNER_TEMP/veritas-browser" --no-save --ignore-scripts --package-lock=false playwright@1.51.1
+      - name: Check out pre-optimization baseline
+        run: git worktree add --detach "$RUNNER_TEMP/veritas-base" 57c00e1ea0af690a5152d3020cd84433c681f6bb
+      - name: Compare local browser runs
+        run: NODE_PATH="$RUNNER_TEMP/veritas-browser/node_modules" node tests/performance-smoke.cjs "$RUNNER_TEMP/veritas-base" .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: veritas-performance-results
+          path: veritas-performance-results.json
+          if-no-files-found: ignore
