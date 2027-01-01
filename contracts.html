@@ -898,6 +898,7 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
 .veritas-share strong {color:var(--text);font-size:13px;}
 @media(max-width:640px){html body #veritas-contract-catalog{padding:0 12px!important;} .veritas-share{grid-template-columns:1fr 1fr;}}
 </style>
+<style id="veritas-manual-contract-timers">.contract-cooldown-default{font-size:.8rem;color:var(--muted);white-space:normal}</style>
 </head>
 <body>
   <header class="lm-unified-header">
@@ -936,8 +937,8 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
   </section>
 
   <section class="contracts-summary" aria-label="Состав каталога">
-    <div class="contracts-summary-card"><span>Всего позиций</span><strong>35</strong><small>Ресурсы и персональные контракты</small></div>
-    <div class="contracts-summary-card"><span>Категорий</span><strong>8</strong><small>Все разделы каталога</small></div>
+    <div class="contracts-summary-card"><span>Всего позиций</span><strong>37</strong><small>Ресурсы и персональные контракты</small></div>
+    <div class="contracts-summary-card"><span>Категорий</span><strong>10</strong><small>Все разделы каталога</small></div>
     <div class="contracts-summary-card"><span>Персональных контрактов</span><strong>4</strong><small>Курьеры и тюнинг</small></div>
   </section>
 
@@ -1082,6 +1083,36 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
           <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">6 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
           <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">7 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
           <div class="contract-item"><div class="contract-info"><span class="contract-icon">🐟</span><span class="contract-name">8 ранг</span></div><div class="veritas-share"><span>На руки <strong>90% от суммы контракта</strong></span><span>Организации <strong>10%</strong></span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <div class="header-left"><span class="icon">🧹</span><span>Клининг</span></div><span class="category-count">1 контракт</span>
+        <span class="arrow">▼</span>
+        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
+      </div>
+      <div class="accordion-content">
+        <div class="contracts-list">
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🧹</span><span class="contract-name">Клининг</span></div><span class="contract-cooldown-default">Стандартный КД: 22 часа</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="accordion">
+      <div class="accordion-header" onclick="toggleAccordion(this)">
+        <div class="header-left"><span class="icon">🛠️</span><span>Реставрация</span></div><span class="category-count">1 контракт</span>
+        <span class="arrow">▼</span>
+        <span class="lightning left"></span><span class="lightning right"></span><span class="spark"></span><span class="spark s2"></span><span class="spark s3"></span>
+      </div>
+      <div class="accordion-content">
+        <div class="contracts-list">
+          <div class="contract-item"><div class="contract-info"><span class="contract-icon">🛠️</span><span class="contract-name">Реставрация</span></div><span class="contract-cooldown-default">Стандартный КД: 22 часа</span></div>
         </div>
       </div>
     </div>
