@@ -432,6 +432,11 @@ header { background-color:#101319 !important; }
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
 
+        const {data: allowed,error: accessError}=await supabase.rpc('has_site_access');
+        if(accessError || allowed!==true){
+          await supabase.auth.signOut();
+          throw new Error('Личный кабинет доступен после подтверждения аккаунта администрацией. Пока можно пользоваться открытыми разделами сайта.');
+        }
         // Фиксируем именно успешную авторизацию, а не простое открытие страницы.
         if (data.user?.id) {
           const { error: stampError } = await supabase
@@ -560,7 +565,7 @@ header { background-color:#101319 !important; }
     (async function() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (session) window.location.href = 'profile.html';
+        if (session) { const {data: allowed}=await supabase.rpc('has_site_access'); if(allowed===true) window.location.href='profile.html'; }
       } catch (e) { /* игнорируем */ }
     })();
   </script>
