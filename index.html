@@ -1117,14 +1117,49 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
       joinNameValues[joinNameType] = joinNameInput.value;
     });
 
+    const joinViewport = window.matchMedia('(max-width:900px)');
+    let joinPreviousOverflow = '';
+    function fitJoinModal() {
+      const modal = document.getElementById('joinModal');
+      if (!modal.classList.contains('active')) return;
+      const root = document.documentElement;
+      if (!joinViewport.matches) {
+        root.classList.remove('veritas-join-open');
+        ['top','left','width','height'].forEach(key=>modal.style.removeProperty(key));
+        return;
+      }
+      root.classList.add('veritas-join-open');
+      const vv = window.visualViewport;
+      const width = Math.max(1,Math.min(window.innerWidth,vv?.width||window.innerWidth));
+      const height = Math.max(1,Math.min(window.innerHeight,vv?.height||window.innerHeight));
+      modal.style.setProperty('top',(vv?.offsetTop||0)+'px','important');
+      modal.style.setProperty('left',(vv?.offsetLeft||0)+'px','important');
+      modal.style.setProperty('width',width+'px','important');
+      modal.style.setProperty('height',height+'px','important');
+    }
     window.openModal = function() {
-      document.getElementById('joinModal').classList.add('active');
+      const modal = document.getElementById('joinModal');
+      if (modal.classList.contains('active')) return;
+      joinPreviousOverflow = document.body.style.overflow;
+      modal.classList.add('active');
       document.body.style.overflow = 'hidden';
+      fitJoinModal();
+      requestAnimationFrame(fitJoinModal);
+      window.addEventListener('resize',fitJoinModal);
+      window.visualViewport?.addEventListener('resize',fitJoinModal);
+      window.visualViewport?.addEventListener('scroll',fitJoinModal);
     };
 
     window.closeModal = function() {
-      document.getElementById('joinModal').classList.remove('active');
-      document.body.style.overflow = '';
+      const modal = document.getElementById('joinModal');
+      if (!modal.classList.contains('active')) return;
+      modal.classList.remove('active');
+      document.documentElement.classList.remove('veritas-join-open');
+      ['top','left','width','height'].forEach(key=>modal.style.removeProperty(key));
+      window.removeEventListener('resize',fitJoinModal);
+      window.visualViewport?.removeEventListener('resize',fitJoinModal);
+      window.visualViewport?.removeEventListener('scroll',fitJoinModal);
+      document.body.style.overflow = joinPreviousOverflow;
       setTimeout(() => {
         document.getElementById('formStatus').textContent = '';
         document.getElementById('formStatus').className = 'form-status';
@@ -1243,8 +1278,8 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
 <link id="lm-mobile-adaptation-v1" rel="stylesheet" href="./assets/css/perf-mobile-adaptation-v1.css?v=1">
 
-<link rel="stylesheet" href="./assets/css/veritas-mobile.css?v=1">
-<script src="./assets/js/veritas-mobile.js?v=4"></script>
+<link rel="stylesheet" href="./assets/css/veritas-mobile.css?v=2">
+<script src="./assets/js/veritas-mobile.js?v=5"></script>
 <link id="veritas-header-v43" rel="stylesheet" href="./assets/css/perf-header-v1.css?v=1">
 </body>
 </html>

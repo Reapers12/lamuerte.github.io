@@ -3,8 +3,8 @@
   function init() {
     const header = document.querySelector('body > header.lm-unified-header');
     const nav = header?.querySelector('.nav-container');
-    if (!header || !nav || header.dataset.veritasMobileNav === '4') return;
-    header.dataset.veritasMobileNav = '4';
+    if (!header || !nav || header.dataset.veritasMobileNav === '5') return;
+    header.dataset.veritasMobileNav = '5';
     const mq = window.matchMedia('(max-width: 900px)');
     let toggle = header.querySelector('#lm-mobile-menu-toggle');
     if (!toggle) {
@@ -20,7 +20,7 @@
     toggle.setAttribute('aria-controls', 'veritas-mobile-menu-host');
     const host = document.createElement('div');
     host.id = 'veritas-mobile-menu-host';
-    host.style.cssText = 'position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147483647!important;pointer-events:auto!important;display:none!important;margin:0!important;padding:0!important;';
+    host.style.cssText = 'position:fixed!important;inset:auto!important;top:0!important;left:0!important;width:100vw!important;height:100vh!important;z-index:2147483647!important;pointer-events:auto!important;display:none!important;margin:0!important;padding:0!important;';
     const shadow = host.attachShadow({mode:'open'});
     shadow.innerHTML = `
       <style>
@@ -68,12 +68,19 @@
       isOpen = false;
       host.style.setProperty('display','none','important');
       setButton(false);
-      if (wasOpen) toggle.focus({preventScroll:true});
+      if (wasOpen) { document.documentElement.classList.remove('veritas-mobile-overlay-open'); toggle.focus({preventScroll:true}); }
     }
     function resizePanel() {
       const rows = Math.ceil(links.children.length / 2);
       const desired = 34 + 40 + 14 + rows * 64 + Math.max(0, rows - 1) * 8;
-      const available = Math.max(100, Math.floor(window.innerHeight - 24));
+      const vv = window.visualViewport;
+      const width = Math.max(1, Math.min(window.innerWidth, vv?.width || window.innerWidth));
+      const height = Math.max(1, Math.min(window.innerHeight, vv?.height || window.innerHeight));
+      host.style.setProperty('top', (vv?.offsetTop || 0)+'px','important');
+      host.style.setProperty('left', (vv?.offsetLeft || 0)+'px','important');
+      host.style.setProperty('width', width+'px','important');
+      host.style.setProperty('height', height+'px','important');
+      const available = Math.max(1, Math.floor(height - 24));
       panel.style.height = Math.min(desired, available) + 'px';
     }
     function visibleLink(a) {
@@ -102,6 +109,8 @@
       resizePanel();
       host.style.setProperty('display','block','important');
       isOpen = true;
+      document.documentElement.classList.add('veritas-mobile-overlay-open');
+      resizePanel();
       setButton(true);
       closeButton.focus({preventScroll:true});
     }
@@ -119,7 +128,10 @@
     }, true);
     closeButton.addEventListener('click', close);
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    window.addEventListener('resize', () => { if (isOpen) resizePanel(); });
+    const updateViewport = () => { if (isOpen) resizePanel(); };
+    window.addEventListener('resize', updateViewport);
+    window.visualViewport?.addEventListener('resize', updateViewport);
+    window.visualViewport?.addEventListener('scroll', updateViewport);
     document.addEventListener('keydown', e => {
       if (!isOpen) return;
       if (e.key === 'Escape') { e.preventDefault(); close(); }

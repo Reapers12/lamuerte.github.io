@@ -903,6 +903,26 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
 <link rel="preload" as="style" href="./assets/css/perf-mobile-adaptation-v1.css?v=1">
 <link rel="preload" as="style" href="./assets/css/perf-layout-v1.css?v=1">
 <link rel="preload" as="style" href="./assets/css/perf-header-v1.css?v=1">
+
+<style id="veritas-mobile-contract-flow-v1">
+@media(max-width:640px){
+  html body #veritas-contract-catalog .contract-item {
+    display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;
+  }
+  html body #veritas-contract-catalog .contract-item > .contract-info {
+    order:0;display:flex!important;position:static!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;gap:9px!important;
+  }
+  html body #veritas-contract-catalog .contract-item > .contract-info .contract-icon{flex:0 0 30px}
+  html body #veritas-contract-catalog .contract-item > .contract-info .contract-name{font-size:14px;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  html body #veritas-contract-catalog .contract-item > .contract-payment,
+  html body #veritas-contract-catalog .contract-item > .contract-cooldown-default{order:1;align-self:stretch!important;flex:0 0 auto!important;text-align:left!important}
+  html body #veritas-contract-catalog .contract-item[data-mobile-card="true"] > .contract-payment{display:none!important}
+  html body #veritas-contract-catalog .contract-item > .contract-mobile-metrics{order:2;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));flex:0 0 auto!important;width:100%;min-width:0}
+  html body #veritas-contract-catalog .contract-item > .veritas-share{order:3;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));flex:0 0 auto!important;width:100%;min-width:0}
+  html body #veritas-contract-catalog .contract-item > .veritas-share > span{min-width:0;overflow-wrap:anywhere;box-sizing:border-box}
+  html body #veritas-contract-catalog .contract-item > .lm-contract-cycle-status{order:4;flex:0 0 auto!important;width:100%;box-sizing:border-box;flex-wrap:wrap}
+}
+</style>
 </head>
 <body>
   <header class="lm-unified-header">
@@ -1884,8 +1904,8 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
 
 <link id="lm-mobile-adaptation-v1" rel="stylesheet" href="./assets/css/perf-mobile-adaptation-v1.css?v=1">
 
-<link rel="stylesheet" href="./assets/css/veritas-mobile.css?v=1">
-<script src="./assets/js/veritas-mobile.js?v=4"></script>
+<link rel="stylesheet" href="./assets/css/veritas-mobile.css?v=2">
+<script src="./assets/js/veritas-mobile.js?v=5"></script>
 <link id="veritas-header-v43" rel="stylesheet" href="./assets/css/perf-header-v1.css?v=1">
 </body>
 </html>
