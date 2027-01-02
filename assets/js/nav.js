@@ -659,7 +659,7 @@
 
       supabase.auth.onAuthStateChange(
         (_event, newSession) => {
-          const nextUser = newSession?.user || null;
+          const nextUser = newSession?.user?.id===currentUser?.id ? currentUser : null;
 
           if (nextUser?.id !== currentUser?.id) {
             currentUser = nextUser;
