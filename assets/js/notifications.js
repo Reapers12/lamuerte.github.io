@@ -706,7 +706,8 @@
       const { data: { session }, error } = await supabase.auth.getSession();
       if (error) throw error;
 
-      currentUser = session?.user || null;
+      const {data: accessAllowed}=session?.user ? await supabase.rpc('has_site_access') : {data:false};
+      currentUser = accessAllowed===true ? session.user : null;
       console.info('[LM_BELL_DIAG] Supabase session loaded', !!currentUser, currentUser?.id || 'no-user');
       bellButton.hidden = !currentUser;
 
@@ -717,7 +718,7 @@
       }
 
       supabase.auth.onAuthStateChange((_event, sessionNow) => {
-        const nextUser = sessionNow?.user || null;
+        const nextUser = sessionNow?.user?.id===currentUser?.id ? currentUser : null;
         if (nextUser?.id === currentUser?.id) return;
 
         currentUser = nextUser;
