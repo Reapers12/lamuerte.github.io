@@ -4113,6 +4113,131 @@ header { background-color:#101319 !important; }
       delete document.body.dataset.securityPreviousOverflow;
     };
 
+
+    const auditActions = {
+      role_change:['Смена ранга','rank','↗'],
+      nickname_change:['Смена ника','name','✎'],
+      balance_add:['Начисление','positive','＋'],
+      balance_reset:['Обнуление баланса','danger','↺'],
+      payout_approve:['Одобрение заявки','positive','✓'],
+      payout_reject:['Отклонение заявки','warning','×'],
+      payout_clear_rejected:['Очистка отклонённых','neutral','↺'],
+      car_delete:['Удаление машины','danger','−'],
+      money_payout:['Выплата','positive','$'],
+      approve_contract:['Одобрение контракта','positive','✓']
+    };
+    const auditRoleColors = {
+      Origin:'origin',Newbie:'origin',Member:'member',Devoted:'devoted',Loyal:'devoted',
+      Reliable:'reliable',Close:'reliable',Prime:'prime','Deputy Leader':'lead',
+      Leader:'lead',Owner:'owner','Администратор':'admin','Гость':'origin','Друг семьи':'member'
+    };
+    const auditEscape = escapeLogHtml;
+    const auditAction = key => Object.hasOwn(auditActions,key) ? auditActions[key] : [String(key || 'Действие'),'neutral','•'];
+    const auditRole = value => {
+      const label = roleLabel(String(value ?? '—'));
+      const color = Object.hasOwn(auditRoleColors,label) ? auditRoleColors[label] : 'origin';
+      return '<span class="audit-rank audit-rank-'+color+'">'+auditEscape(label)+'</span>';
+    };
+    const auditValue = value => value == null ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+    function auditParse(value) {
+      if (typeof value === 'string') {
+        try { const parsed = JSON.parse(value); if (parsed && typeof parsed === 'object') return parsed; } catch {}
+      }
+      return value;
+    }
+    function auditMoney(value) {
+      if (value == null || value === '' || !Number.isFinite(Number(value))) return auditEscape(auditValue(value));
+      return auditEscape(Number(value).toLocaleString('ru-RU',{maximumFractionDigits:2}))+' $';
+    }
+    function auditDetails(row) {
+      const d = auditParse(row.details);
+      if (d == null || d === '') return '<span class="audit-muted">—</span>';
+      if (typeof d !== 'object' || Array.isArray(d)) return '<div class="audit-detail-text">'+auditEscape(auditValue(d))+'</div>';
+      const used = new Set();
+      const parts = [];
+      const field = (key,label,money=false) => {
+        if (!Object.hasOwn(d,key) || d[key] == null) return;
+        used.add(key);
+        parts.push('<div class="audit-detail-line"><span>'+label+'</span><b>'+(money?auditMoney(d[key]):auditEscape(auditValue(d[key])))+'</b></div>');
+      };
+      if (row.action === 'role_change' && ('from' in d || 'to' in d)) {
+        used.add('from');used.add('to');
+        parts.push('<div class="audit-transition">'+auditRole(d.from)+'<span aria-label="переход">→</span>'+auditRole(d.to)+'</div>');
+      } else if (row.action === 'nickname_change' && ('from' in d || 'to' in d)) {
+        used.add('from');used.add('to');
+        parts.push('<div class="audit-transition"><span class="audit-old">'+auditEscape(auditValue(d.from))+'</span><span>→</span><b>'+auditEscape(auditValue(d.to))+'</b></div>');
+      }
+      field('amount','Сумма',true);
+      if ('before' in d || 'after' in d) {
+        used.add('before');used.add('after');
+        parts.push('<div class="audit-detail-line"><span>Баланс</span><b>'+auditMoney(d.before)+' → '+auditMoney(d.after)+'</b></div>');
+      }
+      field('details','Описание');field('reason','Причина');field('message','Комментарий');
+      field('category','Категория');field('resource','Ресурс');field('quantity','Количество');
+      field('name','Название');field('model','Модель');
+      const labels={request_id:'ID заявки',car_id:'ID машины',image_url:'Изображение',from:'Было',to:'Стало',user_id:'ID участника'};
+      const extra=Object.entries(d).filter(([key])=>!used.has(key));
+      const extraHtml=extra.map(([key,value])=>'<div class="audit-detail-line"><span>'+auditEscape(Object.hasOwn(labels,key)?labels[key]:key)+'</span><b>'+auditEscape(auditValue(value))+'</b></div>').join('');
+      // Preserve the original log payload, including historical role names.
+      return parts.join('')+'<details class="audit-extra"><summary>'+(extra.length?'Дополнительные детали':'Исходная запись')+'</summary>'+extraHtml+'<pre>'+auditEscape(JSON.stringify(d,null,2))+'</pre></details>';
+    }
+    function auditDate(value) {
+      const date=new Date(value);
+      if(!value||!Number.isFinite(date.getTime()))return {day:'—',time:'',key:''};
+      const day=date.toLocaleDateString('ru-RU');
+      return {day,time:date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),key:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-')};
+    }
+    let auditRows=[],auditPage=0,auditGeneration=0;
+    const auditPageSize=25;
+    function auditFilter(rows,search,action,actor,date) {
+      const q=search.trim().toLocaleLowerCase('ru-RU');
+      return rows.filter(row=>{
+        if(action&&row.action!==action)return false;
+        if(actor&&row.admin_nick!==actor)return false;
+        if(date&&auditDate(row.created_at).key!==date)return false;
+        if(!q)return true;
+        const d=auditParse(row.details);
+        const rankText=row.action==='role_change'&&d&&typeof d==='object'?[roleLabel(d.from),roleLabel(d.to)].join(' '):'';
+        return [row.admin_nick,row.target_nick,row.action,auditAction(row.action)[0],auditValue(d),rankText].join(' ').toLocaleLowerCase('ru-RU').includes(q);
+      });
+    }
+    function renderAudit() {
+      const el=id=>document.getElementById(id);
+      const rows=auditFilter(auditRows,el('auditSearch').value,el('auditAction').value,el('auditActor').value,el('auditDate').value);
+      const pages=Math.max(1,Math.ceil(rows.length/auditPageSize));
+      auditPage=Math.max(0,Math.min(auditPage,pages-1));
+      const start=auditPage*auditPageSize;
+      el('auditTotal').textContent=auditRows.length;
+      el('auditRanks').textContent=auditRows.filter(r=>r.action==='role_change').length;
+      el('auditMoney').textContent=auditRows.filter(r=>['balance_add','balance_reset','money_payout','payout_approve'].includes(r.action)).length;
+      el('auditActors').textContent=new Set(auditRows.map(r=>r.admin_nick).filter(Boolean)).size;
+      el('auditCount').textContent=rows.length?'Записи '+(start+1)+'–'+Math.min(start+auditPageSize,rows.length)+' из '+rows.length:'0 записей';
+      el('auditPage').textContent=(auditPage+1)+' / '+pages;
+      el('auditPrev').disabled=auditPage===0;
+      el('auditNext').disabled=auditPage>=pages-1;
+      el('logsTableBody').innerHTML=rows.length?rows.slice(start,start+auditPageSize).map(row=>{
+        const date=auditDate(row.created_at),[label,tone,icon]=auditAction(row.action);
+        return '<tr><td class="audit-date"><b>'+auditEscape(date.day)+'</b><small>'+auditEscape(date.time)+'</small></td><td><span class="audit-person">'+auditEscape(row.admin_nick||'—')+'</span></td><td><span class="audit-action audit-'+tone+'"><span aria-hidden="true">'+icon+'</span>'+auditEscape(label)+'</span></td><td><span class="audit-target">'+auditEscape(row.target_nick||'—')+'</span></td><td>'+auditDetails(row)+'</td></tr>';
+      }).join(''):'<tr><td colspan="5" class="audit-empty">Нет записей по выбранным фильтрам</td></tr>';
+    }
+    function setupAuditFilters(rows) {
+      const el=id=>document.getElementById(id);
+      const select=(id,values,label)=>{
+        const node=el(id);node.replaceChildren(new Option(id==='auditActor'?'Все администраторы':'Все действия',''));
+        values.forEach(v=>node.add(new Option(label(v),v)));
+      };
+      select('auditAction',[...new Set(rows.map(r=>r.action).filter(Boolean))].sort((a,b)=>auditAction(a)[0].localeCompare(auditAction(b)[0],'ru')),v=>auditAction(v)[0]);
+      select('auditActor',[...new Set(rows.map(r=>r.admin_nick).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru')),v=>v);
+      el('auditSearch').value='';el('auditDate').value='';
+      const changed=()=>{auditPage=0;renderAudit();el('auditScroll').scrollTop=0;};
+      el('auditSearch').oninput=changed;
+      ['auditAction','auditActor','auditDate'].forEach(id=>el(id).onchange=changed);
+      el('auditReset').onclick=()=>{['auditSearch','auditAction','auditActor','auditDate'].forEach(id=>el(id).value='');changed();};
+      el('auditPrev').onclick=()=>{auditPage--;renderAudit();el('auditScroll').scrollTop=0;};
+      el('auditNext').onclick=()=>{auditPage++;renderAudit();el('auditScroll').scrollTop=0;};
+      el('auditRefresh').onclick=()=>window.openLogs();
+    }
+
     window.openLogs = async function() {
       if (!LOG_VIEW_ROLES.includes(currentRole)) {
         window.toast('Недостаточно прав для просмотра журнала.', 'error');
@@ -4144,9 +4269,13 @@ header { background-color:#101319 !important; }
       modal.style.setProperty('pointer-events', 'auto', 'important');
       modal.style.setProperty('z-index', '2147483647', 'important');
       modal.style.setProperty('background', 'rgba(9,11,14,.84)', 'important');
-      document.body.dataset.logsPreviousOverflow = document.body.style.overflow || '';
+      if (!Object.hasOwn(document.body.dataset,'logsPreviousOverflow')) document.body.dataset.logsPreviousOverflow = document.body.style.overflow || '';
       document.body.style.overflow = 'hidden';
-      tbody.innerHTML = '<tr><td colspan="5">Загрузка журнала...</td></tr>';
+      const generation=++auditGeneration;
+      auditRows=[];auditPage=0;
+      setupAuditFilters([]);renderAudit();
+      document.getElementById('auditRefresh').disabled=true;
+      tbody.innerHTML = '<tr><td colspan="5" class="audit-empty">Загрузка журнала…</td></tr>';
 
       try {
         const { data, error } = await supabase
@@ -4157,50 +4286,24 @@ header { background-color:#101319 !important; }
 
         if (error) throw error;
 
-        if (!Array.isArray(data) || data.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="5">Записей пока нет.</td></tr>';
-          return;
-        }
-
-        const labels = {
-          role_change: 'Смена роли',
-          balance_add: 'Начисление',
-          balance_reset: 'Обнуление баланса',
-          nickname_change: 'Смена ника',
-          payout_approve: 'Одобрение заявки',
-          payout_reject: 'Отклонение заявки',
-          payout_clear_rejected: 'Очистка отклонённых',
-          car_delete: 'Удаление машины',
-          money_payout: 'Выплата',
-          approve_contract: 'Одобрение контракта'
-        };
-
-        tbody.innerHTML = data.map(row => {
-          const date = row.created_at
-            ? new Date(row.created_at).toLocaleString('ru-RU')
-            : '—';
-          let details = row.details ?? '—';
-          if (typeof details === 'object') {
-            try { details = JSON.stringify(details); } catch { details = String(details); }
-          }
-          return `<tr>
-            <td data-label="Дата">${escapeLogHtml(date)}</td>
-            <td data-label="Администратор">${escapeLogHtml(row.admin_nick || '—')}</td>
-            <td data-label="Действие">${escapeLogHtml(labels[row.action] || row.action || '—')}</td>
-            <td data-label="Цель">${escapeLogHtml(row.target_nick || '—')}</td>
-            <td data-label="Детали">${escapeLogHtml(details)}</td>
-          </tr>`;
-        }).join('');
+        if(generation!==auditGeneration||modal.hidden)return;
+        auditRows=Array.isArray(data)?data:[];
+        setupAuditFilters(auditRows);renderAudit();
       } catch (error) {
         console.error('[Veritas] Ошибка загрузки журнала:', error);
         const message = error?.message || error?.details || String(error);
-        tbody.innerHTML = `<tr><td colspan="5">Ошибка загрузки журнала: ${escapeLogHtml(message)}</td></tr>`;
+        if(generation===auditGeneration&&!modal.hidden) tbody.innerHTML = `<tr><td colspan="5" class="audit-empty">Ошибка загрузки журнала: ${escapeLogHtml(message)}</td></tr>`;
+      } finally {
+        if(generation===auditGeneration)document.getElementById('auditRefresh').disabled=false;
       }
     };
 
     window.closeLogs = function() {
       const modal = document.getElementById('logsModal');
-      if (!modal) return;
+      if (!modal || modal.hidden) return;
+      auditGeneration++;
+      auditRows=[];
+      document.getElementById('logsTableBody').replaceChildren();
       modal.classList.remove('active');
       modal.style.removeProperty('position');
       modal.style.removeProperty('inset');
@@ -4225,18 +4328,95 @@ header { background-color:#101319 !important; }
   </script>
 <script src="./assets/js/notifications.js?v=telegram-qr-1"></script>
 <script src="./assets/js/page-transitions.js"></script>
+
+<style id="veritas-audit-ui-v1">
+#logsModal .modal.modal-wide.audit-dialog{--audit-surface:var(--panel,#171e29);--audit-line:var(--border,#334b6b);--audit-muted:var(--muted,#a4b0c1);width:min(1220px,calc(100vw - 48px))!important;max-width:1220px!important;max-height:calc(100vh - 48px)!important;display:flex;flex-direction:column;gap:14px;padding:20px!important;overflow:hidden!important;background:var(--audit-surface)!important;border:1px solid #45638a!important;border-radius:15px!important;box-shadow:0 24px 70px #0006;box-sizing:border-box}
+#logsModal .audit-header{position:relative!important;display:flex!important;align-items:center;gap:12px;padding:0 0 14px!important;border-bottom:1px solid var(--audit-line);background:none!important;min-height:0!important;flex:0 0 auto;box-shadow:none!important}
+#logsModal .audit-symbol{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:11px;background:#223a5a;border:1px solid #456995;color:#a6caff;font-size:26px}
+#logsModal .audit-heading{flex:1;min-width:0}
+#logsModal .audit-eyebrow{font-size:10px;font-weight:800;letter-spacing:1.5px;color:var(--accent,#397ee0)}
+#logsModal .audit-heading h2{font-size:23px!important;line-height:1.25;margin:3px 0!important;padding:0!important;border:0!important}
+#logsModal .audit-heading p{margin:0;color:var(--audit-muted);font-size:12px}
+#logsModal .audit-btn,#logsModal .audit-close{background:rgba(48,115,215,.12);border:1px solid var(--audit-line);color:var(--text);border-radius:8px;cursor:pointer;padding:9px 12px;font:inherit;font-size:12px;white-space:nowrap}
+#logsModal .audit-close{width:36px;height:36px;padding:0;font-size:23px;line-height:1}
+#logsModal .audit-btn:hover,#logsModal .audit-close:hover{border-color:#6596d5;background:rgba(48,115,215,.2)}
+#logsModal .audit-btn:disabled{opacity:.35;cursor:default}
+#logsModal .audit-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;overflow:visible!important;flex:0 0 auto}
+#logsModal .audit-metrics>div{background:rgba(48,115,215,.055);border:1px solid var(--audit-line);border-top-color:#5478a9;border-radius:10px;padding:12px 14px;min-width:0;display:grid;gap:4px}
+#logsModal .audit-metrics small{font-size:11px;color:var(--audit-muted)}
+#logsModal .audit-metrics strong{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums;color:var(--text)}
+#logsModal .audit-filters{display:grid;grid-template-columns:minmax(180px,1.5fr) minmax(140px,1fr) minmax(140px,1fr) minmax(130px,.8fr) auto;gap:8px;align-items:end;overflow:visible!important;flex:0 0 auto}
+#logsModal .audit-filters label{display:grid;gap:5px;color:var(--audit-muted);font-size:11px;min-width:0}
+#logsModal .audit-filters input,#logsModal .audit-filters select{box-sizing:border-box;width:100%;min-width:0;height:36px;border:1px solid var(--audit-line);background:var(--bg);color:var(--text);border-radius:7px;padding:7px 9px;font:inherit;font-size:12px}
+#logsModal .audit-filters .audit-btn{height:36px}
+#logsModal .audit-table-scroll{flex:1 1 auto;min-height:120px;overflow:auto!important;border:1px solid var(--audit-line);border-radius:10px;scrollbar-color:#45638c transparent}
+#logsModal .audit-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px;text-align:left;background:transparent}
+#logsModal .audit-table th{position:sticky;top:0;z-index:2;background:#243b58;color:#e4edff;font-size:10px;letter-spacing:.35px;text-transform:uppercase;padding:12px 10px;text-align:left;font-weight:750}
+#logsModal .audit-table td{padding:12px 10px;vertical-align:top;overflow-wrap:anywhere;white-space:normal;border-bottom:1px solid var(--audit-line);color:var(--text);line-height:1.5}
+#logsModal .audit-table tbody tr:nth-child(even){background:rgba(128,145,170,.035)}
+#logsModal .audit-table tbody tr:hover{background:rgba(48,115,215,.08)}
+#logsModal .audit-date b,#logsModal .audit-date small{display:block;font-variant-numeric:tabular-nums}
+#logsModal .audit-date small,.audit-muted{color:var(--audit-muted);font-size:11px}
+#logsModal .audit-person{font-weight:700}
+#logsModal .audit-target{font-weight:600;color:var(--text)}
+#logsModal .audit-action,#logsModal .audit-rank{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--audit-tone) 45%,transparent);background:color-mix(in srgb,var(--audit-tone) 12%,transparent);color:var(--audit-tone);padding:4px 7px;border-radius:6px;max-width:100%;box-sizing:border-box;font-size:11px;font-weight:700;line-height:1.3}
+#logsModal .audit-rank{padding:4px 8px}
+#logsModal .audit-rank-origin,#logsModal .audit-neutral{--audit-tone:#8191a6}
+#logsModal .audit-rank-member,#logsModal .audit-rank{--audit-tone:#79aafa}
+#logsModal .audit-rank-origin{--audit-tone:#a1aec1}
+#logsModal .audit-rank-devoted,#logsModal .audit-name{--audit-tone:#b69ce8}
+#logsModal .audit-rank-reliable,#logsModal .audit-positive{--audit-tone:#68bd96}
+#logsModal .audit-rank-prime,#logsModal .audit-rank{--audit-tone:#8ebeff}
+#logsModal .audit-rank-origin{--audit-tone:#a1aec1}
+#logsModal .audit-rank-devoted{--audit-tone:#b69ce8}
+#logsModal .audit-rank-reliable{--audit-tone:#68bd96}
+#logsModal .audit-rank-lead{--audit-tone:#d9b677}
+#logsModal .audit-rank-owner{--audit-tone:#efc76f}
+#logsModal .audit-rank-admin,#logsModal .audit-danger{--audit-tone:#ee9298}
+#logsModal .audit-warning{--audit-tone:#d9ac72}
+#logsModal .audit-transition{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#logsModal .audit-old{color:var(--audit-muted)}
+#logsModal .audit-detail-line{display:flex;flex-wrap:wrap;gap:3px 8px;margin-bottom:4px}
+#logsModal .audit-detail-line>span{color:var(--audit-muted)}
+#logsModal .audit-detail-line>b{min-width:0;font-weight:600;overflow-wrap:anywhere}
+#logsModal .audit-extra{margin-top:5px;font-size:11px;max-width:100%;color:var(--audit-muted)}
+#logsModal .audit-extra summary{cursor:pointer;color:var(--accent,#397ee0)}
+#logsModal .audit-extra[open]{padding:7px 0}
+#logsModal .audit-extra pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-height:160px;overflow:auto;padding:8px;border:1px solid var(--audit-line);border-radius:6px;background:var(--bg);font-size:10px}
+#logsModal .audit-empty{text-align:center!important;padding:40px 15px!important;color:var(--audit-muted)}
+#logsModal .audit-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;font-size:12px;color:var(--audit-muted);overflow:visible!important}
+#logsModal .audit-footer>div{display:flex;align-items:center;gap:10px}
+html:not(.dark) #logsModal .audit-action,html:not(.dark) #logsModal .audit-rank{color:color-mix(in srgb,var(--audit-tone) 55%,#17283d)}
+</style>
 <div aria-labelledby="logsTitle" aria-modal="true" class="modal-overlay" hidden="" id="logsModal" onclick="if(event.target === this) window.closeLogs()" role="dialog">
-<div class="modal modal-wide logs-dialog">
-<button aria-label="Закрыть журнал" class="modal-close" onclick="window.closeLogs()" type="button">×</button>
-<h2 id="logsTitle">📜 Журнал действий администраторов</h2>
-<div class="logs-table-scroll">
-<table class="payouts-table">
-<thead>
-<tr><th>Дата</th><th>Администратор</th><th>Действие</th><th>Цель</th><th>Детали</th></tr>
-</thead>
-<tbody id="logsTableBody"></tbody>
-</table>
-</div>
+<div class="modal modal-wide logs-dialog audit-dialog">
+  <header class="audit-header">
+    <div class="audit-symbol" aria-hidden="true">▤</div>
+    <div class="audit-heading"><span class="audit-eyebrow">VERITAS · CONTROL CENTER</span><h2 id="logsTitle">Журнал действий</h2><p>Административный аудит · последние 200 записей</p></div>
+    <button id="auditRefresh" type="button" class="audit-btn" title="Обновить журнал">↻ Обновить</button>
+    <button aria-label="Закрыть журнал" class="audit-close" onclick="window.closeLogs()" type="button">×</button>
+  </header>
+  <div class="audit-metrics">
+    <div><small>Всего записей</small><strong id="auditTotal">0</strong></div>
+    <div><small>Изменения рангов</small><strong id="auditRanks">0</strong></div>
+    <div><small>Финансовые действия</small><strong id="auditMoney">0</strong></div>
+    <div><small>Администраторов</small><strong id="auditActors">0</strong></div>
+  </div>
+  <div class="audit-filters">
+    <label class="audit-search"><span>Поиск</span><input id="auditSearch" type="search" placeholder="Ник, ранг или детали…" autocomplete="off"></label>
+    <label><span>Действие</span><select id="auditAction"><option value="">Все действия</option></select></label>
+    <label><span>Администратор</span><select id="auditActor"><option value="">Все администраторы</option></select></label>
+    <label><span>Дата</span><input id="auditDate" type="date"></label>
+    <button type="button" id="auditReset" class="audit-btn">Сбросить</button>
+  </div>
+  <div class="audit-table-scroll" id="auditScroll">
+    <table class="audit-table">
+      <colgroup><col style="width:12%"><col style="width:15%"><col style="width:20%"><col style="width:15%"><col style="width:38%"></colgroup>
+      <thead><tr><th>Дата / время</th><th>Администратор</th><th>Действие</th><th>Участник / цель</th><th>Детали</th></tr></thead>
+      <tbody id="logsTableBody"></tbody>
+    </table>
+  </div>
+  <div class="audit-footer"><span id="auditCount" role="status">0 записей</span><div><button id="auditPrev" type="button" class="audit-btn" aria-label="Предыдущая страница">‹</button><span id="auditPage">1 / 1</span><button id="auditNext" type="button" class="audit-btn" aria-label="Следующая страница">›</button></div></div>
 </div>
 </div><div aria-labelledby="securityCenterTitle" aria-modal="true" class="modal-overlay" hidden="" id="securityCenterModal" onclick="if(event.target === this) window.closeSecurityCenter()" role="dialog">
 <div class="modal modal-wide logs-dialog">
