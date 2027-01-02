@@ -2935,13 +2935,12 @@ header { background-color:#101319 !important; }
           const activeCategoryCooldown = groupKeyForCategory ? activeContractGroupCooldowns.get(groupKeyForCategory) : null;
           const trigger = activeCategoryCooldown && items.find(item => String(item.id) === String(activeCategoryCooldown.trigger_contract_id));
           const selected = items.find(item => String(item.id) === selectedAdminContractByCategory.get(category));
-          const mostProgress = [...items].sort((a,b) => Number(b.submitted_count || 0) - Number(a.submitted_count || 0))[0];
-          const chosen = trigger || selected || mostProgress;
+          const chosen = trigger || selected || items[0];
           selectedAdminContractByCategory.set(category, String(chosen.id));
           const categoryDurationMixed = new Set(items.map(item => Number(item.cooldown_duration_seconds))).size > 1;
           const cards = [chosen].map(row => {
             const manualOnly = row.contract_key === 'клининг::клининг';
-            const hideSubmissionControls = category === 'Металлургия';
+            const hideSubmissionControls = true; // All categories use manual cooldowns.
             const count = Number(row.submitted_count || 0);
             const target = Math.max(1, Number(row.required_people || 5));
             const groupKey = getAdminContractGroupKey(row.category);
