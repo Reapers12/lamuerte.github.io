@@ -283,7 +283,7 @@ header { background-color:#101319 !important; }
           }
         });
         if (error) throw error;
-        msg.textContent = '✅ Успешно! Проверьте почту для подтверждения.';
+        msg.textContent = '✅ Заявка зарегистрирована! Подтвердите почту и дождитесь одобрения администрацией. До этого доступны публичные разделы сайта.';
         msg.className = 'status-msg success';
         document.getElementById('registerForm').reset();
       } catch (err) {
