@@ -3590,6 +3590,8 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         }
         if (!session) { window.location.href = 'login.html'; return; }
         
+        const {data: accountAllowed,error: accessError}=await supabase.rpc('has_site_access');
+        if(accessError || accountAllowed!==true){ window.location.replace('login.html'); return; }
         const canProceed = await checkMFAOnLogin();
         if (!canProceed) return; 
 
