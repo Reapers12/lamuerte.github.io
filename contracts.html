@@ -1819,6 +1819,8 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
           btn.textContent = 'Отправить заявку';
           return;
         }
+        const {data: accountAllowed,error: accessError}=await supabase.rpc('has_site_access');
+        if(accessError || accountAllowed!==true){ statusMsg.textContent='Подтвердите аккаунт у администрации, чтобы отправлять заявки.'; statusMsg.className='status-msg error'; btn.disabled=false; btn.textContent='Отправить заявку'; return; }
         const { data: profile } = await supabase.from('profiles').select('nickname').eq('id', session.user.id).single();
         if (profile && profile.nickname.trim().toLowerCase() !== nickname.trim().toLowerCase()) {
           statusMsg.textContent = '❌ Ник не совпадает с вашим профилем. Введите ваш игровой ник.';
