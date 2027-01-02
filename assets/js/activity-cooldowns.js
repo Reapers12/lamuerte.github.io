@@ -897,7 +897,8 @@
   }
 
   async function applyUser(userId) {
-    const next = typeof userId === 'string' && userId ? userId : null;
+    let next = typeof userId === 'string' && userId ? userId : null;
+    if(next){try{const client=await getClient();const {data:allowed,error}=await client.rpc('has_site_access');if(error||allowed!==true)next=null;}catch{next=null;}}
     if (next === uid && initialized) return;
     uid = next;
     storageKey = uid ? STORAGE_PREFIX + uid : null;
