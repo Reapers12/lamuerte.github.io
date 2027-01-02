@@ -1523,6 +1523,12 @@ html body #veritas-contract-catalog .contracts-search-wrap::before {top:50%!impo
         } else {
           updatePublicCycleStatus(statusNode, 'lm-contract-cycle-status is-collecting', `<span>✓ Можно активировать</span>`);
         }
+        // Fishing cards display only active cooldowns, without the availability badge.
+        if (groupKey === 'fishing' && !statusNode.classList.contains('is-cooldown')) {
+          statusNode.style.setProperty('display', 'none', 'important');
+        } else {
+          statusNode.style.removeProperty('display');
+        }
       });
     }
 
