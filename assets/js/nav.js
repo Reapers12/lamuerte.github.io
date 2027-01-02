@@ -644,7 +644,8 @@
 
       if (error) throw error;
 
-      currentUser = session?.user || null;
+      const {data: accessAllowed}=session?.user ? await supabase.rpc('has_site_access') : {data:false};
+      currentUser = accessAllowed===true ? session.user : null;
       bellButton.hidden = !currentUser;
 
       if (currentUser) {
