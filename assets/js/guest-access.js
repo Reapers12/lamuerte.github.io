@@ -1,2 +1,15 @@
-// Guest UI overrides disabled. Guest accounts use the standard site interface.
-// Feature-level permissions remain enforced by the existing application logic.
+// Guest navigation and page guard. Account approval remains server-enforced.
+(async function(){
+ const root=document.documentElement;
+ const page=location.pathname.split('/').pop()||'index.html';
+ const closed=['family.html','transport.html','contracts.html','contracts_form.html','house.html','profile.html','admin.html'];
+ const style=document.createElement('style');style.textContent='html:not(.veritas-member) header .nav-container nav:has(a:not([href="index.html"]):not([href="tables.html"])){display:none!important}html:not(.veritas-member) header .nav-container .nav-row:not(:has(nav a[href="index.html"],nav a[href="tables.html"])){display:none!important}html:not(.veritas-member) a[href="family.html"].btn{display:none!important}html.veritas-checking body{visibility:hidden!important}html.veritas-denied body{visibility:visible!important}html.veritas-denied body>*:not(#veritasDenied){display:none!important}';document.head.appendChild(style);
+ if(closed.includes(page))root.classList.add('veritas-checking');
+ let member=false,approved=false;
+ try{const {supabase}=await import('./supabase-client.js');const {data:{session}}=await supabase.auth.getSession();if(session){const {data:access,error}=await supabase.rpc('has_site_access');if(!error&&access===true){approved=true;const {data:p,error:pe}=await supabase.from('profiles').select('role').eq('id',session.user.id).maybeSingle();member=!pe&&!!p?.role&&!['гость','guest'].includes(String(p.role).trim().toLowerCase());}}}catch(e){console.warn('Access check failed',e);}
+ function apply(){root.classList.toggle('veritas-member',member);root.classList.remove('veritas-checking');
+ if(closed.includes(page)&&!member){root.classList.add('veritas-denied');const panel=document.createElement('main');panel.id='veritasDenied';panel.style.cssText='max-width:520px;margin:12vh auto;padding:32px 20px;text-align:center;border:1px solid #2d3646;border-radius:16px;background:#161a22;color:#eaeaea;font:16px system-ui';panel.innerHTML='<h1 style="font-size:26px;margin:0 0 16px">Доступ закрыт</h1><p>Чтобы открыть этот раздел, подайте заявку на вступление в семью VERITAS.</p><div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:24px"><a style="color:#fff;background:#3073d7;padding:12px 16px;border-radius:8px;text-decoration:none" href="index.html?join=1">Подать заявку в семью</a><a style="color:#699eec;padding:12px" href="tables.html">Таблицы</a><a style="color:#699eec;padding:12px" href="index.html">Главная</a></div>';document.body.appendChild(panel);return;}
+ if(!member&&page==='index.html'){const join=document.querySelector('[onclick="openModal()"]');if(join&&!approved){const auth=document.createElement('div');auth.style.cssText='margin-top:12px;text-align:center;font-size:13px';auth.innerHTML='<a href="login.html" style="color:var(--gold,#699eec)">Войти</a> · <a href="register.html" style="color:var(--gold,#699eec)">Регистрация</a>';join.after(auth);}}
+ if(page==='index.html'&&new URLSearchParams(location.search).get('join')==='1'){const open=()=>{if(typeof window.openModal==='function')window.openModal();else document.querySelector('[onclick="openModal()"]')?.click();};if(document.readyState==='complete')open();else window.addEventListener('load',open,{once:true});}}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
+})();
