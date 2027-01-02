@@ -368,6 +368,12 @@ html.lm-page-leaving body {
 </style>
 
 <style id="lm-family-application-form-styles">
+  /* Keep the application dialog above the sticky navigation on desktop and WebView. */
+  #joinModal.active { z-index:2147483646!important; }
+  #joinModal.active > .modal { margin-bottom:0; }
+  #joinModal .modal-close { z-index:2; min-width:36px; min-height:36px; top:.65rem; right:.65rem; }
+  #joinModal .modal h2 { padding-inline:34px; }
+
   #joinModal { align-items:flex-start; padding-top:max(1.25rem, env(safe-area-inset-top)); }
   #joinModal .modal {
     max-height:calc(100dvh - 2rem);
@@ -546,7 +552,7 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
 
   <div class="modal-overlay" id="joinModal">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal()">×</button>
+      <button type="button" class="modal-close" aria-label="Закрыть заявку" onclick="closeModal()">×</button>
       <h2>Вступить в Veritas</h2>
       <p class="subtitle">Заполни заявку — и стань частью семьи</p>
 
