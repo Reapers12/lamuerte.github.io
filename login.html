@@ -434,6 +434,8 @@ header { background-color:#101319 !important; }
 
         const {data: allowed,error: accessError}=await supabase.rpc('has_site_access');
         if(accessError || allowed!==true){
+          const {data: profile}=await supabase.from('profiles').select('approval_status').eq('id',data.user.id).maybeSingle();
+          if(profile?.approval_status==='rejected'){window.location.href='register.html';return;}
           await supabase.auth.signOut();
           throw new Error('Личный кабинет доступен после подтверждения аккаунта администрацией. Пока можно пользоваться открытыми разделами сайта.');
         }
