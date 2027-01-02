@@ -4493,7 +4493,8 @@ const tabs=['Рыбы','Приманки','Снаряжение','Удочки �
         }
         const { data: { session }, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
-        const userId = session?.user?.id;
+        const {data: allowed}=session?.user ? await supabaseClient.rpc('has_site_access') : {data:false};
+        const userId = allowed===true ? session.user.id : null;
         if (!userId) {
           lastTimerAuthUserId = null;
           TIMER_ROW_ID = null;
