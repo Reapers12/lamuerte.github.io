@@ -651,12 +651,8 @@ header .logo .lm-wordmark, body > header > .logo .lm-wordmark {display:inline-bl
         const navLinks = document.querySelectorAll('.nav-link');
         const searchSection = document.getElementById('searchSection');
         
-        if (!session) {
-          navLinks.forEach(link => link.style.display = 'none');
-          searchSection.classList.remove('visible');
-        } else {
-          searchSection.classList.add('visible');
-        }
+        navLinks.forEach(link => link.style.removeProperty('display'));
+        searchSection?.classList.add('visible');
       } catch (err) {
         console.error('checkAuthAndShowNav:', err);
       }
